@@ -1,0 +1,61 @@
+# Bitácora de Matemópolis
+
+Lo hablado con Pablo, por fechas. Las decisiones firmes se pasan además a `PLAN.md`.
+
+## 28-11-2026 · El encargo
+
+Pablo pide, con un mensaje que él mismo llama «supergenérico»:
+
+- Un juego «épico» y «definitivo» de **gestión de recursos y mantenimiento de ciudad** (comprar edificios, ciudadanos…) **ambientado en un colegio**, para trabajar **todas las matemáticas**.
+- **Modo normal:** gestión clásica (compras material, construyes, las obras tardan) donde resolver actividades de matemáticas es la forma de acelerar y de conseguir recursos más rápido.
+- **Modo entrenamiento:** practicar una cosa concreta (solo multiplicaciones, solo divisiones…).
+- Una **zona dentro del repo para pasar trabajo al creador de imágenes de ChatGPT**.
+- Basarse en el repo de normativa (`pablojm89/normativa-primaria-andalucia`).
+- Primero **2.º ciclo**; después se sube a 3.er ciclo o se baja a 1.º.
+
+Ajustes posteriores del mismo día:
+
+- El juego antiguo de multiplicar era un borrador: **no basarse en él**.
+- Ampliar el colegio al **barrio**: negocios (panadería, carnicería…) y juegos de cuentas con ellos.
+- Se jugará **sobre todo desde el ordenador, como aplicación web**, y **no todo el día ni todos los días**.
+
+## 28-11-2026 · Respuestas de Pablo al concepto
+
+Pablo ve el concepto resumido en una página y contesta el formulario. Sus respuestas, tal cual:
+
+| N.º | Pregunta | Respuesta de Pablo |
+|---|---|---|
+| 1 | ¿Un ordenador por alumno o por parejas? | Depende del día |
+| 2 | ¿Cada niño se sienta siempre en el mismo ordenador? | No lo sé |
+| 3 | ¿Con qué usuario se entra? | Uno por niño |
+| 4 | ¿Carpeta de red o Moodle Centros a mano? | No lo sé |
+| 5 | ¿Qué curso das, cuántos alumnos, en qué mes, qué libro? | «Cada año uno distinto» |
+| 6 | ¿Cuántas sesiones con ordenadores por semana? | «Normalmente 1 por semana de cada asignatura» |
+| 7 | ¿Vale un solo recurso para construir (ladrillos)? | Sí, un solo recurso |
+| 8 | ¿Entra ya la frutería en la primera calle? | No: es la primera de la calle 2, porque necesita la balanza |
+| 9 | ¿Vale «Matemópolis: el cole y su barrio»? | Sí |
+| 10 | ¿Entra Tachón? | Sí, pequeño, y se enseña antes a tres o cuatro alumnos |
+| 11 | ¿El dire eres tú, con tu avatar? | Sí |
+| 12 | ¿Cómo se calcula en tu centro? | Tradicional |
+| 13 | ¿Qué cuenta para nota? | **Quiero una nota automática** |
+| 14 | ¿Recomendar un taller a un alumno concreto? | **Sí**, como cartel en su puerta, sin fecha |
+| 15 | ¿Rangos o títulos visibles? | **Un título por calle terminada** |
+| 16 | ¿Reto con tiempo, voluntario y privado? | **Sí** |
+| 17 | ¿Imprescindible seguir en casa el barrio de clase? | No: en casa es otra partida, que no cuenta |
+| 18 | ¿Se dice «cuarto y mitad» en tu zona? | «Tres cuartos» |
+| 19 | Nombre del repo nuevo para el juego de multiplicar | «Otro · Matemopolis» |
+
+Lo que cambia respecto al concepto (las cuatro en negrita se apartan de la opción que se proponía por defecto):
+
+- **Nota automática (13).** El concepto proponía solo evidencias que el maestro confirma. Pablo quiere nota. Hay que diseñarla de modo que distinga a unos alumnos de otros: con la dificultad ajustada a cada niño, el porcentaje de aciertos sale parecido para todos, así que la nota tiene que salir de lo que cada uno ha llegado a dominar y de los días de revisión de dificultad fija, no del porcentaje.
+- **Taller recomendado a un alumno (14):** cartel en su puerta, sin fecha y sin marca de «pendiente».
+- **Título por calle terminada (15),** que no cambia la paga.
+- **Reto con tiempo (16):** voluntario, privado y solo sobre lo que ya se sabe.
+- **Curso distinto cada año (5):** la primera calle tiene que servir para 3.º y para 4.º desde el principio; no se puede cerrar la lista de destrezas pensando solo en 3.º.
+- **Parejas según el día (1):** el modo de parejas hace falta desde la primera calle, no es un caso raro.
+- **Un usuario por niño (3):** cambia la comprobación de los ordenadores. Hay que hacerla entrando con un usuario de alumno, y probar también ese mismo usuario en otro ordenador: si el centro guarda el perfil de cada usuario en la red, la partida podría seguir al niño sola.
+
+Dos respuestas que hay que aclarar con Pablo:
+
+- **«Cuarto y mitad» = «tres cuartos» (18).** Interpretación de Claude, sin confirmar: en su zona se dice y significa un cuarto más medio kilo, es decir, tres cuartos de kilo (750 g). Solo afecta a la calle 2 (frutería y carnicería).
+- **Repo «Matemopolis» (19).** La pregunta era el nombre del repo nuevo para el juego de multiplicar. Llamar así al repo del juego de multiplicar chocaría con el nombre del juego nuevo. Pendiente de aclarar: quizá Pablo quiere que el repo «Matemopolis» sea el del juego nuevo (ya tiene un repo por juego: `la-lupa`, `verbopolis`).
