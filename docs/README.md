@@ -13,6 +13,7 @@ Cada documento empieza con un **resumen de 3-5 líneas con la conclusión**; el 
 | [investigacion/curriculo-lengua-tercer-ciclo-andalucia.md](investigacion/curriculo-lengua-tercer-ciclo-andalucia.md) | Currículo andaluz de Lengua del 3.er ciclo: criterios con código, saberes y reglas | Hecho |
 | [investigacion/juego-gestion-sintesis-y-critica.md](investigacion/juego-gestion-sintesis-y-critica.md) | **Juego de gestión con mates (2.º ciclo): empezar por aquí.** Síntesis de las doce investigaciones: 17 contradicciones con recomendación, 14 huecos, 12 decisiones de diseño y preguntas para Pablo | Hecho |
 | [investigacion/gestion-referentes-jugados.md](investigacion/gestion-referentes-jugados.md) | Diez juegos de gestión web **jugados**: ritmo de los primeros minutos, curvas de coste, dónde caben las mates | Hecho |
+| [investigacion/gestion-referentes-visuales-jugados.md](investigacion/gestion-referentes-visuales-jugados.md) | Seis constructores y tycoons visuales **jugados** en ordenador; qué es «épico» a los 9 años | Hecho |
 | [investigacion/gestion-referentes-movil-y-escuela.md](investigacion/gestion-referentes-movil-y-escuela.md) | Constructores de móvil y simuladores de escuela (leídos, no jugados): temporizadores, pedidos, edificio llave | Hecho |
 | [investigacion/gestion-economia-y-motivacion.md](investigacion/gestion-economia-y-motivacion.md) | Economía simulada: casi lineal, tope 9 999, jornadas con reloj de juego, ética de los ganchos | Hecho |
 | [investigacion/gestion-arquitectura-tecnica-web.md](investigacion/gestion-arquitectura-tecnica-web.md) | Técnica sin build: parcelas fijas frente a rejilla, guardado, reloj, pruebas, prototipos pendientes | Hecho |
@@ -24,6 +25,7 @@ Cada documento empieza con un **resumen de 3-5 líneas con la conclusión**; el 
 | [investigacion/mundo-barrio-negocios-y-cuentas.md](investigacion/mundo-barrio-negocios-y-cuentas.md) | El barrio: encaje curricular, doce negocios y las cuentas de cada uno | Hecho |
 | [investigacion/arte-ia-para-juego-de-gestion.md](investigacion/arte-ia-para-juego-de-gestion.md) | Arte con IA para un juego de gestión: estilos, vista, inventario, lote 0 (sin imágenes generadas aún) | Hecho |
 | [investigacion/lecciones-de-la-lupa-y-multiplicopolis.md](investigacion/lecciones-de-la-lupa-y-multiplicopolis.md) | Qué reutilizar y qué no repetir de La Lupa y del borrador de multiplicar | Hecho |
+| [investigacion/privacidad-y-nube-juego-gestion.md](investigacion/privacidad-y-nube-juego-gestion.md) | Protección de datos y guardado entre ordenadores: primera versión sin servidor; qué exige una nube | Hecho |
 
 Carpetas:
 - `investigacion/`: preguntas abiertas que se investigan (Séneca, RGPD y datos de menores, motores de juego…).
