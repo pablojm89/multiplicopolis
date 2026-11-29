@@ -2,6 +2,7 @@
 // latencia, los fallos y el límite de peticiones a la vez.
 import test from "node:test";
 import assert from "node:assert/strict";
+import http from "node:http";
 import { spawn } from "node:child_process";
 import { mkdtempSync, rmSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -131,7 +132,14 @@ test("los guardados van de uno en uno: con escrituras lentas hacen cola, y si la
     assert.ok(tiempos.every(t => t.ok));
     const ordenados = tiempos.map(t => t.ms).sort((a, b) => a - b);
     assert.ok(ordenados[0] >= 100 && ordenados[4] >= 5 * 120 - 30, "el último espera a los cuatro anteriores: " + ordenados);
-    assert.ok(ordenados[4] - ordenados[0] >= 400, "las respuestas llegan escalonadas: " + ordenados);
+    // Que van escalonados se mira en la cuenta del propio servidor (cuánto ha esperado cada uno el turno y lo ha
+    // tenido cogido), no en el reloj de pared: con la máquina cargada la primera respuesta puede llegar tarde, y
+    // esta prueba fallaba una de cada cuarenta veces por eso.
+    const turnos = (await (await fetch(s.base + "/_pruebas/estado")).json()).registro.filter(r => r.accion === "guardar").map(r => r.turno).sort((a, b) => a - b);
+    assert.equal(turnos.length, 5);
+    assert.ok(turnos[0] >= 120 && turnos[0] < 240, "el primero solo tiene el turno lo que dura su escritura: " + turnos);
+    for (let i = 1; i < 5; i++) assert.ok(turnos[i] - turnos[i - 1] >= 20, "cada uno espera más que el anterior: " + turnos);
+    assert.ok(turnos[4] >= 360, "el último espera a los cuatro anteriores: " + turnos);
     // Entrar no hace cola con los guardados.
     s.avanzarReloj(30000);
     s.ajustes.latenciaEscritura = 500;
@@ -189,6 +197,24 @@ test("las direcciones de pruebas solo se atienden desde este mismo ordenador: un
       assert.equal(r.headers.get("access-control-allow-origin"), origen);
       assert.equal((await r.json()).credencial, s.credencial());
     }
+    // Una página de fuera que apunta su propio nombre a 127.0.0.1: el navegador no manda origen (para él es «el
+    // mismo sitio»), pero el nombre de servidor que pide es el suyo. Tampoco se atiende.
+    const conNombre = (nombre, ruta, cuerpo) => new Promise((hecho, mal) => {
+      const r = http.request(s.base + ruta, { method: cuerpo ? "POST" : "GET", headers: { Host: nombre, "Content-Type": "text/plain" } }, res => {
+        let texto = ""; res.on("data", t => { texto += t; }); res.on("end", () => hecho({ status: res.statusCode, texto }));
+      });
+      r.on("error", mal);
+      if (cuerpo) r.write(JSON.stringify(cuerpo));
+      r.end();
+    });
+    for (const ruta of ["/_pruebas/hojas", "/_pruebas/conexion", "/_pruebas/estado"]) {
+      const r = await conNombre("sitio.example:" + s.puerto, ruta);
+      assert.equal(r.status, 403, ruta);
+      assert.ok(!r.texto.includes(s.credencial()));
+    }
+    assert.equal((await conNombre("sitio.example:" + s.puerto, "/_pruebas/maestro", { orden: "cerrarCurso", datos: {} })).status, 403);
+    assert.equal((await enviar(s.puerta, { v: 3, accion: "hola" })).abierto, true, "el curso sigue abierto");
+    assert.equal((await conNombre("localhost:" + s.puerto, "/_pruebas/conexion")).status, 200);
     // La puerta de los alumnos sigue contestando a cualquiera, como la de Google.
     const puerta = await fetch(s.puerta, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8", Origin: "https://ejemplo.github.io" }, body: JSON.stringify({ v: 3, accion: "hola" }), redirect: "manual" });
     assert.equal(puerta.headers.get("access-control-allow-origin"), "*");

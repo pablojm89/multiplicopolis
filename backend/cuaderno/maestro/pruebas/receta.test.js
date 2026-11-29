@@ -91,13 +91,16 @@ test("el juego de ejemplo de la receta funciona con la biblioteca de hoy", { ski
     await ronda(tableta, 5);
     await guardado(tableta);
     const de = pestana => cuaderno.montaje.tabla(pestana).filter(f => f.usuario === tarjeta.usuario);
-    assert.deepEqual(de("Notas").map(f => [f.id, f.nota, f.aciertos, f.intentos, f.donde, f.tipo, f.codigo]).sort(),
-      [["ronda-1", 8, 4, 5, "aula", "practica", ""], ["ronda-2", 10, 5, 5, "aula", "practica", ""]]);
+    assert.deepEqual(de("Notas").map(f => [f.titulo, f.nota, f.aciertos, f.intentos, f.donde, f.tipo, f.codigo]).sort(),
+      [["Ronda 1 de tablas", 8, 4, 5, "aula", "practica", ""], ["Ronda 2 de tablas", 10, 5, 5, "aula", "practica", ""]]);
+    assert.ok(de("Notas").every(f => /^ronda-[a-z0-9]{6,}$/.test(f.id)), "cada ronda, su identificador");
     assert.deepEqual(de("Sesiones").map(f => [f.juego, f.donde, f.actividades, f.respuestas, f.aciertos]), [["multiplicopolis", "aula", 2, 10, 9]]);
     assert.ok(de("Destrezas").length >= 1 && de("Destrezas").every(f => /^tabla-\d+$/.test(f.destreza) && f.juego === "multiplicopolis" && f.area === "MAT"));
     assert.deepEqual(de("Partidas").map(f => [f.hueco, f.avance]), [["principal", 2]]);
-    // La partida que ha subido lleva solo los tres campos de la lista del juego.
-    assert.deepEqual(Object.keys(JSON.parse(String(de("Partidas")[0].datos).replace(/^~/, ""))).sort(), ["puntos", "rondas", "tablas"]);
+    // La partida que ha subido lleva solo los campos de la lista del juego, con sus dos rondas.
+    const subida = JSON.parse(de("Partidas")[0]._cruda.slice(7).map(c => String(c ?? "").replace(/^~/, "")).join(""));
+    assert.deepEqual(Object.keys(subida).sort(), ["hechas", "puntos", "rondas", "tablas"]);
+    assert.deepEqual([Object.keys(subida.hechas).length, subida.rondas, subida.puntos], [2, 2, 9]);
 
     // 3. Al recargar pregunta quién es y sigue con su partida.
     await tableta.reload();

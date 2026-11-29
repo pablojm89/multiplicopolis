@@ -197,7 +197,7 @@ test("un resguardo que ya no vale no borra lo pendiente: espera a que el alumno 
   });
 });
 
-test("al volver a un dispositivo con partida sin subir, se junta con la que hay en la hoja sin preguntar al alumno", async () => {
+test("una partida que quedó sin subir en otro dispositivo no vuelve a él: espera en la hoja y se junta al entrar en cualquier sitio", async () => {
   await conMundo(async mundo => {
     const tableta = mundo.dispositivo(), ordenador = mundo.dispositivo();
     const t = await dentro(mundo, tableta, 1);
@@ -208,22 +208,102 @@ test("al volver a un dispositivo con partida sin subir, se junta con la que hay 
     jugar(o, 50);                             // al día siguiente llega al nivel 5 en el ordenador
     await o.cuaderno.salir();
     assert.equal(mundo.partidaEnHoja(t.usuario).avance, 5);
-    // La tableta recupera la red: su partida vieja choca con la de la hoja y, con resguardo, se aplaza.
+    // La tableta recupera la red y alguien abre un juego en ella: su partida vieja no continúa la de la hoja. Sube con
+    // el resguardo, la hoja la guarda aparte («en espera») y la tableta se queda limpia: nada depende de que el alumno
+    // vuelva a sentarse en ella.
     tableta.red.cortada = false;
-    const abierta = tableta.pestana();
+    tableta.pestana();
     await mundo.pasar(60000);
     assert.equal(mundo.partidaEnHoja(t.usuario).avance, 5, "la partida vieja no pisa la nueva");
-    const marca = tableta.pendientes()[t.usuario].items.find(x => x.tipo === "partida");
-    assert.equal(marca.espera, "entrada");
+    assert.equal(mundo.partidaEnHoja(t.usuario, "lalupa", "espera-principal").avance, 2, "pero tampoco se pierde: espera en la hoja");
+    assert.deepEqual([tableta.pendientes()[t.usuario].items, tableta.pendientes()[t.usuario].resguardo], [[], undefined], "en la tableta no queda nada por subir de ese alumno, ni su resguardo");
     const intentos = tableta.red.guardados().length;
     await mundo.pasar(10 * 60000);
     assert.equal(tableta.red.guardados().length, intentos, "y no se reintenta en bucle");
-    // El alumno entra en la tableta: gana la de mayor avance, que es la de la hoja.
-    const r = await abierta.cuaderno.entrar({ usuario: t.usuario, clave: mundo.tarjeta(1).clave });
+    // El alumno entra en un TERCER dispositivo: recibe la de la hoja y la que esperaba, ya juntadas. Este juego no sabe
+    // juntar, así que gana la de mayor avance; aun así se guarda, para que la hoja borre la que esperaba.
+    const tercero = mundo.dispositivo();
+    const p = await tercero.conectada();
+    const r = await mundo.conTiempo(p.cuaderno.entrar({ usuario: t.usuario, clave: mundo.tarjeta(1).clave }));
     assert.deepEqual(r.sesion.partida(), { puntos: 50, niveles: [1, 2, 3, 4, 5] });
-    assert.equal(r.sesion.detalleDePartida().origen, "hoja");
-    assert.equal(abierta.cuaderno.estado().texto, "Guardado ✔");
+    assert.equal(r.sesion.detalleDePartida().origen, "juntada");
+    await mundo.pasar(30000);
+    assert.equal(p.cuaderno.estado().texto, "Guardado ✔");
+    assert.equal(mundo.partidaEnHoja(t.usuario, "lalupa", "espera-principal"), null, "la que esperaba ya no está");
+    assert.equal(mundo.partidaEnHoja(t.usuario).avance, 5);
     assert.equal(mundo.hoja("Avisos").filter(a => a.tipo === "rechazo").length, 0);
+  });
+});
+
+// Un juego que sabe juntar dos partidas: se queda con los niveles de las dos.
+const juntarNiveles = ({ mia, hoja }) => ({ avance: Math.max(mia.avance, hoja.avance), datos: { puntos: Math.max(mia.datos.puntos || 0, hoja.datos.puntos || 0), niveles: [...new Set([...(hoja.datos.niveles || []), ...(mia.datos.niveles || [])])].sort() } });
+const jugarNivel = (t, nombre) => { t.juego.estado.niveles.push(nombre); t.juego.estado.puntos += 10; t.cuaderno.partidaCambiada({ avance: t.juego.estado.niveles.length }); };
+
+test("si el juego sabe juntar, lo que esperaba en la hoja y lo de ahora se suman: no falta ningún nivel", async () => {
+  // El lunes juega cuatro niveles en un ordenador y baja la tapa sin wifi. El martes se sienta en otro.
+  await conMundo(async mundo => {
+    const pcA = mundo.dispositivo(), pcB = mundo.dispositivo(), tarjeta = mundo.tarjeta(1), credenciales = { usuario: tarjeta.usuario, clave: tarjeta.clave };
+    const a = await pcA.conectada({ juntar: juntarNiveles });
+    await mundo.conTiempo(a.cuaderno.entrar(credenciales));
+    jugarNivel(a, "lunes1");
+    await mundo.conTiempo(a.cuaderno.enviarAhora());
+    pcA.red.cortada = true;
+    for (const n of ["lunes2", "lunes3", "lunes4"]) jugarNivel(a, n);
+    a.ventana.emitir("pagehide");
+    await mundo.apagado(20 * 3600000);
+    // Martes, en otro ordenador: recibe solo lo que llegó a la hoja, juega y guarda.
+    const b = await pcB.conectada({ juntar: juntarNiveles });
+    const eb = await mundo.conTiempo(b.cuaderno.entrar(credenciales));
+    b.juego.cargar(eb.sesion.partida());
+    assert.deepEqual(b.juego.estado.niveles, ["lunes1"]);
+    jugarNivel(b, "martes1");
+    await mundo.conTiempo(b.cuaderno.salir());
+    // Alguien abre un juego en el ordenador del lunes (sin entrar): lo pendiente sube solo y queda en espera.
+    pcA.red.cortada = false;
+    pcA.pestana({ juntar: juntarNiveles });
+    await mundo.pasar(3 * 60000);
+    assert.deepEqual(pcA.pendientes()[tarjeta.usuario].items, [], "el ordenador del lunes queda limpio");
+    assert.deepEqual(mundo.partidaEnHoja(tarjeta.usuario).datos.niveles, ["lunes1", "martes1"]);
+    assert.deepEqual(mundo.partidaEnHoja(tarjeta.usuario, "lalupa", "espera-principal").datos.niveles, ["lunes1", "lunes2", "lunes3", "lunes4"]);
+    // Miércoles, en cualquier ordenador: al entrar tiene TODO lo jugado.
+    const c = await mundo.dispositivo().conectada({ juntar: juntarNiveles });
+    const ec = await mundo.conTiempo(c.cuaderno.entrar(credenciales));
+    assert.deepEqual(ec.sesion.partida().niveles, ["lunes1", "lunes2", "lunes3", "lunes4", "martes1"]);
+    await mundo.pasar(30000);
+    assert.deepEqual(mundo.partidaEnHoja(tarjeta.usuario).datos.niveles, ["lunes1", "lunes2", "lunes3", "lunes4", "martes1"]);
+    assert.equal(mundo.partidaEnHoja(tarjeta.usuario, "lalupa", "espera-principal"), null);
+  });
+});
+
+test("un nivel jugado mientras el guardado va de camino no se pierde si vuelve «conflicto»", async () => {
+  await conMundo(async mundo => {
+    const pc1 = mundo.dispositivo(), pc2 = mundo.dispositivo(), tarjeta = mundo.tarjeta(1), credenciales = { usuario: tarjeta.usuario, clave: tarjeta.clave };
+    const uno = await pc1.conectada({ juntar: juntarNiveles });
+    await mundo.conTiempo(uno.cuaderno.entrar(credenciales));
+    jugarNivel(uno, "a1");
+    await mundo.conTiempo(uno.cuaderno.enviarAhora());
+    // El mismo alumno, en otro ordenador, guarda por su cuenta.
+    const dos = await pc2.conectada({ juntar: juntarNiveles });
+    const e2 = await mundo.conTiempo(dos.cuaderno.entrar(credenciales));
+    dos.juego.cargar(e2.sesion.partida());
+    jugarNivel(dos, "b2");
+    await mundo.pasar(25000);
+    await mundo.conTiempo(dos.cuaderno.enviarAhora());
+    assert.deepEqual(mundo.partidaEnHoja(tarjeta.usuario).datos.niveles, ["a1", "b2"]);
+    // En el primero juega a3 y lo envía. Mientras la petición va de camino, termina a4.
+    await mundo.pasar(25000);
+    jugarNivel(uno, "a3");
+    let colado = false;
+    pc1.red.alPedir = () => { if (!colado) { colado = true; jugarNivel(uno, "a4"); } };
+    await mundo.conTiempo(uno.cuaderno.enviarAhora());
+    pc1.red.alPedir = null;
+    assert.equal(colado, true);
+    // Al volver el conflicto, el juego se queda con TODO: lo suyo de antes, lo del otro ordenador y lo jugado durante el vuelo.
+    assert.deepEqual(uno.juego.estado.niveles, ["a1", "a3", "a4", "b2"]);
+    await mundo.conTiempo(uno.cuaderno.salir());
+    await mundo.pasar(60000);
+    assert.deepEqual(mundo.partidaEnHoja(tarjeta.usuario).datos.niveles, ["a1", "a3", "a4", "b2"]);
+    assert.deepEqual(pc1.pendientes()[tarjeta.usuario].items, []);
   });
 });
 
@@ -477,7 +557,7 @@ test("pasado el fin de curso, o si la puerta dice «cerrado», se borra del disp
     assert.match(d.leer("cuaderno-conexion").fin, /^\d{4}-09-30$/);
     // El maestro adelanta el fin de curso a dentro de cinco días, y el dispositivo lo aprende al hablar con la puerta.
     const fin = new Date(mundo.reloj.ahora() + 5 * 86400000).toISOString().slice(0, 10);
-    mundo.servidor.maestro("cambiarFin", { fin });
+    mundo.servidor.maestro("cambiarFin", { fin, confirmada: true });
     await t.cuaderno.probarConexion();
     assert.equal(d.leer("cuaderno-conexion").fin, fin);
     d.red.cortada = true;
@@ -499,6 +579,47 @@ test("pasado el fin de curso, o si la puerta dice «cerrado», se borra del disp
     assert.deepEqual(d.memoria.claves(), []);
     assert.equal(mundo.hoja("Notas").length, 1, "lo que estaba sin subir ha subido antes de borrar");
     assert.deepEqual(mundo.partidaEnHoja(t.usuario).datos, { puntos: 20, niveles: [1, 2] });
+  });
+});
+
+test("si el curso ha acabado y el libro ya no existe (la puerta no contesta), el dispositivo se limpia solo al cabo de una semana de uso", async () => {
+  await conMundo(async mundo => {
+    const d = mundo.dispositivo(), t = await dentro(mundo, d, 1);
+    const fin = new Date(mundo.reloj.ahora() + 5 * 86400000).toISOString().slice(0, 10);
+    mundo.servidor.maestro("cambiarFin", { fin, confirmada: true });
+    await t.cuaderno.probarConexion();
+    jugar(t, 20, "r-0001");
+    await t.cuaderno.enviarAhora();
+    t.ventana.emitir("pagehide");
+    // Pasa el fin de curso y el maestro archiva la puerta y borra el libro: ya no contesta nadie.
+    d.red.cortada = true;
+    mundo.apagado(7 * 86400000);
+    const abrir = async () => { const p = d.pestana({ memoriaDePestana: memoriaDeMentira() }); await mundo.pasar(1000); return p; };
+    // Primer día de uso después del fin: no se borra nada (podría ser el reloj, o un día sin red).
+    assert.equal((await abrir()).cuaderno.conectado(), true);
+    assert.equal((await abrir()).cuaderno.conectado(), true, "abrir el juego varias veces el mismo día no cuenta más");
+    // Tres días después, segundo día de uso: tampoco.
+    mundo.apagado(3 * 86400000);
+    assert.equal((await abrir()).cuaderno.conectado(), true);
+    // Una semana después del primero, y es el tercer día distinto: se limpia solo.
+    mundo.apagado(5 * 86400000);
+    const ultima = await abrir();
+    assert.equal(ultima.cuaderno.conectado(), false);
+    assert.deepEqual(d.memoria.claves(), [], "en el dispositivo no queda nada del cuaderno");
+  });
+  // Si entre medias la puerta contesta que el curso sigue abierto, la cuenta vuelve a empezar.
+  await conMundo(async mundo => {
+    const d = mundo.dispositivo({ errorDeReloj: 400 * 86400000 }), t = await dentro(mundo, d, 1);
+    t.ventana.emitir("pagehide");
+    d.memoria.removeItem("cuaderno-reloj");            // como si el reloj se hubiera estropeado después de la última visita
+    d.red.cortada = true;
+    for (let i = 0; i < 2; i++) { d.pestana({ memoriaDePestana: memoriaDeMentira() }); await mundo.pasar(1000); mundo.apagado(4 * 86400000); }
+    assert.equal(d.leer("cuaderno-fin").veces, 2);
+    d.red.cortada = false;
+    const conRed = d.pestana({ memoriaDePestana: memoriaDeMentira() });
+    assert.deepEqual(await mundo.conTiempo(conRed.cuaderno.confirmarFinDeCurso()), { confirmado: false, motivo: "sigue-abierto" });
+    assert.equal(conRed.cuaderno.conectado(), true);
+    assert.equal(d.leer("cuaderno-fin"), null, "la puerta ha dicho que el curso sigue abierto: lo apuntado se borra");
   });
 });
 
@@ -676,5 +797,115 @@ test("un perfil antiguo lo propone el niño y lo acepta el maestro; cada perfil,
     assert.equal(mundo.hoja("Notas")[0].donde, "antes");
     assert.deepEqual(t.cuaderno.enlaces.rechazar("perfil-5"), { ok: true });
     assert.deepEqual(t.cuaderno.enlaces.pedidos(), []);
+  });
+});
+
+/* ── La credencial del aula no se cambia sin preguntarle a la puerta ── */
+test("un enlace del aula hecho a mano, con la puerta y la clase buenas y una credencial inventada, no cambia nada", async () => {
+  await conMundo(async mundo => {
+    const pc = mundo.dispositivo();
+    const t = await pc.conectada();
+    assert.equal(t.cuaderno.resumen().delAula, true);
+    const buena = pc.leer("cuaderno-conexion").credencial;
+    // Un alumno abre en ese ordenador un enlace con la puerta y la clase de verdad (van en el enlace de familias).
+    const falso = "cuaderno=3&puerta=" + encodeURIComponent(mundo.servidor.puerta) + "&aula=" + encodeURIComponent(mundo.clase.aula) + "&credencial=inventada1234567890";
+    const t2 = pc.pestana({ enlace: falso });
+    assert.deepEqual([t2.cuaderno.enlacePendiente().tipo, t2.cuaderno.enlacePendiente().yaEraDelAula], ["credencial", true]);
+    const r = await mundo.conTiempo(t2.cuaderno.aceptarEnlace());
+    assert.deepEqual([r.ok, r.credencial, r.delAula], [true, "rechazada", true]);
+    assert.equal(pc.leer("cuaderno-conexion").credencial, buena, "la credencial buena sigue en su sitio");
+    assert.equal(t2.cuaderno.avisos().at(-1).tipo, "aula", "y queda apuntado para el maestro");
+    assert.match(t2.cuaderno.avisos().at(-1).texto, /credencial no es la de este cuaderno/);
+    // Al día siguiente otro alumno juega ahí: cuenta como aula y su nota se guarda.
+    await mundo.apagado(20 * 3600000);
+    const t3 = pc.pestana({});
+    const tarjeta = mundo.tarjeta(2);
+    const e = await mundo.conTiempo(t3.cuaderno.entrar({ usuario: tarjeta.usuario, clave: tarjeta.clave }));
+    assert.deepEqual([e.sesion.donde, e.sesion.aulaPerdida], ["aula", false]);
+    assert.equal(t3.cuaderno.apuntarNota({ id: "caso-0001", criterio: "5.1", aciertos: 9, intentos: 10, clase: "caso" }).apuntada, true);
+    await mundo.conTiempo(t3.cuaderno.enviarAhora());
+    assert.equal(mundo.hoja("Notas").length, 1);
+    // Sin red no se puede comprobar: un dispositivo que ya era del aula tampoco cambia.
+    pc.red.cortada = true;
+    const t4 = pc.pestana({ enlace: falso });
+    const sinRed = await mundo.conTiempo(t4.cuaderno.aceptarEnlace());
+    assert.equal(sinRed.credencial, "sin-comprobar");
+    assert.equal(pc.leer("cuaderno-conexion").credencial, buena);
+  });
+});
+
+test("el enlace del aula de verdad sí vale: conecta un dispositivo nuevo, uno de casa y uno con la credencial vieja", async () => {
+  await conMundo(async mundo => {
+    // Un dispositivo conectado con el enlace de familias pasa a ser del aula.
+    const pc = mundo.dispositivo();
+    await pc.conectada({ enCasa: true });
+    assert.equal(pc.leer("cuaderno-conexion").credencial, "");
+    const conAula = pc.pestana({ enlace: mundo.enlaceDe(mundo.clase.aula, true) });
+    assert.deepEqual([conAula.cuaderno.enlacePendiente().tipo, conAula.cuaderno.enlacePendiente().yaEraDelAula], ["credencial", false]);
+    assert.equal((await mundo.conTiempo(conAula.cuaderno.aceptarEnlace())).credencial, "aceptada");
+    assert.equal(conAula.cuaderno.resumen().delAula, true);
+    // El maestro genera una credencial nueva: el dispositivo pasa a contar como casa, y se dice sin rodeos.
+    mundo.servidor.maestro("credencialNueva", {});
+    const tarjeta = mundo.tarjeta(1), p = pc.pestana({});
+    const e = await mundo.conTiempo(p.cuaderno.entrar({ usuario: tarjeta.usuario, clave: tarjeta.clave }));
+    assert.deepEqual([e.sesion.donde, e.sesion.aulaPerdida], ["casa", true]);
+    assert.deepEqual(p.cuaderno.apuntarNota({ id: "caso-0001", criterio: "5.1", aciertos: 9, intentos: 10, clase: "caso" }), { apuntada: false, motivo: "casa" });
+    const estado = p.cuaderno.estado();
+    assert.deepEqual([estado.aviso.tipo, estado.texto], ["aula", "Guardado ✔ · Hoy no cuenta para nota: avisa a tu maestro"]);
+    assert.match(estado.aviso.texto, /ya no cuenta como del aula/);
+    assert.deepEqual([p.cuaderno.resumen().delAula, p.cuaderno.resumen().credencialRechazada], [false, true], "la zona del maestro ya no dice «del aula»");
+    assert.match(p.cuaderno.avisos().at(-1).texto, /la puerta lo cuenta como de casa/);
+    await mundo.conTiempo(p.cuaderno.salir());
+    // Abre el enlace del aula nuevo: la puerta dice que es el bueno, se guarda y todo vuelve a contar.
+    const nuevo = pc.pestana({ enlace: mundo.enlaceDe(mundo.clase.aula, true) });
+    assert.equal((await mundo.conTiempo(nuevo.cuaderno.aceptarEnlace())).credencial, "aceptada");
+    const e2 = await mundo.conTiempo(nuevo.cuaderno.entrar({ usuario: tarjeta.usuario, clave: tarjeta.clave }));
+    assert.deepEqual([e2.sesion.donde, e2.sesion.aulaPerdida, nuevo.cuaderno.resumen().delAula], ["aula", false, true]);
+    assert.equal(nuevo.cuaderno.estado().aviso, null);
+  });
+});
+
+test("si el dispositivo se desconecta solo pasado el fin de curso (la puerta no contesta), lo que quedaba sin subir se aparta, no se borra", async () => {
+  await conMundo(async mundo => {
+    const d = mundo.dispositivo(), t = await dentro(mundo, d, 1);
+    const fin = new Date(mundo.reloj.ahora() + 5 * 86400000).toISOString().slice(0, 10);
+    mundo.servidor.maestro("cambiarFin", { fin, confirmada: true });
+    await t.cuaderno.probarConexion();
+    d.red.cortada = true;
+    jugar(t, 20, "r-0001");
+    t.ventana.emitir("pagehide");
+    const quedaban = d.pendientes()[t.usuario].items.length;
+    assert.ok(quedaban >= 3);
+    const abrir = async () => { const p = d.pestana({ memoriaDePestana: memoriaDeMentira() }); await mundo.pasar(1000); return p; };
+    mundo.apagado(7 * 86400000); await abrir();
+    mundo.apagado(3 * 86400000); await abrir();
+    mundo.apagado(5 * 86400000);
+    const ultima = await abrir();
+    assert.equal(ultima.cuaderno.conectado(), false);
+    // Los días los ha contado el reloj del propio dispositivo, que puede estar mal: por eso nada se tira.
+    const [apartado] = ultima.cuaderno.apartados();
+    assert.equal(apartado.pendientes[t.usuario].items.length, quedaban);
+    assert.equal(apartado.pendientes[t.usuario].resguardo, undefined, "sin el resguardo");
+    assert.equal(ultima.cuaderno.resumen().apartados[0].elementos, quedaban);
+    assert.match(ultima.cuaderno.avisos().at(-1).texto, /no se ha borrado: está apartado y se puede descargar desde la zona del maestro/);
+    assert.deepEqual(d.memoria.claves().sort(), ["cuaderno-apartado", "cuaderno-avisos"], "lo demás del cuaderno sí se ha borrado");
+    assert.equal(ultima.cuaderno.estado().texto, "El curso ha terminado: este dispositivo ya no está conectado al cuaderno.");
+  });
+});
+
+test("si el maestro cierra el curso con un alumno jugando, su pantalla dice por qué se ha quedado sin cuaderno", async () => {
+  await conMundo(async mundo => {
+    const d = mundo.dispositivo(), t = await dentro(mundo, d, 1);
+    const salidas = [];
+    t.cuaderno.alSalir(x => salidas.push(x.motivo));
+    mundo.servidor.maestro("cerrarCurso", {});
+    jugar(t, 20, "r-0001");
+    await mundo.conTiempo(t.cuaderno.enviarAhora());
+    assert.equal(t.cuaderno.conectado(), false);
+    assert.deepEqual(salidas, ["cerrado"]);
+    const estado = t.cuaderno.estado();
+    assert.deepEqual([estado.clase, estado.texto], ["cerrado", "El curso está cerrado: díselo a tu maestro."]);
+    // Una página abierta después, en ese dispositivo ya sin cuaderno, no dice nada: se juega sin cuaderno.
+    assert.equal(d.pestana({}).cuaderno.estado().texto, "");
   });
 });

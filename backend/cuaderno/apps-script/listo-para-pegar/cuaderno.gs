@@ -7,8 +7,8 @@
  * con «node herramientas/empaquetar.js». Para usarlo: en la hoja, Extensiones → Apps Script, borrar lo que haya,
  * pegar este archivo entero y guardar.
  *
- * La anotación de arriba limita el permiso del programa al libro en el que vive: no puede abrir «Mi vista» ni
- * nada más de Drive. No la quites.
+ * La anotación de arriba limita el permiso del programa al libro en el que vive: no puede abrir ningún otro
+ * archivo de tu Drive. No la quites.
  */
 
 var Cuaderno = (function () {
@@ -43,8 +43,11 @@ const LIMITES = {
   datosEvidencia: 600,   // caracteres de los datos de una evidencia
   clave: 40,             // letras de una contraseña tecleada
   sobre: 20,             // guardados en los que puede apoyarse una partida
-  sumas: 8,              // añadidos a una destreza que caben en un elemento, y cuántos recuerda la hoja para no contarlos dos veces
+  sumas: 40,             // añadidos a una destreza que caben en un elemento
+  sumados: 150,          // añadidos que la hoja recuerda SIEMPRE por destreza para no contarlos dos veces; por encima, solo olvida los de más de «diasDeRepetidos»
+  sumadosMaximo: 400,    // …y nunca guarda más de estos en una celda
   diasDeRepetidos: 36,   // días hacia atrás en los que se buscan evidencias repetidas (lo que dura el resguardo, y uno más)
+  enEspera: 3,           // partidas «en espera» que caben por alumno, juego y hueco (las que suben sin el alumno delante y no continúan la de la hoja)
   avisosRecientes: 500,  // filas de Avisos en las que se busca la del día
   contador: 100000,      // máximo de aciertos, intentos, respuestas…
 };
@@ -65,11 +68,13 @@ const DURACION = {
   esperaEscribir: 25000,         // milisegundos que se espera el turno de escritura
   esperaContador: 3000,          // milisegundos que se espera el cerrojo corto de las contraseñas
   esperaAviso: 3000,             // milisegundos que se espera para apuntar un aviso fuera de un guardado
+  esperaFallo: 10000,            // milisegundos que se espera el turno para apuntar en la hoja una contraseña equivocada (si no se consigue, se contesta «ocupado»)
   recuerdo: 300,                 // segundos que se recuerda una clase o un usuario en la memoria rápida
   fallos: 6 * 3600,              // segundos que la memoria rápida recuerda los fallos de contraseña (el máximo de Google). Lo que no puede olvidarse va también en la hoja
   perdon: 600,                   // segundos en los que una casilla «desbloquear» ya atendida no vuelve a perdonar
   diasAtras: 35,                 // una fecha más antigua que esto se cambia por la de llegada (lo mismo que dura el resguardo)
   diasDeGracia: 21,              // días, después de acabar un trimestre, en que todavía se admite su nota ya calculada
+  diasDeAtraso: 3,               // una nota que llega con una fecha más de estos días anterior a su llegada se avisa en «Actualizar resumen»
   margenFuturo: 5 * 60 * 1000,   // milisegundos que se le perdonan a un reloj adelantado
 };
 
@@ -86,7 +91,7 @@ const COLA_DE_AULA = 8;
 
 // Pestañas: columnas del programa, columnas del maestro (a su derecha) y cuáles del programa son números.
 const PESTANAS = {
-  Clases: { programa: ["aula", "curso", "estado", "t1_hasta", "t2_hasta", "de_casa", "propuestas", "creada"], maestro: [] },
+  Clases: { programa: ["aula", "curso", "estado", "t1_hasta", "t2_hasta", "de_casa", "propuestas", "creada", "alumnos"], maestro: [] },
   Alumnos: { programa: ["usuario", "aula", "curso", "estado", "figura", "alta"], maestro: ["desbloquear"] },
   Accesos: { programa: ["usuario", "huella", "cambiada", "cerrado", "bloqueos"], maestro: [], gris: true },
   Notas: {
@@ -117,6 +122,11 @@ const PESTANAS = {
   Avisos: { programa: ["fecha", "tipo", "aula", "usuario", "juego", "veces", "detalle"], maestro: [] },
 };
 
+// La pestaña que el programa rehace entera en cada «Actualizar resumen»: una fila por alumno y trimestre y una
+// columna por criterio. La columna «lista» NO existe por defecto (el número de lista no entra en el buzón: diseño,
+// apartado 9.2). Solo si el maestro la añade él mismo a la pestaña, el programa la conserva y ordena por ella.
+const PARA_SENECA = { nombre: "Para Séneca", fijas: ["grupo", "aula", "trimestre", "usuario"], delMaestro: "lista" };
+
 const MENSAJES = {
   formato: "El envío no se entiende.",
   version: "Este cuaderno solo habla la versión 3. Hay que actualizar el juego o el programa de la hoja.",
@@ -142,10 +152,12 @@ const MOTIVOS = {
   area: "El área no es una de las siglas del currículo.",
   clase: "La clase de nota no está en la lista.",
   numeros: "Los números no son posibles (por ejemplo, más aciertos que intentos).",
-  titulo: "El título es demasiado largo, tiene más de una línea o empieza por un signo (=, +, -, @ o un apóstrofo).",
+  titulo: "El título es demasiado largo, tiene más de una línea, lleva un carácter invisible o empieza por un signo (=, +, -, @ o un apóstrofo).",
   sello: "El sello tiene que ser un número del 0 al 4.",
-  propuesta: "En esta clase ese juego no puede mandar una nota ya calculada, o la propuesta no tiene la forma esperada.",
+  propuesta: "En esta clase ese juego no puede mandar una nota ya calculada, o la propuesta no tiene la forma esperada o no es de un criterio del área del juego.",
   trimestre: "La nota ya calculada es de un trimestre que no es el de ahora.",
+  copiada: "Esa nota es de un trimestre anterior y ya está marcada como pasada a Séneca: el juego ya no puede cambiarla.",
+  entrada: "Sin el alumno delante solo se admiten añadidos a una destreza, no totales que sustituyan. Espera a que el alumno vuelva a entrar.",
   estado: "El estado de la destreza no está en la lista.",
   dia: "El día de la sesión no es una fecha.",
   datos: "Los datos de la evidencia solo admiten números, sí o no e identificadores cortos, hasta 600 caracteres.",
@@ -217,6 +229,8 @@ const ANIMALES = (
 ).split(" ");
 
 // 500 palabras: con dos cifras detrás (00 a 99) dan 50.000 contraseñas posibles.
+// Ninguna es un animal de la lista de arriba: una tarjeta «Usuario caballo-40 · Contraseña jirafa95» haría que un
+// niño tocase «Jirafa 41» en la lista y gastara los intentos de un compañero. Lo vigila una prueba.
 const PALABRAS = [
   "cometa planeta estrella luna nube lluvia nieve viento trueno rayo cielo tierra monte valle playa arena roca piedra cueva selva",
   "bosque prado campo huerto lago charco fuente cascada isla costa cabo duna oasis sierra colina llano senda camino puente marea",
@@ -239,8 +253,8 @@ const PALABRAS = [
   "astro galaxia eclipse meteoro universo espacio tiempo minuto segundo hora siglo futuro momento rojo verde azul gris morado dorado plata",
   "bronce cobre hierro acero cristal vidrio madera corcho lana seda tela hilo aguja tijera metal perla coral concha caracola diamante",
   "jade cuarzo rombo esfera cono cilindro prisma punto curva recta borde centro punta esquina forma figura medida metro litro gramo",
-  "docena decena centena millar unidad conejo ardilla erizo lobo zorro ciervo tigre pantera jirafa cebra koala panda canguro camello pulpo",
-  "calamar cangrejo gamba sardina trucha rana lagarto paloma gaviota canario cisne gallo abeja avispa hormiga grillo mariposa oruga fuerte veloz",
+  "docena decena centena millar unidad barca velero tractor patinete columpio piscina pantera toldo maceta regadera carreta escalera botijo cazuela mantel",
+  "calamar florero gamba sardina cortina alfombra campana paloma silbato canario bandera cromo pegatina avispa hormiga acuarela plumier oruga fuerte veloz",
   "listo feliz alegre amable valiente curioso sabio noble sereno claro fresco suave dulce salado ligero nuevo joven largo ancho fino",
   "redondo liso tibio templado soleado nublado lluvioso nevado sonoro norte oeste rumbo brote ramo racimo grano espiga cosecha siembra riego"
 ].join(" ").split(" ");
@@ -432,11 +446,14 @@ function esNo(v) {
 // o en un archivo que salga de ella hacia Excel o hacia otra herramienta, un texto así puede acabar ejecutado
 // como fórmula. La capa de Google tiene su propia defensa; esta es la que viaja con los datos.
 const EMPIEZA_COMO_FORMULA = /^[=+\-@'\uFF1D\uFF0B\uFF0D\uFF20\uFF07]/;
+// Caracteres que no se ven (espacio de anchura cero, marcas de dirección, guion blando…). Uno delante de un «=»
+// esconde la fórmula a este filtro, y una herramienta posterior puede quitarlo: no se admiten en ningún sitio del texto.
+const INVISIBLES = /[\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180e\u200b-\u200f\u202a-\u202e\u2060-\u206f\u3164\ufe00-\ufe0f\ufeff\uffa0\ufff9-\ufffb]/;
 function textoCorto(v, max) {
   if (v === undefined || v === null) return "";
   if (typeof v !== "string") return null;
   const s = v.trim();
-  if (s.length > max || /[\u0000-\u001f\u007f\u2028\u2029]/.test(s) || EMPIEZA_COMO_FORMULA.test(s)) return null;
+  if (s.length > max || /[\u0000-\u001f\u007f\u2028\u2029]/.test(s) || INVISIBLES.test(s) || EMPIEZA_COMO_FORMULA.test(s)) return null;
   return s;
 }
 
@@ -494,11 +511,12 @@ function esDia(v) {
   const d = new Date(v + "T00:00:00Z");
   return !isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v;
 }
-// El día que hay en una celda que el maestro ha escrito a mano: «2026-12-22» o «22/12/2026». «» si no es un día.
+// El día que hay en una celda que el maestro ha escrito a mano: «2026-12-22», «22/12/2026», «22-12-2026» o
+// «22/12/26». «» si no es un día.
 function diaDeCelda(v) {
   const s = texto(v);
-  const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s);
-  const dia = m ? m[3] + "-" + dos(+m[2]) + "-" + dos(+m[1]) : s.slice(0, 10);
+  const m = /^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4}|\d{2})$/.exec(s);
+  const dia = m ? (m[3].length === 2 ? "20" + m[3] : m[3]) + "-" + dos(+m[2]) + "-" + dos(+m[1]) : /^\d{4}-\d{2}-\d{2}/.test(s) ? s.slice(0, 10) : "";
   return esDia(dia) ? dia : "";
 }
 // El día que queda a tantos días de otro («2026-12-22» más 21 es «2027-01-12»).
@@ -648,6 +666,26 @@ function columnaDe(ctx, t, campo, desde) {
   return ctx.e.almacen.leer(t.nombre, d + 1, t.col[campo], n, 1).map(function (f) { return f[0]; });
 }
 
+// Varias columnas enteras en pocas lecturas: las que están juntas, o separadas por una o dos columnas, se leen
+// en un solo bloque. Devuelve { campo: [valores] }. Cada lectura de la hoja cuesta tiempo, y al timbre se nota.
+function columnasDe(ctx, t, campos, desde) {
+  const d = desde || 1, n = t.filas - d + 1, out = {};
+  campos.forEach(function (c) { out[c] = n < 1 ? [] : new Array(n).fill(""); });
+  if (n < 1) return out;
+  const presentes = campos.filter(function (c, i) { return t.col[c] && campos.indexOf(c) === i; }).sort(function (a, b) { return t.col[a] - t.col[b]; });
+  const bloques = [];
+  presentes.forEach(function (c) {
+    const u = bloques[bloques.length - 1];
+    if (u && t.col[c] - t.col[u[u.length - 1]] <= 3) u.push(c); else bloques.push([c]);
+  });
+  bloques.forEach(function (b) {
+    const primera = t.col[b[0]], ancho = t.col[b[b.length - 1]] - primera + 1;
+    const m = ctx.e.almacen.leer(t.nombre, d + 1, primera, n, ancho);
+    b.forEach(function (c) { const k = t.col[c] - primera; out[c] = m.map(function (f) { return f[k]; }); });
+  });
+  return out;
+}
+
 function objetoDeFila(t, cruda) {
   const o = { _cruda: cruda };
   Object.keys(t.col).forEach(function (c) { o[c] = cruda[t.col[c] - 1]; });
@@ -716,9 +754,9 @@ function anadirFilas(ctx, t, objetos, colas) {
     });
     matriz.forEach(function (f) { while (f.length < ancho) f.push(""); });
     ctx.e.almacen.escribir(t.nombre, primera + 1, t.col[tramo[0]], matriz);
+    t.ancho = Math.max(t.ancho, t.col[tramo[0]] + ancho - 1);   // sin volver a preguntarle el tamaño a la hoja
   });
   t.filas += objetos.length;
-  t.ancho = ctx.e.almacen.tamano(t.nombre).columnas;
   return primera;
 }
 
@@ -901,6 +939,9 @@ function leerPermiso(claveDeFirma, permiso, ahora) {
 // Entrar no coge el turno de escritura: solo usa un cerrojo corto para contar los intentos.
 
 
+// Cómo empieza, en la columna «hueco» de «Partidas», una partida que espera a que su alumno entre para juntarla.
+const HUECO_EN_ESPERA = "espera-";
+
 /* ── Lo que se recuerda unos minutos ────────────────────────────
    Las clases, la lista de cada clase y la ficha de cada usuario se recuerdan cinco minutos en la memoria rápida,
    para no leer la hoja en cada guardado. Todo lo recordado lleva delante la «época» del libro, que está en la
@@ -926,9 +967,14 @@ function clasesDe(ctx, fresca) {
   if (guardadas) return guardadas;
   const t = abrirTabla(ctx, "Clases");
   const lista = filasDe(ctx, t, indicesHasta(t.filas)).map(function (f) {
+    const t1 = diaDeCelda(f.t1_hasta), t2 = diaDeCelda(f.t2_hasta), escrito1 = texto(f.t1_hasta), escrito2 = texto(f.t2_hasta);
     return {
       aula: texto(f.aula), curso: texto(f.curso), estado: texto(f.estado).toLowerCase() || "abierta",
-      t1: diaDeCelda(f.t1_hasta), t2: diaDeCelda(f.t2_hasta),
+      t1: t1, t2: t2,
+      // Qué les pasa a las fechas de los trimestres: «» (bien), «faltan», «mal» (hay algo escrito que no es una fecha)
+      // u «orden» (la primera no es anterior a la segunda). Sin fechas buenas no hay trimestre ni resumen.
+      fechas: (escrito1 && !t1) || (escrito2 && !t2) ? "mal" : !t1 || !t2 ? "faltan" : t1 < t2 ? "" : "orden",
+      alumnos: numero(f.alumnos) || 0,
       de_casa: texto(f.de_casa).toLowerCase() === "todo" ? "todo" : "progreso",
       // Los juegos a los que el maestro admite, en esta clase, una nota ya calculada. Vacío: a ninguno.
       propuestas: texto(f.propuestas).toLowerCase().split(/[\s,;]+/).filter(function (j) { return JUEGOS_CON_PROPUESTA.indexOf(j) >= 0; }),
@@ -948,7 +994,7 @@ function claseAbierta(ctx, aula) {
 }
 // 1, 2 o 3 según las fechas de la clase; null si el maestro todavía no las ha escrito.
 function trimestreDe(clase, dia) {
-  if (!clase || !clase.t1 || !clase.t2 || !dia) return null;
+  if (!clase || !clase.t1 || !clase.t2 || !(clase.t1 < clase.t2) || !dia) return null;
   return dia <= clase.t1 ? 1 : dia <= clase.t2 ? 2 : 3;
 }
 
@@ -1004,6 +1050,8 @@ function olvidarUsuario(ctx, usuario, aula) {
   olvidar(ctx, "ficha:" + usuario);
   ctx.e.memoria.borrar("fallos:" + usuario + ":aula");
   ctx.e.memoria.borrar("fallos:" + usuario + ":casa");
+  ctx.e.memoria.borrar("sucio:" + usuario + ":aula");
+  ctx.e.memoria.borrar("sucio:" + usuario + ":casa");
   ctx.e.memoria.borrar("perdon:" + usuario);
   if (aula) olvidar(ctx, "lista:" + aula);
 }
@@ -1017,9 +1065,14 @@ function quienGuarda(ctx, permiso) {
 }
 
 /* ── hola y lista ─────────────────────────────────────────────── */
-function hola(ctx) {
+// Si el saludo trae una credencial, se contesta además si es la del aula de este libro («aula»: sí o no). Así un
+// dispositivo puede comprobar un enlace del aula ANTES de fiarse de él. La credencial tiene 32 letras al azar:
+// probando no se acierta.
+function hola(ctx, peticion) {
   const a = ajustesDe(ctx);
-  return { abierto: !a.cerrado, libro: a.libro, fin: a.fin, juegos: JUEGOS.slice(), tipos: TIPOS.slice() };
+  const out = { abierto: !a.cerrado, libro: a.libro, fin: a.fin, juegos: JUEGOS.slice(), tipos: TIPOS.slice() };
+  if (peticion && typeof peticion.credencial === "string") out.aula = !!a.credencial && textosIguales(peticion.credencial, a.credencial);
+  return out;
 }
 
 // La clase que pide alguien desde fuera. Los códigos que no existen se cuentan: a partir de unos cuantos en una
@@ -1051,9 +1104,14 @@ function lista(ctx, peticion) {
 /* ── Bloqueos ───────────────────────────────────────────────────
    Los fallos de contraseña se cuentan en dos sitios. En la memoria rápida, que es inmediata pero olvida (a las
    seis horas sin tocarla, o cuando Google quiere). Y en la celda «bloqueos» de «Accesos», que no olvida: ahí
-   queda, por cada origen (aula o casa), cuántos bloqueos lleva hoy ese usuario, cuántos fallos sueltos y hasta
-   qué hora está bloqueado. Si la memoria tiene el dato, manda ella, que es más reciente; si no, vale la hoja.
-     «casa 2026-12-02: 2 bloqueos, 3 fallos, hasta 17:05; aula 2026-12-02: 0 bloqueos, 1 fallos» */
+   queda, por cada origen (aula o casa), cuántos bloqueos lleva hoy ese usuario, cuántos fallos sueltos y, solo
+   para el aula, hasta qué hora está bloqueado. De casa no se escribe nunca una hora: la espera de casa vive en la
+   memoria rápida y, si esta la olvida, quedan en la hoja los bloqueos del día, que son los que llevan al cierre.
+   Si la memoria tiene el dato, manda ella, que es más reciente; si no, vale la hoja.
+     «casa 2026-12-02: 2 bloqueos, 3 fallos; aula 2026-12-02: 0 bloqueos, 1 fallos, hasta 10:05»
+   Una contraseña equivocada no se contesta nunca sin haber quedado apuntada en la hoja: si la hoja está ocupada y
+   no se consigue el turno, se contesta «ocupado», y hasta que ese fallo quede escrito no se comprueba ninguna otra
+   contraseña de ese usuario. */
 const FORMA_DE_BLOQUEO = /^(aula|casa) (\d{4}-\d{2}-\d{2}): (\d+) bloqueos, (\d+) fallos(?:, hasta (\d{2}:\d{2}))?$/;
 function bloqueosDeCelda(celda) {
   const out = {};
@@ -1065,19 +1123,28 @@ function bloqueosDeCelda(celda) {
   });
   return out;
 }
-// La celda, con lo de hoy de ese origen cambiado. Lo de días pasados ya no dice nada y se quita.
+// La celda, con lo de hoy de ese origen cambiado (si se dice). Lo de días pasados ya no dice nada y se quita.
 function celdaConBloqueo(ctx, celda, origen, s) {
   const hoy = bloqueosDeCelda(celda), trozos = [];
-  // La hora se redondea al minuto siguiente: si la memoria pierde el dato, el bloqueo dura como mucho un minuto de más.
-  let hora = "";
-  if (s.hasta > ctx.ahora) { const fin = Math.ceil(s.hasta / 60000) * 60000; hora = fin >= finDelDia(ctx.ahora) ? "23:59" : horaDe(fin); }
-  hoy[origen] = { dia: ctx.hoy, esc: s.esc, n: s.n, hora: hora };
+  if (s) {
+    // La hora se redondea al minuto siguiente: si la memoria pierde el dato, el bloqueo dura como mucho un minuto de más.
+    // De casa no se guarda nunca la hora (diseño, apartado 2.8): solo cuántos bloqueos y cuántos fallos.
+    let hora = "";
+    if (origen === "aula" && s.hasta > ctx.ahora) { const fin = Math.ceil(s.hasta / 60000) * 60000; hora = fin >= finDelDia(ctx.ahora) ? "23:59" : horaDe(fin); }
+    hoy[origen] = { dia: ctx.hoy, esc: s.esc, n: s.n, hora: hora };
+  }
   ["aula", "casa"].forEach(function (o) {
     const b = hoy[o];
     if (!b || b.dia !== ctx.hoy || (!b.esc && !b.n && !b.hora)) return;
-    trozos.push(o + " " + b.dia + ": " + b.esc + " bloqueos, " + b.n + " fallos" + (b.hora ? ", hasta " + b.hora : ""));
+    trozos.push(o + " " + b.dia + ": " + b.esc + " bloqueos, " + b.n + " fallos" + (b.hora && o === "aula" ? ", hasta " + b.hora : ""));
   });
   return trozos.join("; ");
+}
+// Los cierres «hasta mañana» de la celda «cerrado», solo los de hoy.
+function cierresDeHoy(ctx, cerrado) { return texto(cerrado).split(",").map(texto).filter(function (x) { return x && x.slice(-10) === ctx.hoy; }).join(", "); }
+// Las dos celdas de «Accesos», sin lo de días pasados. Lo usan la entrada y «Actualizar resumen».
+function accesosSinLoViejo(ctx, cerrado, bloqueos) {
+  return { cerrado: cierresDeHoy(ctx, cerrado), bloqueos: celdaConBloqueo(ctx, bloqueos, "", null) };
 }
 function leerFallos(ctx, usuario, origen) {
   let s = null;
@@ -1097,18 +1164,19 @@ const NUMERO_DE_FALLOS = ["Cinco", "Diez", "Quince", "Veinte"];
 
 // Lo que una entrada tiene que dejar escrito en la hoja, en un solo turno de escritura: la casilla «desbloquear»
 // desmarcada (y los bloqueos anteriores borrados), la cuenta de fallos de hoy y, si toca, el cierre hasta mañana.
-// Devuelve false si no se consigue el turno: entonces queda solo lo de la memoria rápida.
-function apuntarEnAccesos(ctx, usuario, origen, cambios) {
-  const hecho = conEscritura(ctx, DURACION.esperaAviso, function () {
+// Devuelve false si no se consigue el turno en «espera» milisegundos.
+function apuntarEnAccesos(ctx, usuario, origen, cambios, espera) {
+  const hecho = conEscritura(ctx, espera, function () {
     const accesos = abrirTabla(ctx, "Accesos");
     const j = columnaDe(ctx, accesos, "usuario").map(texto).indexOf(usuario);
     if (j >= 0) {
       const fila = filaDe(ctx, accesos, j + 1), campos = {};
-      let cerrado = cambios.desmarcar ? "" : texto(fila.cerrado), bloqueos = cambios.desmarcar ? "" : texto(fila.bloqueos);
+      // Siempre que se escribe aquí, lo de días pasados se quita: no dice nada y no tiene por qué quedarse.
+      const limpio = accesosSinLoViejo(ctx, cambios.desmarcar ? "" : fila.cerrado, cambios.desmarcar ? "" : fila.bloqueos);
+      let cerrado = limpio.cerrado, bloqueos = limpio.bloqueos;
       if (cambios.fallos) bloqueos = celdaConBloqueo(ctx, bloqueos, origen, cambios.fallos);
       if (cambios.cierre) {
-        // Solo quedan los cierres de hoy: los de días pasados ya no dicen nada.
-        const hoy = cerrado.split(",").map(texto).filter(function (x) { return x.slice(-10) === ctx.hoy && x !== origen + " " + ctx.hoy; });
+        const hoy = cerrado.split(",").map(texto).filter(function (x) { return x && x !== origen + " " + ctx.hoy; });
         hoy.push(origen + " " + ctx.hoy);
         cerrado = hoy.join(", ");
       }
@@ -1143,19 +1211,37 @@ function entrar(ctx, peticion) {
   const acierta = textosIguales(intento, ficha.huella);
   const marcaDelIntento = intento.slice(-16);
 
+  // Si de este usuario hay fallos contados en la memoria rápida que no llegaron a apuntarse en la hoja (estaba
+  // ocupada), lo primero es apuntarlos. Mientras no se consiga, no se comprueba ninguna contraseña suya: se contesta
+  // «ocupado» tanto si la de ahora es buena como si no.
+  const claveSucio = "sucio:" + ficha.usuario + ":" + origen;
+  let sucio = false;
+  try { sucio = !!ctx.e.memoria.leer(claveSucio); } catch (x) { sucio = false; }
+  if (sucio) {
+    const pendiente = leerFallos(ctx, ficha.usuario, origen);
+    if (pendiente && !apuntarEnAccesos(ctx, ficha.usuario, origen, { desmarcar: false, fallos: { n: pendiente.n, esc: pendiente.esc, hasta: pendiente.hasta }, cierre: pendiente.cierre === true }, DURACION.esperaFallo)) throw fallo("ocupado");
+    // Solo se da por apuntado si, mientras se escribía, nadie ha contado otro fallo.
+    const ahoraHay = leerFallos(ctx, ficha.usuario, origen);
+    if (JSON.stringify(ahoraHay) === JSON.stringify(pendiente)) { try { ctx.e.memoria.borrar(claveSucio); } catch (x) { /* caduca sola */ } }
+  }
+
   // El contador se mira y se cambia con un cerrojo corto: treinta intentos a la vez se cuentan de uno en uno.
   if (!ctx.e.cerrojo.coger("contador", DURACION.esperaContador)) throw fallo("ocupado");
-  let espera = 0;
-  const cambios = { desmarcar: false, fallos: null, cierre: false };
+  let espera = 0, contado = false;
+  const cambios = { desmarcar: false, fallos: null, cierre: false, limpiar: false };
   try {
     // La casilla «desbloquear» perdona una sola vez. Si después no se consigue desmarcarla (la hoja está ocupada),
     // durante unos minutos se da por atendida: se sigue contando en la memoria y no se vuelve a perdonar.
     if (ficha.desbloquear) {
       cambios.desmarcar = true;
-      if (!ctx.e.memoria.leer("perdon:" + ficha.usuario)) {
-        ctx.e.memoria.borrar("fallos:" + ficha.usuario + ":aula");
-        ctx.e.memoria.borrar("fallos:" + ficha.usuario + ":casa");
-        ctx.e.memoria.escribir("perdon:" + ficha.usuario, "1", DURACION.perdon);
+      let yaPerdonado = false;
+      try { yaPerdonado = !!ctx.e.memoria.leer("perdon:" + ficha.usuario); } catch (x) { yaPerdonado = false; }
+      if (!yaPerdonado) {
+        try {
+          ctx.e.memoria.borrar("fallos:" + ficha.usuario + ":aula");
+          ctx.e.memoria.borrar("fallos:" + ficha.usuario + ":casa");
+          ctx.e.memoria.escribir("perdon:" + ficha.usuario, "1", DURACION.perdon);
+        } catch (x) { /* la memoria rápida puede fallar: se perdona igual */ }
       }
     }
     const b = cambios.desmarcar ? null : bloqueosDeCelda(ficha.bloqueos)[origen];
@@ -1170,13 +1256,17 @@ function entrar(ctx, peticion) {
       s.n = 0; s.ult = "";
       guardarFallos(ctx, ficha.usuario, origen, s);
       if (enHoja && enHoja.n) cambios.fallos = { n: 0, esc: s.esc, hasta: 0 };   // los fallos sueltos dejan de contar
+      // Al entrar bien, lo que quedara escrito de días pasados (bloqueos, cierres) se quita de la hoja.
+      const limpio = accesosSinLoViejo(ctx, ficha.cerrado, ficha.bloqueos);
+      if (limpio.cerrado !== texto(ficha.cerrado) || limpio.bloqueos !== texto(ficha.bloqueos)) cambios.limpiar = true;
     } else if (s.ult === marcaDelIntento) espera = -1;   // la misma contraseña equivocada otra vez: no es un fallo nuevo
     else {
-      s.n++; s.ult = marcaDelIntento; espera = -1;
+      s.n++; s.ult = marcaDelIntento; espera = -1; contado = true;
       if (s.n >= FALLOS_SEGUIDOS) {
         const escalones = ESCALONES[origen], paso = escalones[Math.min(s.esc, escalones.length - 1)];
         s.esc++; s.n = 0; s.ult = "";
         cambios.cierre = paso === "dia";
+        if (cambios.cierre) s.cierre = true;   // por si no se consigue escribir ahora: se escribirá con el siguiente intento
         s.hasta = cambios.cierre ? finDelDia(ctx.ahora) : ctx.ahora + paso * 1000;
         espera = Math.ceil((s.hasta - ctx.ahora) / 1000);
         avisar(ctx, {
@@ -1190,10 +1280,16 @@ function entrar(ctx, peticion) {
     }
   } finally { ctx.e.cerrojo.soltar("contador"); }
 
-  // Lo que no puede olvidarse va también a la hoja. Si la hoja está ocupada, queda lo de la memoria rápida.
-  if (cambios.desmarcar || cambios.fallos || cambios.cierre) {
-    const hecho = apuntarEnAccesos(ctx, ficha.usuario, origen, cambios);
-    if (hecho && cambios.desmarcar) ctx.e.memoria.borrar("perdon:" + ficha.usuario);
+  // Lo que no puede olvidarse va también a la hoja. Una contraseña equivocada que se acaba de contar espera el
+  // turno más tiempo y, si no lo consigue, NO se contesta «contraseña incorrecta»: se contesta «ocupado» y ese
+  // usuario queda marcado hasta que el fallo esté escrito. Así la hoja nunca se queda atrás de lo que se ha probado.
+  if (cambios.desmarcar || cambios.fallos || cambios.cierre || cambios.limpiar) {
+    const hecho = apuntarEnAccesos(ctx, ficha.usuario, origen, cambios, contado ? DURACION.esperaFallo : DURACION.esperaAviso);
+    if (hecho && cambios.desmarcar) { try { ctx.e.memoria.borrar("perdon:" + ficha.usuario); } catch (x) { /* caduca sola */ } }
+    if (!hecho && contado) {
+      try { ctx.e.memoria.escribir(claveSucio, "1", DURACION.fallos); } catch (x) { /* si ni esto se puede, queda la cuenta de la memoria */ }
+      throw fallo("ocupado");
+    }
   }
   if (espera > 0) throw fallo("bloqueado", { espera: espera });
   if (espera < 0) throw fallo("clave");
@@ -1201,11 +1297,14 @@ function entrar(ctx, peticion) {
   const pase = hacerPase(ajustes.firma, ficha, ctx.ahora);
   const esPantalla = ficha.estado === "pantalla";
   const juego = peticion.juego;
+  const suyas = esPantalla ? { partidas: [], enEspera: [] } : partidasDe(ctx, ficha.usuario, juego);
   return {
     pase: pase.texto, caduca: isoDe(pase.caduca), resguardo: hacerResguardo(ajustes.firma, ficha, ctx.ahora),
     usuario: ficha.usuario, aula: ficha.aula, curso: ficha.curso, estado: ficha.estado, donde: origen, de_casa: clase.de_casa,
     libro: ajustes.libro, trimestre: trimestreDe(clase, ctx.hoy),
-    partidas: esPantalla ? [] : partidasDe(ctx, ficha.usuario, juego),
+    partidas: suyas.partidas,
+    // Partidas que subieron sin el alumno delante desde otro dispositivo y no continúan la de arriba: su juego las junta.
+    en_espera: suyas.enEspera,
     destrezas: esPantalla ? [] : destrezasDe(ctx, ficha.usuario),
     tipos: TIPOS.slice(), ritmo: ajustes.ritmo,
   };
@@ -1227,10 +1326,14 @@ function partidaParaViajar(t, fila) {
 }
 function partidasDe(ctx, usuario, juego) {
   const t = abrirTabla(ctx, "Partidas");
-  const usuarios = columnaDe(ctx, t, "usuario"), juegos = columnaDe(ctx, t, "juego"), indices = [];
-  usuarios.forEach(function (u, i) { if (texto(u) === usuario && texto(juegos[i]) === juego) indices.push(i + 1); });
-  return filasDe(ctx, t, indices).map(function (f) { return partidaParaViajar(t, f); })
-    .filter(function (p) { return p.datos !== null && HUECOS.indexOf(p.hueco) >= 0; });
+  const c = columnasDe(ctx, t, ["usuario", "juego"]), indices = [];
+  c.usuario.forEach(function (u, i) { if (texto(u) === usuario && texto(c.juego[i]) === juego) indices.push(i + 1); });
+  const todas = filasDe(ctx, t, indices).map(function (f) { return partidaParaViajar(t, f); }).filter(function (p) { return p.datos !== null; });
+  return {
+    partidas: todas.filter(function (p) { return HUECOS.indexOf(p.hueco) >= 0; }),
+    enEspera: todas.filter(function (p) { return p.hueco.indexOf(HUECO_EN_ESPERA) === 0 && HUECOS.indexOf(p.hueco.slice(HUECO_EN_ESPERA.length)) >= 0; })
+      .map(function (p) { p.hueco = p.hueco.slice(HUECO_EN_ESPERA.length); return p; }),
+  };
 }
 function destrezasDe(ctx, usuario) {
   const t = abrirTabla(ctx, "Destrezas");
@@ -1292,8 +1395,10 @@ function validarNota(quien, id, d, fecha) {
   if (clase === "propuesta") {
     // Una nota ya hecha: solo de los juegos apuntados, y solo en las clases donde el maestro ha dicho que ese juego
     // pone nota (columna «propuestas» de «Clases»); con criterio, y con el trimestre en su identificador.
+    // Y solo de criterios del área del juego: Matemópolis no pone nota de Lengua ni de Educación Física.
     const m = /^propuesta-(.+)-t([123])$/.exec(id);
-    if (JUEGOS_CON_PROPUESTA.indexOf(quien.juego) < 0 || (quien.propuestas || []).indexOf(quien.juego) < 0 || !codigo || !m || m[1] !== codigo) return rechazo(id, "nota", "propuesta");
+    if (JUEGOS_CON_PROPUESTA.indexOf(quien.juego) < 0 || (quien.propuestas || []).indexOf(quien.juego) < 0 || !codigo || !m || m[1] !== codigo ||
+      codigo.split(".")[0] !== AREA_DE_JUEGO[quien.juego]) return rechazo(id, "nota", "propuesta");
     if (d.nota !== null && d.nota !== undefined && !esEntero(d.nota, 1, 10)) return rechazo(id, "nota", "propuesta");
     // El trimestre lo decide el programa con las fechas de la clase: vale el de hoy y, unos días, el que acaba de terminar.
     if ((quien.trimestres || []).indexOf(Number(m[2])) < 0) return rechazo(id, "nota", "trimestre");
@@ -1301,6 +1406,7 @@ function validarNota(quien, id, d, fecha) {
     limpio.calificacion = limpio.nota === "" ? "" : calificacionDe(limpio.nota);
     limpio.aciertos = ""; limpio.intentos = "";
     limpio.trimestre = Number(m[2]);
+    limpio.cuando = antes ? quien.ahora : fecha.ms;
     return { ok: true, id: id, tipo: "nota", d: limpio };
   }
   if (!esEntero(d.aciertos, 0, LIMITES.contador) || !esEntero(d.intentos, 1, LIMITES.contador) || d.aciertos > d.intentos) return rechazo(id, "nota", "numeros");
@@ -1318,6 +1424,7 @@ function validarDestreza(quien, id, d, fecha) {
   const nombre = textoCorto(d.nombre, LIMITES.titulo);
   if (nombre === null) return rechazo(id, "destreza", "titulo");
   if (ESTADOS_DE_DESTREZA.indexOf(d.estado) < 0) return rechazo(id, "destreza", "estado");
+  // «dias» se admite por compatibilidad, pero no se usa: los días de práctica los cuenta la hoja con sus fechas.
   const aciertos = contador(d.aciertos), intentos = contador(d.intentos), dias = d.dias === undefined ? 0 : d.dias;
   if (!esEntero(d.nivel, 0, 4) || aciertos === null || intentos === null || aciertos > intentos || !esEntero(dias, 0, 400)) return rechazo(id, "destreza", "numeros");
   // «mas»: lo que este dispositivo ha sumado desde su último guardado confirmado, en trozos con identificador.
@@ -1332,7 +1439,7 @@ function validarDestreza(quien, id, d, fecha) {
   }
   return {
     ok: true, id: id, tipo: "destreza",
-    d: { destreza: destreza, area: area, nombre: nombre, nivel: d.nivel, estado: d.estado, aciertos: aciertos, intentos: intentos, dias: dias, dia: diaDe(fecha.ms),
+    d: { destreza: destreza, area: area, nombre: nombre, nivel: d.nivel, estado: d.estado, aciertos: aciertos, intentos: intentos, dia: diaDe(fecha.ms),
       mas: mas, auto: d.auto === true },
   };
 }
@@ -1451,13 +1558,21 @@ function guardar(ctx, peticion) {
   if (anterior && ctx.ahora - anterior < TOPES.entreEnvios * 1000 && ctx.ahora >= anterior) {
     throw fallo("despacio", { espera: Math.ceil((TOPES.entreEnvios * 1000 - (ctx.ahora - anterior)) / 1000) });
   }
-  ctx.e.memoria.escribir("ult:" + quien.usuario, String(ctx.ahora), TOPES.entreEnvios);
 
   const buenos = { nota: [], destreza: [], sesion: [], evidencia: [], partida: [] };
   let hayBuenos = false, partidaFallida = false, fechasCambiadas = 0;
   peticion.items.forEach(function (item) {
     const r = validarElemento(quien, item);
-    if (r.ok) { buenos[r.tipo].push(r); hayBuenos = true; if (r.fechaCambiada) fechasCambiadas++; return; }
+    if (r.ok) {
+      // Con el resguardo (sin el alumno delante) una destreza solo puede SUMAR lo practicado. Un total que sustituya
+      // lo de la hoja espera a que el alumno vuelva a entrar: así quien copie un resguardo no puede borrarle a otro
+      // lo que tiene, y un total viejo no pisa lo practicado después en otro sitio.
+      if (!conPase && r.tipo === "destreza" && !r.d.mas) {
+        salida.aplazados.push({ id: r.id, tipo: "destreza", motivo: "entrada", mensaje: MOTIVOS.entrada });
+        return;
+      }
+      buenos[r.tipo].push(r); hayBuenos = true; if (r.fechaCambiada) fechasCambiadas++; return;
+    }
     if (r.motivo === "tipo") {
       // Un juego más nuevo que el programa: el elemento no se pierde, espera a que se actualice el programa de la hoja.
       salida.aplazados.push({ id: r.id, tipo: r.tipo, motivo: "tipo", mensaje: MOTIVOS.tipo });
@@ -1472,6 +1587,8 @@ function guardar(ctx, peticion) {
       detalle: "Fecha futura o de hace más de cinco semanas. Se ha usado la de llegada" });
   }
   if (!hayBuenos) return salida;
+  // El «último envío» se apunta después de validar: un envío que no trae nada que se pueda guardar no frena al dueño.
+  ctx.e.memoria.escribir("ult:" + quien.usuario, String(ctx.ahora), TOPES.entreEnvios);
 
   const hecho = conEscritura(ctx, DURACION.esperaEscribir, function () {
     // Primero se abren todas las pestañas que hacen falta: si una no se reconoce, no se escribe en ninguna.
@@ -1479,13 +1596,16 @@ function guardar(ctx, peticion) {
     [["partida", "Partidas"], ["destreza", "Destrezas"], ["nota", "Notas"], ["sesion", "Sesiones"], ["evidencia", "Evidencias"]].forEach(function (par) {
       if (buenos[par[0]].length) t[par[0]] = abrirTabla(ctx, par[1]);
     });
+    // Una nota ya calculada de un trimestre anterior solo entra si su fila del «Resumen» no está ya pasada a Séneca.
+    const deAntes = buenos.nota.some(function (r) { return r.d.clase === "propuesta" && r.d.trimestre !== quien.trimestres[0]; });
+    if (deAntes) t.resumen = abrirTabla(ctx, "Resumen");
     if (t.partida && !guardarPartidas(ctx, quien, t.partida, buenos.partida, salida)) partidaFallida = true;
     if (t.destreza) {
       // Las destrezas van con su partida: si la partida del envío no entra, esperan a la siguiente.
       if (partidaFallida) buenos.destreza.forEach(function (r) { salida.aplazados.push({ id: r.id, tipo: "destreza", motivo: "partida", mensaje: MOTIVOS.partida }); });
       else guardarDestrezas(ctx, quien, t.destreza, buenos.destreza, salida);
     }
-    if (t.nota) guardarNotas(ctx, quien, t.nota, buenos.nota, salida);
+    if (t.nota) guardarNotas(ctx, quien, t.nota, buenos.nota, salida, t.resumen);
     if (t.sesion) guardarSesiones(ctx, quien, t.sesion, buenos.sesion, salida);
     if (t.evidencia) guardarEvidencias(ctx, quien, t.evidencia, buenos.evidencia, salida);
   });
@@ -1512,11 +1632,12 @@ function aplazarPorTope(ctx, quien, salida, r, cuantos, que) {
 // De casa no se guarda nunca la hora, ni siquiera en «recibido».
 function instanteVisible(ctx, quien) { return quien.donde === "aula" ? diaYHora(ctx.ahora) : ctx.hoy; }
 
-// Las columnas de la clave, leídas una vez: devuelve las filas de este usuario y cuántas ha recibido hoy.
-function lasMias(ctx, t, quien, campos, desde) {
-  const usuarios = columnaDe(ctx, t, "usuario", desde), juegos = columnaDe(ctx, t, "juego", desde);
-  const cols = campos.map(function (c) { return columnaDe(ctx, t, c, desde); });
-  const recibidos = t.col.recibido ? columnaDe(ctx, t, "recibido", desde) : [];
+// Las columnas de la clave, leídas en pocos bloques (cada lectura de la hoja cuesta tiempo): devuelve las filas de
+// este usuario y cuántas ha recibido hoy. «leidas» sirve para aprovechar columnas que ya se han leído.
+function lasMias(ctx, t, quien, campos, desde, leidas) {
+  const pedir = ["usuario", "juego"].concat(campos, t.col.recibido ? ["recibido"] : []).filter(function (c) { return !leidas || !(c in leidas); });
+  const c = Object.assign(columnasDe(ctx, t, pedir, desde), leidas || {});
+  const usuarios = c.usuario, juegos = c.juego, recibidos = c.recibido || [];
   // Sin prototipo: un identificador como «constructor» o «toString» no puede confundirse con algo que ya estaba.
   const out = { sitio: Object.create(null), cuantas: 0, hoy: 0 };
   for (let r = 0; r < usuarios.length; r++) {
@@ -1524,90 +1645,148 @@ function lasMias(ctx, t, quien, campos, desde) {
     if (texto(recibidos[r]).slice(0, 10) === ctx.hoy) out.hoy++;
     if (texto(juegos[r]) !== quien.juego) continue;
     out.cuantas++;
-    const k = cols.map(function (c) { return texto(c[r]); }).join("|");
+    const k = campos.map(function (campo) { return texto(c[campo][r]); }).join("|");
     if (!out.sitio[k]) out.sitio[k] = (desde || 1) + r;
   }
   return out;
 }
 
-/* ── Partidas: se guarda si continúa lo que hay; si no, conflicto ── */
+/* ── Partidas: se guarda si continúa lo que hay; si no, conflicto ──
+   Con el alumno delante (pase), el conflicto devuelve la partida de la hoja y su dispositivo las junta en el momento.
+   Sin el alumno (resguardo: lo que quedó sin subir en un ordenador y sube solo otro día), la partida NO vuelve a ese
+   ordenador: se guarda aparte, en una fila «en espera» del mismo alumno, juego y hueco, y se contesta «recibido».
+   La próxima vez que el alumno entre, desde cualquier dispositivo, recibe la partida normal y las que esperan, su
+   juego las junta, y al guardar la juntada (que dice en «sobre» en cuáles se apoya) las filas en espera se borran. */
 function trozosDe(escrito) {
   const out = [];
   for (let i = 0; i < escrito.length; i += LIMITES.trozo) out.push("~" + escrito.slice(i, i + LIMITES.trozo));
   return out;
 }
+// Cambia una fila de partida que ya existe. Si las cuatro columnas van seguidas (lo normal), todo en una sola
+// escritura: o se guarda entera o no se guarda.
+function escribirPartida(ctx, t, sitio, campos, trozos) {
+  const seguidas = ["actualizado", "guardado", "datos"].every(function (c, i) { return t.col[c] === t.col.avance + i + 1; });
+  if (seguidas) ponerCola(ctx, t, sitio, "avance", [campos.avance, campos.actualizado, campos.guardado].concat(trozos));
+  else {
+    ponerCampos(ctx, t, sitio, { avance: campos.avance, actualizado: campos.actualizado, guardado: campos.guardado });
+    ponerCola(ctx, t, sitio, "datos", trozos);
+  }
+}
 function guardarPartidas(ctx, quien, t, items, salida) {
-  const mias = lasMias(ctx, t, quien, ["hueco"]);
-  let todasDentro = true;
+  const c = columnasDe(ctx, t, ["usuario", "juego", "hueco", "guardado"]);
+  const sitio = Object.create(null), espera = Object.create(null), porBorrar = [];
+  let cuantas = 0, todasDentro = true;
+  for (let r = 0; r < c.usuario.length; r++) {
+    if (texto(c.usuario[r]) !== quien.usuario || texto(c.juego[r]) !== quien.juego) continue;
+    const hueco = texto(c.hueco[r]), x = { fila: r + 1, guardado: texto(c.guardado[r]) };
+    if (hueco.indexOf(HUECO_EN_ESPERA) === 0) (espera[hueco.slice(HUECO_EN_ESPERA.length)] = espera[hueco.slice(HUECO_EN_ESPERA.length)] || []).push(x);
+    else { cuantas++; if (!sitio[hueco]) sitio[hueco] = x; }
+  }
   items.forEach(function (r) {
-    const d = r.d, trozos = trozosDe(d.escrito), sitio = mias.sitio[d.hueco];
+    const d = r.d, trozos = trozosDe(d.escrito), s = sitio[d.hueco], esperando = espera[d.hueco] = espera[d.hueco] || [];
     const campos = { aula: quien.aula, usuario: quien.usuario, juego: quien.juego, hueco: d.hueco, avance: d.avance, actualizado: instanteVisible(ctx, quien), guardado: r.id };
-    if (!sitio) {
-      if (mias.cuantas >= TOPES.huecos) { rechazar(ctx, quien, salida, r.id, "partida", "demasiadas"); todasDentro = false; return; }
+    // Una partida que entra se lleva por delante las que esperaban y en las que dice apoyarse: ya están dentro de ella.
+    function absorber() { esperando.forEach(function (x) { if (d.sobre.indexOf(x.guardado) >= 0 && porBorrar.indexOf(x.fila) < 0) porBorrar.push(x.fila); }); }
+    if (!s) {
+      if (cuantas >= TOPES.huecos) { rechazar(ctx, quien, salida, r.id, "partida", "demasiadas"); todasDentro = false; return; }
       campos.datos = trozos[0];
-      mias.sitio[d.hueco] = anadirFilas(ctx, t, [campos], [trozos.slice(1)]);
-      mias.cuantas++;
+      sitio[d.hueco] = { fila: anadirFilas(ctx, t, [campos], [trozos.slice(1)]), guardado: r.id };
+      cuantas++;
+      absorber();
       salida.recibidos++;
       return;
     }
-    const fila = filaDe(ctx, t, sitio), enHoja = texto(fila.guardado);
-    if (enHoja === r.id) { salida.recibidos++; return; }           // es un reenvío: ya estaba
-    if (d.sobre.indexOf(enHoja) >= 0) {                           // continúa lo que había
-      // Si las cuatro columnas van seguidas (lo normal), todo en una sola escritura: o se guarda entera o no se guarda.
-      const seguidas = ["actualizado", "guardado", "datos"].every(function (c, i) { return t.col[c] === t.col.avance + i + 1; });
-      if (seguidas) ponerCola(ctx, t, sitio, "avance", [d.avance, campos.actualizado, r.id].concat(trozos));
-      else {
-        ponerCampos(ctx, t, sitio, { avance: d.avance, actualizado: campos.actualizado, guardado: r.id });
-        ponerCola(ctx, t, sitio, "datos", trozos);
-      }
+    if (s.guardado === r.id) { salida.recibidos++; return; }           // es un reenvío: ya estaba
+    if (d.sobre.indexOf(s.guardado) >= 0) {                           // continúa lo que había
+      escribirPartida(ctx, t, s.fila, campos, trozos);
+      s.guardado = r.id;
+      absorber();
       salida.recibidos++;
       return;
     }
-    // Otro dispositivo guardó por su cuenta. Con pase se devuelve la partida de la hoja; con resguardo no se lee nada.
-    todasDentro = false;
+    // Otro dispositivo guardó por su cuenta. Con pase se devuelve la partida de la hoja, para juntarlas ya.
     if (quien.conPase) {
-      const actual = partidaParaViajar(t, fila);
+      todasDentro = false;
+      const actual = partidaParaViajar(t, filaDe(ctx, t, s.fila));
       actual.id = r.id;
       salida.conflictos.push(actual);
-    } else salida.aplazados.push({ id: r.id, tipo: "partida", motivo: "conflicto", mensaje: MOTIVOS.conflicto });
+      return;
+    }
+    // Con resguardo no se lee nada de la hoja ni se le devuelve nada al dispositivo: la partida se guarda en espera.
+    if (esperando.some(function (x) { return x.guardado === r.id; })) { salida.recibidos++; return; }   // reenvío de una que ya espera
+    const suya = esperando.filter(function (x) { return d.sobre.indexOf(x.guardado) >= 0 && porBorrar.indexOf(x.fila) < 0; })[0];
+    if (suya) {                                                       // el mismo dispositivo continúa la que ya esperaba
+      escribirPartida(ctx, t, suya.fila, campos, trozos);
+      suya.guardado = r.id;
+      salida.recibidos++;
+      return;
+    }
+    if (esperando.length >= LIMITES.enEspera) {                       // demasiadas esperando: esta se queda en su dispositivo, como antes
+      todasDentro = false;
+      salida.aplazados.push({ id: r.id, tipo: "partida", motivo: "conflicto", mensaje: MOTIVOS.conflicto });
+      return;
+    }
+    campos.hueco = HUECO_EN_ESPERA + d.hueco;
+    campos.datos = trozos[0];
+    esperando.push({ fila: anadirFilas(ctx, t, [campos], [trozos.slice(1)]), guardado: r.id });
+    salida.recibidos++;
   });
+  if (porBorrar.length) borrarFilasDe(ctx, t, porBorrar);
   return todasDentro;
 }
 
 /* ── Destrezas ──────────────────────────────────────────────────
-   Sin «mas», la fila se sustituye entera: el juego manda sus totales y vale lo último que llega.
-   Con «mas», los aciertos y los intentos SE SUMAN a los que hay en la hoja: así lo que un alumno practica en casa
-   y lo que practica en clase no se pisan, lleguen en el orden que lleguen. La columna «sumados» recuerda los
-   identificadores de los últimos añadidos, para que un reenvío no cuente dos veces. */
+   Sin «mas», la fila se sustituye entera: el juego manda sus totales y vale lo último que llega (solo con el
+   alumno delante: con resguardo no se admite). Con «mas», los aciertos y los intentos SE SUMAN a los que hay en la
+   hoja: así lo que un alumno practica en casa y lo que practica en clase no se pisan, lleguen en el orden que lleguen.
+   La columna «sumados» recuerda los identificadores de los añadidos ya contados, cada uno con su día («k3m9x2@261129»),
+   para que un reenvío no cuente dos veces. Se recuerdan siempre los últimos 150 y, por encima de esos, todos los de
+   las últimas cinco semanas: lo que dura un resguardo. Con esos días se cuentan también los «dias» de práctica: los
+   cuenta la hoja, no el reloj de cada dispositivo. */
+function diaCorto(dia) { return dia.slice(2, 4) + dia.slice(5, 7) + dia.slice(8, 10); }
+function leerSumados(celda) {
+  return texto(celda).split(" ").filter(Boolean).map(function (x) { const p = x.split("@"); return { id: p[0], dia: p[1] || "" }; });
+}
+function escribirSumados(lista, limite, hoy) {
+  let l = lista;
+  // Por encima de los que se recuerdan siempre, se olvidan los más antiguos que ya tengan más de cinco semanas.
+  while (l.length > LIMITES.sumados && (l[0].dia || hoy) < limite) l = l.slice(1);
+  return l.slice(-LIMITES.sumadosMaximo).map(function (x) { return x.id + "@" + (x.dia || hoy); }).join(" ");
+}
 function guardarDestrezas(ctx, quien, t, items, salida) {
   const mias = lasMias(ctx, t, quien, ["destreza"]);
-  const nuevas = [], sitioNueva = Object.create(null);
+  const nuevas = [], sitioNueva = Object.create(null), enHoja = Object.create(null), sitios = [];
+  items.forEach(function (r) { const s = mias.sitio[r.d.destreza]; if (s && sitios.indexOf(s) < 0) sitios.push(s); });
+  filasDe(ctx, t, sitios).forEach(function (f) { enHoja[f._fila] = f; });   // todas las filas que hacen falta, en pocas lecturas
+  const limite = diaCorto(diaDe(ctx.ahora - LIMITES.diasDeRepetidos * 86400000)), hoyCorto = diaCorto(ctx.hoy);
   items.forEach(function (r) {
-    const d = r.d;
+    const d = r.d, sitio = mias.sitio[d.destreza];
+    const antes = sitio ? enHoja[sitio] : d.destreza in sitioNueva ? nuevas[sitioNueva[d.destreza]] : null;
     const campos = {
       aula: quien.aula, usuario: quien.usuario, curso: quien.curso, juego: quien.juego, area: d.area, destreza: d.destreza, nombre: d.nombre,
-      nivel: d.nivel, estado: d.estado, aciertos: d.aciertos, intentos: d.intentos, dias: d.dias, ultimo_dia: d.dia, actualizado: instanteVisible(ctx, quien),
+      nivel: d.nivel, estado: d.estado, aciertos: d.aciertos, intentos: d.intentos, actualizado: instanteVisible(ctx, quien),
     };
+    const ultimoDia = antes ? texto(antes.ultimo_dia).slice(0, 10) : "", recordados = antes ? leerSumados(antes.sumados) : [];
+    // ¿Es un día de práctica que la hoja no tenía contado?
+    let diaNuevo = !antes || (ultimoDia !== d.dia && !recordados.some(function (x) { return x.dia === diaCorto(d.dia); }));
     if (d.mas) {
-      const sitio = mias.sitio[d.destreza];
-      const antes = sitio ? filaDe(ctx, t, sitio) : d.destreza in sitioNueva ? nuevas[sitioNueva[d.destreza]] : null;
-      const yaSumados = antes ? texto(antes.sumados).split(" ").filter(Boolean) : [];
-      let aciertos = antes ? numero(antes.aciertos) || 0 : 0, intentos = antes ? numero(antes.intentos) || 0 : 0;
+      let aciertos = antes ? numero(antes.aciertos) || 0 : 0, intentos = antes ? numero(antes.intentos) || 0 : 0, algoNuevo = false;
       d.mas.forEach(function (x) {
-        if (yaSumados.indexOf(x.id) >= 0) return;   // este añadido ya estaba contado: es un reenvío
-        aciertos += x.aciertos; intentos += x.intentos;
-        yaSumados.push(x.id);
+        if (recordados.some(function (y) { return y.id === x.id; })) return;   // este añadido ya estaba contado: es un reenvío
+        aciertos += x.aciertos; intentos += x.intentos; algoNuevo = true;
+        recordados.push({ id: x.id, dia: diaCorto(d.dia) });
       });
+      if (!algoNuevo && antes) diaNuevo = false;   // un reenvío entero no es un día más
       campos.aciertos = Math.min(LIMITES.contador, aciertos);
       campos.intentos = Math.min(LIMITES.contador, Math.max(intentos, campos.aciertos));
-      campos.sumados = yaSumados.slice(-LIMITES.sumas).join(" ");
-      // Los días no retroceden: si otro dispositivo ya había contado más, se queda el mayor.
-      if (antes) campos.dias = Math.max(d.dias, numero(antes.dias) || 0);
+      campos.sumados = escribirSumados(recordados, limite, hoyCorto);
       // Si el estado lo había calculado la biblioteca con la regla por defecto, se recalcula con los totales de la hoja.
       if (d.auto) { campos.estado = estadoPorDefecto(campos.aciertos, campos.intentos); campos.nivel = NIVEL_POR_DEFECTO[campos.estado]; }
-    }
-    if (mias.sitio[d.destreza]) ponerCampos(ctx, t, mias.sitio[d.destreza], campos);
-    else if (d.destreza in sitioNueva) nuevas[sitioNueva[d.destreza]] = campos;
+    } else if (antes && !(d.dia > ultimoDia)) diaNuevo = false;   // un total que llega tarde, o repetido, no es un día más
+    campos.dias = Math.min(400, (antes ? numero(antes.dias) || 0 : 0) + (diaNuevo ? 1 : 0));
+    campos.ultimo_dia = ultimoDia > d.dia ? ultimoDia : d.dia;   // el último día no retrocede
+    if (sitio) { ponerCampos(ctx, t, sitio, campos); Object.assign(enHoja[sitio], campos); }
+    else if (d.destreza in sitioNueva) nuevas[sitioNueva[d.destreza]] = Object.assign({}, antes, campos);
     else if (mias.cuantas + nuevas.length >= TOPES.destrezas) { rechazar(ctx, quien, salida, r.id, "destreza", "demasiadas"); return; }
     else { sitioNueva[d.destreza] = nuevas.length; nuevas.push(campos); }
     salida.recibidos++;
@@ -1615,18 +1794,36 @@ function guardarDestrezas(ctx, quien, t, items, salida) {
   anadirFilas(ctx, t, nuevas);
 }
 
-/* ── Notas: una nota recibida no cambia; solo el sello (y la propuesta, que se sustituye) ── */
-function guardarNotas(ctx, quien, t, items, salida) {
+/* ── Notas: una nota recibida no cambia; solo el sello (y la propuesta, que se sustituye por otra más nueva) ── */
+function guardarNotas(ctx, quien, t, items, salida, resumen) {
   const mias = lasMias(ctx, t, quien, ["id", "codigo"]);
   const nuevas = [], enEsteEnvio = Object.create(null);
+  // Las filas del «Resumen» de este alumno y juego que el maestro ya ha marcado como pasadas a Séneca (columna «copiada»).
+  let copiadas = null;
+  function yaCopiada(d) {
+    if (!resumen) return false;
+    if (!copiadas) {
+      copiadas = Object.create(null);
+      const c = columnasDe(ctx, resumen, ["usuario", "codigo", "trimestre", "juego", "copiada"]);
+      for (let r = 0; r < c.usuario.length; r++) {
+        if (texto(c.usuario[r]) === quien.usuario && texto(c.juego[r]) === quien.juego && texto(c.copiada[r])) copiadas[texto(c.codigo[r]) + "|" + texto(c.trimestre[r])] = true;
+      }
+    }
+    return !!copiadas[d.codigo + "|" + d.trimestre];
+  }
   items.forEach(function (r) {
     const d = r.d, k = r.id + "|" + d.codigo, sitio = mias.sitio[k];
     const donde = d.antes ? "antes" : quien.donde;
+    if (d.clase === "propuesta" && d.trimestre !== quien.trimestres[0] && yaCopiada(d)) { rechazar(ctx, quien, salida, r.id, "nota", "copiada"); return; }
     if (sitio) {
       const fila = filaDe(ctx, t, sitio), cambios = {};
       if (d.clase === "propuesta") {
-        cambios.fecha = d.dia; cambios.nota = d.nota; cambios.calificacion = d.calificacion; cambios.titulo = d.titulo;
-        cambios.donde = donde; cambios.recibido = instanteVisible(ctx, quien);
+        // La fila se sustituye solo por una propuesta igual de nueva o más: la que quedó sin subir en otro ordenador
+        // y llega una semana tarde no pisa a la de hoy. Se da por recibida y no se escribe.
+        if (d.dia >= texto(fila.fecha).slice(0, 10)) {
+          cambios.fecha = d.dia; cambios.nota = d.nota; cambios.calificacion = d.calificacion; cambios.titulo = d.titulo;
+          cambios.donde = donde; cambios.recibido = instanteVisible(ctx, quien);
+        }
       } else {
         if (numero(fila.aciertos) !== d.aciertos || numero(fila.intentos) !== d.intentos) {
           cambios.cambios = (numero(fila.cambios) || 0) + 1;
@@ -1638,9 +1835,15 @@ function guardarNotas(ctx, quien, t, items, salida) {
       salida.recibidos++;
       return;
     }
-    if (enEsteEnvio[k]) { salida.recibidos++; return; }
+    if (k in enEsteEnvio) {
+      // Dos propuestas del mismo criterio y trimestre en un envío: vale la más nueva.
+      const otra = nuevas[enEsteEnvio[k]];
+      if (d.clase === "propuesta" && otra && d.dia >= otra.fecha) { otra.fecha = d.dia; otra.nota = d.nota; otra.calificacion = d.calificacion; otra.titulo = d.titulo; }
+      salida.recibidos++;
+      return;
+    }
     if (mias.hoy + nuevas.length >= TOPES.notasDia) { aplazarPorTope(ctx, quien, salida, r, TOPES.notasDia, "notas"); return; }
-    enEsteEnvio[k] = true;
+    enEsteEnvio[k] = nuevas.length;
     nuevas.push({
       fecha: d.dia, aula: quien.aula, usuario: quien.usuario, curso: quien.curso, juego: quien.juego, area: d.area, codigo: d.codigo, criterio: d.criterio,
       nota: d.nota, calificacion: d.calificacion, aciertos: d.aciertos, intentos: d.intentos, tipo: d.clase, titulo: d.titulo, donde: donde,
@@ -1689,11 +1892,13 @@ function guardarSesiones(ctx, quien, t, items, salida) {
 function guardarEvidencias(ctx, quien, t, items, salida) {
   // Es la pestaña grande. Los repetidos se buscan por FECHA, no por número de filas: en todo lo recibido en las
   // últimas semanas (lo que dura el resguardo, y un día más), entren por medio las filas que entren de otros.
-  // Primero se lee solo la columna «recibido» para saber desde qué fila mirar; lo normal es que sea el final.
-  const limite = diaDe(ctx.ahora - LIMITES.diasDeRepetidos * 86400000), recibidos = columnaDe(ctx, t, "recibido");
-  let desde = recibidos.length + 1;
-  for (let r = 0; r < recibidos.length; r++) { if (texto(recibidos[r]).slice(0, 10) >= limite) { desde = r + 1; break; } }
-  const mias = lasMias(ctx, t, quien, ["id"], desde);
+  // Y si alguna de las que llegan trae una fecha de fuera de ese plazo (se quedó pendiente más de cinco semanas, o
+  // el reloj del dispositivo estaba mal), se busca en la pestaña entera: una evidencia no se escribe dos veces.
+  const limite = diaDe(ctx.ahora - LIMITES.diasDeRepetidos * 86400000), entera = items.some(function (r) { return r.fechaCambiada; });
+  const fin = columnasDe(ctx, t, ["id", "recibido"]);
+  let desde = entera ? 1 : fin.recibido.length + 1;
+  if (!entera) for (let r = 0; r < fin.recibido.length; r++) { if (texto(fin.recibido[r]).slice(0, 10) >= limite) { desde = r + 1; break; } }
+  const mias = lasMias(ctx, t, quien, ["id"], desde, { id: fin.id.slice(desde - 1), recibido: fin.recibido.slice(desde - 1) });
   const nuevas = [], enEsteEnvio = Object.create(null);
   items.forEach(function (r) {
     const d = r.d;
@@ -1725,13 +1930,14 @@ function todas(t) { const out = []; for (let i = 1; i <= t.filas; i++) out.push(
 function indicesDonde(columna, prueba) { const out = []; columna.forEach(function (v, i) { if (prueba(texto(v))) out.push(i + 1); }); return out; }
 
 /* ── La fecha de fin de curso ─────────────────────────────────── */
-// Lee la fecha que escribe el maestro («2027-09-30» o «30/09/2027») y la comprueba. Pasado ese día, los
-// dispositivos borran lo que tengan del cuaderno: una fecha equivocada dejaría a la clase sin cuaderno, así que
-// no se admite una fecha que ya ha pasado ni una a más de catorce meses, y nunca se cambia por otra en silencio.
+// Lee la fecha que escribe el maestro («2027-09-30» o «30/09/2027») y la comprueba. Ese día el programa empieza a
+// recordarle al maestro que toca cerrar el curso y borrar el libro. Los dispositivos NO borran nada por la fecha:
+// solo borran lo suyo cuando el maestro cierra el curso (o cuando la puerta lleva una semana sin existir pasada la
+// fecha). No se admite una fecha que ya ha pasado ni una a más de catorce meses, y nunca se cambia por otra en silencio.
 function leerFinDeCurso(escrito, hoy) {
   const dia = diaDeCelda(escrito);
   if (!dia) throw new Error("No entiendo esa fecha. Escríbela como 30/09/2027 o como 2027-09-30.");
-  if (dia <= hoy) throw new Error("Esa fecha (" + dia + ") ya ha pasado. La fecha de fin de curso es el día en que se borra este curso: tiene que ser un día que todavía no ha llegado.");
+  if (dia <= hoy) throw new Error("Esa fecha (" + dia + ") ya ha pasado. La fecha de fin de curso es el día en que toca cerrar y borrar este curso: tiene que ser un día que todavía no ha llegado.");
   if (dia > sumarDias(hoy, 430)) throw new Error("Esa fecha (" + dia + ") queda a más de catorce meses. Un libro vale para un curso: comprueba el año.");
   return dia;
 }
@@ -1740,12 +1946,45 @@ function finDeCursoPorDefecto(hoy) {
   return (Number(hoy.slice(0, 4)) + (hoy.slice(5, 7) >= "09" ? 1 : 0)) + "-09-30";
 }
 // «Cambiar la fecha de fin de curso». Los dispositivos la aprenden la próxima vez que hablan con la puerta.
+// Una fecha a menos de un mes es casi siempre un error al teclear (el año, o el mes): se pide confirmación.
 function cambiarFin(entorno, datos) {
-  const ctx = nuevoContexto(entorno);
+  const ctx = nuevoContexto(entorno), d = datos || {};
   ajustesDe(ctx);
-  const fin = leerFinDeCurso((datos || {}).fin, ctx.hoy);
+  const fin = leerFinDeCurso(d.fin, ctx.hoy);
+  if (fin < sumarDias(ctx.hoy, 30) && !d.confirmada) {
+    const err = new Error("Esa fecha (" + fin + ") queda a menos de un mes. Ese día el programa empezará a recordarte que toca cerrar el curso y borrar el libro. ¿Es de verdad esa?");
+    err.pideConfirmacion = true;
+    throw err;
+  }
   entorno.caja.escribir("fin", fin);
   return { fin: fin };
+}
+
+/* ── Las fechas de los trimestres ─────────────────────────────── */
+// «El primer trimestre acaba el…» y «El segundo acaba el…», de una clase. Deciden a qué trimestre va cada nota,
+// así que se comprueban: que se entienden, que la primera es anterior a la segunda y que las dos caen dentro del
+// curso (después de crear la clase, o como mucho un año antes de hoy, y antes del fin de curso).
+function leerTrimestres(datos, hoy, fin) {
+  const d = datos || {}, t1 = diaDeCelda(d.t1), t2 = diaDeCelda(d.t2);
+  if (!texto(d.t1) || !texto(d.t2)) throw new Error("Faltan las dos fechas: el día en que acaba el primer trimestre y el día en que acaba el segundo.");
+  if (!t1) throw new Error("No entiendo la fecha del primer trimestre («" + texto(d.t1).slice(0, 30) + "»). Escríbela como 22/12/2026.");
+  if (!t2) throw new Error("No entiendo la fecha del segundo trimestre («" + texto(d.t2).slice(0, 30) + "»). Escríbela como 19/03/2027.");
+  if (!(t1 < t2)) throw new Error("El primer trimestre (" + t1 + ") tiene que acabar antes que el segundo (" + t2 + "). ¿Están cambiadas de sitio?");
+  if (fin && !(t2 < fin)) throw new Error("El segundo trimestre (" + t2 + ") tiene que acabar antes del fin de curso (" + fin + "). Comprueba el año.");
+  if (t1 < sumarDias(hoy, -330) || t2 < sumarDias(hoy, -330)) throw new Error("Esas fechas son de hace casi un año o más. Un libro vale para un curso: comprueba el año.");
+  return { t1: t1, t2: t2 };
+}
+function ponerTrimestres(entorno, datos) {
+  const ctx = nuevoContexto(entorno), d = datos || {}, aula = String(d.aula);
+  const fechas = leerTrimestres(d, ctx.hoy, entorno.caja.leer("fin") || "");
+  return conTurno(ctx, function () {
+    claseDelLibro(ctx, aula);
+    const clases = abrirTabla(ctx, "Clases"), fila = indicesDonde(columnaDe(ctx, clases, "aula"), function (a) { return a === aula; })[0];
+    ponerCampos(ctx, clases, fila, { t1_hasta: fechas.t1, t2_hasta: fechas.t2 });
+    olvidar(ctx, "clases");
+    entorno.caja.escribir("epoca", String(ctx.ahora));
+    return { aula: aula, t1: fechas.t1, t2: fechas.t2 };
+  });
 }
 
 /* ── Preparar ─────────────────────────────────────────────────── */
@@ -1886,7 +2125,8 @@ function nuevaClase(entorno, datos) {
     // La cola al azar hace que el código de la clase sea muy difícil de adivinar probando: ocho letras de un
     // alfabeto de 31 son unos 850.000 millones de colas. Nadie la teclea: va dentro del enlace.
     const aula = grupo + "-" + textoAlAzar(entorno.azar, COLA_DE_AULA, "abcdefghjkmnpqrstuvwxyz23456789");
-    anadirFilas(ctx, abrirTabla(ctx, "Clases"), [{ aula: aula, curso: curso, estado: "abierta", t1_hasta: "", t2_hasta: "", de_casa: "progreso", propuestas: "", creada: ctx.hoy }]);
+    // «alumnos» es cuántos alumnos dijo el maestro (sin las tarjetas de reserva): así la página no cuenta las de reserva como alumnos.
+    anadirFilas(ctx, abrirTabla(ctx, "Clases"), [{ aula: aula, curso: curso, estado: "abierta", t1_hasta: "", t2_hasta: "", de_casa: "progreso", propuestas: "", creada: ctx.hoy, alumnos: cuantos }]);
     olvidar(ctx, "clases");
     const usados = usuariosUsados(ctx);
     let pantalla = "pantalla-" + grupo.toLowerCase();
@@ -1911,6 +2151,11 @@ function anadirAlumnos(entorno, datos) {
     const aulas = columnaDe(ctx, alumnos, "aula");
     columnaDe(ctx, alumnos, "usuario").forEach(function (u, i) { if (texto(aulas[i]) === clase.aula) yaEstan[texto(u)] = true; });
     const r = crearUsuarios(ctx, { aula: clase.aula, curso: clase.curso, yaEstan: yaEstan }, cuantos, "");
+    // La clase tiene ahora más alumnos (si se sabía cuántos tenía).
+    if (clase.alumnos) {
+      const clases = abrirTabla(ctx, "Clases"), fila = indicesDonde(columnaDe(ctx, clases, "aula"), function (a) { return a === clase.aula; })[0];
+      if (fila && clases.col.alumnos) { ponerCampos(ctx, clases, fila, { alumnos: clase.alumnos + cuantos }); olvidar(ctx, "clases"); }
+    }
     r.grupo = clase.aula.split("-")[0];
     r.anadidos = true;
     return r;
@@ -2136,9 +2381,20 @@ function borrarAlumno(entorno, datos) {
       borradas[nombre] = r.indices.length;
       borrarFilasDe(ctx, r.t, r.indices);
     });
+    // También de «Para Séneca», que no es una pestaña de columnas fijas: ahí puede estar su número de lista.
+    borradas[PARA_SENECA.nombre] = 0;
+    if (entorno.almacen.existe(PARA_SENECA.nombre)) {
+      const tam = entorno.almacen.tamano(PARA_SENECA.nombre);
+      if (tam.filas > 1 && tam.columnas) {
+        const m = entorno.almacen.leer(PARA_SENECA.nombre, 1, 1, tam.filas, tam.columnas), cu = m[0].map(texto).indexOf("usuario"), suyas = [];
+        if (cu >= 0) m.forEach(function (f, i) { if (i && texto(f[cu]) === usuario) suyas.push(i + 1); });
+        if (suyas.length) entorno.almacen.borrarFilas(PARA_SENECA.nombre, suyas);
+        borradas[PARA_SENECA.nombre] = suyas.length;
+      }
+    }
     olvidarUsuario(ctx, usuario, aula);
     const pasos = [
-      "Borra su fila de la llave (libro «Mi vista» o papel) y de tu copia de contraseñas.",
+      "Borra su fila de tu llave (la hoja del maestro en papel, o la hoja de cálculo tuya donde la tengas) y de tu copia de contraseñas.",
       "Borra cualquier descarga o copia que tengas con sus datos.",
       "Apunta la fecha de hoy como fecha del borrado.",
     ];
@@ -2149,29 +2405,65 @@ function borrarAlumno(entorno, datos) {
 
 /* ── Resumen ────────────────────────────────────────────────────
    Una fila por alumno, criterio, trimestre y juego. Se actualiza cada fila en su sitio: no se borra ni se
-   reordena, para no descolocar lo que el maestro haya escrito a la derecha. */
+   reordena, para no descolocar lo que el maestro haya escrito a la derecha.
+
+   La columna «nota» es la nota entera para Séneca: la media de las notas que cuentan, con los medios hacia arriba.
+   Si un juego manda su propia nota ya calculada («del_juego»), esa nota solo se da por buena cuando tiene respaldo
+   (el alumno tiene en ese trimestre alguna nota o alguna sesión de ese juego hecha en el aula) y no se separa tres
+   puntos o más de la media de sus notas de ese criterio. Si no, «nota» se queda VACÍA y «origen» dice «revisar»:
+   decide el maestro, escribiendo su nota en «nota_maestro». Una sola fila mandada por un alumno no elige su nota.
+
+   Al final se rehace la pestaña «Para Séneca» y se apunta en «Avisos» lo que conviene mirar. */
+const TEXTO_DE_FECHAS = {
+  faltan: "Faltan las fechas de los trimestres de esta clase. El resumen no se calcula para ella. Se ponen en la página del maestro, en «Clases y tarjetas»",
+  mal: "Una de las fechas de los trimestres de esta clase está escrita de una forma que no entiendo (tiene que ser como 22/12/2026). El resumen no se calcula para ella",
+  orden: "Las fechas de los trimestres de esta clase están cambiadas de sitio: el primero tiene que acabar antes que el segundo. El resumen no se calcula para ella",
+};
 function actualizarResumen(entorno) {
   const ctx = nuevoContexto(entorno);
   return conTurno(ctx, function () {
     const clases = {};
     clasesDe(ctx, true).forEach(function (c) { clases[c.aula] = c; });
+    const desde35 = diaDe(ctx.ahora - DURACION.diasAtras * 86400000), hace14 = diaDe(ctx.ahora - 14 * 86400000);
+
+    // Las sesiones, lo primero: dicen qué días se jugó de verdad en el aula, y respaldan (o no) lo que mandan los juegos.
+    const sesiones = abrirTabla(ctx, "Sesiones"), cs = columnasDe(ctx, sesiones, ["fecha", "aula", "usuario", "juego", "donde"]);
+    const haySesion = {}, porClaseYDia = {}, respaldo = {};
+    for (let r = 0; r < cs.fecha.length; r++) {
+      const fecha = texto(cs.fecha[r]).slice(0, 10), aula = texto(cs.aula[r]), usuario = texto(cs.usuario[r]), juego = texto(cs.juego[r]), donde = texto(cs.donde[r]);
+      haySesion[[fecha, aula, usuario, juego].join("|")] = true;
+      if (donde === "aula") { const t = trimestreDe(clases[aula], fecha); if (t) respaldo[[usuario, juego, t].join("|")] = true; }
+      if (fecha < hace14) continue;
+      const kc = fecha + "|" + aula;
+      if (!porClaseYDia[kc]) porClaseYDia[kc] = { total: 0, casa: 0 };
+      porClaseYDia[kc].total++;
+      if (donde === "casa") porClaseYDia[kc].casa++;
+    }
+
     const notas = abrirTabla(ctx, "Notas"), filasNotas = filasDe(ctx, notas, todas(notas));
-    const grupos = {}, orden = [], sinFechas = {}, notasPorDia = {};
+    const grupos = {}, orden = [], sinFechas = {}, notasPorDia = {}, atrasadas = {};
     let sinCriterio = 0;
-    const hace14 = diaDe(ctx.ahora - 14 * 86400000);
     filasNotas.forEach(function (f) {
       const codigo = texto(f.codigo), usuario = texto(f.usuario), juego = texto(f.juego), aula = texto(f.aula);
-      const tipo = texto(f.tipo), donde = texto(f.donde), fecha = texto(f.fecha).slice(0, 10);
-      if (donde === "aula" && tipo !== "propuesta" && fecha >= hace14) {
+      const tipo = texto(f.tipo), donde = texto(f.donde), fecha = texto(f.fecha).slice(0, 10), recibido = texto(f.recibido).slice(0, 10);
+      if (donde === "aula" && tipo !== "propuesta" && fecha >= desde35) {
         const kd = [fecha, aula, usuario, juego].join("|");
         notasPorDia[kd] = (notasPorDia[kd] || 0) + 1;
       }
-      if (!codigo && usuario) sinCriterio++;   // una nota sin criterio se guarda, pero no entra en el resumen
-      if (!codigo || !usuario) return;
+      // Una nota que llega con una fecha de varios días antes: normal si un ordenador tardó en subirla; si no, hay que mirarlo.
+      if (tipo !== "propuesta" && usuario && fecha && recibido >= desde35 && fecha < sumarDias(recibido, -DURACION.diasDeAtraso)) {
+        const ka = [recibido, aula, usuario, juego].join("|");
+        if (!atrasadas[ka]) atrasadas[ka] = { n: 0, primera: fecha };
+        atrasadas[ka].n++;
+        if (fecha < atrasadas[ka].primera) atrasadas[ka].primera = fecha;
+      }
       let trimestre = null;
       if (tipo === "propuesta") { const m = /-t([123])$/.exec(texto(f.id)); trimestre = m ? Number(m[1]) : null; }
       else trimestre = trimestreDe(clases[aula], fecha);
-      if (!trimestre) { sinFechas[aula] = true; return; }
+      if (usuario && trimestre && tipo !== "propuesta" && donde === "aula") respaldo[[usuario, juego, trimestre].join("|")] = true;
+      if (!codigo && usuario) sinCriterio++;   // una nota sin criterio se guarda, pero no entra en el resumen
+      if (!codigo || !usuario) return;
+      if (!trimestre) { sinFechas[aula] = (clases[aula] && clases[aula].fechas) || "faltan"; return; }
       // «cuenta» vacía significa «lo que diga la regla»: cuenta lo hecho en el aula que no sea de tipo inicial.
       const cuenta = esSi(f.cuenta) ? true : esNo(f.cuenta) ? false : donde === "aula" && tipo !== "inicial";
       if (!cuenta) return;
@@ -2181,7 +2473,7 @@ function actualizarResumen(entorno) {
       valor = Math.min(10, Math.max(1, valor));
       const k = [usuario, codigo, trimestre, juego].join("|");
       if (!grupos[k]) {
-        grupos[k] = { aula: aula, usuario: usuario, curso: texto(f.curso), area: texto(f.area), codigo: codigo, criterio: texto(f.criterio) || criterioCorto(codigo) || "", trimestre: trimestre, juego: juego, decimas: [], delJuego: "" };
+        grupos[k] = { k: k, aula: aula, usuario: usuario, curso: texto(f.curso), area: texto(f.area), codigo: codigo, criterio: texto(f.criterio) || criterioCorto(codigo) || "", trimestre: trimestre, juego: juego, decimas: [], delJuego: "" };
         orden.push(k);
       }
       if (tipo === "propuesta") grupos[k].delJuego = notaEntera(valor); else grupos[k].decimas.push(Math.round(valor * 10));
@@ -2190,16 +2482,34 @@ function actualizarResumen(entorno) {
     const resumen = abrirTabla(ctx, "Resumen"), filasResumen = filasDe(ctx, resumen, todas(resumen)), sitio = {};
     filasResumen.forEach(function (f) { sitio[[texto(f.usuario), texto(f.codigo), texto(f.trimestre), texto(f.juego)].join("|")] = f; });
     const calculados = ["n_notas", "media", "del_juego", "nota", "calificacion", "origen"];
-    const nuevas = [];
-    let cambiadas = 0;
+    const nuevas = [], separadas = {}, solas = {}, copiadas = {};
+    let cambiadas = 0, nCopiadas = 0;
+    function apuntarCopiada(f, antes, ahora) {
+      const kc = [texto(f.aula), texto(f.usuario), texto(f.juego)].join("|");
+      if (!copiadas[kc]) copiadas[kc] = { aula: texto(f.aula), usuario: texto(f.usuario), juego: texto(f.juego), veces: 0, ejemplo: texto(f.codigo) + " (trimestre " + texto(f.trimestre) + "): era " + (antes === "" ? "nada" : antes) + " y ahora sale " + (ahora === "" ? "nada" : ahora) };
+      copiadas[kc].veces++;
+      nCopiadas++;
+    }
     orden.forEach(function (k) {
-      const g = grupos[k], n = g.decimas.length;
-      const mediaDecimas = n ? Math.floor(g.decimas.reduce(function (a, b) { return a + b; }, 0) / n + 0.5) : 0;
-      // La nota entera que pide Séneca: la del juego si existe y, si no, la media con los medios hacia arriba.
-      const nota = g.delJuego !== "" ? g.delJuego : n ? Math.floor((mediaDecimas + 5) / 10) : "";
+      const g = grupos[k], n = g.decimas.length, suma = g.decimas.reduce(function (a, b) { return a + b; }, 0);
+      const mediaDecimas = n ? Math.floor(suma / n + 0.5) : 0;
+      let nota = "", origen = "";
+      if (g.delJuego !== "") {
+        const ks = [g.aula, g.usuario, g.juego].join("|"), media = n ? suma / n / 10 : 0;
+        const sola = !respaldo[[g.usuario, g.juego, g.trimestre].join("|")], separada = !!n && Math.abs(g.delJuego - media) >= DIFERENCIA_DE_PROPUESTA;
+        if (separada) {
+          if (!separadas[ks]) separadas[ks] = { aula: g.aula, usuario: g.usuario, juego: g.juego, veces: 0, ejemplo: g.codigo + " (trimestre " + g.trimestre + "): el juego dice " + g.delJuego + " y la media de sus notas es " + String(Math.round(media * 10) / 10).replace(".", ",") };
+          separadas[ks].veces++;
+        } else if (sola) {
+          if (!solas[ks]) solas[ks] = { aula: g.aula, usuario: g.usuario, juego: g.juego, veces: 0, ejemplo: g.codigo + " (trimestre " + g.trimestre + "): el juego dice " + g.delJuego };
+          solas[ks].veces++;
+        }
+        if (sola || separada) origen = "revisar"; else { nota = g.delJuego; origen = "juego"; }
+      } else if (n) { nota = Math.floor((mediaDecimas + 5) / 10); origen = "media"; }
+      g.origen = origen; g.suma = suma;
       const campos = {
         n_notas: n || "", media: n ? mediaDecimas / 10 : "", del_juego: g.delJuego, nota: nota,
-        calificacion: nota === "" ? "" : calificacionDe(nota), origen: g.delJuego !== "" ? "juego" : n ? "media" : "",
+        calificacion: nota === "" ? "" : calificacionDe(nota), origen: origen,
       };
       const f = sitio[k];
       if (!f) {
@@ -2207,7 +2517,10 @@ function actualizarResumen(entorno) {
         return;
       }
       f._visto = true;
+      g.notaDelMaestro = numero(f.nota_maestro);
       if (calculados.some(function (c) { return texto(f[c]) !== texto(campos[c]); })) {
+        // Una fila que el maestro ya había pasado a Séneca (columna «copiada») y ahora sale distinta: tiene que saberlo.
+        if (texto(f.copiada) && (texto(f.nota) !== texto(campos.nota) || texto(f.del_juego) !== texto(campos.del_juego))) apuntarCopiada(f, texto(f.nota), texto(campos.nota));
         campos.actualizado = ctx.hoy;
         ponerCampos(ctx, resumen, f._fila, campos);
         cambiadas++;
@@ -2216,45 +2529,39 @@ function actualizarResumen(entorno) {
     // Una fila que ya no tiene ninguna nota que cuente se queda en su sitio, pero vacía.
     filasResumen.forEach(function (f) {
       if (f._visto || !texto(f.usuario) || sinFechas[texto(f.aula)] || calculados.every(function (c) { return texto(f[c]) === ""; })) return;
+      if (texto(f.copiada) && texto(f.nota) !== "") apuntarCopiada(f, texto(f.nota), "");
       ponerCampos(ctx, resumen, f._fila, { n_notas: "", media: "", del_juego: "", nota: "", calificacion: "", origen: "", actualizado: ctx.hoy });
       cambiadas++;
     });
     anadirFilas(ctx, resumen, nuevas);
 
+    const filasParaSeneca = rehacerParaSeneca(ctx, clases, orden.map(function (k) { return grupos[k]; }));
+    const limpiados = limpiarAccesos(ctx);
+
     // Lo que conviene mirar, en «Avisos» (se fija la cuenta: repetir el resumen no la hace crecer).
-    // Una nota ya calculada por el juego manda sobre la media. Si las dos se separan mucho, se avisa: una sola fila
-    // no debe tapar todas las demás sin que el maestro lo vea antes de Séneca.
-    const separadas = {};
-    orden.forEach(function (k) {
-      const g = grupos[k], n = g.decimas.length;
-      if (g.delJuego === "" || !n) return;
-      const media = g.decimas.reduce(function (a, b) { return a + b; }, 0) / n / 10;
-      if (Math.abs(g.delJuego - media) < DIFERENCIA_DE_PROPUESTA) return;
-      const ks = [g.aula, g.usuario, g.juego].join("|");
-      if (!separadas[ks]) separadas[ks] = { aula: g.aula, usuario: g.usuario, juego: g.juego, veces: 0, ejemplo: g.codigo + " (trimestre " + g.trimestre + "): el juego dice " + g.delJuego + " y la media de sus notas es " + String(Math.round(media * 10) / 10).replace(".", ",") };
-      separadas[ks].veces++;
-    });
     Object.keys(separadas).forEach(function (ks) {
       const x = separadas[ks];
       avisar(ctx, { tipo: "propuesta", aula: x.aula, usuario: x.usuario, juego: x.juego, veces: x.veces, fijar: true,
-        detalle: "La nota que propone el juego y la media de las notas se separan " + DIFERENCIA_DE_PROPUESTA + " puntos o más. Míralo antes de Séneca. " + x.ejemplo });
+        detalle: "La nota que propone el juego y la media de las notas se separan " + DIFERENCIA_DE_PROPUESTA + " puntos o más. No se da por buena: decide tú en «nota_maestro». " + x.ejemplo });
+    });
+    Object.keys(solas).forEach(function (ks) {
+      const x = solas[ks];
+      avisar(ctx, { tipo: "propuesta-sola", aula: x.aula, usuario: x.usuario, juego: x.juego, veces: x.veces, fijar: true,
+        detalle: "El juego propone una nota en un trimestre en el que este alumno no tiene ninguna nota ni sesión de ese juego en el aula. No se da por buena: decide tú en «nota_maestro». " + x.ejemplo });
+    });
+    Object.keys(copiadas).forEach(function (kc) {
+      const x = copiadas[kc];
+      avisar(ctx, { tipo: "copiada", aula: x.aula, usuario: x.usuario, juego: x.juego, veces: x.veces,
+        detalle: "Una nota que ya habías pasado a Séneca (columna «copiada» del Resumen) ha cambiado después. Mírala y corrígela en Séneca si hace falta. " + x.ejemplo });
+    });
+    Object.keys(atrasadas).forEach(function (ka) {
+      const p = ka.split("|"), x = atrasadas[ka];
+      avisar(ctx, { fecha: p[0], tipo: "atrasada", aula: p[1], usuario: p[2], juego: p[3], veces: x.n, fijar: true,
+        detalle: "Notas que llegaron ese día con fecha de varios días antes (la más antigua, del " + x.primera + "). Es normal si un ordenador tardó en subirlas; si no, míralo" });
     });
     Object.keys(sinFechas).forEach(function (aula) {
-      avisar(ctx, { tipo: "trimestres", aula: aula, fijar: true, detalle: "Faltan las fechas de los trimestres en la pestaña Clases. El resumen no se calcula para esta clase" });
+      avisar(ctx, { tipo: "trimestres", aula: aula, fijar: true, detalle: TEXTO_DE_FECHAS[sinFechas[aula]] || TEXTO_DE_FECHAS.faltan });
     });
-    const sesiones = abrirTabla(ctx, "Sesiones");
-    const sf = columnaDe(ctx, sesiones, "fecha"), sa = columnaDe(ctx, sesiones, "aula"), su = columnaDe(ctx, sesiones, "usuario"),
-      sj = columnaDe(ctx, sesiones, "juego"), sd = columnaDe(ctx, sesiones, "donde");
-    const haySesion = {}, porClaseYDia = {};
-    for (let r = 0; r < sf.length; r++) {
-      const fecha = texto(sf[r]).slice(0, 10), aula = texto(sa[r]);
-      haySesion[[fecha, aula, texto(su[r]), texto(sj[r])].join("|")] = true;
-      if (fecha < hace14) continue;
-      const kc = fecha + "|" + aula;
-      if (!porClaseYDia[kc]) porClaseYDia[kc] = { total: 0, casa: 0 };
-      porClaseYDia[kc].total++;
-      if (texto(sd[r]) === "casa") porClaseYDia[kc].casa++;
-    }
     Object.keys(notasPorDia).forEach(function (kd) {
       if (haySesion[kd]) return;
       const p = kd.split("|");
@@ -2266,8 +2573,121 @@ function actualizarResumen(entorno) {
       avisar(ctx, { fecha: p[0], tipo: "todo-casa", aula: p[1], veces: c.total, fijar: true,
         detalle: "Todas las sesiones de ese día llegaron como «casa». Si hubo clase, los dispositivos del aula están conectados con el enlace de familias" });
     });
-    return { filas: orden.length, nuevas: nuevas.length, cambiadas: cambiadas, sinFechas: Object.keys(sinFechas), sinCriterio: sinCriterio, separadas: Object.keys(separadas).length };
+    const r = {
+      filas: orden.length, nuevas: nuevas.length, cambiadas: cambiadas, sinFechas: Object.keys(sinFechas), fechas: sinFechas, sinCriterio: sinCriterio,
+      separadas: Object.keys(separadas).length, solas: Object.keys(solas).length, copiadas: nCopiadas, atrasadas: Object.keys(atrasadas).length,
+      paraSeneca: filasParaSeneca, limpiados: limpiados,
+    };
+    r.mensaje = mensajeDelResumen(r);
+    return r;
   });
+}
+
+// Lo que se le dice al maestro al terminar, igual en el menú de la hoja y en la página del maestro.
+function mensajeDelResumen(r) {
+  const cuantas = function (n, una, varias) { return n + " " + (n === 1 ? una : varias); };
+  const partes = ["Resumen actualizado: " + cuantas(r.filas, "fila", "filas") + " (" + cuantas(r.nuevas, "nueva", "nuevas") + ", " + cuantas(r.cambiadas, "cambiada", "cambiadas") + "). La pestaña «Para Séneca» tiene " + cuantas(r.paraSeneca, "fila", "filas") + "."];
+  if (r.copiadas) partes.push("OJO: " + (r.copiadas === 1 ? "1 nota que ya habías pasado a Séneca (columna «copiada») ha cambiado" : r.copiadas + " notas que ya habías pasado a Séneca (columna «copiada») han cambiado") + " después. Está en la pestaña Avisos: mírala y corrígela en Séneca si hace falta.");
+  const revisar = r.separadas + r.solas;
+  if (revisar) partes.push("Hay " + revisar + (revisar === 1 ? " aviso" : " avisos") + " en la pestaña Avisos sobre notas que propone un juego y que no se dan por buenas (se separan mucho de la media, o no hay nada jugado que las respalde). En «Resumen» su «origen» dice «revisar» y su «nota» está vacía: decide tú en «nota_maestro».");
+  if (r.atrasadas) partes.push("Han llegado notas con fecha de varios días antes de su llegada (" + r.atrasadas + (r.atrasadas === 1 ? " aviso" : " avisos") + " en la pestaña Avisos). Es normal si un ordenador tardó en subirlas.");
+  if (r.sinCriterio) partes.push(r.sinCriterio + " notas de la pestaña Notas no entran en el resumen porque no tienen criterio (columna «codigo» vacía). Se quedan guardadas en «Notas».");
+  if (r.sinFechas.length) {
+    partes.push("No he podido calcular estas clases: " + r.sinFechas.map(function (aula) {
+      return aula + " (" + (r.fechas[aula] === "mal" ? "una fecha de trimestre no se entiende" : r.fechas[aula] === "orden" ? "las fechas de los trimestres están cambiadas de sitio" : "faltan las fechas de los trimestres") + ")";
+    }).join(", ") + ". Se ponen en la página del maestro, en «Clases y tarjetas».");
+  }
+  return partes.join("\n\n");
+}
+
+/* ── «Para Séneca» ──────────────────────────────────────────────
+   La tabla para pasar notas: una fila por alumno y trimestre, una columna por criterio, y en cada casilla la nota
+   entera de ese criterio juntando TODOS los juegos (la media de todas las notas que cuentan; la nota de un juego
+   dada por buena, o la «nota_maestro» de una fila del Resumen, sustituye a las notas de ese juego con su mismo peso).
+   Si alguna fila del Resumen de esa casilla está en «revisar» y sin «nota_maestro», la casilla dice «revisar».
+
+   El programa la rehace entera cada vez. Las filas van por orden alfabético de usuario, igual que el índice de la
+   hoja del maestro en papel. El número de lista NO está aquí (no entra en el buzón: diseño, apartado 9.2). Solo si
+   el maestro decide añadir él una columna titulada «lista» a esta pestaña, el programa la respeta: la pone la
+   primera, conserva lo que escriba por clase y usuario, y ordena las filas por ella. */
+function rehacerParaSeneca(ctx, clases, grupos) {
+  const almacen = ctx.e.almacen, nombre = PARA_SENECA.nombre;
+  // Si el maestro ha añadido la columna «lista», lo que tenga escrito en ella.
+  const listas = {};
+  let antes = { filas: 0, columnas: 0 }, conLista = false;
+  if (almacen.existe(nombre)) {
+    antes = almacen.tamano(nombre);
+    if (antes.filas >= 1 && antes.columnas) {
+      const m = almacen.leer(nombre, 1, 1, antes.filas, antes.columnas), cab = m[0].map(texto);
+      const cl = cab.indexOf(PARA_SENECA.delMaestro), ca = cab.indexOf("aula"), cu = cab.indexOf("usuario");
+      conLista = cl >= 0;
+      if (cl >= 0 && ca >= 0 && cu >= 0) m.slice(1).forEach(function (f) { const k = texto(f[ca]) + "|" + texto(f[cu]); if (texto(f[cl]) !== "" && !(k in listas)) listas[k] = f[cl]; });
+    }
+  }
+  const fijas = conLista ? [PARA_SENECA.delMaestro].concat(PARA_SENECA.fijas) : PARA_SENECA.fijas;
+  // Casillas: aula | trimestre | usuario → código → { suma (en décimas), peso, revisar }
+  const casillas = {}, codigos = {}, trimestresDeAula = {};
+  grupos.forEach(function (g) {
+    const kf = [g.aula, g.trimestre, g.usuario].join("|");
+    const c = (casillas[kf] = casillas[kf] || {})[g.codigo] = (casillas[kf] || {})[g.codigo] || { suma: 0, peso: 0, revisar: false };
+    const n = g.decimas.length, delMaestro = g.notaDelMaestro === undefined ? "" : g.notaDelMaestro;
+    if (delMaestro !== "") { const p = Math.max(1, n); c.suma += Math.min(10, Math.max(1, delMaestro)) * 10 * p; c.peso += p; }
+    else if (g.origen === "juego") { const p = Math.max(1, n); c.suma += g.delJuego * 10 * p; c.peso += p; }
+    else if (g.origen === "media") { c.suma += g.suma; c.peso += n; }
+    else if (g.origen === "revisar") c.revisar = true;
+    codigos[g.codigo] = true;
+    (trimestresDeAula[g.aula] = trimestresDeAula[g.aula] || {})[g.trimestre] = true;
+  });
+  // Los alumnos de cada clase con notas: todos los que pueden entrar (sin la pantalla), tengan nota o no.
+  const alumnos = abrirTabla(ctx, "Alumnos"), ca = columnasDe(ctx, alumnos, ["usuario", "aula", "estado"]), deAula = {};
+  ca.usuario.forEach(function (u, i) {
+    const usuario = texto(u), aula = texto(ca.aula[i]), estado = texto(ca.estado[i]).toLowerCase();
+    if (!usuario || !trimestresDeAula[aula] || estado === "baja" || estado === "pantalla") return;
+    (deAula[aula] = deAula[aula] || {})[usuario] = true;
+  });
+  Object.keys(casillas).forEach(function (kf) { const p = kf.split("|"); (deAula[p[0]] = deAula[p[0]] || {})[p[2]] = true; });
+  const columnas = Object.keys(codigos).sort(), filas = [];
+  Object.keys(trimestresDeAula).sort().forEach(function (aula) {
+    Object.keys(trimestresDeAula[aula]).sort().forEach(function (trimestre) {
+      Object.keys(deAula[aula] || {}).forEach(function (usuario) {
+        const lista = aula + "|" + usuario in listas ? listas[aula + "|" + usuario] : "", c = casillas[[aula, trimestre, usuario].join("|")] || {};
+        filas.push({ aula: aula, trimestre: Number(trimestre), usuario: usuario, lista: lista, orden: numero(lista) === "" ? Infinity : numero(lista),
+          celdas: columnas.map(function (cod) {
+            const x = c[cod];
+            if (!x) return "";
+            if (x.revisar) return "revisar";
+            return x.peso ? Math.min(10, Math.max(1, Math.floor((Math.floor(x.suma / x.peso + 0.5) + 5) / 10))) : "";
+          }) });
+      });
+    });
+  });
+  filas.sort(function (a, b) {
+    return a.aula !== b.aula ? (a.aula < b.aula ? -1 : 1) : a.trimestre !== b.trimestre ? a.trimestre - b.trimestre
+      : a.orden !== b.orden ? (a.orden < b.orden ? -1 : 1) : a.usuario < b.usuario ? -1 : a.usuario > b.usuario ? 1 : 0;
+  });
+  const cabecera = fijas.concat(columnas);
+  const matriz = [cabecera].concat(filas.map(function (f) { return (conLista ? [f.lista] : []).concat([f.aula.split("-")[0], f.aula, f.trimestre, f.usuario], f.celdas); }));
+  if (!almacen.existe(nombre)) almacen.crear(nombre, cabecera, {});
+  // Se escribe encima de todo lo que había: lo que sobre de antes (filas o columnas) queda en blanco.
+  const alto = Math.max(matriz.length, antes.filas), ancho = Math.max(cabecera.length, antes.columnas);
+  while (matriz.length < alto) matriz.push([]);
+  matriz.forEach(function (f) { while (f.length < ancho) f.push(""); });
+  almacen.escribir(nombre, 1, 1, matriz);
+  return filas.length;
+}
+
+// Quita de «Accesos» lo que quedara escrito de días pasados (bloqueos y cierres): ya no dice nada.
+function limpiarAccesos(ctx) {
+  const accesos = abrirTabla(ctx, "Accesos"), c = columnasDe(ctx, accesos, ["cerrado", "bloqueos"]);
+  let n = 0;
+  for (let r = 0; r < c.cerrado.length; r++) {
+    if (!texto(c.cerrado[r]) && !texto(c.bloqueos[r])) continue;
+    const limpio = accesosSinLoViejo(ctx, c.cerrado[r], c.bloqueos[r]);
+    if (limpio.cerrado === texto(c.cerrado[r]) && limpio.bloqueos === texto(c.bloqueos[r])) continue;
+    ponerCampos(ctx, accesos, r + 1, accesos.col.bloqueos ? limpio : { cerrado: limpio.cerrado });
+    n++;
+  }
+  return n;
 }
 
 /* ── Llenar de prueba ───────────────────────────────────────────
@@ -2339,7 +2759,7 @@ function atenderPeticion(ctx, crudo) {
   if (!esObjeto(peticion)) throw fallo("formato");
   // Los protocolos 1 y 2 no se imitan: no se acepta nada sin permiso «por compatibilidad».
   if (peticion.v !== VERSION) throw fallo("version");
-  if (peticion.accion === "hola") return hola(ctx);
+  if (peticion.accion === "hola") return hola(ctx, peticion);
   if (peticion.accion === "lista") return lista(ctx, peticion);
   if (peticion.accion === "entrar" || peticion.accion === "guardar") {
     if (typeof peticion.juego !== "string" || JUEGOS.indexOf(peticion.juego) < 0) throw fallo("juego");
@@ -2405,6 +2825,8 @@ function saludar(entorno) {
     FORMA_ID: FORMA_ID,
     FORMA_USUARIO: FORMA_USUARIO,
     HUECOS: HUECOS,
+    HUECO_EN_ESPERA: HUECO_EN_ESPERA,
+    INVISIBLES: INVISIBLES,
     JUEGOS: JUEGOS,
     JUEGOS_CON_PROPUESTA: JUEGOS_CON_PROPUESTA,
     LIMITES: LIMITES,
@@ -2412,12 +2834,14 @@ function saludar(entorno) {
     MOTIVOS: MOTIVOS,
     NIVEL_POR_DEFECTO: NIVEL_POR_DEFECTO,
     PALABRAS: PALABRAS,
+    PARA_SENECA: PARA_SENECA,
     PESTANAS: PESTANAS,
     RITMO_POR_DEFECTO: RITMO_POR_DEFECTO,
     TIPOS: TIPOS,
     TOPES: TOPES,
     VERSION: VERSION,
     abrirTabla: abrirTabla,
+    accesosSinLoViejo: accesosSinLoViejo,
     actualizadoParaViajar: actualizadoParaViajar,
     actualizarResumen: actualizarResumen,
     ajustesDe: ajustesDe,
@@ -2444,6 +2868,7 @@ function saludar(entorno) {
     clasesDe: clasesDe,
     claveCorrecta: claveCorrecta,
     columnaDe: columnaDe,
+    columnasDe: columnasDe,
     conEscritura: conEscritura,
     copiaDeAlumno: copiaDeAlumno,
     credencialNueva: credencialNueva,
@@ -2487,6 +2912,7 @@ function saludar(entorno) {
     isoDe: isoDe,
     leerFinDeCurso: leerFinDeCurso,
     leerPermiso: leerPermiso,
+    leerTrimestres: leerTrimestres,
     lista: lista,
     llenarDePrueba: llenarDePrueba,
     marcaDe: marcaDe,
@@ -2503,6 +2929,7 @@ function saludar(entorno) {
     ponerCampos: ponerCampos,
     ponerCola: ponerCola,
     ponerRitmo: ponerRitmo,
+    ponerTrimestres: ponerTrimestres,
     preparar: preparar,
     quienGuarda: quienGuarda,
     quitarClase: quitarClase,
@@ -2696,30 +3123,37 @@ function cajaDeSecretos_() {
 }
 
 /* ══ El menú «Cuaderno» (solo aparece en un ordenador) ═══════════════════════════════════════════ */
+// Un solo menú. Arriba, lo de todos los días: abrir la página del maestro (si su archivo, maestro.gs, está
+// pegado) y lo que la página no hace. Abajo, en «Sin la página», el camino de reserva: las mismas órdenes de la
+// página, con cuadros de preguntas, por si un día la página no abre.
 function onOpen() {
   var ui = SpreadsheetApp.getUi();
-  ui.createMenu("Cuaderno")
+  var menu = ui.createMenu("Cuaderno");
+  if (typeof abrirPaginaDelMaestro === "function") menu.addItem("Abrir la página del maestro", "abrirPaginaDelMaestro").addSeparator();
+  menu
     .addItem("Preparar", "menuPreparar")
-    .addSeparator()
-    .addItem("Nueva clase", "menuNuevaClase")
-    .addItem("Añadir alumnos a esta clase", "menuAnadirAlumnos")
-    .addItem("Enlaces de esta clase", "menuEnlaces")
-    .addItem("Volver a generar las tarjetas de esta clase", "menuRegenerarTarjetas")
-    .addItem("Quitar esta clase", "menuQuitarClase")
-    .addSeparator()
-    .addItem("Nueva contraseña", "menuNuevaClave")
-    .addItem("Desbloquear toda la clase", "menuDesbloquearClase")
-    .addItem("Copia de lo de este alumno", "menuCopiaDeAlumno")
-    .addItem("Borrar a este alumno", "menuBorrarAlumno")
-    .addSeparator()
     .addItem("Actualizar resumen", "menuActualizarResumen")
+    .addSeparator()
     .addItem("Cambiar el ritmo de los envíos", "menuRitmo")
     .addItem("Credencial de aula nueva", "menuCredencialNueva")
-    .addItem("Cerrar todas las sesiones", "menuCerrarSesiones")
-    .addSeparator()
     .addItem("Llenar de prueba", "menuLlenarDePrueba")
-    .addItem("Cambiar la fecha de fin de curso", "menuCambiarFin")
-    .addItem("Cerrar el curso", "menuCerrarCurso")
+    .addSeparator()
+    .addSubMenu(ui.createMenu("Sin la página (camino de reserva)")
+      .addItem("Nueva clase", "menuNuevaClase")
+      .addItem("Añadir alumnos a esta clase", "menuAnadirAlumnos")
+      .addItem("Fechas de los trimestres de esta clase", "menuTrimestres")
+      .addItem("Enlaces de esta clase", "menuEnlaces")
+      .addItem("Volver a generar las tarjetas de esta clase", "menuRegenerarTarjetas")
+      .addItem("Quitar esta clase", "menuQuitarClase")
+      .addSeparator()
+      .addItem("Nueva contraseña", "menuNuevaClave")
+      .addItem("Desbloquear toda la clase", "menuDesbloquearClase")
+      .addItem("Copia de lo de este alumno", "menuCopiaDeAlumno")
+      .addItem("Borrar a este alumno", "menuBorrarAlumno")
+      .addSeparator()
+      .addItem("Cerrar todas las sesiones", "menuCerrarSesiones")
+      .addItem("Cambiar la fecha de fin de curso", "menuCambiarFin")
+      .addItem("Cerrar el curso", "menuCerrarCurso"))
     .addToUi();
   try {
     var estado = Cuaderno.estadoDelLibro(entorno_());
@@ -2823,7 +3257,7 @@ function menuPreparar() {
       // La fecha se pregunta hasta que vale: nunca se cambia en silencio por otra.
       var hoy = Cuaderno.diaDe(Date.now()), porDefecto = Cuaderno.finDeCursoPorDefecto(hoy), pega = "";
       for (;;) {
-        var fin = preguntar_(pega + "¿Qué día se borra este curso? Escríbelo como 30/09/" + porDefecto.slice(0, 4) + ".", "el " + porDefecto.slice(8) + "/" + porDefecto.slice(5, 7) + "/" + porDefecto.slice(0, 4));
+        var fin = preguntar_(pega + "¿Qué día acaba este curso? Ese día el programa empezará a recordarte que toca cerrarlo y borrar el libro. Escríbelo como 30/09/" + porDefecto.slice(0, 4) + ".", "el " + porDefecto.slice(8) + "/" + porDefecto.slice(5, 7) + "/" + porDefecto.slice(0, 4));
         if (fin === null) return;
         if (fin.indexOf("el ") === 0) { opciones.fin = porDefecto; break; }
         try { opciones.fin = Cuaderno.leerFinDeCurso(fin, hoy); break; } catch (err) { pega = String(err.message) + "\n\n"; }
@@ -2837,7 +3271,7 @@ function menuPreparar() {
     }
     try { programarResumenDeNoche_(); } catch (x) { /* sin permiso para programar: el resumen se actualiza desde el menú */ }
     decir_((r.creadas.length ? "Pestañas creadas: " + r.creadas.join(", ") + ".\n" : "Las pestañas ya estaban.\n") +
-      (r.secretos ? "Secretos del libro generados.\n" : "") + "Fin de curso (el día en que se borra): " + r.fin + ". Si no es ese, cámbialo en Cuaderno → Cambiar la fecha de fin de curso.\n\n" +
+      (r.secretos ? "Secretos del libro generados.\n" : "") + "Fin de curso: " + r.fin + ". Ese día el programa te recordará que toca cerrar el curso y borrar el libro; los dispositivos no borran nada hasta que tú lo cierres. Si no es ese día, cámbialo en la página del maestro, pestaña «Fin de curso».\n\n" +
       "Siguiente paso: sigue la guía de montaje desde el paso 5 (publicar la puerta). Las clases se dan de alta después, desde la página del maestro.");
   });
 }
@@ -2897,10 +3331,29 @@ function menuQuitarClase() {
 function menuCambiarFin() {
   conAviso_(function () {
     var estado = Cuaderno.estadoDelLibro(entorno_());
-    var fin = preguntar_("El curso se borra el " + estado.fin + ". ¿Qué día nuevo pongo? Escríbelo como 30/09/2027.");
+    var fin = preguntar_("El fin de curso es el " + estado.fin + ": ese día el programa te recuerda que toca cerrar el curso y borrar el libro. ¿Qué día nuevo pongo? Escríbelo como 30/09/2027.");
     if (!fin) return;
-    var r = Cuaderno.cambiarFin(entorno_(), { fin: fin });
-    decir_("Fin de curso: " + r.fin + ". Los dispositivos lo sabrán la próxima vez que hablen con la puerta.");
+    var r;
+    try { r = Cuaderno.cambiarFin(entorno_(), { fin: fin }); } catch (err) {
+      // Una fecha a menos de un mes se pregunta antes de guardarla.
+      if (!err || !err.pideConfirmacion) throw err;
+      if (!confirmar_(String(err.message))) return;
+      r = Cuaderno.cambiarFin(entorno_(), { fin: fin, confirmada: true });
+    }
+    decir_("Fin de curso: " + r.fin + ". Ese día el programa te recordará que toca cerrar el curso. Los dispositivos solo borran lo suyo cuando tú cierras el curso.");
+  });
+}
+
+function menuTrimestres() {
+  conAviso_(function () {
+    var aula = aulaActiva_();
+    if (!aula) return;
+    var t1 = preguntar_("Clase " + aula + ". ¿Qué día acaba el PRIMER trimestre? Escríbelo como 22/12/2026.");
+    if (!t1) return;
+    var t2 = preguntar_("¿Y qué día acaba el SEGUNDO trimestre? Escríbelo como 19/03/2027.");
+    if (!t2) return;
+    var r = Cuaderno.ponerTrimestres(entorno_(), { aula: aula, t1: t1, t2: t2 });
+    decir_("Clase " + aula + ": el primer trimestre acaba el " + r.t1 + " y el segundo el " + r.t2 + ". Lo que venga después es del tercero.");
   });
 }
 
@@ -2964,11 +3417,7 @@ function menuBorrarAlumno() {
 
 function menuActualizarResumen() {
   conAviso_(function () {
-    var r = Cuaderno.actualizarResumen(entorno_());
-    decir_("Resumen actualizado: " + r.filas + " filas (" + r.nuevas + " nuevas, " + r.cambiadas + " cambiadas)." +
-      (r.sinCriterio ? "\n\n" + r.sinCriterio + " notas de la pestaña Notas no entran en el resumen porque no tienen criterio (columna «codigo» vacía). Se quedan guardadas en «Notas»." : "") +
-      (r.separadas ? "\n\nHay " + r.separadas + " avisos nuevos en la pestaña Avisos: la nota que propone un juego y la media de las notas se separan mucho." : "") +
-      (r.sinFechas.length ? "\n\nNo he podido calcular estas clases porque faltan las fechas de los trimestres en la pestaña Clases: " + r.sinFechas.join(", ") + "." : ""));
+    decir_(Cuaderno.actualizarResumen(entorno_()).mensaje);
   });
 }
 
@@ -3014,7 +3463,7 @@ function menuCerrarCurso() {
       "¿Están ya las notas en Séneca?")) return;
     Cuaderno.cerrarCurso(entorno_(), {});
     decir_("Curso cerrado. Quedan los pasos a mano: archivar la implementación en Apps Script, borrar este libro entero y vaciar " +
-      "la papelera, borrar «Mi vista» y las copias, y destruir tu hoja de contraseñas.");
+      "la papelera, borrar cualquier copia o descarga y destruir tu hoja de contraseñas (tu llave).");
   });
 }
 
@@ -3041,7 +3490,7 @@ function paginaDeTarjetas_(datos, finalDeLaPuerta) {
   var paraLaLlave = datos.tarjetas.map(function (t) { return (numeradas ? t.tarjeta : "") + "\t" + t.usuario + "\t" + datos.aula; }).join("\n");
   var conClaves = datos.tarjetas.map(function (t) { return (numeradas ? t.tarjeta : "") + "\t" + t.usuario + "\t" + datos.aula + "\t" + t.clave; }).join("\n");
   var pie = numeradas ? "La tarjeta 1 es para el número 1 de lista. Guarda esta hoja bajo llave."
-    : datos.soloClaves ? "Los usuarios no cambian, solo las contraseñas. Reparte por USUARIO mirando tu llave, no por número de tarjeta. Guarda esta hoja bajo llave."
+    : datos.soloClaves ? "Los usuarios no cambian, solo las contraseñas. Reparte por USUARIO mirando tu llave, no por número de tarjeta. Si nunca llegaste a repartir las anteriores, esta hoja es tu llave: reparte como quieras y apunta al lado de cada usuario de quién es. Guarda esta hoja bajo llave."
       : "Estas tarjetas no llevan número. Apunta a mano de quién es cada una. Guarda esta hoja bajo llave.";
   return "<!doctype html><html lang='es'><head><meta charset='utf-8'><style>" +
     "body{font-family:sans-serif;font-size:14px}button{margin:4px 4px 12px 0;padding:6px 10px}" +
@@ -3055,14 +3504,14 @@ function paginaDeTarjetas_(datos, finalDeLaPuerta) {
     "<button onclick=\"document.body.className='alumnos';window.print()\">Imprimir tarjetas</button>" +
     "<button onclick=\"document.body.className='maestro';window.print()\">Imprimir hoja del maestro</button>" +
     "<button onclick=\"copiar()\">Copiar para la llave</button>" +
-    "<label><input type='checkbox' id='conClaves'> con la contraseña (queda escrita en «Mi vista»)</label>" +
+    "<label><input type='checkbox' id='conClaves'> con la contraseña (quedará escrita donde lo pegues)</label>" +
     "<p id='dicho'></p></div>" +
     "<div id='tarjetas'>" + tarjetas + "</div>" +
     "<div id='copia'><h3>Hoja del maestro · clase " + sinMarcas_(datos.aula) + "</h3><table><tr><th>Tarjeta</th><th>Usuario</th><th>Contraseña</th></tr>" + filas + "</table>" +
     "<p>" + sinMarcas_(pie) + "</p></div>" +
     "<textarea id='sin' hidden>" + sinMarcas_(paraLaLlave) + "</textarea><textarea id='con' hidden>" + sinMarcas_(conClaves) + "</textarea>" +
     "<script>function copiar(){var t=document.getElementById(document.getElementById('conClaves').checked?'con':'sin').value;" +
-    "navigator.clipboard.writeText(t).then(function(){document.getElementById('dicho').textContent='Copiado. Pégalo en la pestaña Llave de «Mi vista»: tarjeta, usuario y aula.';}," +
+    "navigator.clipboard.writeText(t).then(function(){document.getElementById('dicho').textContent='Copiado: tarjeta, usuario y aula. Pégalo en una hoja de cálculo tuya que no sea este libro.';}," +
     "function(){document.getElementById('dicho').textContent='No he podido copiar. Usa la hoja del maestro.';});}</script>" +
     "</body></html>";
 }

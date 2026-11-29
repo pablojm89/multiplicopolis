@@ -59,8 +59,8 @@ export function empaquetar() {
  * con «node herramientas/empaquetar.js». Para usarlo: en la hoja, Extensiones → Apps Script, borrar lo que haya,
  * pegar este archivo entero y guardar.
  *
- * La anotación de arriba limita el permiso del programa al libro en el que vive: no puede abrir «Mi vista» ni
- * nada más de Drive. No la quites.
+ * La anotación de arriba limita el permiso del programa al libro en el que vive: no puede abrir ningún otro
+ * archivo de tu Drive. No la quites.
  */
 
 var Cuaderno = (function () {

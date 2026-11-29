@@ -76,6 +76,26 @@ export function columnaDe(ctx, t, campo, desde) {
   return ctx.e.almacen.leer(t.nombre, d + 1, t.col[campo], n, 1).map(function (f) { return f[0]; });
 }
 
+// Varias columnas enteras en pocas lecturas: las que están juntas, o separadas por una o dos columnas, se leen
+// en un solo bloque. Devuelve { campo: [valores] }. Cada lectura de la hoja cuesta tiempo, y al timbre se nota.
+export function columnasDe(ctx, t, campos, desde) {
+  const d = desde || 1, n = t.filas - d + 1, out = {};
+  campos.forEach(function (c) { out[c] = n < 1 ? [] : new Array(n).fill(""); });
+  if (n < 1) return out;
+  const presentes = campos.filter(function (c, i) { return t.col[c] && campos.indexOf(c) === i; }).sort(function (a, b) { return t.col[a] - t.col[b]; });
+  const bloques = [];
+  presentes.forEach(function (c) {
+    const u = bloques[bloques.length - 1];
+    if (u && t.col[c] - t.col[u[u.length - 1]] <= 3) u.push(c); else bloques.push([c]);
+  });
+  bloques.forEach(function (b) {
+    const primera = t.col[b[0]], ancho = t.col[b[b.length - 1]] - primera + 1;
+    const m = ctx.e.almacen.leer(t.nombre, d + 1, primera, n, ancho);
+    b.forEach(function (c) { const k = t.col[c] - primera; out[c] = m.map(function (f) { return f[k]; }); });
+  });
+  return out;
+}
+
 function objetoDeFila(t, cruda) {
   const o = { _cruda: cruda };
   Object.keys(t.col).forEach(function (c) { o[c] = cruda[t.col[c] - 1]; });
@@ -144,9 +164,9 @@ export function anadirFilas(ctx, t, objetos, colas) {
     });
     matriz.forEach(function (f) { while (f.length < ancho) f.push(""); });
     ctx.e.almacen.escribir(t.nombre, primera + 1, t.col[tramo[0]], matriz);
+    t.ancho = Math.max(t.ancho, t.col[tramo[0]] + ancho - 1);   // sin volver a preguntarle el tamaño a la hoja
   });
   t.filas += objetos.length;
-  t.ancho = ctx.e.almacen.tamano(t.nombre).columnas;
   return primera;
 }
 

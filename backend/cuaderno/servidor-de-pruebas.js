@@ -83,7 +83,9 @@ export async function arrancarServidor(opciones = {}) {
     req.on("end", () => hecho(Buffer.concat(trozos).toString("utf8")));
     req.on("error", mal);
   });
-  const apuntar = (accion, resultado, ms) => { registro.push({ accion, resultado, ms }); if (registro.length > 200) registro.shift(); };
+  // «turno» son los milisegundos que la petición ha tenido que esperar el turno de escritura y tenerlo cogido,
+  // según la cuenta del servidor (no según el reloj de pared, que con la máquina cargada se retrasa).
+  const apuntar = (accion, resultado, ms, turno) => { registro.push({ accion, resultado, ms, turno: turno || 0 }); if (registro.length > 200) registro.shift(); };
 
   async function puerta(req, res) {
     if (req.method === "OPTIONS") {
@@ -120,7 +122,7 @@ export async function arrancarServidor(opciones = {}) {
       peticionEnCurso = null;
       montaje.guardarEnArchivo();
       await dormir(retraso + esperaDeTurno);
-      apuntar(accion, suerte === "perdida" ? "respuesta perdida" : respuesta.ok ? "ok" : respuesta.error, Date.now() - empieza);
+      apuntar(accion, suerte === "perdida" ? "respuesta perdida" : respuesta.ok ? "ok" : respuesta.error, Date.now() - empieza, esperaDeTurno);
       if (suerte === "perdida") return req.socket.destroy();   // se ha atendido, pero la respuesta no llega al juego
       const texto = JSON.stringify(respuesta);
       if (!ajustes.redirigir) return enviarTexto(res, 200, "application/json; charset=utf-8", texto);
@@ -135,13 +137,18 @@ export async function arrancarServidor(opciones = {}) {
   async function control(req, res, url) {
     // Las direcciones de pruebas dan las hojas, la credencial y las órdenes del maestro: solo se atienden desde este
     // mismo ordenador. Una página de otro sitio abierta en el mismo navegador ni las lee ni puede mandar órdenes.
+    // Se miran dos cosas. El origen (lo pone el navegador cuando la petición sale de una página): tiene que ser de
+    // este ordenador. Y el nombre de servidor al que va dirigida la petición: tiene que ser 127.0.0.1 o localhost.
+    // Lo segundo cierra el truco de una página de fuera que apunta su propio nombre a 127.0.0.1: el navegador la
+    // trata como «el mismo sitio» y no manda origen, pero el nombre que pide sigue siendo el suyo.
     const origen = String(req.headers.origin || ""), deCasa = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origen);
+    const nombrePedido = String(req.headers.host || ""), paraEsteOrdenador = /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(nombrePedido);
     const responder = (estado, objeto) => {
       const c = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", Vary: "Origin" };
       if (deCasa) { c["Access-Control-Allow-Origin"] = origen; c["Access-Control-Allow-Headers"] = "*"; }
       res.writeHead(estado, c); res.end(JSON.stringify(objeto));
     };
-    if (origen && !deCasa) return responder(403, { ok: false, mensaje: "Las direcciones de pruebas solo se atienden desde este mismo ordenador." });
+    if ((origen && !deCasa) || !paraEsteOrdenador) return responder(403, { ok: false, mensaje: "Las direcciones de pruebas solo se atienden desde este mismo ordenador." });
     if (req.method === "OPTIONS") return responder(200, {});
     const cuerpo = req.method === "POST" ? JSON.parse((await leerCuerpo(req)) || "{}") : {};
     if (url.pathname === "/_pruebas/hojas") return responder(200, Object.fromEntries(montaje.pestanas));

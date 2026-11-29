@@ -212,7 +212,10 @@ export function googleDeMentira(opciones = {}) {
     ButtonSet: { OK: "OK", OK_CANCEL: "OK_CANCEL", YES_NO: "YES_NO" },
     createMenu(nombre) {
       const menu = { nombre, elementos: [] };
-      const cadena = { addItem(titulo, funcion) { menu.elementos.push({ titulo, funcion }); return cadena; }, addSeparator: () => cadena, addToUi() { doble.ui.menus.push(menu); } };
+      // Un submenú se apunta con sus líneas dentro del menú, cada una con el nombre del submenú.
+      const cadena = { menu, addItem(titulo, funcion) { menu.elementos.push({ titulo, funcion }); return cadena; }, addSeparator: () => cadena,
+        addSubMenu(otro) { otro.menu.elementos.forEach(e => menu.elementos.push({ ...e, submenu: otro.menu.nombre })); return cadena; },
+        addToUi() { doble.ui.menus.push(menu); } };
       return cadena;
     },
     // Las respuestas del maestro se dejan preparadas en doble.ui.respuestas; sin ninguna, contesta «sí» y vacío.

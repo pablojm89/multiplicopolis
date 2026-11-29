@@ -103,7 +103,9 @@ Google no publica ninguna cifra de cuánto tarda una petición. Lo que hay:
 - **(supuesto)** Si cada acceso tarda entre una y tres décimas de segundo, un envío ocupa la hoja entre 1 y 3 segundos. A eso hay que sumar el viaje de ida y vuelta, con la redirección, y el arranque del programa cuando lleva un rato sin usarse.
 - Una medida ajena, de 2021 ([informe de Tanaike](https://tanaikech.github.io/2021/09/15/benchmark-concurrent-writing-to-google-spreadsheet-using-form/)), con una operación más sencilla que la nuestra: sin cerrojo se pierden datos en cuanto coinciden 2 envíos; con cerrojo y 20 segundos de espera, aguantó hasta 26 envíos a la vez sin perder ninguno. Eso son menos de 0,8 segundos por envío. No es oficial y es antigua, pero es la única medida publicada que he encontrado.
 
-**La cifra real hay que medirla** en el panel «Ejecuciones» del editor de Apps Script. De ella depende todo el apartado 5.
+- **Corregido el 29/11/2026, con el cuaderno ya construido.** Esos 10 accesos eran los del programa de Educación Física con un envío pequeño. El cuaderno, en el guardado que importa (el del timbre, con partida, dos destrezas, nota, sesión y dos evidencias a la vez), tocaba la hoja **41 veces**; tras bajar lecturas, **27** (15 lecturas y 12 escrituras, contadas sobre las hojas simuladas). Con el mismo supuesto de una a tres décimas por acceso, eso son **de 3 a 8 segundos por guardado del timbre**, no de 1 a 3. Sigue siendo un supuesto: la cuenta de accesos está ejecutada; el tiempo por acceso, no.
+
+**La cifra real hay que medirla** en el panel «Ejecuciones» del editor de Apps Script, con el guardado completo del timbre y el libro lleno (guía de montaje, paso 11). De ella depende todo el apartado 5.
 
 ### 1.6 Las cuatro herramientas que ofrece Apps Script
 
@@ -289,7 +291,7 @@ Datos de partida:
 - Límite de Google: 30 ejecuciones a la vez por usuario (comprobado, apartado 1.4).
 - El programa atiende los envíos **de uno en uno** (el cerrojo). Los demás esperan hasta 25 segundos; si no les llega el turno, reciben «ocupado» y el juego reintenta más tarde (comprobado leyendo el código).
 - Cada ordenador manda **una sola petición cada vez** (comprobado leyendo el código de La Lupa y de Educación Física).
-- Cada envío toca la hoja 10 veces (ejecutado hoy, apartado 1.5). Cuánto tarda eso en Google de verdad es la incógnita.
+- Cada envío toca la hoja 10 veces (ejecutado hoy, apartado 1.5). Cuánto tarda eso en Google de verdad es la incógnita. **(Corregido después: en el cuaderno construido, el guardado del timbre toca la hoja 27 veces, apartado 1.5. De la tabla de abajo, las filas que cuentan son las de 3 y 5 segundos.)**
 
 **Ejecutado hoy:** una simulación de la cola, repetida 200 veces por caso. Los alumnos pulsan repartidos al azar en 5 segundos; cada envío tarda lo que dice la primera columna, con una variación de un 30 % arriba o abajo.
 

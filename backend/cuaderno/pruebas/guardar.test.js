@@ -183,6 +183,20 @@ for (const tipo of MONTAJES) {
     if (tipo === "gs") assert.deepEqual(m.doble.hoja("Notas").formulas(), []);
   });
 
+  prueba("un título con un carácter invisible no se guarda: escondería un «=» que otra herramienta puede destapar", () => {
+    const { m, a } = conDos();
+    // Espacio de anchura cero, marca de orden de bytes, guion blando, marcas de dirección y unión de palabras.
+    const invisibles = ["\u200b", "\ufeff", "\u00ad", "\u200e", "\u200f", "\u2060", "\u202e", "\u200d"];
+    const malos = invisibles.map(c => c + "=1+1").concat(["Tabla\u200b del 7", "=\u200b1+1"]);
+    const r = guardar(m, a.pase, malos.map((titulo, i) => nota("r-invisible-" + i, { titulo })));
+    assert.equal(r.recibidos, 0);
+    assert.deepEqual(motivos(r), malos.map(() => "titulo"));
+    assert.match(r.rechazados[0].mensaje, /carácter invisible/);
+    const d = guardar(m, a.pase, [destreza("d-invisible", { nombre: "\u200b=1+1" })]);
+    assert.deepEqual(d.rechazados.map(x => [x.id, x.motivo]), [["d-invisible", "titulo"]]);
+    assert.equal(m.tabla("Notas").length + m.tabla("Destrezas").length, 0);
+  });
+
   prueba("evidencia: «lugar», «actividad» y «evento» tienen que ser textos; una lista o un número no llegan a la celda", () => {
     const { m, a } = conDos();
     const r = guardar(m, a.pase, [
@@ -216,6 +230,13 @@ for (const tipo of MONTAJES) {
     m.avanzar(21 * 86400000);
     assert.equal(guardar(m, a.resguardo, [evidencia("e-primera"), evidencia("e-nueva")], { juego: "pabellon", resguardo: true }).recibidos, 2);
     assert.equal(m.tabla("Evidencias").filter(f => f.usuario === a.usuario).length, 2);
+    // Y si el dispositivo la tuvo pendiente más de cinco semanas (el alumno vuelve a entrar y sube con su fecha
+    // vieja, que el programa cambia por la de llegada), se busca en la pestaña entera: tampoco se escribe otra vez.
+    m.avanzar(16 * 86400000);
+    const tarde = m.entrar(1);
+    assert.equal(guardar(m, tarde.pase, [{ ...evidencia("e-primera"), cuando: "2027-01-12T08:00:21Z" }], { juego: "pabellon" }).recibidos, 1);
+    assert.equal(m.tabla("Evidencias").filter(f => f.id === "e-primera").length, 1, "37 días después sigue habiendo una sola fila");
+    m.avanzar(-16 * 86400000);
     // El tope del día también se cuenta bien con filas ajenas por medio.
     const b = m.entrar(2);
     m.avanzar(-21 * 86400000);
@@ -242,7 +263,10 @@ for (const tipo of MONTAJES) {
     // Repetir el mismo envío no cambia nada.
     assert.equal(guardar(m, a.resguardo, [tarde], { resguardo: true }).recibidos, 1);
     assert.deepEqual(enHoja(), [16, 25, "aprendiendo", 1]);
-    assert.equal(m.tabla("Destrezas").find(x => x.destreza === "tilde-llanas").sumados, "aula01 casa01 aula02");
+    // La hoja recuerda cada añadido con su día, y con esos días cuenta los días de práctica: dos, no cuatro envíos.
+    assert.equal(m.tabla("Destrezas").find(x => x.destreza === "tilde-llanas").sumados, "aula01@270112 casa01@270112 aula02@270113");
+    assert.equal(m.tabla("Destrezas").find(x => x.destreza === "tilde-llanas").dias, 2);
+    assert.equal(m.tabla("Destrezas").find(x => x.destreza === "tilde-llanas").ultimo_dia, "2027-01-13");
     // Sin «mas» (el juego manda sus totales), la fila se sustituye como siempre.
     const otraVez = m.entrar(1);
     assert.deepEqual(otraVez.destrezas.map(d => [d.destreza, d.aciertos, d.intentos]), [["tilde-llanas", 16, 25]], "al entrar, el juego recibe los totales de la hoja");
@@ -252,7 +276,7 @@ for (const tipo of MONTAJES) {
     const malos = guardar(m, otraVez.pase, [
       destreza("d-mala-1", { mas: [{ id: "x1", aciertos: 3, intentos: 2 }] }), destreza("d-mala-2", { mas: "5" }),
       destreza("d-mala-3", { mas: [] }), destreza("d-mala-4", { mas: [{ id: "=1+1", aciertos: 1, intentos: 1 }] }),
-      destreza("d-mala-5", { mas: Array.from({ length: 9 }, (_, i) => ({ id: "t" + i, aciertos: 1, intentos: 1 })) }),
+      destreza("d-mala-5", { mas: Array.from({ length: 41 }, (_, i) => ({ id: "t" + i, aciertos: 1, intentos: 1 })) }),
     ]);
     assert.deepEqual(motivos(malos), ["numeros", "numeros", "numeros", "numeros", "numeros"]);
   });
@@ -280,6 +304,44 @@ for (const tipo of MONTAJES) {
       { id: "propuesta-sin-codigo-t1", tipo: "nota", datos: { clase: "propuesta", nota: 7 } },
     ], { juego: "matemopolis" });
     assert.deepEqual(motivos(r), ["propuesta", "propuesta", "propuesta", "propuesta", "propuesta"]);
+  });
+
+  prueba("nota propuesta: solo de criterios del área del juego, y una más vieja que llega tarde no pisa a la nueva", () => {
+    const m = montar(tipo);
+    m.conClase({ curso: 3, grupo: "3A", propuestas: "matemopolis" });
+    const e = m.entrar(1, { juego: "matemopolis" });
+    const propuesta = (codigo, trimestre, valor, cuando) => ({ id: "propuesta-" + codigo + "-t" + trimestre, tipo: "nota", ...(cuando ? { cuando } : {}), datos: { codigo, clase: "propuesta", nota: valor } });
+    // Matemópolis no pone nota de Lengua ni de Educación Física, aunque el criterio exista en 3.º.
+    const r = guardar(m, e.pase, [propuesta("LCL.3.5.1", 2, 10), propuesta("EFI.3.1.1", 2, 10), propuesta("MAT.3.2.1", 2, 8)], { juego: "matemopolis" });
+    assert.deepEqual(r.rechazados.map(x => [x.id, x.motivo]), [["propuesta-LCL.3.5.1-t2", "propuesta"], ["propuesta-EFI.3.1.1-t2", "propuesta"]]);
+    assert.equal(r.recibidos, 1);
+    // Hoy el juego ha guardado un 8. Después sube, con el resguardo, lo que quedó pendiente hace siete días en otro
+    // ordenador: un 4. Se da por recibido, pero la fila se queda con el 8 de hoy.
+    const vieja = guardar(m, e.resguardo, [propuesta("MAT.3.2.1", 2, 4, "2027-01-05T10:00:00Z")], { juego: "matemopolis", resguardo: true });
+    assert.deepEqual([vieja.recibidos, vieja.rechazados], [1, []]);
+    assert.deepEqual(m.filas("Notas").map(f => [f.id, f.nota, f.fecha]), [["propuesta-MAT.3.2.1-t2", 8, "2027-01-12"]]);
+    // Una de hoy, o de mañana, sí la sustituye.
+    guardar(m, e.pase, [propuesta("MAT.3.2.1", 2, 9)], { juego: "matemopolis" });
+    assert.equal(m.filas("Notas")[0].nota, 9);
+  });
+
+  prueba("nota propuesta del trimestre anterior: no entra si su fila del Resumen ya está pasada a Séneca", () => {
+    const m = montar(tipo);
+    m.conClase({ propuestas: "matemopolis" });   // 12 de enero: segundo trimestre, y último día de gracia del primero
+    const e = m.entrar(1, { juego: "matemopolis" });
+    const propuesta = (trimestre, valor) => ({ id: "propuesta-MAT.5.1.1-t" + trimestre, tipo: "nota", datos: { codigo: "MAT.5.1.1", clase: "propuesta", nota: valor } });
+    guardar(m, e.pase, [sesion("20261210-aaaa", { dia: "2026-12-10" }), propuesta(1, 6)], { juego: "matemopolis" });
+    m.maestro("actualizarResumen", undefined);
+    const fila = m.tabla("Resumen").findIndex(f => f.trimestre === 1) + 1;
+    assert.equal(m.filas("Resumen")[fila - 1].nota, 6);
+    // Mientras el maestro no la marque, el juego puede corregirla durante los días de gracia.
+    assert.equal(guardar(m, e.pase, [propuesta(1, 7)], { juego: "matemopolis" }).recibidos, 1);
+    m.teclear("Resumen", fila, "copiada", "sí");
+    const r = guardar(m, e.pase, [propuesta(1, 10), propuesta(2, 5)], { juego: "matemopolis" });
+    assert.deepEqual(r.rechazados.map(x => [x.id, x.motivo]), [["propuesta-MAT.5.1.1-t1", "copiada"]]);
+    assert.match(r.rechazados[0].mensaje, /ya está marcada como pasada a Séneca/);
+    assert.equal(r.recibidos, 1, "la del trimestre de ahora entra");
+    assert.equal(m.filas("Notas").find(f => f.id === "propuesta-MAT.5.1.1-t1").nota, 7);
   });
 
   prueba("nota propuesta: solo en las clases donde el maestro lo ha dicho, y solo del trimestre de ahora", () => {
@@ -330,7 +392,8 @@ for (const tipo of MONTAJES) {
     guardar(m, a.pase, [destreza("tabla-7", { nivel: 3, estado: "dominada", aciertos: 50, intentos: 60, dias: 7 })]);
     guardar(m, a.pase, [destreza("tabla-7", { nivel: 1, estado: "por-repasar", aciertos: 51, intentos: 70, dias: 8, nombre: "Tabla del 7" })]);
     const [f] = m.filas("Destrezas");
-    assert.deepEqual([f.nivel, f.estado, f.aciertos, f.intentos, f.dias, f.nombre], [1, "por-repasar", 51, 70, 8, "Tabla del 7"]);
+    // Los días de práctica los cuenta la hoja con sus fechas, no el número que mande el dispositivo: dos guardados el mismo día son un día.
+    assert.deepEqual([f.nivel, f.estado, f.aciertos, f.intentos, f.dias, f.nombre], [1, "por-repasar", 51, 70, 1, "Tabla del 7"]);
     assert.equal(m.tabla("Destrezas").length, 1);
     m.teclear("Destrezas", 1, "nivel_maestro", 2);
     m.avanzar(60000);
@@ -465,20 +528,132 @@ for (const tipo of MONTAJES) {
     assert.equal(m.filas("Partidas")[0].guardado, "g-0003");
   });
 
-  prueba("partida en conflicto con resguardo: se aplaza y no se devuelve nada; sus destrezas esperan", () => {
+  prueba("partida en conflicto con resguardo: se guarda «en espera», no vuelve al dispositivo y el alumno la recibe al entrar en cualquier sitio", () => {
     const { m, a } = conDos();
     guardar(m, a.pase, [partida("g-0001"), destreza("tabla-7", { nivel: 1 })]);
-    const r = guardar(m, a.resguardo, [partida("g-otro-9", { sobre: ["g-nunca"], datos: { paso: "otro" } }), destreza("tabla-7", { nivel: 4 }), sesion()], { resguardo: true });
+    // Lo que quedó sin subir en otro ordenador sube solo, sin el alumno delante, y no continúa la partida de la hoja.
+    const sumar = destreza("tabla-7", { nivel: 1, mas: [{ id: "t1", aciertos: 4, intentos: 5 }] });
+    const r = guardar(m, a.resguardo, [partida("g-otro-9", { sobre: ["g-nunca"], avance: 12, datos: { paso: "otro" } }), sumar, sesion()], { resguardo: true });
     assert.equal(r.ok, true);
-    assert.deepEqual(r.conflictos, []);
-    assert.deepEqual(r.aplazados.map(x => [x.id, x.tipo, x.motivo]), [["g-otro-9", "partida", "conflicto"], ["tabla-7", "destreza", "partida"]]);
-    assert.equal(r.recibidos, 1, "la sesión sí entra");
-    assert.equal(m.filas("Destrezas")[0].nivel, 1, "la destreza no se sustituye si su partida no entra");
-    assert.ok(!JSON.stringify(r).includes("casos"), "con resguardo no se lee nada");
-    // Con pase, las destrezas también esperan mientras haya conflicto.
-    const conPase = guardar(m, a.pase, [partida("g-otro-9", { sobre: ["g-nunca"] }), destreza("tabla-7", { nivel: 4 })]);
+    assert.deepEqual([r.conflictos, r.aplazados, r.rechazados], [[], [], []]);
+    assert.equal(r.recibidos, 3, "la partida queda guardada aparte, y sus destrezas y su sesión entran");
+    assert.ok(!JSON.stringify(r).includes("casos"), "con resguardo no se lee nada de la hoja");
+    assert.deepEqual(m.filas("Partidas").map(f => [f.hueco, f.guardado, f.avance]), [["principal", "g-0001", 38], ["espera-principal", "g-otro-9", 12]]);
+    // Repetir el envío no añade otra fila, y el mismo dispositivo puede seguir guardando sobre la suya.
+    assert.equal(guardar(m, a.resguardo, [partida("g-otro-9", { sobre: ["g-nunca"], avance: 12, datos: { paso: "otro" } })], { resguardo: true }).recibidos, 1);
+    assert.equal(guardar(m, a.resguardo, [partida("g-otro-10", { sobre: ["g-otro-9"], avance: 13, datos: { paso: "otro más" } })], { resguardo: true }).recibidos, 1);
+    assert.deepEqual(m.filas("Partidas").map(f => [f.hueco, f.guardado, f.avance]), [["principal", "g-0001", 38], ["espera-principal", "g-otro-10", 13]]);
+    // El alumno entra (da igual dónde): recibe la partida normal y, aparte, la que esperaba.
+    m.avanzar(60000);
+    const e = m.entrar(1);
+    assert.deepEqual(e.partidas.map(p => [p.hueco, p.guardado]), [["principal", "g-0001"]]);
+    assert.deepEqual(e.en_espera.map(p => [p.hueco, p.guardado, p.avance, p.datos]), [["principal", "g-otro-10", 13, { paso: "otro más" }]]);
+    // Su juego las junta y guarda la juntada diciendo en cuáles se apoya: la fila en espera desaparece.
+    assert.equal(guardar(m, e.pase, [partida("g-junta-1", { sobre: ["g-0001", "g-otro-10"], avance: 40, datos: { casos: [1, 2, 3], paso: "otro más" } })]).recibidos, 1);
+    assert.deepEqual(m.filas("Partidas").map(f => [f.hueco, f.guardado, f.avance]), [["principal", "g-junta-1", 40]]);
+    assert.deepEqual(m.entrar(1).en_espera, []);
+    // Caben tres partidas en espera por hueco; la cuarta se queda en su dispositivo, como antes.
+    const cuarta = [1, 2, 3, 4].map(i => guardar(m, a.resguardo, [partida("g-suelta-" + i, { sobre: ["g-nada-" + i] })], { resguardo: true }));
+    assert.deepEqual(cuarta.map(x => [x.recibidos, x.aplazados.map(y => y.motivo)]), [[1, []], [1, []], [1, []], [0, ["conflicto"]]]);
+    // Las partidas en espera no cuentan como huecos del alumno, y otro alumno no las recibe.
+    assert.deepEqual(m.entrar(2).en_espera, []);
+    // Con pase, el conflicto devuelve la partida de la hoja y las destrezas esperan a que entre la juntada.
+    const conPase = guardar(m, a.pase, [partida("g-otro-99", { sobre: ["g-nunca"] }), destreza("tabla-7", { nivel: 4 })]);
     assert.equal(conPase.conflictos.length, 1);
+    assert.equal(conPase.conflictos[0].guardado, "g-junta-1");
     assert.deepEqual(conPase.aplazados.map(x => x.motivo), ["partida"]);
+  });
+
+  prueba("con resguardo, una destreza solo puede sumar: un total que sustituya espera al alumno", () => {
+    const { m, a } = conDos();
+    guardar(m, a.pase, [destreza("tabla-7", { nivel: 3, estado: "dominada", aciertos: 58, intentos: 61 })]);
+    // Quien haya copiado el resguardo de un compañero no puede dejarle la destreza a cero.
+    const r = guardar(m, a.resguardo, [destreza("tabla-7", { nivel: 0, estado: "sin-datos", aciertos: 0, intentos: 0 })], { resguardo: true, enCasa: true });
+    assert.deepEqual([r.recibidos, r.rechazados, r.aplazados.map(x => [x.id, x.tipo, x.motivo])], [0, [], [["tabla-7", "destreza", "entrada"]]]);
+    assert.deepEqual(m.filas("Destrezas").map(f => [f.estado, f.aciertos, f.intentos]), [["dominada", 58, 61]]);
+    // Sumar sí puede: es para lo que sirve el resguardo.
+    assert.equal(guardar(m, a.resguardo, [destreza("tabla-7", { nivel: 3, estado: "dominada", mas: [{ id: "s1", aciertos: 2, intentos: 2 }] })], { resguardo: true }).recibidos, 1);
+    assert.deepEqual(m.filas("Destrezas").map(f => [f.aciertos, f.intentos]), [[60, 63]]);
+  });
+
+  prueba("el guardado del timbre (los cinco tipos a la vez) toca la hoja pocas veces: las columnas de la clave se leen por bloques", () => {
+    // Una clase de 25 con tres guardados previos por alumno, y después el paquete del timbre de uno de ellos.
+    const m = montar(tipo);
+    m.conClase({ alumnos: 25 });
+    const pases = [];
+    for (let n = 1; n <= 25; n++) pases.push(m.entrar(n).pase);
+    for (let vez = 0; vez < 3; vez++) {
+      m.avanzar(21000);
+      pases.forEach((pase, n) => m.guardar(pase, [nota("r-previa-" + vez + "-" + n), destreza("tabla-" + (2 + vez)), sesion("20270112-p" + vez + "aa"), evidencia("e-previa-" + vez + "-" + n + "-a"), evidencia("e-previa-" + vez + "-" + n + "-b"), partida("g-previa-" + vez + "-" + n, { sobre: vez ? ["g-previa-" + (vez - 1) + "-" + n] : [] })]));
+    }
+    m.avanzar(21000);
+    const sumar = (id, trozo) => destreza(id, { mas: [{ id: trozo, aciertos: 4, intentos: 5 }] });
+    const timbre = [partida("g-timbre", { sobre: ["g-previa-2-0"] }), sumar("tabla-2", "t1"), sumar("tabla-3", "t2"), nota("r-timbre"), sesion("20270112-p2aa", { minutos: 40 }), evidencia("e-timbre-a"), evidencia("e-timbre-b")];
+    const antes = m.contar();
+    assert.equal(m.guardar(pases[0], timbre).recibidos, 7);
+    const despues = m.contar(), lecturas = despues.lecturas - antes.lecturas, escrituras = despues.escrituras - antes.escrituras;
+    // Medido antes de leer por bloques: 29 lecturas. Ahora, 15 o 16 (una más si la sesión del día ya tenía fila, como
+    // aquí, porque se lee para comparar sus contadores). En Google cada escritura son dos llamadas (formato y valor).
+    assert.ok(lecturas <= 16, "lecturas del guardado del timbre: " + lecturas);
+    assert.ok(escrituras <= (tipo === "gs" ? 12 : 6), "escrituras del guardado del timbre: " + escrituras);
+    // Y entrar con la contraseña buena sigue sin escribir nada.
+    m.avanzar(60000);
+    const a2 = m.contar();
+    assert.equal(m.entrar(2).ok, true);
+    const alEntrar = m.contar();
+    assert.ok(alEntrar.lecturas - a2.lecturas <= 16, "lecturas al entrar: " + (alEntrar.lecturas - a2.lecturas));
+    assert.equal(alEntrar.escrituras - a2.escrituras, 0);
+  });
+
+  prueba("un envío que no trae nada que se pueda guardar no frena el siguiente guardado del dueño", () => {
+    const { m, a } = conDos();
+    m.avanzar(21000);
+    const basura = m.guardar(a.resguardo, [{ id: "basura-1", tipo: "nota", datos: { aciertos: 9, intentos: 2 } }, { id: "x", tipo: "cosa", datos: {} }], { resguardo: true });
+    assert.equal(basura.recibidos, 0);
+    assert.equal(m.guardar(a.pase, [nota()]).recibidos, 1, "sin «despacio»");
+    assert.equal(m.guardar(a.pase, [nota("r-otra-0001")]).error, "despacio", "un guardado de verdad sí cuenta");
+  });
+
+  prueba("destreza con «mas»: un añadido reenviado después de muchos otros no cuenta dos veces", () => {
+    // El viernes el ordenador del aula manda 9 de 10 y no llega a leer la respuesta. El fin de semana el alumno
+    // practica en casa nueve ratos. El lunes el ordenador del aula reenvía lo del viernes.
+    const { m, a } = conDos();
+    const sumar = (id, aciertos, intentos) => destreza("tabla-7", { nivel: 1, estado: "aprendiendo", auto: true, mas: [{ id, aciertos, intentos }] });
+    const enHoja = () => { const f = m.tabla("Destrezas").find(x => x.destreza === "tabla-7"); return [f.aciertos, f.intentos, f.dias]; };
+    guardar(m, a.pase, [sumar("viernes", 9, 10)]);
+    m.avanzar(24 * 3600000);
+    for (let i = 0; i < 9; i++) guardar(m, a.resguardo, [sumar("casa-" + i, 2, 2)], { resguardo: true, enCasa: true });
+    assert.deepEqual(enHoja(), [27, 28, 2]);
+    m.avanzar(2 * 24 * 3600000);
+    assert.equal(guardar(m, a.resguardo, [sumar("viernes", 9, 10)], { resguardo: true }).recibidos, 1);
+    assert.deepEqual(enHoja(), [27, 28, 2], "ni se suma otra vez ni cuenta como un día más");
+    // Con más de ciento cincuenta añadidos, la hoja sigue recordando todos los de las últimas cinco semanas…
+    for (let i = 0; i < 160; i++) guardar(m, a.resguardo, [sumar("mas-" + i, 0, 1)], { resguardo: true });
+    assert.equal(guardar(m, a.resguardo, [sumar("viernes", 9, 10)], { resguardo: true }).recibidos, 1);
+    assert.deepEqual(enHoja().slice(0, 2), [27, 188]);
+    // …y solo olvida, de los que sobran, los que tienen más de cinco semanas.
+    m.avanzar(40 * 24 * 3600000);
+    const e = m.entrar(1);
+    guardar(m, e.pase, [sumar("nuevo", 1, 1)]);
+    const recordados = m.tabla("Destrezas").find(x => x.destreza === "tabla-7").sumados.split(" ");
+    assert.equal(recordados.length, 150);
+    assert.equal(recordados[149].split("@")[0], "nuevo");
+  });
+
+  prueba("destreza: los días de práctica los cuenta la hoja, llegue lo que llegue del dispositivo y en el orden que llegue", () => {
+    const { m, a } = conDos();
+    const sumar = (id, cuando) => ({ ...destreza("tabla-7", { nivel: 1, estado: "aprendiendo", auto: true, dias: 99, mas: [{ id, aciertos: 1, intentos: 1 }] }), cuando });
+    const dias = () => { const f = m.tabla("Destrezas").find(x => x.destreza === "tabla-7"); return [f.dias, f.ultimo_dia]; };
+    guardar(m, a.pase, [sumar("lunes-1", "2027-01-11T10:00:00Z")]);
+    assert.deepEqual(dias(), [1, "2027-01-11"], "el «dias: 99» del dispositivo no se usa");
+    guardar(m, a.pase, [sumar("martes-1", "2027-01-12T07:30:00Z")]);
+    assert.deepEqual(dias(), [2, "2027-01-12"]);
+    // Otro rato del lunes que sube tarde: ni es un día más ni hace retroceder el último día.
+    guardar(m, a.pase, [sumar("lunes-2", "2027-01-11T11:00:00Z")]);
+    assert.deepEqual(dias(), [2, "2027-01-12"]);
+    // Un dispositivo con el reloj dos años adelantado: la fecha se cambia por la de llegada, que ya estaba contada.
+    guardar(m, a.pase, [sumar("futuro-1", "2029-01-11T11:00:00Z")]);
+    assert.deepEqual(dias(), [2, "2027-01-12"]);
   });
 
   prueba("partida con un campo prohibido: rechazada y apuntada en Avisos", () => {

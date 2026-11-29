@@ -170,7 +170,8 @@ for (const tipo of Object.keys(MONTAJES_DE_PAGINA)) {
         const despues = await pagina.content();
         for (const t of tarjetas) assert.ok(!despues.includes(t.clave));
         assert.deepEqual(await pagina.evaluate(() => [localStorage.length, sessionStorage.length, document.cookie]), [0, 0, ""]);
-        assert.match(await pagina.textContent("[data-clase] h2"), /Clase 5B.*abierta.*curso 5 · 27 usuarios de alumno y el de la pantalla/);
+        // Las dos tarjetas de reserva no se cuentan como alumnos.
+        assert.match(await pagina.textContent("[data-clase] h2"), /Clase 5B.*abierta.*curso 5 · 25 alumnos y 2 tarjetas de reserva sin estrenar y el usuario de la pantalla/);
         assert.match(await pagina.textContent("[data-clase]"), /Faltan las fechas de los trimestres/);
         await captura(pagina, tipo, "05-clases");
         if (montaje.faltas) assert.deepEqual(montaje.faltas(), []);
@@ -428,8 +429,109 @@ for (const tipo of Object.keys(MONTAJES_DE_PAGINA)) {
         await pagina.click("#cambiar-fin");
         await pagina.waitForFunction(texto => ((document.getElementById("aviso") || {}).textContent || "").includes(texto), "Fecha de fin de curso: " + leida);
         assert.equal((await montaje.pedir({ v: 3, accion: "hola" })).fin, iso);
-        assert.ok((await pagina.textContent("#linea-del-libro")).includes("se borra el " + leida + " de " + anio));
-        assert.deepEqual(errores.filter(e => !/ya ha pasado/.test(e)), []);
+        assert.ok((await pagina.textContent("#linea-del-libro")).includes("fin de curso el " + leida + " de " + anio));
+        // La página dice para qué sirve la fecha de verdad: los dispositivos no borran nada por ella.
+        assert.match(await pagina.textContent("#para-que-sirve-el-fin"), /Los dispositivos no borran nada por la fecha: solo borran lo suyo cuando tú cierras el curso/);
+        // Una fecha a menos de un mes (mañana) se pregunta antes de guardarla; con «No» no cambia nada.
+        const manana = new Date(Date.parse(hoy + "T12:00:00Z") + 86400000).toISOString().slice(0, 10), [a2, m2, d2] = manana.split("-");
+        await pagina.fill("#fin-nuevo", d2 + "/" + m2 + "/" + a2);
+        await pagina.click("#cambiar-fin");
+        await pagina.waitForSelector("#pregunta-fin");
+        assert.match(await pagina.textContent("#pregunta-fin"), /queda a menos de un mes.*¿Es de verdad esa\?/);
+        assert.equal((await montaje.pedir({ v: 3, accion: "hola" })).fin, iso, "sin confirmar no cambia");
+        await pagina.click("#no-cambiar-fin");
+        assert.equal(await pagina.locator("#pregunta-fin").count(), 0);
+        await pagina.click("#cambiar-fin");
+        await pagina.waitForSelector("#confirmar-fin");
+        await pagina.click("#confirmar-fin");
+        await pagina.waitForFunction(() => ((document.getElementById("aviso") || {}).textContent || "").includes("Fecha de fin de curso"));
+        assert.equal((await montaje.pedir({ v: 3, accion: "hola" })).fin, manana);
+        assert.deepEqual(errores.filter(e => !/ya ha pasado|menos de un mes/.test(e)), []);
+      } finally { await cerrar(); }
+    });
+
+    test("las fechas de los trimestres se ponen en la página, y «Actualizar resumen» llega hasta la nota resumida", async () => {
+      const { pagina, montaje, errores, cerrar } = await abrir(tipo, { clase: 3 });
+      try {
+        const [a] = montaje.clase.tarjetas, hoy = montaje.hoy();
+        // Un alumno juega: una nota con criterio y su sesión, por la puerta, como desde un juego.
+        const dentro = await entrar(montaje, a);
+        const guardado = await montaje.pedir({ v: 3, accion: "guardar", juego: "lalupa", pase: dentro.pase, credencial: montaje.credencial(), items: [
+          { id: "r-ensayo-1", tipo: "nota", datos: { codigo: "LCL.5.5.1", aciertos: 7, intentos: 10, clase: "caso", titulo: "Ensayo" } },
+          { id: hoy.replace(/-/g, "") + "-k3f9", tipo: "sesion", datos: { dia: hoy, minutos: 20, actividades: 1, respuestas: 10, aciertos: 7 } }] });
+        assert.equal(guardado.recibidos, 2);
+        await pagina.click("#pestana-clases");
+        // Sin fechas, el resumen no sale y lo dice.
+        await pagina.click("#actualizar-resumen");
+        await pagina.waitForSelector("#dicho-del-resumen");
+        assert.match(await pagina.textContent("#dicho-del-resumen"), /Resumen actualizado: 0 filas[\s\S]*No he podido calcular estas clases: .*faltan las fechas de los trimestres/);
+        assert.equal(montaje.tabla("Resumen").length, 0);
+        assert.match(await pagina.textContent("[data-aviso='fechas']"), /Faltan las fechas de los trimestres/);
+        // Fechas cambiadas de sitio: el programa no las guarda y dice por qué.
+        const dia = n => { const d = new Date(Date.parse(hoy + "T12:00:00Z") + n * 86400000).toISOString().slice(0, 10); return d.slice(8) + "/" + d.slice(5, 7) + "/" + d.slice(0, 4); };
+        const aula = montaje.clase.aula;
+        await pagina.fill("#t1-" + aula, dia(70));
+        await pagina.fill("#t2-" + aula, dia(-20));
+        await pagina.click("[data-accion='guardar-fechas']");
+        await pagina.waitForSelector("#aviso");
+        assert.match(await pagina.textContent("#aviso"), /tiene que acabar antes que el segundo/);
+        assert.equal(montaje.tabla("Clases")[0].t1_hasta, "");
+        // Bien puestas (el primer trimestre acabó hace veinte días): se guardan y la clase las enseña.
+        await pagina.fill("#t1-" + aula, dia(-20));
+        await pagina.fill("#t2-" + aula, dia(70));
+        await pagina.click("[data-accion='guardar-fechas']");
+        await pagina.waitForSelector("[data-fechas='bien']");
+        assert.match(await pagina.textContent("[data-fechas='bien']"), /Primer trimestre hasta el \d+ de \w+; segundo, hasta el \d+ de \w+/);
+        assert.match(String(montaje.tabla("Clases")[0].t1_hasta), /^\d{4}-\d{2}-\d{2}$/);
+        // Ahora sí: el botón de la página llega hasta el Resumen y hasta «Para Séneca», sin tocar el menú de Google.
+        await pagina.click("#actualizar-resumen");
+        await pagina.waitForFunction(() => /Resumen actualizado: 1 fila /.test((document.getElementById("dicho-del-resumen") || {}).textContent || ""));
+        assert.match(await pagina.textContent("#dicho-del-resumen"), /La pestaña «Para Séneca» tiene 3 filas/);
+        const [fila] = montaje.tabla("Resumen");
+        assert.deepEqual([fila.usuario, fila.codigo, fila.trimestre, fila.n_notas, fila.nota, fila.calificacion], [a.usuario, "LCL.5.5.1", 2, 1, 7, "NT"]);
+        await captura(pagina, tipo, "14-fechas-y-resumen");
+        // Las fechas se pueden corregir después.
+        await pagina.click("[data-accion='cambiar-fechas']");
+        assert.equal(await pagina.inputValue("#t1-" + aula), dia(-20));
+        assert.deepEqual(errores.filter(e => !/tiene que acabar antes/.test(e)), []);
+      } finally { await cerrar(); }
+    });
+
+    test("con las tarjetas a la vista, recargar o cerrar la página pregunta antes: las contraseñas solo existen ahí", async () => {
+      const { pagina, errores, cerrar } = await abrir(tipo);
+      try {
+        // Sin tarjetas a la vista, salir no pregunta nada.
+        assert.equal(await pagina.evaluate(() => { const ev = new Event("beforeunload", { cancelable: true }); window.dispatchEvent(ev); return ev.defaultPrevented; }), false);
+        await pagina.fill("#grupo", "4A");
+        await pagina.selectOption("#curso", "4");
+        await pagina.fill("#alumnos", "6");
+        await pagina.click("#crear-clase");
+        await pagina.waitForSelector("#tarjetas .tarjeta");
+        assert.equal(await pagina.evaluate(() => { const ev = new Event("beforeunload", { cancelable: true }); window.dispatchEvent(ev); return ev.defaultPrevented; }), true, "el navegador avisa antes de salir");
+        // En un navegador de verdad: al recargar sale el aviso del navegador, y si se cancela las tarjetas siguen ahí.
+        pagina.once("dialog", d => d.dismiss());
+        await pagina.reload().catch(() => {});
+        assert.equal(await pagina.locator("#tarjetas .tarjeta").count(), 9, "seis, dos de reserva y la pantalla");
+        // Cerradas por su botón, ya no hay nada que perder y no se pregunta.
+        await pagina.click("#cerrar-tarjetas");
+        await pagina.click("#confirmar-cerrar-tarjetas");
+        await pagina.waitForSelector("[data-clase]");
+        assert.equal(await pagina.evaluate(() => { const ev = new Event("beforeunload", { cancelable: true }); window.dispatchEvent(ev); return ev.defaultPrevented; }), false);
+        assert.deepEqual(errores, []);
+      } finally { await cerrar(); }
+    });
+
+    test("con dos clases, el código de la clase marcada se lee: blanco sobre azul", async () => {
+      const { pagina, montaje, errores, cerrar } = await abrir(tipo, { clase: 2 });
+      try {
+        montaje.maestro("nuevaClase", { grupo: "5B", curso: 5, alumnos: 2, reserva: 0, confirmada: true });
+        await pagina.click("#actualizar");
+        await pagina.waitForSelector(".clases-para-elegir button[aria-pressed='true'] small");
+        const colores = await pagina.$eval(".clases-para-elegir button[aria-pressed='true']", b => [getComputedStyle(b).backgroundColor, getComputedStyle(b.querySelector("small")).color]);
+        const luz = c => { const [r, g, b] = c.match(/\d+/g).slice(0, 3).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+        const [fondo, letra] = colores.map(luz), contraste = (Math.max(fondo, letra) + 0.05) / (Math.min(fondo, letra) + 0.05);
+        assert.ok(contraste >= 4.5, "contraste del código en el botón marcado: " + contraste.toFixed(2) + " (" + colores.join(" sobre ") + ")");
+        assert.deepEqual(errores, []);
       } finally { await cerrar(); }
     });
 
@@ -452,7 +554,8 @@ for (const tipo of Object.keys(MONTAJES_DE_PAGINA)) {
         await pagina.waitForSelector("#borrado");
         assert.match(await pagina.textContent("#borrado"), new RegExp("Borradas 3 filas de " + tarjeta.usuario));
         assert.match(await pagina.textContent("#borrado"), /Borra a mano la pestaña «Copia/);
-        assert.match(await pagina.textContent("#borrado"), /Borra su fila de la llave/);
+        assert.match(await pagina.textContent("#borrado"), /Borra su fila de tu llave \(la hoja del maestro en papel, o la hoja de cálculo tuya/);
+        assert.ok(!/Mi vista/.test(await pagina.textContent("#borrado")), "no se manda a un libro que no existe");
         for (const pestana of ["Alumnos", "Accesos", "Sesiones"]) assert.ok(!montaje.tabla(pestana).some(f => f.usuario === tarjeta.usuario), pestana);
         assert.equal(await pagina.locator(`.usuario[data-usuario="${tarjeta.usuario}"]`).count(), 0);
         assert.equal(await pagina.locator("#usuarios .usuario").count(), 4);
@@ -578,7 +681,7 @@ describe("página del maestro · sin conexión", { skip: HAY_PLAYWRIGHT ? false 
         await pagina.goto(web.base + "/index.html" + cola);
         await pagina.waitForSelector("#sin-conexion");
         assert.match(await pagina.textContent("#sin-conexion"), /no tiene usuario ni contraseña, a propósito/);
-        assert.match(await pagina.textContent("#sin-conexion"), /«Maestro» y después «Abrir la página del maestro»/);
+        assert.match(await pagina.textContent("#sin-conexion"), /«Cuaderno» y después «Abrir la página del maestro»/);
         assert.equal(await pagina.locator("input, select, textarea").count(), 0);
       }
       assert.ok(peticiones.every(u => u.startsWith(web.base + "/")), "la página ha llamado fuera: " + peticiones.filter(u => !u.startsWith(web.base + "/")));
@@ -593,7 +696,7 @@ describe("página del maestro · sin conexión", { skip: HAY_PLAYWRIGHT ? false 
       await pagina.goto(pathToFileURL(CARPETA + "index.html").href);
       assert.match(await pagina.textContent("#pagina"), /Abriendo la página del maestro/);
       await pagina.waitForSelector("#no-ha-arrancado", { timeout: 6000 });
-      assert.match(await pagina.textContent("#no-ha-arrancado"), /no se abre con doble clic[\s\S]*menú «Maestro» → «Abrir la página del maestro»/);
+      assert.match(await pagina.textContent("#no-ha-arrancado"), /no se abre con doble clic[\s\S]*menú «Cuaderno» → «Abrir la página del maestro»/);
     } finally { await contexto.close(); }
   });
 

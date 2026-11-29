@@ -199,16 +199,16 @@ for (const tipo of MONTAJES) {
   });
 
   prueba("un aviso que no se puede escribir ahora espera en la memoria y se escribe con el siguiente guardado", () => {
-    const { m, b } = conDos();
+    const { m, a, b } = conDos();
     m.ocuparTurno();
-    let r;
-    for (let i = 0; i < 5; i++) r = m.entrar(1, { clave: "mala" + i });
-    assert.equal(r.error, "bloqueado");
+    // Un envío con un elemento imposible: no hay nada que escribir, pero sí un aviso que apuntar.
+    const r = m.guardar(a.pase, [nota("r-imposible", { aciertos: 9, intentos: 2 })]);
+    assert.deepEqual(r.rechazados.map(x => x.motivo), ["numeros"]);
     assert.equal(m.tabla("Avisos").length, 0);
     m.liberarTurno();
     m.guardar(b.pase, [nota()]);
     const [aviso] = m.filas("Avisos");
-    assert.equal(aviso.tipo, "bloqueo");
+    assert.equal(aviso.tipo, "rechazo");
     assert.equal(aviso.usuario, m.clase.tarjetas[0].usuario);
   });
 }

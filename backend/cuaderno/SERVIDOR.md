@@ -61,11 +61,14 @@ Quien construya la biblioteca de los juegos tiene que conocer estos detalles. To
 
 - Toda respuesta, también las de error, trae `ok`, `v` (3), `hora` y, si es un error, `error` y `mensaje` (una frase en español). `bloqueado` y `despacio` traen además `espera` en segundos. `columnas` trae `pestana`.
 - `guardar` contesta `recibidos` (un número), `rechazados`, `aplazados`, `conflictos` y `ritmo`. Un elemento está recibido si no aparece en ninguna de las tres listas.
-  - `rechazados`: `{ id, tipo, motivo, mensaje }`. Motivos: `forma`, `id`, `codigo`, `area`, `clase`, `numeros`, `titulo`, `sello`, `propuesta`, `trimestre`, `estado`, `dia`, `datos`, `hueco`, `grande`, `campo`, `pantalla`, `casa` y `demasiadas`.
-  - `aplazados`: `{ id, tipo, motivo, mensaje }`. Motivos: `tope` (se pasó el tope de hoy), `conflicto` (partida distinta, con resguardo), `partida` (destrezas que esperan a su partida) y `tipo` (un tipo de elemento que este programa todavía no conoce: espera a que se actualice el programa).
+  - `rechazados`: `{ id, tipo, motivo, mensaje }`. Motivos: `forma`, `id`, `codigo`, `area`, `clase`, `numeros`, `titulo`, `sello`, `propuesta`, `trimestre`, `copiada`, `estado`, `dia`, `datos`, `hueco`, `grande`, `campo`, `pantalla`, `casa` y `demasiadas`.
+  - `aplazados`: `{ id, tipo, motivo, mensaje }`. Motivos: `tope` (se pasó el tope de hoy), `conflicto` (partida distinta, con resguardo, cuando ya hay tres esperando), `entrada` (una destreza sin `mas` que llega con resguardo: espera a que el alumno entre), `partida` (destrezas que esperan a su partida) y `tipo` (un tipo de elemento que este programa todavía no conoce: espera a que se actualice el programa).
   - `conflictos` (solo con pase): `{ id, hueco, guardado, avance, actualizado, datos }`, con la partida que hay en la hoja.
 - `entrar` trae, además de lo que dice el diseño, `estado` (`activo` o `pantalla`). Cada destreza trae también `area`, `nombre`, `dias` y `ultimo_dia`.
-- `trimestre` es `null` mientras el maestro no haya escrito las fechas en «Clases».
+- `entrar` trae también `en_espera`: las partidas de ese juego que subieron con resguardo y no continuaban la de la hoja, con la misma forma que `partidas` y el hueco de verdad (`principal`, no `espera-principal`). La biblioteca las junta y pone sus identificadores en el `sobre` del guardado siguiente; al aceptar ese guardado, el programa borra esas filas.
+- `entrar` puede contestar `ocupado` cuando no ha podido apuntar en la hoja un fallo de contraseña (espera el turno diez segundos). Mientras ese usuario tenga un fallo sin apuntar, toda entrada suya contesta `ocupado` sin comprobar nada.
+- `hola` con `"credencial"` contesta además `"aula": true` o `false`.
+- `trimestre` es `null` mientras las fechas de «Clases» no estén bien: si faltan, si alguna no se entiende o si la primera no es anterior a la segunda.
 
 **Envíos.**
 
@@ -74,10 +77,14 @@ Quien construya la biblioteca de los juegos tiene que conocer estos detalles. To
 - Una nota de un perfil antiguo (apartado 6.5 del diseño) se manda con `"antes": true` dentro de `datos`.
 - Los datos de una evidencia son una lista plana: como mucho veinte campos, y cada valor es un número, sí o no, o un identificador corto.
 - Huecos de partida: `principal` y `casa`. El hueco `con-<usuario>` y `"invitado": true` se rechazan por ahora, porque las parejas llegan con Matemópolis.
-- Si la partida de un envío no entra (conflicto o rechazo), las destrezas de ese mismo envío vuelven aplazadas.
-- Una destreza puede traer `mas`: una lista de hasta ocho añadidos `{ id, aciertos, intentos }`, que es lo que ese dispositivo ha sumado desde su último guardado confirmado. Con `mas`, la hoja **suma** en lugar de sustituir, y recuerda los identificadores (columna `sumados`) para que un reenvío no cuente dos veces. Con `"auto": true`, el estado y el nivel los recalcula la hoja con sus totales. Sin `mas`, la fila se sustituye entera, como antes.
-- Un `titulo` o un `nombre` no puede empezar por `=`, `+`, `-`, `@` ni por un apóstrofo: se rechaza con el motivo `titulo`.
-- Una nota `propuesta` solo se admite si el juego está escrito en la columna `propuestas` de esa clase y si su trimestre es el de hoy (o el anterior, durante 21 días). Si no, motivo `propuesta` o `trimestre`.
+- Si la partida de un envío no entra (conflicto con pase, o rechazo), las destrezas de ese mismo envío vuelven aplazadas. Si la partida queda «en espera» (conflicto con resguardo), sus destrezas entran.
+- Una partida que llega con resguardo y no continúa la de la hoja se guarda en una fila con el hueco `espera-<hueco>` y se contesta «recibido». Caben tres por usuario, juego y hueco; el mismo dispositivo puede seguir guardando sobre la suya (si su `sobre` la nombra); un reenvío no añade otra. No cuentan para el tope de cinco huecos.
+- Una destreza puede traer `mas`: una lista de hasta cuarenta añadidos `{ id, aciertos, intentos }`, que es lo que ese dispositivo ha sumado desde su último guardado confirmado. Con `mas`, la hoja **suma** en lugar de sustituir, y recuerda los identificadores con su día (columna `sumados`: `k3f9x2@270112`) para que un reenvío no cuente dos veces: siempre los últimos 150 y, por encima, todos los de los últimos 36 días (como mucho 400). Con `"auto": true`, el estado y el nivel los recalcula la hoja con sus totales. Sin `mas`, la fila se sustituye entera, **pero solo con pase**: con resguardo vuelve aplazada (`entrada`).
+- `dias` de una destreza lo cuenta la hoja: suma uno cuando llega algo de un día que no tenía contado. El `dias` que mande el dispositivo no se usa.
+- Un `titulo` o un `nombre` no puede empezar por `=`, `+`, `-`, `@` ni por un apóstrofo, ni llevar caracteres invisibles: se rechaza con el motivo `titulo`.
+- Una nota `propuesta` solo se admite si el juego está escrito en la columna `propuestas` de esa clase, si el criterio es del área del juego y si su trimestre es el de hoy (o el anterior, durante 21 días y mientras su fila del «Resumen» no tenga `copiada`). Si no, motivo `propuesta`, `trimestre` o `copiada`. Una propuesta con fecha anterior a la que ya hay en la hoja se da por recibida y no se escribe.
+- Una evidencia que llega con la fecha cambiada (fuera del plazo de 35 días) se busca en toda la pestaña antes de escribirla.
+- El tiempo mínimo entre envíos solo cuenta los envíos que traen algún elemento válido.
 - Después de un conflicto de partida, el siguiente envío de ese usuario se admite a los 3 segundos en lugar de a los 20.
 
 **Permisos.** Dentro de cada permiso no va el día de la contraseña, como dice el diseño, sino **una marca de su huella** (ocho letras de la sal). Con el día, dos contraseñas nuevas dadas el mismo día no se distinguirían y «Nueva contraseña» no echaría a quien estuviera dentro. Comprobado: con la marca, lo echa al instante.
@@ -96,7 +103,7 @@ Quien construya la biblioteca de los juegos tiene que conocer estos detalles. To
 
 ## 4. Qué está comprobado
 
-Comprobado hoy, con `node --test` en `backend/cuaderno/` (NUMERO_DE_PRUEBAS pruebas, todas pasan; una más se salta sola y lo dice; ejecutado VECES_SEGUIDAS veces seguidas):
+Comprobado hoy, con `node --test` en `backend/cuaderno/` (517 pruebas pasan y una más se salta sola y lo dice; ejecutado tres veces seguidas con el mismo resultado después de la segunda ronda; qué pasó con la prueba que fallaba de vez en cuando está en el `README.md`, apartado 6):
 
 - **Cada acción y cada error del protocolo**, con los ejemplos del diseño ejecutados tal cual. Los trece errores: `formato`, `version`, `juego`, `aula`, `clave`, `bloqueado`, `pase`, `despacio`, `ocupado`, `grande`, `columnas`, `cerrado` e `interno`.
 - **Casi todas las pruebas se pasan dos veces:** una con el núcleo sobre un almacén en memoria y otra ejecutando el archivo `cuaderno.gs` tal como se pegará, sobre unas hojas de mentira.
@@ -110,7 +117,7 @@ Comprobado hoy, con `node --test` en `backend/cuaderno/` (NUMERO_DE_PRUEBAS prue
 - **El archivo que se pega está al día:** una prueba falla si alguien cambia el código y no vuelve a empaquetar.
 - **Las pruebas detectan los fallos:** he estropeado a propósito veintitrés piezas, una cada vez (quitar un cerrojo, aceptar una firma falsa, dejar pasar una nota de casa…), y en los veintitrés casos alguna prueba ha fallado.
 
-Una medida, para tener una idea (comprobado con las hojas de mentira; **no es una medida de Google**): entrar son entre 8 y 13 lecturas de la hoja y ninguna escritura; un guardado típico (sesión, destreza y partida) son 15 lecturas y 6 escrituras, igual con el libro vacío que con 12.000 notas dentro. Lo que crece con el libro es el tamaño de cada lectura, no el número.
+Una medida, para tener una idea (contado con las hojas de mentira; **no es una medida de Google**, y no es un tiempo): entrar con la contraseña buena son 12 lecturas de la hoja y ninguna escritura; el guardado del timbre (partida, dos destrezas, nota, sesión y dos evidencias) son 15 lecturas y 12 escrituras tal como se ejecuta en Google (6 escrituras en el núcleo: en Google cada una son dos llamadas, formato y valor); guardar una nota y la sesión, 7 y 4; solo la partida, 2 y 2. Antes de la segunda ronda el guardado del timbre eran 29 lecturas y 12 escrituras. Las columnas de la clave se leen por bloques (`columnasDe` en `nucleo/tablas.js`). Lo que crece con el libro es el tamaño de cada lectura, no el número.
 
 ## 5. Qué queda sin probar en real
 
@@ -131,7 +138,8 @@ Todo lo que depende de Google. Las hojas de mentira imitan lo que se sabe de Goo
 
 ## 6. Lo que no está construido
 
-- **«Fórmulas para Mi vista»** del menú. Son fórmulas de Hojas que no se pueden probar aquí; escribirlas a ciegas era arriesgado.
+- **El libro «Mi vista» y sus fórmulas.** Son fórmulas de Hojas que no se pueden probar aquí; escribirlas a ciegas era arriesgado. En su lugar hay una pestaña «Para Séneca» dentro del propio libro, por usuario (apartado 9).
+- **El plan B de la capacidad** (una pestaña de entrada con una sola escritura por guardado). Se construye si la medida en Google del guardado del timbre pasa de dos segundos (diseño, apartado 11).
 - **«Tareas» y las parejas.** El diseño las deja fuera de la primera entrega.
 - **La biblioteca de los juegos, el juego de ejemplo y la prueba mínima de quince líneas.** No eran parte de este encargo.
 
@@ -164,3 +172,34 @@ Tres probadores buscaron fallos: uno atacando la puerta, otro simulando una clas
 | El archivo de datos del servidor de pruebas (con sus secretos) podía acabar subido, y sus direcciones de pruebas contestaban a cualquier página | `backend/cuaderno/.gitignore`, y solo contestan a este ordenador | `servidor-de-pruebas.js` |
 
 **Tres columnas nuevas en las hojas:** `propuestas` en «Clases», `bloqueos` en «Accesos» y `sumados` en «Destrezas». En un libro ya preparado con la versión anterior, el programa las añade solo en su sitio la primera vez que escribe (o al pulsar «Preparar»).
+
+## 9. Lo que cambió después de la segunda ronda de pruebas (29/11/2026)
+
+Los mismos tres probadores volvieron a atacar lo arreglado. Cada problema se reprodujo antes de tocar nada (los guiones de los probadores se volvieron a ejecutar después) y cada arreglo tiene su prueba. Esto es lo que toca al servidor.
+
+| Qué pasaba | Qué hace ahora | Dónde |
+|---|---|---|
+| Con la hoja ocupada más de tres segundos, un fallo de contraseña quedaba solo en la memoria rápida: provocándolo, 56 contraseñas al día | El fallo se apunta esperando el turno hasta diez segundos; si no se consigue, se contesta `ocupado` y no se comprueba nada más de ese usuario hasta que esté escrito. El mismo guion da 15, todas apuntadas | `nucleo/acceso.js` |
+| En «Accesos» quedaba la hora de un bloqueo de casa, y seguía ahí veinte días después | De casa no se escribe hora. Lo de días pasados se quita al entrar bien y en «Actualizar resumen» | `nucleo/acceso.js`, `nucleo/maestro.js` |
+| En una clase con `propuestas`, una sola fila ponía un 10 en cualquier criterio del curso, también de otra área y del trimestre anterior | La propuesta solo se admite para criterios del área del juego; la del trimestre anterior, no si ya está `copiada`. Y el «Resumen» no la da por buena sin respaldo o si se separa tres puntos de la media: `origen` = `revisar` y `nota` vacía | `nucleo/validar.js`, `nucleo/guardar.js`, `nucleo/maestro.js` |
+| Una propuesta antigua que subía tarde pisaba a la nueva | Se sustituye solo por una de fecha igual o posterior | `nucleo/guardar.js` |
+| Notas atrasadas cambiaban en silencio una fila ya pasada a Séneca | Aviso `copiada` y aviso `atrasada` en «Avisos», y en el mensaje final. «Notas sin sesión» mira los 35 días | `nucleo/maestro.js` |
+| La hoja recordaba solo los ocho últimos añadidos de una destreza: un reenvío tardío contaba dos veces. Una evidencia reintentada a los 37 días se escribía otra vez | Añadidos recordados por fecha (150 siempre; los de 36 días, hasta 400). La evidencia con fecha fuera de plazo se busca en toda la pestaña | `nucleo/guardar.js` |
+| `dias` de una destreza lo contaba el reloj de cada dispositivo, y se inflaba | Lo cuenta la hoja | `nucleo/guardar.js` |
+| Con un resguardo copiado se podía dejar a cero la destreza de otro, y un envío basura frenaba veinte segundos al dueño | Con resguardo, una destreza solo suma; el «último envío» se apunta después de validar | `nucleo/guardar.js` |
+| Una partida que subía con resguardo y chocaba con la de la hoja volvía a su dispositivo y se quedaba allí | Se guarda en una fila `espera-<hueco>` y se entrega en la siguiente entrada, desde cualquier dispositivo | `nucleo/guardar.js`, `nucleo/acceso.js` |
+| El guardado del timbre tocaba la hoja 41 veces | 27: las columnas de la clave se leen por bloques, las filas de las destrezas juntas, y añadir filas no vuelve a preguntar el tamaño | `nucleo/tablas.js`, `nucleo/guardar.js` |
+| Las fechas de los trimestres solo se escribían a mano y no se comprobaban; «Actualizar resumen» solo estaba en el menú | Órdenes `ponerTrimestres` y `actualizarResumen` para la página; fechas cambiadas de sitio o ilegibles no valen y se dice cuál es el problema | `nucleo/maestro.js`, `nucleo/acceso.js`, `maestro/enganche.js` |
+| «Resumen» por usuario, sin orden y con una fila por juego: no servía para pasar notas | Pestaña «Para Séneca», que se rehace en cada «Actualizar resumen» | `nucleo/maestro.js` |
+| Un título con un carácter invisible delante de `=` pasaba el filtro | Se rechaza cualquier carácter invisible | `nucleo/utiles.js` |
+| 24 animales de los usuarios estaban también entre las palabras de las contraseñas | Quitados (siguen siendo 500 palabras) y vigilado por una prueba | `nucleo/palabras.js` |
+| Un enlace del aula con una credencial inventada sustituía a la buena | `hola` con credencial dice si es la del libro; la biblioteca pregunta antes de guardarla | `nucleo/acceso.js`, `cliente/cuaderno.js` |
+| Las direcciones de pruebas atendían una petición sin origen y con otro nombre de servidor | Solo si el nombre pedido es `127.0.0.1` o `localhost` | `servidor-de-pruebas.js` |
+| Una prueba fallaba una vez de cada cuarenta | Era la de la cola de guardados del servidor de pruebas, que medía con el reloj de pared. Ahora mira la cuenta del propio servidor | `pruebas/servidor.test.js` |
+
+**Cambios en las hojas:** columna nueva `alumnos` en «Clases» (el programa la añade sola); la columna `sumados` de «Destrezas» lleva ahora un día detrás de cada identificador (los antiguos, sin día, siguen valiendo); en «Partidas» pueden aparecer filas con el hueco `espera-principal`; y hay una pestaña nueva, «Para Séneca», que no crea «Preparar» sino «Actualizar resumen».
+
+**Cambios en el protocolo, todos añadidos dentro de la versión 3:** `en_espera` en la respuesta de `entrar`; `aula` en la de `hola` cuando el saludo trae `credencial`; los motivos `copiada` y `entrada`; y hasta cuarenta añadidos por destreza.
+
+**Lo que se pidió y no se ha hecho, y por qué:** atar el pase al juego por el que se entró. No cierra nada (quien tiene la contraseña pide el pase diciendo el juego que quiera) y obligaría a que lo pendiente de otro juego subiera siempre con resguardo. La defensa está en no dar por buena una propuesta sin respaldo.
+

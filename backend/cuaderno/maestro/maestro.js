@@ -1,7 +1,8 @@
 // LA PÁGINA DEL MAESTRO DEL CUADERNO
 //
-// Una página estática, sin dependencias. Hace cinco cosas: dar de alta una clase y sacar sus tarjetas, dar una
-// contraseña nueva, desbloquear, ver quién ha jugado y cerrar el curso (con los pasos para borrarlo).
+// Una página estática, sin dependencias. Hace seis cosas: dar de alta una clase y sacar sus tarjetas, poner las
+// fechas de los trimestres y actualizar el resumen de notas, dar una contraseña nueva, desbloquear, ver quién ha
+// jugado y cerrar el curso (con los pasos para borrarlo).
 //
 // No tiene contraseña de maestro: se abre DENTRO del libro de Google, y quien abre el libro ya ha entrado con su
 // cuenta (diseño, apartado 3.4: «no hay papel de maestro en la puerta pública»). Para probarla sin Google se
@@ -56,6 +57,9 @@ const E = {
   conLinea: true,       // dejar en cada tarjeta una línea para escribir a mano
   cierre: "",           // lo tecleado para confirmar «Cerrar el curso»
   finNuevo: "",         // lo tecleado en «Cambiar la fecha de fin de curso»
+  finPorConfirmar: "",  // la pregunta que hace el programa cuando la fecha nueva queda a menos de un mes
+  fechas: {},           // por clase, lo tecleado en las dos casillas de los trimestres: { t1, t2 }
+  resumen: "",          // lo que ha dicho el programa la última vez que se actualizó el resumen
   avisosDeClase: null,  // lo que hay que confirmar antes de crear una clase repetida o con un curso que no casa
   juegoDeEnlaces: "",
   puerta: "",           // la dirección de la puerta que el maestro da por buena (la que termina en /exec)
@@ -81,7 +85,8 @@ function leer() {
   });
 }
 // Manda una orden al libro. Mientras tanto no se puede pulsar nada más; al terminar se vuelve a leer el libro.
-function ordenar(nombre, datos, despues) {
+// «siFalla» puede hacerse cargo de un fallo (devuelve true); si no, el mensaje se enseña en rojo.
+function ordenar(nombre, datos, despues, siFalla) {
   if (E.ocupada) return Promise.resolve();
   E.ocupada = true;
   decir("", "");
@@ -90,7 +95,7 @@ function ordenar(nombre, datos, despues) {
     .then(function (resultado) {
       if (despues) despues(resultado);
       return leer().catch(function () { /* la orden se ha hecho; la lista se actualizará con «Actualizar» */ });
-    }, function (err) { decir("mal", err.message); })
+    }, function (err) { if (!(siFalla && siFalla(err))) decir("mal", err.message); })
     .then(function () { E.ocupada = false; pintar(); });
 }
 function actualizar() {
@@ -126,7 +131,7 @@ const PESTANAS = [["alumnos", "Alumnos y contraseñas"], ["clases", "Clases y ta
 function cabecera() {
   const libro = E.libro, estado = (libro && libro.estado) || {};
   const linea = !libro ? "" : !estado.preparado ? "Libro sin preparar"
-    : "Libro " + estado.libro + " · " + (estado.cerrado ? "curso cerrado" : "curso abierto") + " · se borra el " + (diaLeido(estado.fin) || estado.fin) + " de " + String(estado.fin).slice(0, 4);
+    : "Libro " + estado.libro + " · " + (estado.cerrado ? "curso cerrado" : "curso abierto") + " · fin de curso el " + (diaLeido(estado.fin) || estado.fin) + " de " + String(estado.fin).slice(0, 4);
   return h("div", { class: "cabecera" }, [
     h("div", {}, [
       h("h1", {}, "Cuaderno · página del maestro"),
@@ -200,7 +205,7 @@ function pestanaAlumnos() {
   pintarLista();
   const elegido = clase.usuarios.filter(function (u) { return u.usuario === E.usuario; })[0];
   return h("div", { class: "caja" }, [
-    h("h2", {}, ["Clase " + clase.grupo, h("small", {}, plural(clase.alumnos, "usuario", "usuarios") + " de alumno · código " + clase.aula)]),
+    h("h2", {}, ["Clase " + clase.grupo, h("small", {}, cuantosAlumnos(clase) + " · código " + clase.aula)]),
     elegirClase(),
     h("div", { class: "no-imprimir" }, [
       h("label", { for: "buscar" }, "Toca un usuario, o búscalo"),
@@ -208,8 +213,12 @@ function pestanaAlumnos() {
         oninput: function (ev) { E.buscar = ev.target.value; pintarLista(); } }),
     ]),
     lista,
-    elegido ? fichaDe(elegido) : h("p", { class: "ayuda" }, "Aquí no hay nombres: quién es cada usuario lo dice tu llave (la hoja del maestro o el libro «Mi vista»)."),
+    elegido ? fichaDe(elegido) : h("p", { class: "ayuda" }, "Aquí no hay nombres: quién es cada usuario lo dice tu llave (la hoja del maestro que imprimiste con las tarjetas, o una hoja de cálculo tuya)."),
   ]);
+}
+// «25 alumnos y 2 tarjetas de reserva sin repartir»: las de reserva no se cuentan como alumnos.
+function cuantosAlumnos(c) {
+  return plural(c.alumnos, "alumno", "alumnos") + (c.reservaSinRepartir ? " y " + plural(c.reservaSinRepartir, "tarjeta de reserva sin estrenar", "tarjetas de reserva sin estrenar") : "");
 }
 function fichaDe(u) {
   const f = E.ficha, quien = nombreDeUsuario(u.usuario);
@@ -287,7 +296,53 @@ function avisoDeBorrado() {
 /* ── Pestaña «Clases y tarjetas» ──────────────────────────────── */
 function pestanaClases() {
   const clases = E.libro.clases;
-  return h("div", {}, clases.map(cajaDeClase).concat([formularioDeClaseNueva(clases.length === 0)]));
+  return h("div", {}, clases.map(cajaDeClase).concat([clases.length ? cajaDelResumen() : null, formularioDeClaseNueva(clases.length === 0)]));
+}
+// «Actualizar resumen»: calcula la pestaña «Resumen» y rehace «Para Séneca». Lo mismo que hace el programa solo cada noche.
+function cajaDelResumen() {
+  return h("div", { class: "caja no-imprimir", id: "caja-del-resumen" }, [
+    h("h2", {}, "Resumen de notas"),
+    h("p", {}, "Calcula la pestaña «Resumen» del libro (una fila por alumno, criterio, trimestre y juego) y rehace la pestaña «Para Séneca» (una fila por alumno y trimestre, una columna por criterio, con todos los juegos juntos). El programa lo hace solo cada noche; con este botón lo hace ahora."),
+    h("div", { class: "botones" }, [boton(E.ocupada ? "Un momento…" : "Actualizar resumen", function () {
+      ordenar("actualizarResumen", {}, function (r) { E.resumen = (r && r.mensaje) || "Resumen actualizado."; });
+    }, "principal", { id: "actualizar-resumen", disabled: E.ocupada })]),
+    E.resumen ? h("div", { class: "banda " + (/OJO|No he podido/.test(E.resumen) ? "ojo" : "bien"), id: "dicho-del-resumen", role: "status" }, E.resumen.split("\n\n").map(function (parrafo) { return h("p", {}, parrafo); })) : null,
+    h("p", { class: "ayuda" }, "Las notas sin criterio no entran en el resumen. Una nota necesita las fechas de los trimestres de su clase para saber de qué trimestre es: se ponen arriba, en cada clase."),
+  ]);
+}
+// Las dos fechas que deciden a qué trimestre va cada nota. Se guardan con una orden que las comprueba.
+const TEXTO_DE_FECHAS = {
+  faltan: "Faltan las fechas de los trimestres. Sin ellas no se sabe de qué trimestre es cada nota y no se calcula el resumen.",
+  mal: "Una de las fechas de los trimestres está escrita en el libro de una forma que no entiendo. Vuelve a ponerlas aquí.",
+  orden: "Las fechas de los trimestres están cambiadas de sitio en el libro: el primero tiene que acabar antes que el segundo. Vuelve a ponerlas aquí.",
+};
+function comoSeEscribe(dia) { return dia ? dia.slice(8, 10) + "/" + dia.slice(5, 7) + "/" + dia.slice(0, 4) : ""; }
+function fechasDeClase(c) {
+  const f = E.fechas[c.aula] || (E.fechas[c.aula] = { t1: comoSeEscribe(c.t1_hasta), t2: comoSeEscribe(c.t2_hasta), abierto: !!c.fechas });
+  const bien = !c.fechas;
+  if (bien && !f.abierto) {
+    return h("p", { class: "suave", "data-fechas": "bien" }, [
+      "Primer trimestre hasta el " + diaLeido(c.t1_hasta) + "; segundo, hasta el " + diaLeido(c.t2_hasta) + ". De casa se guarda: " + (c.de_casa === "todo" ? "todo" : "solo el progreso y el día") + ". ",
+      boton("Cambiar las fechas", function () { f.abierto = true; pintar(); }, "pequeno no-imprimir", { "data-accion": "cambiar-fechas" }),
+    ]);
+  }
+  return h("div", { class: "ficha no-imprimir", "data-fechas": c.fechas || "cambiar" }, [
+    bien ? null : banda("ojo", TEXTO_DE_FECHAS[c.fechas] || TEXTO_DE_FECHAS.faltan, { "data-aviso": "fechas" }),
+    h("div", { class: "campos" }, [
+      h("div", {}, [h("label", { for: "t1-" + c.aula }, "El primer trimestre acaba el…"),
+        h("input", { type: "text", id: "t1-" + c.aula, size: 12, value: f.t1, placeholder: "22/12/2026", autocomplete: "off", oninput: function (ev) { f.t1 = ev.target.value; } })]),
+      h("div", {}, [h("label", { for: "t2-" + c.aula }, "El segundo acaba el…"),
+        h("input", { type: "text", id: "t2-" + c.aula, size: 12, value: f.t2, placeholder: "19/03/2027", autocomplete: "off", oninput: function (ev) { f.t2 = ev.target.value; } })]),
+      boton("Guardar las fechas", function () {
+        ordenar("ponerTrimestres", { aula: c.aula, t1: f.t1, t2: f.t2 }, function (r) {
+          delete E.fechas[c.aula];
+          decir("bien", "Clase " + c.grupo + ": el primer trimestre acaba el " + diaLeido(r.t1) + " y el segundo el " + diaLeido(r.t2) + ". Lo que venga después es del tercero.");
+        });
+      }, "principal", { "data-accion": "guardar-fechas", disabled: E.ocupada }),
+      bien ? boton("Cancelar", function () { delete E.fechas[c.aula]; pintar(); }) : null,
+    ]),
+    h("p", { class: "ayuda" }, "Son el último día de cada trimestre, escritos como 22/12/2026. El programa comprueba que el primero es anterior al segundo y que los dos caen dentro de este curso."),
+  ]);
 }
 function cajaDeClase(c) {
   const p = E.panelDeClase && E.panelDeClase.aula === c.aula ? E.panelDeClase : null;
@@ -335,11 +390,9 @@ function cajaDeClase(c) {
     h("h2", {}, [
       "Clase " + c.grupo,
       h("span", { class: "etiqueta " + (c.estado === "abierta" ? "bien" : "mal") }, c.estado),
-      h("small", {}, "curso " + c.curso + " · " + plural(c.alumnos, "usuario", "usuarios") + " de alumno" + (pantalla ? " y el de la pantalla" : "") + " · código " + c.aula),
+      h("small", {}, "curso " + c.curso + " · " + cuantosAlumnos(c) + (pantalla ? " y el usuario de la pantalla" : "") + " · código " + c.aula),
     ]),
-    c.t1_hasta && c.t2_hasta
-      ? h("p", { class: "suave" }, "Primer trimestre hasta el " + diaLeido(c.t1_hasta) + "; segundo, hasta el " + diaLeido(c.t2_hasta) + ". De casa se guarda: " + (c.de_casa === "todo" ? "todo" : "solo el progreso y el día") + ".")
-      : banda("ojo", "Faltan las fechas de los trimestres. Escríbelas en la pestaña «Clases» del libro (columnas t1_hasta y t2_hasta, como 2026-12-22). Sin ellas no se calcula el resumen de notas."),
+    fechasDeClase(c),
     h("div", { class: "botones no-imprimir" }, [
       boton("Enlaces de esta clase", abrir("enlaces", { puerta: E.puerta, juego: E.juegoDeEnlaces, resultado: null }), "", { "data-accion": "enlaces" }),
       boton("Añadir alumnos", abrir("anadir", { cuantos: 1 }), "", { "data-accion": "anadir" }),
@@ -513,11 +566,11 @@ function vistaDeTarjetas() {
         boton("Imprimir hoja del maestro", imprimir("maestro"), "principal", { id: "imprimir-maestro" }),
         boton("Copiar para la llave", function () {
           copiar(textoParaLaLlave(t.tarjetas, t.aula, conClave.checked), function (ok) {
-            dicho.textContent = ok ? "Copiado. Pégalo en la pestaña «Llave» de tu libro «Mi vista»: tarjeta, usuario y aula" + (conClave.checked ? ", y contraseña." : ".") + (como.numeradas ? "" : " La columna de la tarjeta va vacía: estas tarjetas no llevan número.")
+            dicho.textContent = ok ? "Copiado: tarjeta, usuario y aula" + (conClave.checked ? ", y contraseña" : "") + ". Pégalo en una hoja de cálculo tuya que no sea este libro (o usa la hoja del maestro en papel)." + (como.numeradas ? "" : " La columna de la tarjeta va vacía: estas tarjetas no llevan número.")
               : "No he podido copiarlo solo: está seleccionado abajo, pulsa Ctrl+C. O usa la hoja del maestro.";
           });
         }, "", { id: "copiar-llave" }),
-        h("label", { class: "casilla", for: "con-clave" }, [conClave, "con la contraseña (quedará escrita en «Mi vista»)"]),
+        h("label", { class: "casilla", for: "con-clave" }, [conClave, "con la contraseña (quedará escrita donde lo pegues)"]),
       ]),
       dicho,
       h("label", { class: "casilla", for: "con-linea" }, [
@@ -566,6 +619,7 @@ function pestanaJugado() {
         h("div", { class: "cifra", id: "cifra-semana" }, [h("b", {}, clase.hanJugadoEstaSemana + " de " + clase.alumnos), "en los últimos 7 días"]),
         h("div", { class: "cifra", id: "cifra-nunca" }, [h("b", {}, String(clase.nuncaHanJugado)), "todavía no han entrado"]),
       ]),
+      clase.reservaSinRepartir ? h("p", { class: "suave", id: "nota-de-reserva" }, "Aparte hay " + plural(clase.reservaSinRepartir, "tarjeta de reserva", "tarjetas de reserva") + " sin estrenar: no cuentan como alumnos. Si se la das a alguien, empieza a contar en cuanto entre.") : null,
       h("div", { class: "tabla-ancha" }, h("table", { id: "tabla-de-juego" }, [
         h("thead", {}, h("tr", {}, [h("th", {}, "Usuario"), h("th", {}, "Última vez"), h("th", {}, "Dónde"), h("th", {}, "Último guardado de hoy"), h("th", { class: "num" }, "Días (7 días)"), h("th", { class: "num" }, "Minutos en el aula (7 días)"), h("th", {}, "Juegos (30 días)")])),
         h("tbody", {}, alumnos.map(function (u) {
@@ -581,7 +635,7 @@ function pestanaJugado() {
         })),
       ])),
       h("p", { class: "ayuda", id: "ayuda-del-timbre" }, "Al final de la clase, pulsa «Actualizar» y mira la columna «Último guardado de hoy»: es la hora a la que llegó al libro lo último de cada uno desde el aula. Quien haya jugado y tenga una hora de hace varios minutos, o ninguna, puede tener algo sin subir: que no cierre hasta que su pantalla diga «Guardado ✔» o «Todo guardado ✔ Ya puedes cerrar»."),
-      h("p", { class: "ayuda" }, "Sale de la pestaña «Sesiones» del libro. En la cuenta entran también las tarjetas de reserva que no hayas repartido. De lo que se juega en casa solo se guarda el día: ni minutos ni hora. Quién es cada usuario lo dice tu llave. Las notas están en las pestañas «Notas» y «Resumen» del libro."),
+      h("p", { class: "ayuda" }, "Sale de la pestaña «Sesiones» del libro. De lo que se juega en casa solo se guarda el día: ni minutos ni hora. Quién es cada usuario lo dice tu llave. Las notas están en las pestañas «Notas», «Resumen» y «Para Séneca» del libro."),
     ]),
     h("div", { class: "caja" }, [
       h("h2", {}, "Avisos recientes del programa"),
@@ -626,14 +680,20 @@ function pestanaFin() {
     ]),
     h("div", { class: "caja no-imprimir" }, [
       h("h2", {}, "Cambiar la fecha de fin de curso"),
-      h("p", {}, "Es el día en que se borra este curso: ahora, el " + (diaLeido(estado.fin) || estado.fin) + " de " + String(estado.fin).slice(0, 4) + ". Pasado ese día, los dispositivos borran lo que tengan del cuaderno. Si la fecha está mal, corrígela aquí."),
+      h("p", { id: "para-que-sirve-el-fin" }, "Ahora es el " + (diaLeido(estado.fin) || estado.fin) + " de " + String(estado.fin).slice(0, 4) + ". Ese día el programa empieza a recordarte que toca cerrar el curso y borrar el libro. Los dispositivos no borran nada por la fecha: solo borran lo suyo cuando tú cierras el curso. Si la fecha está mal, corrígela aquí."),
       h("div", { class: "campos" }, [
         h("div", {}, [h("label", { for: "fin-nuevo" }, "Fecha nueva, como 30/09/" + String(estado.fin).slice(0, 4)),
           h("input", { type: "text", id: "fin-nuevo", size: 12, value: E.finNuevo, autocomplete: "off", placeholder: "30/09/" + String(estado.fin).slice(0, 4), oninput: function (ev) { E.finNuevo = ev.target.value; } })]),
-        boton("Cambiar la fecha", function () {
-          ordenar("cambiarFin", { fin: E.finNuevo }, function (r) { E.finNuevo = ""; decir("bien", "Fecha de fin de curso: " + diaLeido(r.fin) + " de " + String(r.fin).slice(0, 4) + ". Los dispositivos lo sabrán la próxima vez que hablen con la puerta."); });
-        }, "", { id: "cambiar-fin", disabled: E.ocupada }),
+        boton("Cambiar la fecha", function () { cambiarFin(false); }, "", { id: "cambiar-fin", disabled: E.ocupada }),
       ]),
+      // Una fecha a menos de un mes es casi siempre un error al teclear: el programa la pregunta antes de guardarla.
+      E.finPorConfirmar ? banda("ojo", [
+        h("p", { id: "pregunta-fin" }, E.finPorConfirmar),
+        h("div", { class: "botones" }, [
+          boton("Sí, es esa fecha", function () { cambiarFin(true); }, "principal", { id: "confirmar-fin", disabled: E.ocupada }),
+          boton("No", function () { E.finPorConfirmar = ""; pintar(); }, "", { id: "no-cambiar-fin" }),
+        ]),
+      ]) : null,
     ]),
     h("div", { class: "caja no-imprimir" }, [
       h("h2", {}, "Emergencia: cerrar todas las sesiones"),
@@ -651,6 +711,18 @@ function pestanaFin() {
   ]);
 }
 
+function cambiarFin(confirmada) {
+  E.finPorConfirmar = "";
+  ordenar("cambiarFin", { fin: E.finNuevo, confirmada: confirmada }, function (r) {
+    E.finNuevo = "";
+    decir("bien", "Fecha de fin de curso: " + diaLeido(r.fin) + " de " + String(r.fin).slice(0, 4) + ". Ese día el programa te recordará que toca cerrar el curso.");
+  }, function (err) {
+    if (!/¿Es de verdad esa\?/.test(err.message)) return false;
+    E.finPorConfirmar = err.message;
+    return true;
+  });
+}
+
 /* ── Pantallas enteras ────────────────────────────────────────── */
 function sinConexion() {
   return h("div", { class: "caja", id: "sin-conexion" }, [
@@ -658,8 +730,8 @@ function sinConexion() {
     h("p", {}, "La página del maestro no tiene usuario ni contraseña, a propósito: así no existe ninguna clave de maestro que alguien pueda robar. Quien entra es quien abre el libro del cuaderno con su cuenta de Google."),
     h("ol", { class: "pasos" }, [
       h("li", {}, "Abre en un ordenador el libro «Cuaderno» de este curso."),
-      h("li", {}, "Arriba, en los menús, pulsa «Maestro» y después «Abrir la página del maestro»."),
-      h("li", {}, "Si ese menú no aparece, sigue el paso 7 del apartado 2 de la guía de montaje (GUIA-DE-MONTAJE.md)."),
+      h("li", {}, "Arriba, en los menús, pulsa «Cuaderno» y después «Abrir la página del maestro»."),
+      h("li", {}, "Si esa línea no aparece en el menú, falta pegar el segundo archivo: sigue el paso 3 del apartado 2 de la guía de montaje (GUIA-DE-MONTAJE.md) y recarga la hoja."),
     ]),
     h("p", { class: "ayuda" }, "Para probarla sin Google: arranca el servidor de pruebas y abre esta misma página con «?pruebas=http://127.0.0.1:8787» al final de la dirección."),
   ]);
@@ -702,6 +774,15 @@ function empezar() {
     if (!E.libro.clases.length) E.pestana = "clases";
   }, function (err) { decir("mal", err.message); }).then(function () { E.ocupada = false; pintar(); });
 }
+
+// Las tarjetas recién creadas solo existen en esta página. Si se recarga o se cierra con ellas a la vista, las
+// contraseñas se pierden: el navegador pregunta antes de salir.
+window.addEventListener("beforeunload", function (ev) {
+  if (!E.tarjetas) return undefined;
+  ev.preventDefault();
+  ev.returnValue = "Las tarjetas solo se enseñan esta vez. Si sales sin imprimirlas o copiarlas, las contraseñas se pierden.";
+  return ev.returnValue;
+});
 
 E.conexion = elegirConexion(window);
 if (E.conexion) empezar(); else pintar();

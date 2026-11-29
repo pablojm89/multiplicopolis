@@ -47,11 +47,14 @@ export function esNo(v) {
 // o en un archivo que salga de ella hacia Excel o hacia otra herramienta, un texto así puede acabar ejecutado
 // como fórmula. La capa de Google tiene su propia defensa; esta es la que viaja con los datos.
 const EMPIEZA_COMO_FORMULA = /^[=+\-@'\uFF1D\uFF0B\uFF0D\uFF20\uFF07]/;
+// Caracteres que no se ven (espacio de anchura cero, marcas de dirección, guion blando…). Uno delante de un «=»
+// esconde la fórmula a este filtro, y una herramienta posterior puede quitarlo: no se admiten en ningún sitio del texto.
+export const INVISIBLES = /[\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180e\u200b-\u200f\u202a-\u202e\u2060-\u206f\u3164\ufe00-\ufe0f\ufeff\uffa0\ufff9-\ufffb]/;
 export function textoCorto(v, max) {
   if (v === undefined || v === null) return "";
   if (typeof v !== "string") return null;
   const s = v.trim();
-  if (s.length > max || /[\u0000-\u001f\u007f\u2028\u2029]/.test(s) || EMPIEZA_COMO_FORMULA.test(s)) return null;
+  if (s.length > max || /[\u0000-\u001f\u007f\u2028\u2029]/.test(s) || INVISIBLES.test(s) || EMPIEZA_COMO_FORMULA.test(s)) return null;
   return s;
 }
 
@@ -109,11 +112,12 @@ export function esDia(v) {
   const d = new Date(v + "T00:00:00Z");
   return !isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v;
 }
-// El día que hay en una celda que el maestro ha escrito a mano: «2026-12-22» o «22/12/2026». «» si no es un día.
+// El día que hay en una celda que el maestro ha escrito a mano: «2026-12-22», «22/12/2026», «22-12-2026» o
+// «22/12/26». «» si no es un día.
 export function diaDeCelda(v) {
   const s = texto(v);
-  const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s);
-  const dia = m ? m[3] + "-" + dos(+m[2]) + "-" + dos(+m[1]) : s.slice(0, 10);
+  const m = /^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4}|\d{2})$/.exec(s);
+  const dia = m ? (m[3].length === 2 ? "20" + m[3] : m[3]) + "-" + dos(+m[2]) + "-" + dos(+m[1]) : /^\d{4}-\d{2}-\d{2}/.test(s) ? s.slice(0, 10) : "";
   return esDia(dia) ? dia : "";
 }
 // El día que queda a tantos días de otro («2026-12-22» más 21 es «2027-01-12»).

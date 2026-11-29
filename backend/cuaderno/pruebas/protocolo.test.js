@@ -140,7 +140,7 @@ for (const tipo of MONTAJES) {
     const [d] = m.filas("Destrezas");
     assert.deepEqual(d, {
       aula: m.clase.aula, usuario: e.usuario, curso: "5", juego: "lalupa", area: "LCL", destreza: "tilde-agudas", nombre: "Tilde en las agudas",
-      nivel: 3, estado: "dominada", aciertos: 58, intentos: 61, dias: 7, ultimo_dia: "2027-01-12", actualizado: "2027-01-12 09:00", sumados: "", nivel_maestro: "",
+      nivel: 3, estado: "dominada", aciertos: 58, intentos: 61, dias: 1, ultimo_dia: "2027-01-12", actualizado: "2027-01-12 09:00", sumados: "", nivel_maestro: "",
     });
     const [s] = m.filas("Sesiones");
     assert.deepEqual(s, {
@@ -153,7 +153,8 @@ for (const tipo of MONTAJES) {
     m.avanzar(60000);
     const otraVez = m.entrar(1);
     assert.deepEqual(otraVez.partidas, [{ hueco: "principal", guardado: "g-8843", avance: 38, actualizado: "2027-01-12T08:00:00Z", datos: { casos: [1, 2, 3] } }]);
-    assert.deepEqual(otraVez.destrezas, [{ juego: "lalupa", area: "LCL", destreza: "tilde-agudas", nombre: "Tilde en las agudas", nivel: 3, estado: "dominada", aciertos: 58, intentos: 61, dias: 7, ultimo_dia: "2027-01-12" }]);
+    assert.deepEqual(otraVez.en_espera, [], "no hay ninguna partida esperando a juntarse");
+    assert.deepEqual(otraVez.destrezas, [{ juego: "lalupa", area: "LCL", destreza: "tilde-agudas", nombre: "Tilde en las agudas", nivel: 3, estado: "dominada", aciertos: 58, intentos: 61, dias: 1, ultimo_dia: "2027-01-12" }]);
     // En otro juego llegan las destrezas de todos los juegos, pero no la partida de La Lupa.
     const enOtro = m.entrar(1, { juego: "verbopolis" });
     assert.equal(enOtro.destrezas.length, 1);

@@ -220,25 +220,27 @@ test("«Salir» con la partida recién juntada no se rinde si la puerta vuelve a
     await t1.cuaderno.enviarAhora();
     const t2 = await dentro(mundo, pc2, 1, { juntar }), t3 = await dentro(mundo, pc3, 1, { juntar });
     t2.juego.cargar(t2.sesion.partida("principal"));
-    await mundo.pasarJugando(t1, 21000);
-    nivel(t1, "x2"); nivel(t2, "y3");
+    await mundo.pasarJugando(t1, 25000);
     // El segundo ordenador guarda primero; el primero pulsa «Salir» un momento después.
-    await t2.cuaderno.enviarAhora();
+    nivel(t2, "y3");
+    assert.equal((await t2.cuaderno.enviarAhora()).ok, true);
+    nivel(t1, "x2");
+    const t0 = mundo.reloj.ahora();
     const saliendo = t1.cuaderno.salir();
-    // Mientras el primero espera su turno, junta y va a reenviar, el mismo alumno guarda otra cosa desde un tercer sitio.
-    // (El primero recibe «despacio», espera 21 segundos, envía, le llega el conflicto y va a reenviar a los 25.)
+    await mundo.calma();
+    // El primero recibe «despacio», espera 21 segundos, envía, le llega el conflicto, junta y va a reenviar a los 25.
+    // Justo antes, el mismo alumno guarda otra cosa desde un tercer sitio: la puerta vuelve a decirle «despacio».
     await mundo.pasar(24600);
     t3.cuaderno.apuntarNota({ id: "r-de-otro-sitio", criterio: "5.1", aciertos: 5, intentos: 10 });
     assert.equal((await t3.cuaderno.enviarAhora()).ok, true);
     assert.equal(t1.cuaderno.quien().usuario, t1.usuario, "a los 25 segundos el primero sigue dentro, esperando");
     const r = await mundo.conTiempo(saliendo);
     assert.equal(r.pendientes, 0, "«Salir» termina con todo subido, aunque haya tardado más de medio minuto");
-    const ultimos = pc1.red.guardados().slice(-2).map(p => Math.round((p.cuando - pc1.red.guardados()[0].cuando) / 1000));
-    assert.ok(ultimos[1] > 30 && ultimos[1] < 60, "el último envío sale pasado el medio minuto y antes del minuto: " + ultimos);
+    const envios = pc1.red.guardados().filter(p => p.cuando >= t0 - 50).map(p => Math.round((p.cuando - t0) / 1000));
+    assert.deepEqual(envios, [0, 21, 25, 46], "un envío cada vez que la puerta le deja, sin repetir ninguno");
+    assert.ok(pc1.red.guardados().every(p => p.cuerpo.pase), "todos con el pase: la sesión no se cerró hasta el final");
     assert.deepEqual(mundo.partidaEnHoja(t1.usuario).datos.niveles, ["x1", "x2", "y3"]);
     assert.deepEqual(pc1.pendientes()[t1.usuario].items, [], "ninguna partida se queda esperando a que el alumno vuelva a ese ordenador");
-    const despacios = pc1.red.guardados().length;
-    assert.ok(despacios >= 4, "ha hecho falta insistir: " + despacios + " envíos");
   });
 });
 
@@ -322,5 +324,80 @@ test("si alguien pone el reloj en hora a mitad de sesión, el alumno no es expul
     // Y el cierre por inactividad sigue funcionando: diez minutos de verdad sin tocar nada.
     await mundo.pasar(11 * 60000);
     assert.deepEqual(salidas, ["inactividad"]);
+  });
+});
+
+test("si el reloj del ordenador iba adelantado al jugar y luego se pone en hora, lo pendiente sube al abrir un juego", async () => {
+  // El latido que dejó el alumno lleva una fecha futura. Antes se daba por bueno («sigue dentro en otra pestaña») y
+  // lo suyo no subía hasta que el reloj alcanzara aquella hora: tres días diciendo «no cierres todavía».
+  await conMundo(async mundo => {
+    const tresDias = 72 * 3600000;
+    const d = mundo.dispositivo({ errorDeReloj: tresDias });
+    // Juega sin haber hablado nunca con la puerta desde que el reloj va mal: se conecta, entra, y se cae la red.
+    const t = await dentro(mundo, d, 1);
+    d.memoria.removeItem("cuaderno-reloj");   // como si el reloj se hubiera adelantado justo después de entrar
+    d.red.cortada = true;
+    t.cuaderno.apuntarNota({ id: "r-reloj-0001", criterio: "5.1", aciertos: 8, intentos: 10, clase: "caso" });
+    await mundo.pasar(40000);                 // deja su latido con la hora adelantada
+    assert.ok(d.pendientes()[t.usuario].vivo > mundo.reloj.ahora() + 70 * 3600000, "el latido quedó con fecha futura");
+    // Sin «Salir»: se apaga el ordenador. Alguien lo pone en hora y al día siguiente abre un juego.
+    await mundo.apagado(20 * 3600000);
+    d.errorDeReloj = 0;
+    d.red.cortada = false;
+    const abierta = d.pestana({ memoriaDePestana: memoriaDeMentira() });
+    await mundo.pasar(60000);
+    assert.equal(d.pendientes()[t.usuario].items.length, 0, "lo pendiente ha subido sin esperar tres días");
+    assert.deepEqual(mundo.hoja("Notas").map(f => f.id), ["r-reloj-0001"]);
+    assert.notEqual(abierta.cuaderno.estado().clase, "saliendo");
+  });
+});
+
+test("destrezas: jugando mucho rato sin wifi tras una respuesta perdida, nada se cuenta dos veces", async () => {
+  // La hoja contó el primer guardado, pero la respuesta no volvió. Después, sin red, la biblioteca reintenta muchas
+  // veces mientras el alumno sigue jugando. Antes, al pasar de ocho añadidos fundía el ya contado con uno nuevo.
+  await conMundo(async mundo => {
+    const d = mundo.dispositivo(), t = await dentro(mundo, d, 1);
+    let aciertos = 0, intentos = 0;
+    const ronda = (a, n) => { aciertos += a; intentos += n; t.cuaderno.apuntarResultado({ actividad: "ronda", minutos: 1, destrezas: [{ destreza: "tabla-7", aciertos: a, intentos: n }] }); };
+    ronda(5, 5);
+    d.red.perder = true;
+    await t.cuaderno.enviarAhora();
+    d.red.perder = false;
+    d.red.cortada = true;
+    for (let i = 0; i < 14; i++) { ronda(1, 5); await mundo.pasarJugando(t, 21000); await t.cuaderno.enviarAhora(); }
+    const trozos = d.pendientes()[t.usuario].items.find(x => x.tipo === "destreza").mas;
+    assert.ok(trozos.length > 8, "más de ocho añadidos esperando, sin fundir: " + trozos.length);
+    assert.deepEqual([trozos[0].a, trozos[0].n], [5, 5], "el que ya viajó sigue intacto, con su identificador");
+    d.red.cortada = false;
+    await mundo.pasarJugando(t, 21000);
+    await t.cuaderno.enviarAhora();
+    const fila = mundo.hoja("Destrezas").find(f => f.destreza === "tabla-7");
+    assert.deepEqual([fila.aciertos, fila.intentos], [aciertos, intentos], "lo cierto, ni un acierto de más");
+    assert.equal(t.cuaderno.estado().texto, "Guardado ✔");
+  });
+});
+
+test("destrezas: si se juntan más añadidos de los que caben en un envío, salen en dos y no sobra ni falta ninguno", async () => {
+  await conMundo(async mundo => {
+    const d = mundo.dispositivo(), t = await dentro(mundo, d, 1);
+    d.red.cortada = true;
+    for (let i = 0; i < 45; i++) {
+      t.cuaderno.apuntarResultado({ actividad: "ronda", minutos: 1, destrezas: [{ destreza: "tabla-7", aciertos: 1, intentos: 2 }] });
+      await t.cuaderno.enviarAhora();   // cada intento fallido deja su añadido «ya viajado»
+    }
+    // Solo viajan cuarenta por envío: del 41 en adelante no ha salido ninguno, así que se van sumando en uno solo.
+    const antes = d.pendientes()[t.usuario].items.find(x => x.tipo === "destreza").mas;
+    assert.equal(antes.length, 41);
+    assert.deepEqual([antes[40].a, antes[40].n, !!antes[40].enviado], [5, 10, false]);
+    d.red.cortada = false;
+    await mundo.pasarJugando(t, 21000);
+    await t.cuaderno.enviarAhora();
+    assert.equal(d.red.guardados().at(-1).cuerpo.items.find(i => i.id === "tabla-7").datos.mas.length, 40, "cuarenta por envío");
+    assert.equal(d.pendientes()[t.usuario].items.find(x => x.tipo === "destreza").mas.length, 1, "el que no cabía sigue pendiente");
+    await mundo.pasarJugando(t, 21000);
+    await t.cuaderno.enviarAhora();
+    const fila = mundo.hoja("Destrezas").find(f => f.destreza === "tabla-7");
+    assert.deepEqual([fila.aciertos, fila.intentos], [45, 90]);
+    assert.equal(t.cuaderno.estado().texto, "Guardado ✔");
   });
 });

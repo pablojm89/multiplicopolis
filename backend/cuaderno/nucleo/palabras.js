@@ -9,6 +9,8 @@ export const ANIMALES = (
 ).split(" ");
 
 // 500 palabras: con dos cifras detrás (00 a 99) dan 50.000 contraseñas posibles.
+// Ninguna es un animal de la lista de arriba: una tarjeta «Usuario caballo-40 · Contraseña jirafa95» haría que un
+// niño tocase «Jirafa 41» en la lista y gastara los intentos de un compañero. Lo vigila una prueba.
 export const PALABRAS = [
   "cometa planeta estrella luna nube lluvia nieve viento trueno rayo cielo tierra monte valle playa arena roca piedra cueva selva",
   "bosque prado campo huerto lago charco fuente cascada isla costa cabo duna oasis sierra colina llano senda camino puente marea",
@@ -31,8 +33,8 @@ export const PALABRAS = [
   "astro galaxia eclipse meteoro universo espacio tiempo minuto segundo hora siglo futuro momento rojo verde azul gris morado dorado plata",
   "bronce cobre hierro acero cristal vidrio madera corcho lana seda tela hilo aguja tijera metal perla coral concha caracola diamante",
   "jade cuarzo rombo esfera cono cilindro prisma punto curva recta borde centro punta esquina forma figura medida metro litro gramo",
-  "docena decena centena millar unidad conejo ardilla erizo lobo zorro ciervo tigre pantera jirafa cebra koala panda canguro camello pulpo",
-  "calamar cangrejo gamba sardina trucha rana lagarto paloma gaviota canario cisne gallo abeja avispa hormiga grillo mariposa oruga fuerte veloz",
+  "docena decena centena millar unidad barca velero tractor patinete columpio piscina pantera toldo maceta regadera carreta escalera botijo cazuela mantel",
+  "calamar florero gamba sardina cortina alfombra campana paloma silbato canario bandera cromo pegatina avispa hormiga acuarela plumier oruga fuerte veloz",
   "listo feliz alegre amable valiente curioso sabio noble sereno claro fresco suave dulce salado ligero nuevo joven largo ancho fino",
   "redondo liso tibio templado soleado nublado lluvioso nevado sonoro norte oeste rumbo brote ramo racimo grano espiga cosecha siembra riego"
 ].join(" ").split(" ");

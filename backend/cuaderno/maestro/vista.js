@@ -84,7 +84,7 @@ function numeroDe(v) {
 
 // Las únicas columnas del libro que lee la página del maestro.
 export const COLUMNAS_QUE_SE_LEEN = {
-  Clases: ["aula", "curso", "estado", "t1_hasta", "t2_hasta", "de_casa", "creada"],
+  Clases: ["aula", "curso", "estado", "t1_hasta", "t2_hasta", "de_casa", "creada", "alumnos"],
   Alumnos: ["usuario", "aula", "estado", "figura", "alta"],
   Accesos: ["usuario", "cambiada", "cerrado", "bloqueos"],
   Sesiones: ["fecha", "usuario", "juego", "donde", "minutos", "recibido"],
@@ -92,6 +92,25 @@ export const COLUMNAS_QUE_SE_LEEN = {
   Partidas: ["usuario", "actualizado"],
   Avisos: ["fecha", "tipo", "aula", "usuario", "juego", "veces", "detalle"],
 };
+
+// El día que hay en una celda de fecha escrita a mano («2026-12-22», «22/12/2026», «22-12-2026», «22/12/26»), como
+// «2026-12-22». «» si no es un día. Las mismas formas que entiende el programa de la hoja.
+export function diaDeCelda(v) {
+  const s = celda(v), m = /^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4}|\d{2})$/.exec(s);
+  const dos = function (n) { return n < 10 ? "0" + n : "" + n; };
+  const dia = m ? (m[3].length === 2 ? "20" + m[3] : m[3]) + "-" + dos(+m[2]) + "-" + dos(+m[1]) : /^\d{4}-\d{2}-\d{2}/.test(s) ? s.slice(0, 10) : "";
+  if (!FORMA_DE_DIA.test(dia)) return "";
+  const d = new Date(dia + "T00:00:00Z");
+  return !isNaN(d.getTime()) && d.toISOString().slice(0, 10) === dia ? dia : "";
+}
+// Qué les pasa a las dos fechas de los trimestres de una clase: «» (están bien), «faltan», «mal» (hay algo escrito
+// que no es una fecha) u «orden» (la primera no es anterior a la segunda). Lo mismo que decide el programa.
+export function estadoDeFechas(t1, t2) {
+  const d1 = diaDeCelda(t1), d2 = diaDeCelda(t2);
+  if ((celda(t1) && !d1) || (celda(t2) && !d2)) return "mal";
+  if (!d1 || !d2) return "faltan";
+  return d1 < d2 ? "" : "orden";
+}
 
 // Lo que la página enseña del libro, a partir de las pestañas tal como están (cada una, una lista de filas con
 // su cabecera). De «Accesos» solo se miran el día de la contraseña y si está cerrado: la huella no sale de aquí.
@@ -145,14 +164,21 @@ export function resumenDelLibro(pestanas, hoy) {
     const aula = celda(f.aula);
     const usuarios = (porAula[aula] || []).sort(function (a, b) { return a.usuario < b.usuario ? -1 : a.usuario > b.usuario ? 1 : 0; });
     const alumnos = usuarios.filter(function (u) { return u.estado === "activo"; });
+    // Las tarjetas de reserva no son alumnos. El libro sabe cuántos alumnos dijo el maestro (columna «alumnos»): las
+    // tarjetas que sobran y que nadie ha estrenado se cuentan aparte, para que «2 de 25 han jugado» sea verdad y
+    // «todavía no han entrado» pueda llegar a cero.
+    const dichos = numeroDe(f.alumnos), sinEstrenar = alumnos.filter(function (u) { return !u.ultimoDia; }).length;
+    const reserva = dichos > 0 ? Math.max(0, Math.min(alumnos.length - dichos, sinEstrenar)) : 0;
     return {
       aula: aula, grupo: aula.split("-")[0], curso: celda(f.curso), estado: celda(f.estado).toLowerCase() || "abierta",
-      t1_hasta: celda(f.t1_hasta).slice(0, 10), t2_hasta: celda(f.t2_hasta).slice(0, 10), de_casa: celda(f.de_casa) || "progreso", creada: celda(f.creada).slice(0, 10),
+      t1_hasta: diaDeCelda(f.t1_hasta), t2_hasta: diaDeCelda(f.t2_hasta), fechas: estadoDeFechas(f.t1_hasta, f.t2_hasta),
+      de_casa: celda(f.de_casa) || "progreso", creada: celda(f.creada).slice(0, 10),
       usuarios: usuarios,
-      alumnos: alumnos.length,
+      alumnos: alumnos.length - reserva,
+      reservaSinRepartir: reserva,
       hanJugadoHoy: alumnos.filter(function (u) { return u.ultimoDia === hoy; }).length,
       hanJugadoEstaSemana: alumnos.filter(function (u) { return u.dias7 > 0; }).length,
-      nuncaHanJugado: alumnos.filter(function (u) { return !u.ultimoDia; }).length,
+      nuncaHanJugado: sinEstrenar - reserva,
     };
   });
 
@@ -202,9 +228,9 @@ export function titulosDeTarjetas(datos) {
     numeradas: numeradas, soloClaves: soloClaves,
     titulos: tarjetas.map(function (t) { return numeradas ? "Tarjeta " + t.tarjeta : soloClaves ? "Contraseña nueva" : "Tarjeta añadida"; }),
     pie: numeradas ? "La tarjeta 1 es para el número 1 de lista. Guarda esta hoja bajo llave: es tu copia de las contraseñas y tu llave. El programa no puede volver a enseñarlas."
-      : soloClaves ? "Los usuarios no cambian, solo las contraseñas. Reparte por USUARIO mirando tu llave, no por número de tarjeta: estas tarjetas no llevan número. Guarda esta hoja bajo llave junto a la anterior: el programa no puede volver a enseñar las contraseñas."
+      : soloClaves ? "Los usuarios no cambian, solo las contraseñas. Reparte por USUARIO mirando tu llave, no por número de tarjeta: estas tarjetas no llevan número. Si nunca llegaste a repartir las anteriores, esta hoja es tu llave: reparte como quieras y apunta al lado de cada usuario de quién es. Guarda esta hoja bajo llave (junto a la anterior, si la tienes): el programa no puede volver a enseñar las contraseñas."
         : "Estas tarjetas no llevan número. Apunta a mano de quién es cada una y añádelas a tu llave. Guarda esta hoja bajo llave: el programa no puede volver a enseñar las contraseñas.",
-    aviso: numeradas ? "" : soloClaves ? "Los usuarios son los mismos de antes: cada niño sigue siendo el mismo usuario, con otra contraseña. Las tarjetas van por orden de usuario y sin número. Repártelas mirando en tu llave de quién es cada usuario."
+    aviso: numeradas ? "" : soloClaves ? "Los usuarios son los mismos de antes: cada niño sigue siendo el mismo usuario, con otra contraseña. Las tarjetas van por orden de usuario y sin número. Repártelas mirando en tu llave de quién es cada usuario. Si no tienes llave porque nunca llegaste a repartir las anteriores, reparte estas como quieras y apunta a mano, en la hoja del maestro, de quién es cada una: esa hoja será tu llave."
       : "Estas tarjetas son de usuarios nuevos y van sin número, por orden de usuario. Apunta a mano de quién es cada una.",
   };
 }
@@ -223,8 +249,8 @@ export function pegaDeClaseNueva(datos) {
   return "";
 }
 
-// La tabla que se pega en la pestaña «Llave» del libro «Mi vista»: tarjeta, usuario y aula, separados por
-// tabuladores, una línea por tarjeta. Con «conClave», también la contraseña (decisión del maestro).
+// La tabla para pegar en una hoja de cálculo del maestro (su llave, fuera de este libro): tarjeta, usuario y aula,
+// separados por tabuladores, una línea por tarjeta. Con «conClave», también la contraseña (decisión del maestro).
 export function textoParaLaLlave(tarjetas, aula, conClave) {
   return (tarjetas || []).map(function (t) {
     // Una tarjeta sin número (contraseñas nuevas, alumnos añadidos) deja la primera columna vacía.
@@ -249,7 +275,7 @@ export const PASOS_PARA_BORRAR_EL_CURSO = [
   { id: "cerrar", texto: "Cierra el curso con el botón de esta página. La puerta deja de admitir nada y los dispositivos, al saberlo, borran lo que tengan del cuaderno." },
   { id: "archivar", texto: "En Apps Script: Implementar → Gestionar implementaciones, elige la implementación y pulsa «Archivar». Así la dirección de la puerta deja de contestar." },
   { id: "libro", texto: "En Google Drive: botón derecho sobre el libro del cuaderno → «Mover a la papelera». Después, a la izquierda, «Papelera» → «Vaciar papelera» → «Eliminar definitivamente». No vale borrar filas: el historial de versiones las conserva." },
-  { id: "mivista", texto: "Borra igual el libro «Mi vista» y cualquier copia o descarga. Tu hoja de contraseñas y la llave de papel, a la trituradora del centro." },
+  { id: "copias", texto: "Borra igual cualquier copia o descarga, y la hoja de cálculo tuya donde hayas pegado la llave, si la hiciste. Tu hoja de contraseñas y la llave de papel, a la trituradora del centro." },
   { id: "dispositivos", texto: "En los dispositivos del aula que no se hayan vuelto a encender: zona del maestro del juego → «Borrar este dispositivo»." },
   { id: "fecha", texto: "Apunta la fecha del borrado." },
 ];

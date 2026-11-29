@@ -204,25 +204,110 @@ for (const tipo of MONTAJES) {
     assert.equal(fallar(otro, 1, { enCasa: true }).error, "bloqueado", "el quinto fallo bloquea aunque hayan pasado seis horas desde el cuarto");
   });
 
-  prueba("si la memoria rápida pierde datos durante un bloqueo, el bloqueo sigue: está en la hoja con su hora", () => {
+  prueba("si la memoria rápida pierde datos durante un bloqueo del aula, el bloqueo sigue: está en la hoja con su hora", () => {
     const m = montar(tipo);
     m.conClase();
-    const r = fallar(m, 5, { enCasa: true });
-    assert.deepEqual([r.error, r.espera], ["bloqueado", 900]);
-    assert.match(m.tabla("Accesos").find(f => f.usuario === m.clase.tarjetas[0].usuario).bloqueos, /^casa 2027-01-12: 1 bloqueos, 0 fallos, hasta 09:15$/);
-    m.avanzar(5 * MINUTO);
+    const celda = () => m.tabla("Accesos").find(f => f.usuario === m.clase.tarjetas[0].usuario).bloqueos;
+    assert.deepEqual([fallar(m, 5).espera], [60]);
+    m.avanzar(61000);
+    const r = fallar(m, 5);
+    assert.deepEqual([r.error, r.espera], ["bloqueado", 300]);
+    assert.equal(celda(), "aula 2027-01-12: 2 bloqueos, 0 fallos, hasta 09:07");
+    m.avanzar(2 * MINUTO);
     m.perderMemoria();
-    assert.equal(m.entrar(1, { enCasa: true }).error, "bloqueado", "ni con la contraseña buena");
-    assert.equal(fallar(m, 1, { enCasa: true }).error, "bloqueado");
-    // Pasada la hora apuntada, entra; y el segundo bloqueo del día es el de una hora, no otra vez el de quince minutos.
-    m.avanzar(11 * MINUTO);
-    assert.equal(m.entrar(1, { enCasa: true }).ok, true);
+    assert.equal(m.entrar(1).error, "bloqueado", "ni con la contraseña buena");
+    assert.equal(fallar(m, 1).error, "bloqueado");
+    // Pasada la hora apuntada, entra; y el tercer bloqueo del día es el de quince minutos, no otra vez el de uno.
+    m.avanzar(4 * MINUTO);
+    assert.equal(m.entrar(1).ok, true);
     m.perderMemoria();
-    assert.deepEqual([fallar(m, 5, { enCasa: true }).espera], [3600]);
+    assert.deepEqual([fallar(m, 5).espera], [900]);
     // Desbloquear lo borra todo, también de la hoja.
     m.maestro("desbloquear", { usuario: m.clase.tarjetas[0].usuario });
-    assert.equal(m.tabla("Accesos").find(f => f.usuario === m.clase.tarjetas[0].usuario).bloqueos, "");
-    assert.equal(m.entrar(1, { enCasa: true }).ok, true);
+    assert.equal(celda(), "");
+    assert.equal(m.entrar(1).ok, true);
+  });
+
+  prueba("de casa no se escribe nunca una hora: quedan los bloqueos del día, que son los que llevan al cierre", () => {
+    const m = montar(tipo);
+    m.conClase();
+    const acceso = () => m.tabla("Accesos").find(f => f.usuario === m.clase.tarjetas[0].usuario);
+    const r = fallar(m, 5, { enCasa: true });
+    assert.deepEqual([r.error, r.espera], ["bloqueado", 900]);
+    assert.equal(acceso().bloqueos, "casa 2027-01-12: 1 bloqueos, 0 fallos", "sin «hasta»: de casa no se guarda la hora");
+    m.avanzar(5 * MINUTO);
+    assert.equal(m.entrar(1, { enCasa: true }).error, "bloqueado", "la espera sigue, en la memoria rápida");
+    // Si la memoria rápida olvida la espera, no se puede volver a empezar: el segundo bloqueo es el de una hora
+    // y el tercero cierra hasta mañana. En un día caben 15 contraseñas desde fuera, se olvide lo que se olvide.
+    m.perderMemoria();
+    assert.deepEqual([fallar(m, 5, { enCasa: true }).espera], [3600]);
+    m.perderMemoria();
+    assert.equal(fallar(m, 5, { enCasa: true }).error, "bloqueado");
+    assert.equal(acceso().cerrado, "casa 2027-01-12");
+    assert.equal(acceso().bloqueos, "casa 2027-01-12: 3 bloqueos, 0 fallos");
+    m.perderMemoria();
+    assert.equal(m.entrar(1, { enCasa: true }).error, "bloqueado", "cerrado hasta mañana, con la contraseña buena y sin memoria");
+    assert.ok(!/\d\d:\d\d/.test(JSON.stringify(m.filas("Accesos"))), "en «Accesos» no hay ninguna hora de casa");
+  });
+
+  prueba("lo de días pasados se quita de «Accesos»: al entrar bien y con «Actualizar resumen»", () => {
+    const m = montar(tipo);
+    m.conClase();
+    const acceso = n => m.tabla("Accesos").find(f => f.usuario === m.clase.tarjetas[n - 1].usuario);
+    for (let ronda = 0; ronda < 3; ronda++) { fallar(m, 5, { enCasa: true }); m.perderMemoria(); }
+    for (let i = 0; i < 2; i++) m.entrar(2, { clave: "mala-" + i });
+    assert.equal(acceso(1).cerrado, "casa 2027-01-12");
+    assert.equal(acceso(2).bloqueos, "aula 2027-01-12: 0 bloqueos, 2 fallos");
+    // Veinte días después, el primero entra bien desde el aula: sus celdas quedan limpias.
+    m.avanzar(20 * 24 * 60 * MINUTO);
+    assert.equal(m.entrar(1).ok, true);
+    assert.deepEqual([acceso(1).cerrado, acceso(1).bloqueos], ["", ""]);
+    // El segundo no ha vuelto a entrar: lo limpia «Actualizar resumen» (que además se ejecuta solo cada noche).
+    assert.equal(acceso(2).bloqueos, "aula 2027-01-12: 0 bloqueos, 2 fallos");
+    assert.equal(m.maestro("actualizarResumen", undefined).limpiados, 1);
+    assert.equal(acceso(2).bloqueos, "");
+  });
+
+  prueba("una contraseña equivocada no se contesta nunca sin quedar apuntada en la hoja", () => {
+    const m = montar(tipo);
+    m.conClase();
+    const acceso = () => m.tabla("Accesos").find(f => f.usuario === m.clase.tarjetas[0].usuario);
+    // La hoja está ocupada (otro guardado tiene el turno): el fallo se cuenta, pero no se contesta «incorrecta».
+    m.ocuparTurno();
+    assert.equal(fallar(m, 1, { enCasa: true }).error, "ocupado");
+    assert.equal(acceso().bloqueos, "");
+    // Mientras ese fallo no esté escrito, no se comprueba ninguna otra contraseña de ese usuario: ni cien distintas
+    // ni la buena reciben otra respuesta. Así no hay contraseñas probadas que la hoja no sepa.
+    const respuestas = new Set();
+    for (let i = 0; i < 100; i++) respuestas.add(fallar(m, 1, { enCasa: true }).error);
+    respuestas.add(m.entrar(1, { enCasa: true }).error);
+    assert.deepEqual([...respuestas], ["ocupado"]);
+    // Aunque pasen seis horas y la memoria rápida lo olvide todo, como mucho se ha perdido ese único fallo.
+    // Lo normal: la hoja queda libre y el siguiente intento lo apunta antes de mirar nada.
+    m.liberarTurno();
+    assert.equal(fallar(m, 1, { enCasa: true }).error, "clave");
+    assert.equal(acceso().bloqueos, "casa 2027-01-12: 0 bloqueos, 2 fallos", "el que quedó pendiente y el de ahora");
+    // Con el turno otra vez ocupado justo en el quinto fallo, el bloqueo tampoco se pierde.
+    fallar(m, 2, { enCasa: true });
+    m.ocuparTurno();
+    assert.equal(fallar(m, 1, { enCasa: true }).error, "ocupado");
+    m.perderMemoria();
+    m.liberarTurno();
+    // La memoria se ha perdido con un fallo sin apuntar: en la hoja quedan cuatro, y el siguiente es el quinto.
+    assert.equal(acceso().bloqueos, "casa 2027-01-12: 0 bloqueos, 4 fallos");
+    assert.equal(fallar(m, 1, { enCasa: true }).error, "bloqueado");
+    assert.equal(acceso().bloqueos, "casa 2027-01-12: 1 bloqueos, 0 fallos");
+    // El aula no se entera de lo de casa: desde allí entra con su contraseña.
+    assert.equal(m.entrar(1).ok, true);
+  });
+
+  prueba("el saludo con credencial dice si es la del aula, para comprobar un enlace antes de fiarse de él", () => {
+    const m = montar(tipo);
+    m.conClase();
+    assert.equal("aula" in m.pedir({ v: 3, accion: "hola" }), false, "sin credencial no se dice nada");
+    assert.equal(m.pedir({ v: 3, accion: "hola", credencial: m.credencial() }).aula, true);
+    assert.equal(m.pedir({ v: 3, accion: "hola", credencial: "inventada1234567890" }).aula, false);
+    assert.equal(m.pedir({ v: 3, accion: "hola", credencial: "" }).aula, false);
   });
 
   prueba("la casilla «desbloquear» perdona una sola vez, aunque el programa no consiga desmarcarla", () => {
@@ -236,13 +321,16 @@ for (const tipo of MONTAJES) {
     const respuestas = [];
     for (let i = 0; i < 30; i++) respuestas.push(fallar(m, 1).error);
     assert.equal(m.tabla("Alumnos")[fila - 1].desbloquear, true, "la casilla sigue marcada");
-    assert.deepEqual(respuestas.slice(0, 5), ["clave", "clave", "clave", "clave", "bloqueado"], "perdona una vez, y después vuelve a contar");
-    assert.equal(respuestas.filter(x => x === "clave").length, 4, "treinta contraseñas distintas no pasan gratis");
-    // Cuando la hoja queda libre, la casilla se desmarca al siguiente intento.
+    // Con la hoja ocupada ninguna contraseña equivocada se contesta: la primera se cuenta y las demás ni se miran.
+    assert.deepEqual([...new Set(respuestas)], ["ocupado"], "treinta contraseñas distintas no pasan gratis");
+    // Cuando la hoja queda libre, la casilla se desmarca al siguiente intento, y solo ha perdonado una vez:
+    // el fallo que se contó con la hoja ocupada sigue contando.
     m.liberarTurno();
     m.avanzar(2 * MINUTO);
-    assert.equal(m.entrar(1).ok, true);
+    assert.equal(fallar(m, 1).error, "clave");
     assert.equal(m.tabla("Alumnos")[fila - 1].desbloquear, false);
+    assert.equal(m.tabla("Accesos").find(f => f.usuario === m.clase.tarjetas[0].usuario).bloqueos, "aula 2027-01-12: 0 bloqueos, 2 fallos");
+    assert.equal(m.entrar(1).ok, true);
   });
 
   prueba("códigos de clase: quien prueba muchos que no existen queda apuntado en «Avisos»", () => {

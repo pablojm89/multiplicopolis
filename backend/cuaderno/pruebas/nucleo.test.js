@@ -156,6 +156,9 @@ test("las listas de animales y de palabras: 60 y 500, sin repetir, sin tildes ni
   assert.equal(new Set(PALABRAS).size, 500);
   for (const p of PALABRAS) assert.match(p, /^[a-z]{4,8}$/);
   assert.equal(PALABRAS.length * 100, 50000, "las combinaciones que dice el diseño");
+  // Ninguna contraseña empieza por un animal de los usuarios: una tarjeta «caballo-40 · jirafa95» confunde a un niño,
+  // que toca «Jirafa 41» en la lista y gasta los intentos de un compañero.
+  assert.deepEqual(PALABRAS.filter(p => ANIMALES.includes(p)), [], "las dos listas no comparten ninguna palabra");
   assert.equal(ANIMALES.length * 90, 5400);
   for (const a of ANIMALES) for (const n of [10, 99]) assert.match(a + "-" + n, FORMA_USUARIO);
 });

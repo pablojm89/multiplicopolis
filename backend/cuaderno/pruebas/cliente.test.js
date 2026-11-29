@@ -404,6 +404,9 @@ test("lo que la biblioteca sabe que es imposible no llega a la lista, y el juego
     assert.deepEqual(c.apuntarResultado({ actividad: "x", destrezas: [{ destreza: "t", aciertos: 1, intentos: 1 }, { destreza: "tabla-7", aciertos: 3, intentos: 2 }] }).descartadas, ["t", "tabla-7"]);
     assert.equal(d.pendientes()[tarjeta.usuario].items.length, 1, "solo ha quedado la sesión del día");
     // Un título largo o con saltos de línea se recorta en lugar de perder la nota.
+    // Y los caracteres invisibles se quitan: uno delante de un «=» escondería una fórmula, y la hoja lo rechazaría.
+    c.apuntarNota({ id: "r-0003", aciertos: 1, intentos: 3, titulo: "\u200b=\u200b1+1\ufeff" });
+    assert.equal(d.pendientes()[tarjeta.usuario].items.find(x => x.id === "r-0003").datos.titulo, "1+1");
     c.apuntarNota({ id: "r-0002", aciertos: 1, intentos: 3, titulo: "Uno\nDos " + "x".repeat(100) });
     const titulo = d.pendientes()[tarjeta.usuario].items.find(x => x.id === "r-0002").datos.titulo;
     assert.equal(titulo.length, 60);

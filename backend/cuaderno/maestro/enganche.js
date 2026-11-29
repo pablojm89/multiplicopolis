@@ -11,7 +11,7 @@
 // Las únicas órdenes del núcleo que la página puede pedir. «preparar» y «llenarDePrueba» se quedan en el menú
 // «Cuaderno»: se hacen una vez y con calma.
 var ORDENES_DE_LA_PAGINA_ = ["nuevaClase", "anadirAlumnos", "regenerarTarjetas", "nuevaClave", "desbloquear", "desbloquearClase",
-  "enlacesDeClase", "cerrarCurso", "cerrarSesiones", "copiaDeAlumno", "borrarAlumno", "quitarClase", "cambiarFin"];
+  "enlacesDeClase", "cerrarCurso", "cerrarSesiones", "copiaDeAlumno", "borrarAlumno", "quitarClase", "cambiarFin", "ponerTrimestres", "actualizarResumen"];
 
 /* ── Abrir la página ──────────────────────────────────────────── */
 function abrirPaginaDelMaestro() {
@@ -19,20 +19,8 @@ function abrirPaginaDelMaestro() {
   SpreadsheetApp.getUi().showModalDialog(pagina, "Cuaderno · página del maestro");
 }
 
-// El menú «Maestro», con una sola línea. Lo pone un activador «al abrir» que se instala una vez con
-// instalarMenuDelMaestro(). (Cuando el menú «Cuaderno» del adaptador tenga su propia línea para abrir la página,
-// este menú sobra.)
-function ponerMenuDelMaestro() {
-  SpreadsheetApp.getUi().createMenu("Maestro").addItem("Abrir la página del maestro", "abrirPaginaDelMaestro").addToUi();
-}
-// Se ejecuta UNA vez, desde el editor de Apps Script (elegir esta función y pulsar «Ejecutar»).
-function instalarMenuDelMaestro() {
-  var hay = ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === "ponerMenuDelMaestro"; });
-  if (!hay) ScriptApp.newTrigger("ponerMenuDelMaestro").forSpreadsheet(SpreadsheetApp.getActiveSpreadsheet()).onOpen().create();
-  // Si se puede, el menú se pone ya, sin esperar a recargar la hoja.
-  try { ponerMenuDelMaestro(); } catch (x) { /* aparecerá al recargar la hoja */ }
-  return hay ? "El menú «Maestro» ya estaba instalado." : "Menú «Maestro» instalado. Recarga la hoja para verlo.";
-}
+// No hay que instalar nada: con este archivo pegado, el menú «Cuaderno» (que pone cuaderno.gs al abrir el libro)
+// trae como primera línea «Abrir la página del maestro». Basta recargar la hoja.
 
 /* ── Lo que la página le pide al libro ────────────────────────── */
 // Toda respuesta a la página es { ok: true, resultado } o { ok: false, mensaje }, con una frase para el maestro.

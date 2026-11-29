@@ -26,8 +26,11 @@ export const LIMITES = {
   datosEvidencia: 600,   // caracteres de los datos de una evidencia
   clave: 40,             // letras de una contraseña tecleada
   sobre: 20,             // guardados en los que puede apoyarse una partida
-  sumas: 8,              // añadidos a una destreza que caben en un elemento, y cuántos recuerda la hoja para no contarlos dos veces
+  sumas: 40,             // añadidos a una destreza que caben en un elemento
+  sumados: 150,          // añadidos que la hoja recuerda SIEMPRE por destreza para no contarlos dos veces; por encima, solo olvida los de más de «diasDeRepetidos»
+  sumadosMaximo: 400,    // …y nunca guarda más de estos en una celda
   diasDeRepetidos: 36,   // días hacia atrás en los que se buscan evidencias repetidas (lo que dura el resguardo, y uno más)
+  enEspera: 3,           // partidas «en espera» que caben por alumno, juego y hueco (las que suben sin el alumno delante y no continúan la de la hoja)
   avisosRecientes: 500,  // filas de Avisos en las que se busca la del día
   contador: 100000,      // máximo de aciertos, intentos, respuestas…
 };
@@ -48,11 +51,13 @@ export const DURACION = {
   esperaEscribir: 25000,         // milisegundos que se espera el turno de escritura
   esperaContador: 3000,          // milisegundos que se espera el cerrojo corto de las contraseñas
   esperaAviso: 3000,             // milisegundos que se espera para apuntar un aviso fuera de un guardado
+  esperaFallo: 10000,            // milisegundos que se espera el turno para apuntar en la hoja una contraseña equivocada (si no se consigue, se contesta «ocupado»)
   recuerdo: 300,                 // segundos que se recuerda una clase o un usuario en la memoria rápida
   fallos: 6 * 3600,              // segundos que la memoria rápida recuerda los fallos de contraseña (el máximo de Google). Lo que no puede olvidarse va también en la hoja
   perdon: 600,                   // segundos en los que una casilla «desbloquear» ya atendida no vuelve a perdonar
   diasAtras: 35,                 // una fecha más antigua que esto se cambia por la de llegada (lo mismo que dura el resguardo)
   diasDeGracia: 21,              // días, después de acabar un trimestre, en que todavía se admite su nota ya calculada
+  diasDeAtraso: 3,               // una nota que llega con una fecha más de estos días anterior a su llegada se avisa en «Actualizar resumen»
   margenFuturo: 5 * 60 * 1000,   // milisegundos que se le perdonan a un reloj adelantado
 };
 
@@ -69,7 +74,7 @@ export const COLA_DE_AULA = 8;
 
 // Pestañas: columnas del programa, columnas del maestro (a su derecha) y cuáles del programa son números.
 export const PESTANAS = {
-  Clases: { programa: ["aula", "curso", "estado", "t1_hasta", "t2_hasta", "de_casa", "propuestas", "creada"], maestro: [] },
+  Clases: { programa: ["aula", "curso", "estado", "t1_hasta", "t2_hasta", "de_casa", "propuestas", "creada", "alumnos"], maestro: [] },
   Alumnos: { programa: ["usuario", "aula", "curso", "estado", "figura", "alta"], maestro: ["desbloquear"] },
   Accesos: { programa: ["usuario", "huella", "cambiada", "cerrado", "bloqueos"], maestro: [], gris: true },
   Notas: {
@@ -100,6 +105,11 @@ export const PESTANAS = {
   Avisos: { programa: ["fecha", "tipo", "aula", "usuario", "juego", "veces", "detalle"], maestro: [] },
 };
 
+// La pestaña que el programa rehace entera en cada «Actualizar resumen»: una fila por alumno y trimestre y una
+// columna por criterio. La columna «lista» NO existe por defecto (el número de lista no entra en el buzón: diseño,
+// apartado 9.2). Solo si el maestro la añade él mismo a la pestaña, el programa la conserva y ordena por ella.
+export const PARA_SENECA = { nombre: "Para Séneca", fijas: ["grupo", "aula", "trimestre", "usuario"], delMaestro: "lista" };
+
 export const MENSAJES = {
   formato: "El envío no se entiende.",
   version: "Este cuaderno solo habla la versión 3. Hay que actualizar el juego o el programa de la hoja.",
@@ -125,10 +135,12 @@ export const MOTIVOS = {
   area: "El área no es una de las siglas del currículo.",
   clase: "La clase de nota no está en la lista.",
   numeros: "Los números no son posibles (por ejemplo, más aciertos que intentos).",
-  titulo: "El título es demasiado largo, tiene más de una línea o empieza por un signo (=, +, -, @ o un apóstrofo).",
+  titulo: "El título es demasiado largo, tiene más de una línea, lleva un carácter invisible o empieza por un signo (=, +, -, @ o un apóstrofo).",
   sello: "El sello tiene que ser un número del 0 al 4.",
-  propuesta: "En esta clase ese juego no puede mandar una nota ya calculada, o la propuesta no tiene la forma esperada.",
+  propuesta: "En esta clase ese juego no puede mandar una nota ya calculada, o la propuesta no tiene la forma esperada o no es de un criterio del área del juego.",
   trimestre: "La nota ya calculada es de un trimestre que no es el de ahora.",
+  copiada: "Esa nota es de un trimestre anterior y ya está marcada como pasada a Séneca: el juego ya no puede cambiarla.",
+  entrada: "Sin el alumno delante solo se admiten añadidos a una destreza, no totales que sustituyan. Espera a que el alumno vuelva a entrar.",
   estado: "El estado de la destreza no está en la lista.",
   dia: "El día de la sesión no es una fecha.",
   datos: "Los datos de la evidencia solo admiten números, sí o no e identificadores cortos, hasta 600 caracteres.",

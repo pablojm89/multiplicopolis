@@ -490,3 +490,85 @@ prueba("dos pestañas del mismo navegador comparten la lista de pendientes y las
     assert.equal(servidor.registro.filter(r => r.accion === "guardar" && r.resultado !== "ok").length, 0, "ningún guardado ha chocado con otro");
   });
 });
+
+prueba("el mismo alumno juega en dos ordenadores: el ejemplo junta las dos partidas y no desaparece ninguna ronda", async () => {
+  await conNavegador(async ({ enlace, dispositivo, hoja, tarjeta, servidor }) => {
+    const t = tarjeta(3), a = await dispositivo(), b = await dispositivo();
+    await conectar(a, enlace(true)); await entrarConRaton(a, t);
+    await conectar(b, enlace(true)); await entrarConRaton(b, t);
+    // Guarda hasta que la marca dice «Guardado ✔» (por medio puede haber un conflicto que se junta y se reenvía).
+    const guardarDelTodo = async p => {
+      for (let i = 0; i < 12; i++) {
+        servidor.avanzarReloj(25000);
+        await p.evaluate(() => window.cuaderno.enviarAhora());
+        if ((await marca(p)) === "Guardado ✔") return;
+        await new Promise(h => setTimeout(h, 150));
+      }
+      assert.fail("no ha terminado de guardar: " + (await marca(p)));
+    };
+    const partidaEnHoja = () => { const [f] = hoja("Partidas", x => x.usuario === t.usuario && x.hueco === "principal"); return f ? JSON.parse(f._cruda.slice(7).map(c => String(c ?? "").replace(/^~/, "")).join("")) : null; };
+    // Dos rondas en cada uno, alternando (4 de 5 en cada ronda: 40 puntos).
+    for (const p of [a, b, a, b]) { await jugarRonda(p, 1); await guardarDelTodo(p); await p.click("#otra"); }
+    // En la hoja hay UNA partida con las cuatro rondas. Antes el ejemplo no juntaba: quedaba «rondas: 2, puntos: 80».
+    assert.deepEqual([partidaEnHoja().rondas, partidaEnHoja().puntos, Object.keys(partidaEnHoja().hechas).length], [4, 160, 4]);
+    assert.equal(hoja("Notas", x => x.usuario === t.usuario).length, 4);
+    assert.equal(hoja("Partidas", x => x.usuario === t.usuario).length, 1, "ninguna partida se ha quedado esperando");
+    // El último que ha guardado ya lo tiene todo en pantalla…
+    assert.deepEqual([await b.textContent("#rondas"), await b.textContent("#puntos")], ["4", "160"]);
+    // …y el otro, en cuanto guarda su siguiente ronda: recibe lo del compañero junto con lo suyo.
+    await jugarRonda(a, 1);
+    await guardarDelTodo(a);
+    assert.ok(await hasta(async () => (await a.textContent("#rondas")) === "5"), "rondas en la pantalla del primero: " + (await a.textContent("#rondas")));
+    assert.deepEqual([partidaEnHoja().rondas, partidaEnHoja().puntos], [5, 200]);
+  });
+});
+
+prueba("en casa el ejemplo no enseña una «nota» que el maestro no va a ver: dice que es práctica", async () => {
+  await conNavegador(async ({ enlace, dispositivo, hoja, tarjeta }) => {
+    const t = tarjeta(4), p = await dispositivo();
+    await conectar(p, enlace(false));
+    await entrarConRaton(p, t);
+    assert.match(await p.textContent("#quien"), /en casa/);
+    await jugarRonda(p, 1);
+    assert.equal(await p.textContent("#veredicto"), "Práctica: 4 de 5 (en casa no cuenta para nota)");
+    await p.evaluate(() => window.cuaderno.enviarAhora());
+    assert.equal(hoja("Notas", x => x.usuario === t.usuario).length, 0, "de casa no se guarda la nota");
+    assert.equal(hoja("Destrezas", x => x.usuario === t.usuario).length, 1, "pero sí lo practicado");
+  });
+});
+
+prueba("un enlace del aula que no es el de este cuaderno no cambia nada, y un ordenador que deja de contar como del aula lo dice en rojo", async () => {
+  await conNavegador(async ({ enlace, dispositivo, hoja, tarjeta, servidor, clase, pagina }) => {
+    const p = await dispositivo(), t = tarjeta(5);
+    await conectar(p, enlace(true));
+    assert.match(await p.textContent('[data-cuaderno="lugar"]'), /En el aula/);
+    // Alguien abre en ese ordenador un enlace hecho a mano: la puerta y la clase buenas, y una credencial inventada.
+    await p.goto(pagina + "#cuaderno=3&puerta=" + encodeURIComponent(servidor.puerta) + "&aula=" + clase.aula + "&credencial=inventada1234567890");
+    await p.reload();
+    await p.waitForSelector('[data-cuaderno="conectar"]');
+    assert.match(await p.textContent(".cuaderno-entrada"), /Vas a cambiar el enlace del aula de este dispositivo/);
+    await p.click('[data-cuaderno="conectar"]');
+    await p.waitForFunction(() => /no vale/.test(document.querySelector(".cuaderno-entrada .cuaderno-error")?.textContent || ""));
+    assert.match(await p.textContent(".cuaderno-entrada .cuaderno-error"), /Este enlace del aula no vale: no es el de este cuaderno\. Este dispositivo sigue conectado como estaba\. Avisa a tu maestro\./);
+    await p.click('[data-cuaderno="conectar"]');   // ahora dice «Seguir»
+    await p.waitForSelector(".cuaderno-lista .cuaderno-usuario");
+    assert.match(await p.textContent('[data-cuaderno="lugar"]'), /En el aula/, "sigue siendo del aula");
+    // El maestro genera una credencial nueva y no vuelve a abrir el enlace en este ordenador: el alumno lo ve en rojo.
+    servidor.maestro("credencialNueva", {});
+    await p.click('[data-usuario="' + t.usuario + '"]');
+    await p.fill("#cuaderno-clave", t.clave);
+    await p.click('[data-cuaderno="entrar"]');
+    await p.waitForSelector('[data-cuaderno="sin-aula"]');
+    assert.match(await p.textContent('[data-cuaderno="sin-aula"]'), /Este ordenador ya no cuenta como del aula: lo que hagas hoy no contará para nota\. Avisa a tu maestro/);
+    await p.click('[data-cuaderno="empezar"]');
+    await p.waitForSelector("#juego:not([hidden])");
+    await jugarRonda(p, 0);
+    assert.match(await p.textContent("#veredicto"), /^Práctica: 5 de 5/);
+    await p.evaluate(() => window.cuaderno.enviarAhora());
+    assert.match(await marca(p), /Hoy no cuenta para nota: avisa a tu maestro/);
+    assert.equal(hoja("Notas", x => x.usuario === t.usuario).length, 0);
+    // Y la zona del maestro del juego ya no dice «es del aula».
+    await p.click("#maestro summary");
+    assert.match(await p.textContent("#maestro-datos"), /TIENE un enlace del aula, pero el cuaderno ya no lo da por bueno/);
+  });
+});

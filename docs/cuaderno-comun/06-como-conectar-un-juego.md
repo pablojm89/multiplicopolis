@@ -54,7 +54,11 @@ const cuaderno = crearCuaderno({
   juego: "verbopolis",        // uno de: matemopolis, lalupa, multiplicopolis, pabellon, verbopolis
   area: "LCL",                // la sigla del currículo: MAT, LCL, EFI…
   partida: () => ({ puntos: partida.puntos, niveles: partida.niveles }),
-  juntar: ({ mia, hoja }) => (mia.avance >= hoja.avance ? mia : hoja),
+  // Juntar de verdad: la unión de los niveles de las dos, no «la que vaya más lejos».
+  juntar: ({ mia, hoja }) => {
+    const niveles = [...new Set([...hoja.datos.niveles, ...mia.datos.niveles])].sort();
+    return { avance: niveles.length, datos: { puntos: niveles.length * 10, niveles } };
+  },
   recibir: carga => { partida = carga.datos; pintar(); },
   olvidar: usuario => localStorage.removeItem("verbopolis-partida-" + usuario),
 });
@@ -65,8 +69,20 @@ const cuaderno = crearCuaderno({
 | `juego` | El nombre fijo del juego en el cuaderno. Un juego nuevo hay que añadirlo antes a la lista del programa de la hoja | Sí |
 | `area` | El área de las notas y las destrezas | Si falta, la del juego |
 | `partida` | Una función que devuelve **lo que sube**: lo mínimo para seguir en otro dispositivo | Si el juego tiene partida |
-| `juntar` | Qué hacer si el mismo alumno guardó en dos dispositivos sin conexión. Recibe `mia` y `hoja`, cada una con `avance` y `datos`. Si no la das, gana la de mayor avance | No |
-| `recibir` | Lo que hace el juego si la partida cambia a mitad de sesión (porque se ha juntado con otra) | Si das `juntar` |
+| `juntar` | Qué hacer si el mismo alumno tiene dos partidas distintas (jugó en dos dispositivos, o dejó algo sin subir en uno y siguió en otro). Recibe `mia` y `hoja`, cada una con `avance` y `datos`, y devuelve `{ avance, datos }`. Si no la das, gana la de mayor avance **y lo de la otra se pierde** | **Sí, si el juego acumula algo** (puntos, niveles, monedas, casos resueltos). Solo puede faltar si de verdad no hay forma de juntar |
+| `recibir` | Lo que hace el juego cuando la biblioteca le entrega una partida ya juntada, a mitad de sesión | Si das `juntar` |
+
+**Cómo se escribe un `juntar` que no pierda nada.** Con solo el total («80 puntos») no se puede: al juntar dos dispositivos no hay forma de saber qué parte tenían en común. La partida tiene que guardar **de qué está hecha la suma**: la lista de niveles superados, o una lista de rondas cada una con su identificador. Entonces juntar es unir las dos listas, y los totales se vuelven a contar. Así lo hacen el ejemplo de `backend/cuaderno/ejemplo/` y el del apartado 4. (El ejemplo anterior de este documento enseñaba `mia.avance >= hoja.avance ? mia : hoja`. Un probador jugó dos rondas en cada uno de dos ordenadores y las dos pantallas acabaron diciendo «rondas: 2».)
+
+**Qué puede esperar `recibir`.** Se llama cuando un guardado vuelve con «otro dispositivo guardó por su cuenta». La biblioteca junta la partida de la hoja con **la que el juego tiene en ese momento** (le vuelve a preguntar con la función `partida`), no con la que se envió: lo que el alumno haya jugado mientras el guardado iba de camino ya está dentro de lo que recibe. Por eso `recibir` puede cargar esa partida tal cual, sin miedo a ir hacia atrás. Lo único que tiene que cuidar el juego es no estar a mitad de una jugada que dependa del estado anterior: lo normal es cargarla y volver a pintar.
+
+**Cuándo se juntan dos partidas, para que no sorprenda:**
+
+| Qué ha pasado | Cuándo se junta | Quién lo ve |
+|---|---|---|
+| El alumno guarda en un dispositivo mientras tiene otra sesión abierta en otro | En el siguiente guardado del segundo: la hoja contesta «conflicto», se junta y se llama a `recibir` | El juego abierto |
+| Dejó algo sin subir en un ordenador (bajó la tapa sin red) y otro día entra en ese mismo ordenador | Al entrar: `sesion.partida()` ya trae lo juntado | Nadie: empieza con todo |
+| Dejó algo sin subir en un ordenador y siguió jugando en **otro** | Lo del primero sube solo cuando alguien abre un juego allí, y la hoja lo guarda «en espera». La próxima vez que el alumno entra, **en cualquier dispositivo**, `sesion.partida()` trae lo juntado | Nadie: empieza con todo |
 | `olvidar` | Borra del dispositivo lo que el juego guarde de un usuario. En los dispositivos del aula no queda la partida de nadie una vez confirmada | Si el juego guarda algo por usuario |
 
 **La partida no es un saco.** Se monta campo a campo, desde una lista escrita, nunca subiendo «el estado entero».
@@ -215,7 +231,7 @@ Un juego de tablas de multiplicar en una sola página. Tiene todo lo de la recet
 **Comprobado hoy** en un navegador, contra el servidor de pruebas, con este mismo texto:
 
 1. Sin enlace, se juega sin cuaderno, no sale ninguna petición y no se guarda nada en el navegador.
-2. Con el enlace del aula se conecta, se entra con una tarjeta y, tras dos rondas, en la hoja hay dos notas (un 8 y un 10), una sesión con dos actividades y diez respuestas, una destreza por cada tabla que ha salido y la partida.
+2. Con el enlace del aula se conecta, se entra con una tarjeta y, tras dos rondas, en la hoja hay dos notas (un 8 y un 10), una sesión con dos actividades y diez respuestas, una destreza por cada tabla que ha salido y la partida, con su lista de rondas.
 3. Al recargar pregunta «¿Eres …?» y sigue con su partida.
 4. «Salir» vuelve a la entrada.
 5. En otro dispositivo, con el enlace para familias, llega la partida; lo que se juega allí sube el progreso y el día, y ninguna nota.
@@ -262,7 +278,21 @@ const PREGUNTAS_POR_RONDA = 5;
 const el = id => document.getElementById(id);
 
 // ── 1. Lo que el juego guarda de cada jugador. Ni nombres, ni ajustes, ni respuestas una a una. ──
-const partidaNueva = () => ({ rondas: 0, puntos: 0, tablas: {} });   // tablas: { "7": { aciertos, intentos } }
+// La partida es LA LISTA de rondas jugadas («hechas»), cada una con su identificador. Las rondas, los puntos y las
+// tablas se cuentan a partir de esa lista. Así dos partidas se pueden juntar sin perder ni repetir nada: se unen
+// las dos listas y se vuelve a contar.
+function partidaDe(hechas) {                    // hechas: { "id": { aciertos, porTabla: { "7": { aciertos, intentos } } } }
+  const p = { rondas: 0, puntos: 0, tablas: {}, hechas: hechas || {} };
+  for (const r of Object.values(p.hechas)) {
+    p.rondas++; p.puntos += r.aciertos;
+    for (const [tabla, t] of Object.entries(r.porTabla)) {
+      const total = p.tablas[tabla] || (p.tablas[tabla] = { aciertos: 0, intentos: 0 });
+      total.aciertos += t.aciertos; total.intentos += t.intentos;
+    }
+  }
+  return p;
+}
+const partidaNueva = () => partidaDe({});
 let partida = partidaNueva();
 let ronda = null;                                                   // la ronda que se está jugando
 
@@ -271,11 +301,15 @@ const cuaderno = crearCuaderno({
   juego: "multiplicopolis",                    // uno de los nombres fijos del cuaderno
   area: "MAT",
   // Lo que sube: campo a campo, desde una lista escrita. Nunca «el estado entero».
-  partida: () => ({ rondas: partida.rondas, puntos: partida.puntos, tablas: partida.tablas }),
-  // Si el mismo alumno jugó en dos dispositivos sin conexión, cómo se juntan sus dos partidas.
-  juntar: ({ mia, hoja }) => (mia.avance >= hoja.avance ? mia : hoja),
-  // Si la partida cambia a mitad de sesión (porque se ha juntado con la de la hoja), el juego sigue con esa.
-  recibir: carga => { if (carga && carga.datos) { partida = carga.datos; pintarMarcador(); } },
+  partida: () => ({ rondas: partida.rondas, puntos: partida.puntos, tablas: partida.tablas, hechas: partida.hechas }),
+  // Si el mismo alumno tiene dos partidas distintas (dos dispositivos), se juntan uniendo las rondas de las dos.
+  // Un juego que acumula tiene que dar esta función: sin ella gana la de más avance y lo de la otra se pierde.
+  juntar: ({ mia, hoja }) => {
+    const junta = partidaDe({ ...(hoja.datos.hechas || {}), ...(mia.datos.hechas || {}) });
+    return { avance: junta.rondas, datos: junta };
+  },
+  // Llega la partida ya juntada. Trae todo lo que este juego tenía en ese momento: se carga tal cual.
+  recibir: carga => { if (carga && carga.datos) { partida = partidaDe(carga.datos.hechas); pintarMarcador(); } },
   // Borrar de este dispositivo lo que el juego guarde de un usuario (este ejemplo no guarda nada aparte).
   olvidar: usuario => localStorage.removeItem("multiplicopolis-ejemplo-" + usuario),
 });
@@ -286,7 +320,7 @@ async function empezar() {
   el("juego").hidden = true;
   el("salir").hidden = true;
   const sesion = await cuaderno.pantallaDeEntrada(el("entrada"), { titulo: "Tablas rápidas" });
-  partida = (sesion && sesion.partida("principal")) || partidaNueva();   // sigue donde lo dejó, en cualquier dispositivo
+  partida = partidaDe(((sesion && sesion.partida("principal")) || {}).hechas);   // sigue donde lo dejó, en cualquier dispositivo
   el("quien").textContent = sesion ? "Juega " + sesion.nombre + " · " + (sesion.donde === "aula" ? "en el aula" : "en casa") : "Juegas sin cuaderno: no se guarda nada.";
   el("salir").hidden = !sesion;
   el("juego").hidden = false;
@@ -322,20 +356,16 @@ el("formulario").addEventListener("submit", ev => {
 
 // ── 5. Al terminar una actividad: se lo cuenta al cuaderno. Sin cuaderno, estas llamadas no hacen nada. ──
 function rondaTerminada() {
-  partida.rondas++;
-  partida.puntos += ronda.aciertos;
-  for (const [tabla, r] of Object.entries(ronda.porTabla)) {
-    const total = partida.tablas[tabla] || (partida.tablas[tabla] = { aciertos: 0, intentos: 0 });
-    total.aciertos += r.aciertos; total.intentos += r.intentos;
-  }
+  const idDeRonda = Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  partida = partidaDe({ ...partida.hechas, [idDeRonda]: { aciertos: ronda.aciertos, porTabla: ronda.porTabla } });
   // a) Lo que ha pasado: suma a la sesión de hoy y anota las destrezas (aquí, una por tabla).
   cuaderno.apuntarResultado({
     actividad: "ronda", minutos: (Date.now() - ronda.empezo) / 60000,
     destrezas: Object.entries(ronda.porTabla).map(([tabla, r]) => ({ destreza: "tabla-" + tabla, nombre: "Tabla del " + tabla, aciertos: r.aciertos, intentos: r.intentos })),
   });
-  // b) Una nota. El identificador es el mismo para toda la clase: cada alumno tiene su fila. Con «criterio» entra
-  //    en el resumen para Séneca; sin él, se guarda pero no entra.
-  cuaderno.apuntarNota({ id: "ronda-" + partida.rondas, clase: "practica", titulo: "Ronda " + partida.rondas + " de tablas", aciertos: ronda.aciertos, intentos: PREGUNTAS_POR_RONDA });
+  // b) Una nota. Cada ronda lleva su propio identificador (el mismo de la lista de rondas): así dos rondas jugadas
+  //    en dos dispositivos no se confunden. Con «criterio» entra en el resumen para Séneca; sin él, se guarda pero no entra.
+  cuaderno.apuntarNota({ id: "ronda-" + idDeRonda, clase: "practica", titulo: "Ronda " + partida.rondas + " de tablas", aciertos: ronda.aciertos, intentos: PREGUNTAS_POR_RONDA });
   // c) Hay partida nueva por subir. «avance» es un número que solo crece.
   cuaderno.partidaCambiada({ avance: partida.rondas });
   rondaNueva();
@@ -358,7 +388,8 @@ Las notas del ejemplo van sin criterio a propósito: es lo que hará Multiplicó
 | `apuntarNota` devuelve `{ apuntada: false, motivo: "id" }` | El identificador tiene menos de cuatro caracteres o un espacio | `ronda-1`, no `r-1` |
 | `motivo: "numeros"` | Más aciertos que intentos, cero intentos o un número con decimales | Enteros, y al menos un intento |
 | `motivo: "criterio"` | El criterio no tiene la forma `5.1` | Mira el número en la Orden. Si existe o no para ese curso lo decide la hoja: si no existe, la nota vuelve rechazada y sale en «Avisos» |
-| `motivo: "casa"` | El dispositivo no es del aula | Es lo normal en casa. En el aula, es que se conectó con el enlace de familias |
+| `motivo: "casa"` | El dispositivo no es del aula | Es lo normal en casa: no enseñes como «nota» lo que no se va a guardar como nota (el ejemplo dice «Práctica: 4 de 5 (en casa no cuenta para nota)»). En el aula, es que se conectó con el enlace de familias, o que su enlace del aula ya no vale: la biblioteca lo dice en rojo al entrar y `sesion.aulaPerdida` es `true` |
+| Dos partidas del mismo alumno y al final falta algo | El juego no da `juntar`, o su `juntar` se queda con una de las dos | Guarda en la partida de qué está hecha la suma y une las dos listas (paso 2) |
 | `motivo: "sin-cuaderno"` | Nadie ha entrado | Nada: el juego sigue |
 | La marca se queda en «Pendiente de guardar» | No hay red, o la hoja está ocupada | Nada: la biblioteca reintenta sola. No se pierde |
 | La partida no llega al otro dispositivo | Falta llamar a `partidaCambiada`, o la función `partida` devuelve algo que no es un objeto | Mira «Partidas» en `/_pruebas/hojas` |

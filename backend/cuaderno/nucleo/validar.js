@@ -44,8 +44,10 @@ function validarNota(quien, id, d, fecha) {
   if (clase === "propuesta") {
     // Una nota ya hecha: solo de los juegos apuntados, y solo en las clases donde el maestro ha dicho que ese juego
     // pone nota (columna «propuestas» de «Clases»); con criterio, y con el trimestre en su identificador.
+    // Y solo de criterios del área del juego: Matemópolis no pone nota de Lengua ni de Educación Física.
     const m = /^propuesta-(.+)-t([123])$/.exec(id);
-    if (JUEGOS_CON_PROPUESTA.indexOf(quien.juego) < 0 || (quien.propuestas || []).indexOf(quien.juego) < 0 || !codigo || !m || m[1] !== codigo) return rechazo(id, "nota", "propuesta");
+    if (JUEGOS_CON_PROPUESTA.indexOf(quien.juego) < 0 || (quien.propuestas || []).indexOf(quien.juego) < 0 || !codigo || !m || m[1] !== codigo ||
+      codigo.split(".")[0] !== AREA_DE_JUEGO[quien.juego]) return rechazo(id, "nota", "propuesta");
     if (d.nota !== null && d.nota !== undefined && !esEntero(d.nota, 1, 10)) return rechazo(id, "nota", "propuesta");
     // El trimestre lo decide el programa con las fechas de la clase: vale el de hoy y, unos días, el que acaba de terminar.
     if ((quien.trimestres || []).indexOf(Number(m[2])) < 0) return rechazo(id, "nota", "trimestre");
@@ -53,6 +55,7 @@ function validarNota(quien, id, d, fecha) {
     limpio.calificacion = limpio.nota === "" ? "" : calificacionDe(limpio.nota);
     limpio.aciertos = ""; limpio.intentos = "";
     limpio.trimestre = Number(m[2]);
+    limpio.cuando = antes ? quien.ahora : fecha.ms;
     return { ok: true, id: id, tipo: "nota", d: limpio };
   }
   if (!esEntero(d.aciertos, 0, LIMITES.contador) || !esEntero(d.intentos, 1, LIMITES.contador) || d.aciertos > d.intentos) return rechazo(id, "nota", "numeros");
@@ -70,6 +73,7 @@ function validarDestreza(quien, id, d, fecha) {
   const nombre = textoCorto(d.nombre, LIMITES.titulo);
   if (nombre === null) return rechazo(id, "destreza", "titulo");
   if (ESTADOS_DE_DESTREZA.indexOf(d.estado) < 0) return rechazo(id, "destreza", "estado");
+  // «dias» se admite por compatibilidad, pero no se usa: los días de práctica los cuenta la hoja con sus fechas.
   const aciertos = contador(d.aciertos), intentos = contador(d.intentos), dias = d.dias === undefined ? 0 : d.dias;
   if (!esEntero(d.nivel, 0, 4) || aciertos === null || intentos === null || aciertos > intentos || !esEntero(dias, 0, 400)) return rechazo(id, "destreza", "numeros");
   // «mas»: lo que este dispositivo ha sumado desde su último guardado confirmado, en trozos con identificador.
@@ -84,7 +88,7 @@ function validarDestreza(quien, id, d, fecha) {
   }
   return {
     ok: true, id: id, tipo: "destreza",
-    d: { destreza: destreza, area: area, nombre: nombre, nivel: d.nivel, estado: d.estado, aciertos: aciertos, intentos: intentos, dias: dias, dia: diaDe(fecha.ms),
+    d: { destreza: destreza, area: area, nombre: nombre, nivel: d.nivel, estado: d.estado, aciertos: aciertos, intentos: intentos, dia: diaDe(fecha.ms),
       mas: mas, auto: d.auto === true },
   };
 }

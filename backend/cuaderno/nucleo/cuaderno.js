@@ -29,7 +29,7 @@ function atenderPeticion(ctx, crudo) {
   if (!esObjeto(peticion)) throw fallo("formato");
   // Los protocolos 1 y 2 no se imitan: no se acepta nada sin permiso «por compatibilidad».
   if (peticion.v !== VERSION) throw fallo("version");
-  if (peticion.accion === "hola") return hola(ctx);
+  if (peticion.accion === "hola") return hola(ctx, peticion);
   if (peticion.accion === "lista") return lista(ctx, peticion);
   if (peticion.accion === "entrar" || peticion.accion === "guardar") {
     if (typeof peticion.juego !== "string" || JUEGOS.indexOf(peticion.juego) < 0) throw fallo("juego");

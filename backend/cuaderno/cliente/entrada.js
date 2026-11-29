@@ -136,7 +136,8 @@ export async function pantallaDeEntrada(cuaderno, elemento, opciones = {}) {
           p.tipo === "otra-puerta" ? crear("p", { clase: "cuaderno-texto" }, "La puerta solo se cambia desde la zona del maestro.") : null,
           crear("div", { clase: "cuaderno-botones" }, ok)], ok);
       }
-      const titulo = p.tipo === "nueva" ? "Vas a conectar con la clase " + p.grupo : p.tipo === "clase" ? "Vas a añadir la clase " + p.grupo : "Vas a conectar este dispositivo como del aula de " + p.grupo;
+      const titulo = p.tipo === "nueva" ? "Vas a conectar con la clase " + p.grupo : p.tipo === "clase" ? "Vas a añadir la clase " + p.grupo
+        : p.yaEraDelAula ? "Vas a cambiar el enlace del aula de este dispositivo (clase " + p.grupo + ")" : "Vas a conectar este dispositivo como del aula de " + p.grupo;
       const aviso = crear("p", { clase: "cuaderno-error", role: "alert" });
       let yaConectado = false;
       const conectar = boton("Conectar", "cuaderno-boton-principal", async () => {
@@ -144,6 +145,19 @@ export async function pantallaDeEntrada(cuaderno, elemento, opciones = {}) {
         conectar.disabled = true; conectar.textContent = "Conectando…";
         const r = await cuaderno.aceptarEnlace();
         yaConectado = true;
+        // La credencial del enlace se le pregunta a la puerta antes de fiarse de ella. Si no es la buena, se dice.
+        if (r.ok && r.credencial === "rechazada") {
+          aviso.dataset.error = "credencial";
+          aviso.textContent = "Este enlace del aula no vale: no es el de este cuaderno. " + (r.delAula ? "Este dispositivo sigue conectado como estaba." : "El dispositivo queda conectado, pero como de casa.") + " Avisa a tu maestro.";
+          conectar.textContent = "Seguir"; conectar.disabled = false;
+          return;
+        }
+        if (r.ok && r.credencial === "sin-comprobar" && p.yaEraDelAula) {
+          aviso.dataset.error = "sin-comprobar";
+          aviso.textContent = "Ahora mismo no hay conexión con el cuaderno y no se ha podido comprobar el enlace. Este dispositivo sigue como estaba: abre otra vez el enlace cuando haya conexión.";
+          conectar.textContent = "Seguir"; conectar.disabled = false;
+          return;
+        }
         if (r.ok && r.conexion === false) {
           aviso.textContent = "Conectado, pero ahora mismo no hay conexión con el cuaderno. Se puede jugar sin cuaderno y probar más tarde.";
           conectar.textContent = "Seguir"; conectar.disabled = false;
@@ -155,6 +169,7 @@ export async function pantallaDeEntrada(cuaderno, elemento, opciones = {}) {
         cabecera(titulo, p.delAula ? "Enlace del aula" : "Enlace para jugar en casa"),
         crear("p", { clase: "cuaderno-puerta" }, "Puerta que termina en ", crear("strong", { "data-cuaderno": "final-de-puerta" }, "…" + p.finalDeLaPuerta)),
         crear("p", { clase: "cuaderno-texto" }, "Comprueba que es lo mismo que pone en tu tarjeta. Si no lo es, no conectes y avisa a tu maestro."),
+        p.delAula ? crear("p", { clase: "cuaderno-texto" }, "El enlace del aula solo lo abre el maestro. Antes de cambiar nada, se comprueba con el cuaderno que es el bueno.") : null,
         aviso,
         crear("div", { clase: "cuaderno-botones" }, conectar, boton("No conectar", "cuaderno-boton-suave", () => { cuaderno.rechazarEnlace(); siguienteTrasEnlace(); })),
       ], conectar);
@@ -218,8 +233,12 @@ export async function pantallaDeEntrada(cuaderno, elemento, opciones = {}) {
         : estado === "sin-conexion" ? crear("p", { clase: "cuaderno-error", role: "alert", "data-cuaderno": "sin-conexion" }, "Hoy no hay conexión con el cuaderno. Puedes jugar sin cuaderno.")
           : estado === "error" ? crear("p", { clase: "cuaderno-error", role: "alert" }, mensaje || "El cuaderno no contesta. Puedes jugar sin cuaderno.") : null;
       const otraVez = estado === "sin-conexion" || estado === "error" ? boton("Probar otra vez", "cuaderno-boton-suave", pasoLista) : null;
+      // Un dispositivo con enlace del aula al que la puerta ya no cuenta como del aula: se dice antes de entrar.
+      const sinAula = cuaderno.resumen().credencialRechazada
+        ? crear("p", { clase: "cuaderno-error", role: "alert", "data-cuaderno": "sin-aula" }, "Este ordenador ya no cuenta como del aula: lo que hagas hoy no contará para nota. Avisa a tu maestro.") : null;
       pintar("lista", [
         cabecera("¿Quién eres?", crear("span", { "data-cuaderno": "lugar" }, lugar() + " · " + grupoDe(aula))),
+        sinAula,
         aviso,
         usuarios && usuarios.length ? rejilla : estado ? null : crear("p", { clase: "cuaderno-texto" }, "Esta clase todavía no tiene usuarios."),
         crear("div", { clase: "cuaderno-botones cuaderno-pie" }, otraVez, varias ? boton("Soy de otra clase", "cuaderno-boton-suave", pasoClases) : null, botonSinCuaderno()),
@@ -284,12 +303,14 @@ export async function pantallaDeEntrada(cuaderno, elemento, opciones = {}) {
 
     /* ── Dentro: para que el propio niño vea si alguien ha usado su usuario ── */
     function pasoBienvenida(sesion) {
-      if (!sesion.ultimaPartida) return acabar(sesion);
+      if (!sesion.ultimaPartida && !sesion.aulaPerdida) return acabar(sesion);
       const empezar = boton("Empezar", "cuaderno-boton-principal", () => acabar(sesion), { "data-cuaderno": "empezar" });
       pintar("bienvenida", [
         cabecera("¡Hola, " + sesion.nombre + "!"),
-        crear("p", { clase: "cuaderno-ultima", "data-cuaderno": "ultima-partida" }, "Tu última partida guardada: ", crear("strong", null, sesion.ultimaPartida.texto), "."),
-        crear("p", { clase: "cuaderno-texto" }, "Si no fuiste tú, díselo a tu maestro."),
+        // El dispositivo tiene enlace del aula, pero la puerta lo cuenta como de casa: en rojo, para que el niño avise.
+        sesion.aulaPerdida ? crear("p", { clase: "cuaderno-error", role: "alert", "data-cuaderno": "sin-aula" }, "Este ordenador ya no cuenta como del aula: lo que hagas hoy no contará para nota. Avisa a tu maestro antes de empezar.") : null,
+        sesion.ultimaPartida ? crear("p", { clase: "cuaderno-ultima", "data-cuaderno": "ultima-partida" }, "Tu última partida guardada: ", crear("strong", null, sesion.ultimaPartida.texto), ".") : null,
+        sesion.ultimaPartida ? crear("p", { clase: "cuaderno-texto" }, "Si no fuiste tú, díselo a tu maestro.") : null,
         crear("div", { clase: "cuaderno-botones" }, empezar),
       ], empezar);
     }

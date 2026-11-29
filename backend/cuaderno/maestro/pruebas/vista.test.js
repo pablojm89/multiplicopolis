@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { nombreDeUsuario, tablaDe, soloColumnas, diasEntre, diaLeido, haceCuanto, resumenDelLibro, pegaDeClaseNueva, textoParaLaLlave,
-  esPuertaDeAlumnos, finalDeLaPuerta, COLUMNAS_QUE_SE_LEEN, PASOS_PARA_BORRAR_EL_CURSO, ANIMALES_CON_TILDE, bloqueadoHasta, avisosDeClaseNueva, titulosDeTarjetas } from "../vista.js";
+  esPuertaDeAlumnos, finalDeLaPuerta, COLUMNAS_QUE_SE_LEEN, PASOS_PARA_BORRAR_EL_CURSO, ANIMALES_CON_TILDE, bloqueadoHasta, avisosDeClaseNueva, titulosDeTarjetas, estadoDeFechas } from "../vista.js";
 import { nombreDeUsuario as nombreEnElJuego } from "../../cliente/cuaderno.js";
 import { ANIMALES } from "../../nucleo/palabras.js";
 import { direccionDePruebas, elegirConexion, conexionDePruebas, conexionDeLaHoja } from "../conexion.js";
@@ -161,6 +161,28 @@ test("el resumen aguanta un libro vacío o a medias", () => {
   assert.deepEqual(r.clases[0].usuarios, []);
 });
 
+test("las tarjetas de reserva no cuentan como alumnos, y dejan de ser «de reserva» cuando alguien las estrena", () => {
+  const clases = (alumnos, jugados, dichos) => resumenDelLibro({
+    Clases: [["aula", "curso", "estado", "t1_hasta", "t2_hasta", "de_casa", "creada", "alumnos"], ["5B-k7m2abcd", 5, "abierta", "22/12/2026", "2027-03-19", "progreso", "2026-12-01", dichos]],
+    Alumnos: [["usuario", "aula", "estado", "figura", "alta"]].concat(Array.from({ length: alumnos }, (_, i) => ["lince-" + (10 + i), "5B-k7m2abcd", "activo", 1, "2026-12-01"])),
+    Sesiones: [["fecha", "usuario", "juego", "donde", "minutos", "recibido"]].concat(Array.from({ length: jugados }, (_, i) => ["2027-01-12", "lince-" + (10 + i), "lalupa", "aula", 10, "2027-01-12 09:41"])),
+  }, "2027-01-12").clases[0];
+  const cuenta = c => [c.alumnos, c.reservaSinRepartir, c.hanJugadoHoy, c.nuncaHanJugado];
+  // 25 alumnos y 2 de reserva: «2 de 25 han jugado hoy», no «2 de 27», y faltan por entrar 23, no 25.
+  assert.deepEqual(cuenta(clases(27, 2, 25)), [25, 2, 2, 23]);
+  assert.deepEqual(cuenta(clases(27, 25, 25)), [25, 2, 25, 0], "«todavía no han entrado» llega a cero");
+  // Si el maestro reparte una de reserva y ese alumno entra, ya cuenta: 26 alumnos y queda una de reserva.
+  assert.deepEqual(cuenta(clases(27, 26, 25)), [26, 1, 26, 0]);
+  // Un libro anterior, sin la columna «alumnos»: se cuentan todas las tarjetas, como antes.
+  assert.deepEqual(cuenta(clases(27, 2, "")), [27, 0, 2, 25]);
+  // Las fechas escritas a mano de la forma corriente se entienden; cambiadas de sitio o ilegibles, se dice.
+  assert.deepEqual([clases(1, 0, 1).t1_hasta, clases(1, 0, 1).fechas], ["2026-12-22", ""]);
+  assert.equal(estadoDeFechas("19/03/2027", "22/12/2026"), "orden");
+  assert.equal(estadoDeFechas("22 de diciembre", "19/03/2027"), "mal");
+  assert.equal(estadoDeFechas("", "19/03/2027"), "faltan");
+  assert.equal(estadoDeFechas("22/12/26", "19-03-2027"), "");
+});
+
 test("el resumen sale igual de las hojas que escribe el programa de verdad", () => {
   const base = entornoDePruebas({ semilla: 3 });
   ordenes.preparar(base.entorno, {});
@@ -170,7 +192,10 @@ test("el resumen sale igual de las hojas que escribe el programa de verdad", () 
   const r = resumenDelLibro(pestanas, "2027-01-12");
   assert.equal(r.clases.length, 1);
   assert.equal(r.clases[0].aula, clase.aula);
-  assert.equal(r.clases[0].alumnos, 5);                                        // cuatro y una de reserva
+  assert.equal(r.clases[0].alumnos, 4);                                        // cuatro alumnos…
+  assert.equal(r.clases[0].reservaSinRepartir, 1);                             // …y una tarjeta de reserva, que no cuenta como alumno
+  assert.equal(r.clases[0].nuncaHanJugado, 4);
+  assert.equal(r.clases[0].fechas, "faltan");
   assert.equal(r.clases[0].usuarios.length, 6);                                // y la pantalla
   assert.deepEqual(r.clases[0].usuarios.map(u => u.usuario).sort(), clase.tarjetas.map(t => t.usuario).concat([clase.pantalla.usuario]).sort());
   assert.ok(r.clases[0].usuarios.every(u => u.cambiada === "2027-01-12"));
@@ -230,7 +255,7 @@ test("la dirección de la puerta: solo vale la de los alumnos, y sus letras son 
 test("los pasos para borrar un curso son siete y nombran los botones de Google", () => {
   assert.equal(PASOS_PARA_BORRAR_EL_CURSO.length, 7);
   const texto = PASOS_PARA_BORRAR_EL_CURSO.map(p => p.texto).join(" ");
-  for (const palabra of ["Séneca", "Mover a la papelera", "Vaciar papelera", "Eliminar definitivamente", "Mi vista", "trituradora", "fecha"]) assert.ok(texto.includes(palabra), palabra);
+  for (const palabra of ["Séneca", "Mover a la papelera", "Vaciar papelera", "Eliminar definitivamente", "copia o descarga", "trituradora", "fecha"]) assert.ok(texto.includes(palabra), palabra);
 });
 
 test("la conexión de pruebas solo admite direcciones de este ordenador", () => {

@@ -169,30 +169,37 @@ function cajaDeSecretos_() {
 }
 
 /* ══ El menú «Cuaderno» (solo aparece en un ordenador) ═══════════════════════════════════════════ */
+// Un solo menú. Arriba, lo de todos los días: abrir la página del maestro (si su archivo, maestro.gs, está
+// pegado) y lo que la página no hace. Abajo, en «Sin la página», el camino de reserva: las mismas órdenes de la
+// página, con cuadros de preguntas, por si un día la página no abre.
 function onOpen() {
   var ui = SpreadsheetApp.getUi();
-  ui.createMenu("Cuaderno")
+  var menu = ui.createMenu("Cuaderno");
+  if (typeof abrirPaginaDelMaestro === "function") menu.addItem("Abrir la página del maestro", "abrirPaginaDelMaestro").addSeparator();
+  menu
     .addItem("Preparar", "menuPreparar")
-    .addSeparator()
-    .addItem("Nueva clase", "menuNuevaClase")
-    .addItem("Añadir alumnos a esta clase", "menuAnadirAlumnos")
-    .addItem("Enlaces de esta clase", "menuEnlaces")
-    .addItem("Volver a generar las tarjetas de esta clase", "menuRegenerarTarjetas")
-    .addItem("Quitar esta clase", "menuQuitarClase")
-    .addSeparator()
-    .addItem("Nueva contraseña", "menuNuevaClave")
-    .addItem("Desbloquear toda la clase", "menuDesbloquearClase")
-    .addItem("Copia de lo de este alumno", "menuCopiaDeAlumno")
-    .addItem("Borrar a este alumno", "menuBorrarAlumno")
-    .addSeparator()
     .addItem("Actualizar resumen", "menuActualizarResumen")
+    .addSeparator()
     .addItem("Cambiar el ritmo de los envíos", "menuRitmo")
     .addItem("Credencial de aula nueva", "menuCredencialNueva")
-    .addItem("Cerrar todas las sesiones", "menuCerrarSesiones")
-    .addSeparator()
     .addItem("Llenar de prueba", "menuLlenarDePrueba")
-    .addItem("Cambiar la fecha de fin de curso", "menuCambiarFin")
-    .addItem("Cerrar el curso", "menuCerrarCurso")
+    .addSeparator()
+    .addSubMenu(ui.createMenu("Sin la página (camino de reserva)")
+      .addItem("Nueva clase", "menuNuevaClase")
+      .addItem("Añadir alumnos a esta clase", "menuAnadirAlumnos")
+      .addItem("Fechas de los trimestres de esta clase", "menuTrimestres")
+      .addItem("Enlaces de esta clase", "menuEnlaces")
+      .addItem("Volver a generar las tarjetas de esta clase", "menuRegenerarTarjetas")
+      .addItem("Quitar esta clase", "menuQuitarClase")
+      .addSeparator()
+      .addItem("Nueva contraseña", "menuNuevaClave")
+      .addItem("Desbloquear toda la clase", "menuDesbloquearClase")
+      .addItem("Copia de lo de este alumno", "menuCopiaDeAlumno")
+      .addItem("Borrar a este alumno", "menuBorrarAlumno")
+      .addSeparator()
+      .addItem("Cerrar todas las sesiones", "menuCerrarSesiones")
+      .addItem("Cambiar la fecha de fin de curso", "menuCambiarFin")
+      .addItem("Cerrar el curso", "menuCerrarCurso"))
     .addToUi();
   try {
     var estado = Cuaderno.estadoDelLibro(entorno_());
@@ -296,7 +303,7 @@ function menuPreparar() {
       // La fecha se pregunta hasta que vale: nunca se cambia en silencio por otra.
       var hoy = Cuaderno.diaDe(Date.now()), porDefecto = Cuaderno.finDeCursoPorDefecto(hoy), pega = "";
       for (;;) {
-        var fin = preguntar_(pega + "¿Qué día se borra este curso? Escríbelo como 30/09/" + porDefecto.slice(0, 4) + ".", "el " + porDefecto.slice(8) + "/" + porDefecto.slice(5, 7) + "/" + porDefecto.slice(0, 4));
+        var fin = preguntar_(pega + "¿Qué día acaba este curso? Ese día el programa empezará a recordarte que toca cerrarlo y borrar el libro. Escríbelo como 30/09/" + porDefecto.slice(0, 4) + ".", "el " + porDefecto.slice(8) + "/" + porDefecto.slice(5, 7) + "/" + porDefecto.slice(0, 4));
         if (fin === null) return;
         if (fin.indexOf("el ") === 0) { opciones.fin = porDefecto; break; }
         try { opciones.fin = Cuaderno.leerFinDeCurso(fin, hoy); break; } catch (err) { pega = String(err.message) + "\n\n"; }
@@ -310,7 +317,7 @@ function menuPreparar() {
     }
     try { programarResumenDeNoche_(); } catch (x) { /* sin permiso para programar: el resumen se actualiza desde el menú */ }
     decir_((r.creadas.length ? "Pestañas creadas: " + r.creadas.join(", ") + ".\n" : "Las pestañas ya estaban.\n") +
-      (r.secretos ? "Secretos del libro generados.\n" : "") + "Fin de curso (el día en que se borra): " + r.fin + ". Si no es ese, cámbialo en Cuaderno → Cambiar la fecha de fin de curso.\n\n" +
+      (r.secretos ? "Secretos del libro generados.\n" : "") + "Fin de curso: " + r.fin + ". Ese día el programa te recordará que toca cerrar el curso y borrar el libro; los dispositivos no borran nada hasta que tú lo cierres. Si no es ese día, cámbialo en la página del maestro, pestaña «Fin de curso».\n\n" +
       "Siguiente paso: sigue la guía de montaje desde el paso 5 (publicar la puerta). Las clases se dan de alta después, desde la página del maestro.");
   });
 }
@@ -370,10 +377,29 @@ function menuQuitarClase() {
 function menuCambiarFin() {
   conAviso_(function () {
     var estado = Cuaderno.estadoDelLibro(entorno_());
-    var fin = preguntar_("El curso se borra el " + estado.fin + ". ¿Qué día nuevo pongo? Escríbelo como 30/09/2027.");
+    var fin = preguntar_("El fin de curso es el " + estado.fin + ": ese día el programa te recuerda que toca cerrar el curso y borrar el libro. ¿Qué día nuevo pongo? Escríbelo como 30/09/2027.");
     if (!fin) return;
-    var r = Cuaderno.cambiarFin(entorno_(), { fin: fin });
-    decir_("Fin de curso: " + r.fin + ". Los dispositivos lo sabrán la próxima vez que hablen con la puerta.");
+    var r;
+    try { r = Cuaderno.cambiarFin(entorno_(), { fin: fin }); } catch (err) {
+      // Una fecha a menos de un mes se pregunta antes de guardarla.
+      if (!err || !err.pideConfirmacion) throw err;
+      if (!confirmar_(String(err.message))) return;
+      r = Cuaderno.cambiarFin(entorno_(), { fin: fin, confirmada: true });
+    }
+    decir_("Fin de curso: " + r.fin + ". Ese día el programa te recordará que toca cerrar el curso. Los dispositivos solo borran lo suyo cuando tú cierras el curso.");
+  });
+}
+
+function menuTrimestres() {
+  conAviso_(function () {
+    var aula = aulaActiva_();
+    if (!aula) return;
+    var t1 = preguntar_("Clase " + aula + ". ¿Qué día acaba el PRIMER trimestre? Escríbelo como 22/12/2026.");
+    if (!t1) return;
+    var t2 = preguntar_("¿Y qué día acaba el SEGUNDO trimestre? Escríbelo como 19/03/2027.");
+    if (!t2) return;
+    var r = Cuaderno.ponerTrimestres(entorno_(), { aula: aula, t1: t1, t2: t2 });
+    decir_("Clase " + aula + ": el primer trimestre acaba el " + r.t1 + " y el segundo el " + r.t2 + ". Lo que venga después es del tercero.");
   });
 }
 
@@ -437,11 +463,7 @@ function menuBorrarAlumno() {
 
 function menuActualizarResumen() {
   conAviso_(function () {
-    var r = Cuaderno.actualizarResumen(entorno_());
-    decir_("Resumen actualizado: " + r.filas + " filas (" + r.nuevas + " nuevas, " + r.cambiadas + " cambiadas)." +
-      (r.sinCriterio ? "\n\n" + r.sinCriterio + " notas de la pestaña Notas no entran en el resumen porque no tienen criterio (columna «codigo» vacía). Se quedan guardadas en «Notas»." : "") +
-      (r.separadas ? "\n\nHay " + r.separadas + " avisos nuevos en la pestaña Avisos: la nota que propone un juego y la media de las notas se separan mucho." : "") +
-      (r.sinFechas.length ? "\n\nNo he podido calcular estas clases porque faltan las fechas de los trimestres en la pestaña Clases: " + r.sinFechas.join(", ") + "." : ""));
+    decir_(Cuaderno.actualizarResumen(entorno_()).mensaje);
   });
 }
 
@@ -487,7 +509,7 @@ function menuCerrarCurso() {
       "¿Están ya las notas en Séneca?")) return;
     Cuaderno.cerrarCurso(entorno_(), {});
     decir_("Curso cerrado. Quedan los pasos a mano: archivar la implementación en Apps Script, borrar este libro entero y vaciar " +
-      "la papelera, borrar «Mi vista» y las copias, y destruir tu hoja de contraseñas.");
+      "la papelera, borrar cualquier copia o descarga y destruir tu hoja de contraseñas (tu llave).");
   });
 }
 
@@ -514,7 +536,7 @@ function paginaDeTarjetas_(datos, finalDeLaPuerta) {
   var paraLaLlave = datos.tarjetas.map(function (t) { return (numeradas ? t.tarjeta : "") + "\t" + t.usuario + "\t" + datos.aula; }).join("\n");
   var conClaves = datos.tarjetas.map(function (t) { return (numeradas ? t.tarjeta : "") + "\t" + t.usuario + "\t" + datos.aula + "\t" + t.clave; }).join("\n");
   var pie = numeradas ? "La tarjeta 1 es para el número 1 de lista. Guarda esta hoja bajo llave."
-    : datos.soloClaves ? "Los usuarios no cambian, solo las contraseñas. Reparte por USUARIO mirando tu llave, no por número de tarjeta. Guarda esta hoja bajo llave."
+    : datos.soloClaves ? "Los usuarios no cambian, solo las contraseñas. Reparte por USUARIO mirando tu llave, no por número de tarjeta. Si nunca llegaste a repartir las anteriores, esta hoja es tu llave: reparte como quieras y apunta al lado de cada usuario de quién es. Guarda esta hoja bajo llave."
       : "Estas tarjetas no llevan número. Apunta a mano de quién es cada una. Guarda esta hoja bajo llave.";
   return "<!doctype html><html lang='es'><head><meta charset='utf-8'><style>" +
     "body{font-family:sans-serif;font-size:14px}button{margin:4px 4px 12px 0;padding:6px 10px}" +
@@ -528,14 +550,14 @@ function paginaDeTarjetas_(datos, finalDeLaPuerta) {
     "<button onclick=\"document.body.className='alumnos';window.print()\">Imprimir tarjetas</button>" +
     "<button onclick=\"document.body.className='maestro';window.print()\">Imprimir hoja del maestro</button>" +
     "<button onclick=\"copiar()\">Copiar para la llave</button>" +
-    "<label><input type='checkbox' id='conClaves'> con la contraseña (queda escrita en «Mi vista»)</label>" +
+    "<label><input type='checkbox' id='conClaves'> con la contraseña (quedará escrita donde lo pegues)</label>" +
     "<p id='dicho'></p></div>" +
     "<div id='tarjetas'>" + tarjetas + "</div>" +
     "<div id='copia'><h3>Hoja del maestro · clase " + sinMarcas_(datos.aula) + "</h3><table><tr><th>Tarjeta</th><th>Usuario</th><th>Contraseña</th></tr>" + filas + "</table>" +
     "<p>" + sinMarcas_(pie) + "</p></div>" +
     "<textarea id='sin' hidden>" + sinMarcas_(paraLaLlave) + "</textarea><textarea id='con' hidden>" + sinMarcas_(conClaves) + "</textarea>" +
     "<script>function copiar(){var t=document.getElementById(document.getElementById('conClaves').checked?'con':'sin').value;" +
-    "navigator.clipboard.writeText(t).then(function(){document.getElementById('dicho').textContent='Copiado. Pégalo en la pestaña Llave de «Mi vista»: tarjeta, usuario y aula.';}," +
+    "navigator.clipboard.writeText(t).then(function(){document.getElementById('dicho').textContent='Copiado: tarjeta, usuario y aula. Pégalo en una hoja de cálculo tuya que no sea este libro.';}," +
     "function(){document.getElementById('dicho').textContent='No he podido copiar. Usa la hoja del maestro.';});}</script>" +
     "</body></html>";
 }

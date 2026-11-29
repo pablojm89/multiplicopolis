@@ -1,0 +1,29 @@
+# El cuaderno común: bitácora
+
+Contexto de lo hablado y de lo que pasó. Las decisiones, en [`PLAN.md`](PLAN.md).
+
+## 29/11/2026 · El encargo y la primera construcción
+
+**Lo que pidió Pablo.** Que los alumnos tengan usuario y contraseña, y un sistema para todos sus juegos que guarde las notas en hojas de cálculo, con Notion para verlas si conviene y pensando en llevarlas a Séneca.
+
+**Cómo se hizo.** Una tanda de 21 agentes en cinco pasos:
+
+1. **Inventario** de lo que ya había en Multiplicópolis, La Lupa, Educación Física y Verbópolis, más la técnica (Apps Script, Hojas, Notion) y la protección de datos. Documentos `01` a `04` de `docs/cuaderno-comun/`.
+2. **Diseño** (`05-diseno.md`).
+3. **Refutación** por cuatro críticos (seguridad, datos, maestro y capacidad): 72 problemas, 7 bloqueantes. El diseño se reescribió entero.
+4. **Construcción** de las tres piezas: el programa de la hoja con su servidor de pruebas, la biblioteca de los juegos con la pantalla de entrada, y la página del maestro con la guía de montaje.
+5. **Ensayo**, dos rondas, con tres probadores: un atacante, una clase entera y un maestro que sigue la guía. Cada problema se reprodujo antes de arreglarlo.
+
+**Lo que se encontró en lo que ya había** (está en el documento `01`):
+
+- Multiplicópolis guarda las contraseñas sin proteger y las envía así; sus envíos no esperan confirmación, y el identificador del alumno es distinto en cada dispositivo.
+- La Lupa envía bien, pero sin contraseña: con el alias de un compañero basta para bajarse su ficha.
+- El programa de servidor de Multiplicópolis no está en el repositorio.
+- La dirección de esa puerta y el código de maestro están escritos en el código público.
+- De paso: el examen de tablas de Multiplicópolis se queda parado al acertar una pregunta de «verdadero o falso» (`app.js`, línea 277). Sin arreglar: no era de este encargo.
+
+**Donde los críticos chocaban.** El de maestro pedía que Pablo pudiera ver las contraseñas; los de seguridad y datos, que nadie pudiera. Se eligió que el libro guarde solo la huella y que la copia la tenga Pablo en papel. Es la pregunta 3 del diseño.
+
+**Lo que cambió con el ensayo.** Lo más grave de la primera ronda: al dar tarjetas nuevas a una clase, los números de tarjeta cambiaban y se podían mezclar alumnos. Ahora solo llevan número las tarjetas de una clase recién creada. De la segunda: un alumno podía ponerse un 10 mandando una nota «ya calculada»; ahora esa nota no se da por buena sin partidas que la respalden.
+
+**Lo que queda abierto** está en la tabla 3 del plan. Lo principal: nada se ha ejecutado en Google de verdad.

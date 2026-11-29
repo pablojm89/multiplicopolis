@@ -219,6 +219,36 @@ test("al abrir el libro aparece el menú «Cuaderno», y cada orden tiene su fun
     assert.ok(titulos.includes(esperado), "falta la orden " + esperado);
   }
   for (const e of menu.elementos) assert.equal(typeof m.gs.contexto[e.funcion], "function", e.funcion);
+  // Arriba queda lo que la página del maestro no hace; lo que la página sí hace va aparte, como camino de reserva,
+  // para que no haya dos sitios iguales donde hacer lo mismo.
+  assert.deepEqual(menu.elementos.filter(e => !e.submenu).map(e => e.titulo), ["Preparar", "Actualizar resumen", "Cambiar el ritmo de los envíos", "Credencial de aula nueva", "Llenar de prueba"]);
+  assert.ok(menu.elementos.filter(e => e.submenu).every(e => e.submenu === "Sin la página (camino de reserva)"));
+  assert.ok(titulos.includes("Fechas de los trimestres de esta clase"));
+  // Sin el segundo archivo pegado no hay página que abrir, y el menú no la ofrece.
+  assert.ok(!titulos.includes("Abrir la página del maestro"));
+});
+
+test("menú · fechas de los trimestres y fecha de fin: se comprueban, y una fecha de fin a menos de un mes se pregunta", () => {
+  const m = montar("gs");
+  m.maestro("preparar", {});
+  const clase = m.maestro("nuevaClase", { grupo: "5B", curso: 5, alumnos: 2, reserva: 0 });
+  m.doble.ui.respuestas.push(clase.aula, "19/03/2027", "22/12/2026");
+  m.gs.llamar("menuTrimestres");
+  assert.match(m.doble.ui.dichos.at(-1), /tiene que acabar antes que el segundo/);
+  assert.equal(m.filas("Clases")[0].t1_hasta, "");
+  m.doble.ui.respuestas.push(clase.aula, "22/12/2026", "19/03/2027");
+  m.gs.llamar("menuTrimestres");
+  assert.match(m.doble.ui.dichos.at(-1), /el primer trimestre acaba el 2026-12-22 y el segundo el 2027-03-19/);
+  assert.deepEqual([m.filas("Clases")[0].t1_hasta, m.filas("Clases")[0].t2_hasta], ["2026-12-22", "2027-03-19"]);
+  // Hoy es 12 de enero de 2027. Mañana como fin de curso: se pregunta, y con «no» no cambia.
+  m.doble.ui.respuestas.push("13/01/2027", "NO");
+  m.gs.llamar("menuCambiarFin");
+  assert.ok(m.doble.ui.dichos.some(d => /queda a menos de un mes/.test(d)));
+  assert.equal(m.secreto("fin"), "2027-09-30");
+  m.doble.ui.respuestas.push("13/01/2027", "YES");
+  m.gs.llamar("menuCambiarFin");
+  assert.equal(m.secreto("fin"), "2027-01-13");
+  assert.match(m.doble.ui.dichos.at(-1), /Los dispositivos solo borran lo suyo cuando tú cierras el curso/);
 });
 
 test("menú · Preparar: pregunta la fecha de fin, crea las pestañas y programa el resumen de cada noche una sola vez", () => {
@@ -242,9 +272,9 @@ test("menú · Preparar: la fecha de fin se entiende a la española, se rechaza 
   m.gs.llamar("menuPreparar");
   assert.equal(m.secreto("fin"), "2027-06-30");
   const dichos = m.doble.ui.dichos;
-  assert.match(dichos[1], /^Esa fecha \(2025-09-30\) ya ha pasado[\s\S]*¿Qué día se borra este curso\?/, "la segunda pregunta dice por qué no valía la primera respuesta");
+  assert.match(dichos[1], /^Esa fecha \(2025-09-30\) ya ha pasado[\s\S]*¿Qué día acaba este curso\?/, "la segunda pregunta dice por qué no valía la primera respuesta");
   assert.match(dichos[2], /^No entiendo esa fecha/);
-  assert.match(dichos.at(-1), /Fin de curso \(el día en que se borra\): 2027-06-30/);
+  assert.match(dichos.at(-1), /Fin de curso: 2027-06-30\. Ese día el programa te recordará que toca cerrar el curso y borrar el libro; los dispositivos no borran nada hasta que tú lo cierres/);
   assert.match(dichos.at(-1), /sigue la guía de montaje desde el paso 5/);
   assert.ok(!/Cuaderno → Nueva clase/.test(dichos.at(-1)), "el aviso final no manda a un sitio distinto del que dice la guía");
   // Si se cansa y cancela, el libro se queda sin preparar: no se usa otra fecha por su cuenta.

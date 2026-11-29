@@ -106,6 +106,7 @@
       <button id="enviar" class="boton" type="button">Enviar ahora</button>
       <button id="desconectar" class="boton" type="button">Desconectar</button>
       <button id="borrar" class="boton" type="button">Borrar este dispositivo</button>
+      <button id="descargar-apartado" class="boton" type="button" hidden>Descargar lo apartado</button>
     </div>
     <p id="maestro-mensaje" role="status"></p>
   </details>
@@ -130,23 +131,47 @@ import { marcaDeGuardado } from "../cliente/entrada.js";
 const $ = id => document.getElementById(id);
 const PREGUNTAS = 5;
 
-/* ── La partida: solo estos tres campos, que son los que suben al cuaderno ── */
+/* ── La partida: solo estos campos, que son los que suben al cuaderno ──
+   «hechas» es la lista de rondas jugadas, cada una con su identificador: { "l8k2ab": [tabla, aciertos] }. Las rondas,
+   los puntos y las tablas SALEN de esa lista. Así dos partidas se pueden juntar sin perder ni repetir nada: basta
+   unir las dos listas. Un juego que acumula (puntos, niveles, monedas) tiene que guardar de qué está hecha la
+   suma; con solo el total, al juntar dos dispositivos no hay forma de saber qué parte tenían en común. */
 let partida = partidaNueva();
-function partidaNueva() { return { rondas: 0, puntos: 0, tablas: {} }; }
+function partidaNueva() { return { rondas: 0, puntos: 0, tablas: {}, hechas: {} }; }
+function hechasLimpias(hechas) {
+  const out = {};
+  Object.keys(hechas && typeof hechas === "object" ? hechas : {}).forEach(id => {
+    const h = hechas[id];
+    if (/^[a-z0-9]{4,12}$/.test(id) && Array.isArray(h) && /^[2-9]$/.test(String(h[0])) && Number.isInteger(h[1]) && h[1] >= 0 && h[1] <= PREGUNTAS) out[id] = [Number(h[0]), h[1]];
+  });
+  return out;
+}
+// Las cuentas de una partida a partir de su lista de rondas.
+function partidaDe(hechas) {
+  const p = partidaNueva();
+  p.hechas = hechasLimpias(hechas);
+  Object.values(p.hechas).forEach(([tabla, aciertos]) => {
+    p.rondas++; p.puntos += aciertos * 10;
+    const t = p.tablas[tabla] = p.tablas[tabla] || { aciertos: 0, intentos: 0 };
+    t.aciertos += aciertos; t.intentos += PREGUNTAS;
+  });
+  return p;
+}
 function cargar(datos) {
-  partida = partidaNueva();
-  if (datos && typeof datos === "object") {
-    partida.rondas = Number(datos.rondas) || 0;
-    partida.puntos = Number(datos.puntos) || 0;
-    Object.keys(datos.tablas || {}).forEach(t => { if (/^[2-9]$/.test(t)) partida.tablas[t] = { aciertos: Number(datos.tablas[t].aciertos) || 0, intentos: Number(datos.tablas[t].intentos) || 0 }; });
-  }
+  partida = partidaDe(datos && datos.hechas);
   pintarPartida();
+}
+// Juntar dos partidas (la de este dispositivo y la de la hoja): la unión de las rondas de las dos.
+function juntar({ mia, hoja }) {
+  const junta = partidaDe(Object.assign({}, hechasLimpias(hoja.datos.hechas), hechasLimpias(mia.datos.hechas)));
+  return { avance: junta.rondas, datos: junta };
 }
 
 const cuaderno = crearCuaderno({
   juego: "multiplicopolis", area: "MAT", prefijos: ["ejemplo-"],
-  partida: () => ({ rondas: partida.rondas, puntos: partida.puntos, tablas: partida.tablas }),   // campo a campo, desde la lista permitida
-  recibir: carga => cargar(carga.datos),            // otro dispositivo guardó una partida más avanzada
+  partida: () => ({ rondas: partida.rondas, puntos: partida.puntos, tablas: partida.tablas, hechas: partida.hechas }),   // campo a campo, desde la lista permitida
+  juntar,                                           // sin esto, de dos partidas distintas se queda la de mayor avance y la otra se pierde
+  recibir: carga => cargar(carga.datos),            // llega la partida juntada con la de otro dispositivo: ya trae TODO lo de este
   olvidar: usuario => localStorage.removeItem("ejemplo-de-" + usuario),
 });
 window.cuaderno = cuaderno;   // para mirarlo desde la consola del navegador
@@ -170,7 +195,9 @@ async function empezar() {
     try { local = JSON.parse(localStorage.getItem("ejemplo-local")); } catch { local = null; }
     cargar(local);
     $("quien").textContent = "Sin cuaderno";
-    $("ultima").textContent = "Juegas sin cuaderno: lo que hagas se queda en este dispositivo.";
+    // Si el cuaderno se ha ido porque el maestro ha cerrado el curso, se dice (la marca de guardado también lo dice).
+    const final = cuaderno.estado();
+    $("ultima").textContent = (final.clase === "cerrado" ? final.texto + " " : "") + "Juegas sin cuaderno: lo que hagas se queda en este dispositivo.";
   }
   jugando = true;
   $("salir").hidden = !cuaderno.conectado();
@@ -216,10 +243,8 @@ function comprobar() {
 }
 function terminarRonda() {
   const { tabla, aciertos } = ronda, minutos = (Date.now() - ronda.empezo) / 60000;
-  partida.rondas++;
-  partida.puntos += aciertos * 10;
-  const t = partida.tablas[tabla] = partida.tablas[tabla] || { aciertos: 0, intentos: 0 };
-  t.aciertos += aciertos; t.intentos += PREGUNTAS;
+  const idDeRonda = Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  partida = partidaDe(Object.assign({}, partida.hechas, { [idDeRonda]: [tabla, aciertos] }));
 
   // Lo que el juego le cuenta al cuaderno. Si se juega sin cuaderno, estas llamadas no hacen nada.
   cuaderno.apuntarResultado({
@@ -229,14 +254,18 @@ function terminarRonda() {
   });
   // La nota lleva un criterio de evaluación (aquí el 2.2 de Matemáticas, solo como ejemplo: cada juego elige los
   // suyos). Sin criterio la nota se guarda en «Notas», pero no entra en el «Resumen» del trimestre.
-  cuaderno.apuntarNota({ id: "ronda-" + Date.now().toString(36), criterio: "2.2", titulo: "Tabla del " + tabla, aciertos, intentos: PREGUNTAS, clase: "practica" });
+  const apuntada = cuaderno.apuntarNota({ id: "ronda-" + idDeRonda, criterio: "2.2", titulo: "Tabla del " + tabla, aciertos, intentos: PREGUNTAS, clase: "practica" });
   cuaderno.partidaCambiada({ avance: partida.rondas });
   // El guardado local del juego, como hoy: el perfil sin cuaderno, o la copia de quien está dentro.
   try { localStorage.setItem(sesion ? "ejemplo-de-" + sesion.usuario : "ejemplo-local", JSON.stringify(partida)); } catch { /* sin sitio */ }
 
   $("progreso").textContent = "Ronda terminada";
   $("pregunta").textContent = aciertos + " de " + PREGUNTAS;
-  $("veredicto").textContent = "Nota de la ronda: " + String(cuaderno.nota(aciertos, PREGUNTAS)).replace(".", ",") + " (" + cuaderno.calificacion(cuaderno.nota(aciertos, PREGUNTAS)) + ")";
+  // Solo se enseña como «nota» lo que de verdad se apunta como nota. De casa (o desde un ordenador que ya no cuenta
+  // como del aula) solo sube el progreso: se dice «práctica», para que nadie vea una nota que el maestro no verá.
+  $("veredicto").textContent = apuntada.apuntada || !sesion
+    ? "Nota de la ronda: " + String(cuaderno.nota(aciertos, PREGUNTAS)).replace(".", ",") + " (" + cuaderno.calificacion(cuaderno.nota(aciertos, PREGUNTAS)) + ")"
+    : "Práctica: " + aciertos + " de " + PREGUNTAS + (apuntada.motivo === "casa" ? " (en casa no cuenta para nota)" : "");
   $("veredicto").dataset.como = "";
   $("zona-respuesta").hidden = true; $("otra").hidden = false; $("otra").focus();
   pintarPartida();
@@ -260,19 +289,31 @@ function pintarPartida() {
 function pintarMaestro() {
   const r = cuaderno.resumen(), dl = $("maestro-datos"), filas = [];
   const fila = (que, valor) => { filas.push(Object.assign(document.createElement("dt"), { textContent: que }), Object.assign(document.createElement("dd"), { textContent: valor })); };
-  if (!r.conectado) fila("Cuaderno", "Este dispositivo no está conectado. Los juegos funcionan sin cuaderno.");
-  else {
+  if (!r.conectado) {
+    fila("Cuaderno", "Este dispositivo no está conectado. Los juegos funcionan sin cuaderno.");
+    // Aunque ya no esté conectado, lo que se apartó sin subir y los avisos siguen aquí para el maestro.
+    if (r.apartados.length) fila("Apartado sin subir", r.apartados.map(a => a.elementos + " elementos del día " + a.dia).join("; ") + ". Descárgalo con el botón de abajo.");
+    r.avisos.slice(-5).forEach(a => fila("Aviso (" + a.dia + ")", (a.usuario ? a.usuario + ": " : "") + a.texto + (a.veces > 1 ? " (" + a.veces + " veces)" : "")));
+  } else {
     fila("Puerta", "termina en " + r.puerta);
-    fila("Este dispositivo", r.delAula ? "es del aula" : "es de casa (sin credencial de aula)");
+    fila("Este dispositivo", r.delAula ? "es del aula" : r.credencialRechazada ? "TIENE un enlace del aula, pero el cuaderno ya no lo da por bueno: cuenta como de casa y aquí no se guardan notas. Abre otra vez en él el enlace del aula" : "es de casa (sin credencial de aula)");
     fila("Clases", r.clases.map(c => c.grupo).join(", "));
     fila("Fin de curso", r.fin || "todavía no se sabe");
     fila("Pendiente de subir", r.pendientes.length ? r.pendientes.map(p => p.nombre + ": " + p.cuantos + (p.esperaAlAlumno ? " (espera a que vuelva a entrar)" : "")).join("; ") : "nada");
-    if (r.apartados.length) fila("Apartado de otro cuaderno", r.apartados.map(a => a.elementos + " elementos del día " + a.dia).join("; "));
+    if (r.apartados.length) fila("Apartado sin subir", r.apartados.map(a => a.elementos + " elementos del día " + a.dia).join("; ") + ". Descárgalo con el botón de abajo.");
     if (r.parado) fila("Envíos parados", r.parado.mensaje || r.parado.error);
     r.avisos.slice(-5).forEach(a => fila("Aviso (" + a.dia + ")", (a.usuario ? a.usuario + ": " : "") + a.texto + (a.veces > 1 ? " (" + a.veces + " veces)" : "")));
   }
   dl.replaceChildren(...filas);
+  $("descargar-apartado").hidden = !r.apartados.length;
 }
+// Lo apartado (pendientes que no han podido subir: de otro libro, o de un dispositivo que se desconectó solo pasado
+// el fin de curso) no se pierde: el maestro lo descarga en un archivo.
+$("descargar-apartado").addEventListener("click", () => {
+  const enlace = Object.assign(document.createElement("a"), { download: "apartado-del-cuaderno.json", href: URL.createObjectURL(new Blob([JSON.stringify(cuaderno.apartados(), null, 1)], { type: "application/json" })) });
+  enlace.click();
+  decir("Descargado. Guárdalo donde guardes tu llave: lleva usuarios y resultados de alumnos.");
+});
 cuaderno.alCambiar(() => { if ($("maestro").open) pintarMaestro(); if (jugando) pintarPartida(); });
 $("maestro").addEventListener("toggle", pintarMaestro);
 const decir = texto => { $("maestro-mensaje").textContent = texto; pintarMaestro(); };

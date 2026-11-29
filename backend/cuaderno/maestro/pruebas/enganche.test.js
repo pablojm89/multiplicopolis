@@ -69,17 +69,29 @@ test("«Abrir la página del maestro» enseña la página en un cuadro de la hoj
   assert.ok(!cuadro.contenido.includes(m.credencial()));
 });
 
-test("el menú «Maestro» se instala una vez y no pisa el menú «Cuaderno»", () => {
+test("con el segundo archivo pegado, el menú «Cuaderno» trae como primera línea «Abrir la página del maestro»: no hay que instalar nada", () => {
   const m = libroConClase();
   m.gs.llamar("onOpen");
-  assert.match(m.gs.llamar("instalarMenuDelMaestro"), /instalado/);
-  assert.match(m.gs.llamar("instalarMenuDelMaestro"), /ya estaba/);
-  assert.equal(m.doble.disparadores.filter(d => d.funcion === "ponerMenuDelMaestro" && d.alAbrir).length, 1);
-  const nombres = m.doble.ui.menus.map(x => x.nombre);
-  assert.ok(nombres.includes("Cuaderno") && nombres.includes("Maestro"));
-  const delMaestro = m.doble.ui.menus.find(x => x.nombre === "Maestro");
-  assert.deepEqual(delMaestro.elementos, [{ titulo: "Abrir la página del maestro", funcion: "abrirPaginaDelMaestro" }]);
-  assert.equal(typeof m.gs.contexto[delMaestro.elementos[0].funcion], "function");
+  // Un solo menú: antes había que ejecutar a mano una función en el editor para tener un menú «Maestro» aparte.
+  assert.deepEqual(m.doble.ui.menus.map(x => x.nombre), ["Cuaderno"]);
+  const [menu] = m.doble.ui.menus;
+  assert.deepEqual(menu.elementos[0], { titulo: "Abrir la página del maestro", funcion: "abrirPaginaDelMaestro" });
+  assert.equal(typeof m.gs.contexto[menu.elementos[0].funcion], "function");
+  assert.equal(m.doble.disparadores.filter(d => d.alAbrir).length, 0, "sin activadores que instalar");
+  for (const sobra of ["instalarMenuDelMaestro", "ponerMenuDelMaestro"]) assert.equal(typeof m.gs.contexto[sobra], "undefined", sobra);
+});
+
+test("la página puede poner las fechas de los trimestres y actualizar el resumen, y nada más de lo previsto", () => {
+  const m = libroConClase();
+  assert.equal(m.gs.llamar("maestroOrden", "ponerTrimestres", { aula: m.clase.aula, t1: "19/03/2027", t2: "22/12/2026" }).ok, false);
+  const r = m.gs.llamar("maestroOrden", "ponerTrimestres", { aula: m.clase.aula, t1: "22/12/2026", t2: "19/03/2027" });
+  assert.deepEqual([r.ok, r.resultado.t1, r.resultado.t2], [true, "2026-12-22", "2027-03-19"]);
+  const resumen = m.gs.llamar("maestroOrden", "actualizarResumen", {});
+  assert.equal(resumen.ok, true);
+  assert.match(resumen.resultado.mensaje, /^Resumen actualizado: 0 filas/);
+  for (const prohibida of ["preparar", "llenarDePrueba", "credencialNueva", "ponerRitmo", "olvidarRecuerdos", "leerTrimestres"]) {
+    assert.equal(m.gs.llamar("maestroOrden", prohibida, {}).ok, false, prohibida);
+  }
 });
 
 test("leer: un libro sin preparar lo dice y no rompe", () => {
