@@ -683,7 +683,7 @@ span.bandeja { cursor: default; }
 
 /* Título de calle: debajo del alias (barra) y en la pantalla de entrega */
 .barra .yo .quien-soy { display: flex; flex-direction: column; min-width: 0; }
-.barra .yo .quien-soy small { font-size: var(--t-min); font-weight: 600; white-space: nowrap; }
+.barra .yo .quien-soy small { font-size: var(--t-min); font-weight: 600; line-height: 1.1; max-width: 12rem; }
 .titulo-nuevo { font-size: calc(2.6rem * var(--letra)); font-weight: 700; line-height: 1.15; }
 .entrega-titulo { padding: 1.5rem 2rem; gap: 1.1rem; align-self: center; }
 .muestra-yo { background: var(--gris-1); border: 0.12rem solid var(--gris-5); border-radius: 0.6rem; padding: 0.5rem 0.8rem; align-self: flex-start; }
