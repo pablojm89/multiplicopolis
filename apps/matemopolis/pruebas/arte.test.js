@@ -364,6 +364,18 @@ describe('5 · Después del lote 0, sobre una copia temporal del juego', () => {
   function copia() {
     const dir = mkdtempSync(path.join(tmpdir(), 'matemopolis-arte-'));
     for (const carpeta of ['datos', 'arte', 'herramientas']) cpSync(path.join(raiz, carpeta), path.join(dir, carpeta), { recursive: true });
+    // Las pruebas de este grupo parten del lote 0 recién escrito, sin subir ni lanzar,
+    // esté como esté el catálogo de verdad (que cambia en cuanto el lote se sube y se lanza).
+    const ruta = path.join(dir, 'datos', 'arte.json');
+    const arte = JSON.parse(readFileSync(ruta, 'utf8'));
+    delete arte._lotes['0'].subido;
+    arte._lotes['0'].estado = 'listo para lanzar';
+    arte._lotes['0'].issue = null;
+    for (const [id, e] of Object.entries(arte)) {
+      if (!id.startsWith('_') && e.lote === 0 && e.estado === 'encargada') e.estado = 'lista-para-encargar';
+    }
+    writeFileSync(ruta, JSON.stringify(arte, null, 2) + '\n');
+    spawnSync('python3', [path.join(dir, 'herramientas', 'encargo_arte.py'), '--raiz', dir, '0'], { encoding: 'utf8' });
     return dir;
   }
   const encargoArte = (dir, ...args) => spawnSync('python3', [path.join(dir, 'herramientas', 'encargo_arte.py'), '--raiz', dir, ...args], { encoding: 'utf8' });
