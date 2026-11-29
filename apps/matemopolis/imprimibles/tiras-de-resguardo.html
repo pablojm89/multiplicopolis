@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tiras de resguardo de salida · Matemópolis</title>
+<style>
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { font-family: Arial, Helvetica, "Liberation Sans", sans-serif; font-size: 10.5pt; line-height: 1.32; color: #111; }
+.hoja { width: 210mm; height: 297mm; padding: 12mm 14mm 14mm; position: relative; overflow: hidden; page-break-after: always; break-after: page; }
+.hoja:last-of-type { page-break-after: auto; break-after: auto; }
+.cabecera { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 0.6mm solid #111; padding-bottom: 1.2mm; margin-bottom: 3mm; }
+.cabecera .juego { font-size: 8.5pt; letter-spacing: 0.04em; text-transform: uppercase; color: #333; }
+.cabecera .para { font-size: 8.5pt; color: #333; }
+h1 { font-size: 17pt; line-height: 1.15; margin: 0 0 1.5mm; }
+h2 { font-size: 12pt; margin: 3.5mm 0 1.2mm; }
+h3 { font-size: 10.5pt; margin: 2mm 0 0.8mm; }
+p { margin: 0 0 1.6mm; }
+ul, ol { margin: 0 0 1.6mm; padding-left: 5mm; }
+li { margin-bottom: 0.7mm; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 0.3mm solid #333; padding: 1.2mm 1.6mm; vertical-align: top; text-align: left; }
+th { background: #e6e6e6; font-size: 9.5pt; }
+.entradilla { font-size: 10.5pt; color: #222; margin-bottom: 2.5mm; }
+.caja { border: 0.4mm solid #333; border-radius: 1.5mm; padding: 2mm 2.6mm; }
+.caja.gris { background: #efefef; }
+.caja h3 { margin-top: 0; }
+.dos { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
+.tres { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 3mm; }
+.pie { position: absolute; left: 14mm; right: 14mm; bottom: 6mm; font-size: 7.5pt; color: #444; display: flex; justify-content: space-between; border-top: 0.2mm solid #999; padding-top: 1mm; }
+.sol { color: #333; font-weight: bold; }
+.peq { font-size: 8.5pt; color: #333; }
+.raya { display: inline-block; border-bottom: 0.3mm solid #111; min-width: 20mm; height: 1em; vertical-align: baseline; }
+.corte { border: 0.3mm dashed #555; }
+.tit-borrador { display: flex; justify-content: space-between; align-items: center; }
+.borrador { border: 0.5mm solid #111; padding: 0.6mm 2.5mm; font-size: 9pt; font-weight: bold; letter-spacing: 0.08em; }
+.hueco { background: #e6e6e6; padding: 0 1mm; border-radius: 0.6mm; }
+@media screen {
+  body { background: #d9d9d9; }
+  .hoja { background: #fff; margin: 6mm auto; box-shadow: 0 0 3mm rgba(0,0,0,0.3); }
+  .aviso-pantalla { max-width: 210mm; margin: 4mm auto 0; padding: 2mm 3mm; background: #fffbe0; border: 0.3mm solid #b9a400; font-size: 10pt; }
+}
+@media print { .aviso-pantalla { display: none; } }
+/* Estilos propios de esta hoja */
+.tira{height:33.6mm;padding:2mm 3mm 1.2mm;margin-top:-.3mm}.t1{display:flex;justify-content:space-between;align-items:flex-end;font-size:10pt;margin-bottom:1.4mm}.t1 b{font-size:11pt}.tira .eti{font-size:9.6pt;line-height:1.2}.tira .eti i{font-size:8pt;color:#444}.tira>.lin{display:block;border-bottom:.35mm solid #111;height:6.3mm;margin-bottom:1.5mm}.lin.a{display:inline-block;border-bottom:.35mm solid #111;width:42mm;height:5mm;vertical-align:bottom}.lin.d{display:inline-block;border-bottom:.35mm solid #111;width:20mm;height:5mm;vertical-align:bottom}.cas{display:inline-block;width:3.2mm;height:3.2mm;border:.35mm solid #111;vertical-align:-0.5mm}
+</style>
+</head>
+<body>
+<p class="aviso-pantalla">Hoja para imprimir en A4, en vertical y a tamaño real (sin «ajustar a la página»). Este aviso no se imprime.</p>
+<section class="hoja">
+<div class="cuerpo">
+<div class="cabecera"><span class="juego">Matemópolis: el cole y su barrio</span><span class="para">Para recortar · una tira por alumno y jornada</span></div>
+
+<h1>Tiras de resguardo de salida</h1>
+<p class="entradilla" style="margin-bottom:2mm">Siete tiras por hoja: imprime cuatro copias para una clase de hasta 28 y recorta por las líneas de puntos. Al sonar el timbre, la pantalla dice qué hay que copiar. La primera línea sale siempre; la segunda, solo algunos días. Las tiras con la segunda línea escrita son las que hay que mirar esta semana.</p>
+<div class="tiras">
+<div class="tira corte">
+<div class="t1"><b>Resguardo de salida</b><span>Alias: <span class="lin a"></span></span><span>Día: <span class="lin d"></span></span></div>
+<div class="eti">Mi hueso de hoy:</div>
+<div class="lin"></div>
+<div class="eti"><span class="cas"></span> Pide ayuda con: &nbsp;&nbsp; <span class="cas"></span> He apartado: &nbsp;&nbsp; <i>(solo si sale en tu pantalla; marca la casilla que te toque)</i></div>
+<div class="lin"></div>
+</div>
+<div class="tira corte">
+<div class="t1"><b>Resguardo de salida</b><span>Alias: <span class="lin a"></span></span><span>Día: <span class="lin d"></span></span></div>
+<div class="eti">Mi hueso de hoy:</div>
+<div class="lin"></div>
+<div class="eti"><span class="cas"></span> Pide ayuda con: &nbsp;&nbsp; <span class="cas"></span> He apartado: &nbsp;&nbsp; <i>(solo si sale en tu pantalla; marca la casilla que te toque)</i></div>
+<div class="lin"></div>
+</div>
+<div class="tira corte">
+<div class="t1"><b>Resguardo de salida</b><span>Alias: <span class="lin a"></span></span><span>Día: <span class="lin d"></span></span></div>
+<div class="eti">Mi hueso de hoy:</div>
+<div class="lin"></div>
+<div class="eti"><span class="cas"></span> Pide ayuda con: &nbsp;&nbsp; <span class="cas"></span> He apartado: &nbsp;&nbsp; <i>(solo si sale en tu pantalla; marca la casilla que te toque)</i></div>
+<div class="lin"></div>
+</div>
+<div class="tira corte">
+<div class="t1"><b>Resguardo de salida</b><span>Alias: <span class="lin a"></span></span><span>Día: <span class="lin d"></span></span></div>
+<div class="eti">Mi hueso de hoy:</div>
+<div class="lin"></div>
+<div class="eti"><span class="cas"></span> Pide ayuda con: &nbsp;&nbsp; <span class="cas"></span> He apartado: &nbsp;&nbsp; <i>(solo si sale en tu pantalla; marca la casilla que te toque)</i></div>
+<div class="lin"></div>
+</div>
+<div class="tira corte">
+<div class="t1"><b>Resguardo de salida</b><span>Alias: <span class="lin a"></span></span><span>Día: <span class="lin d"></span></span></div>
+<div class="eti">Mi hueso de hoy:</div>
+<div class="lin"></div>
+<div class="eti"><span class="cas"></span> Pide ayuda con: &nbsp;&nbsp; <span class="cas"></span> He apartado: &nbsp;&nbsp; <i>(solo si sale en tu pantalla; marca la casilla que te toque)</i></div>
+<div class="lin"></div>
+</div>
+<div class="tira corte">
+<div class="t1"><b>Resguardo de salida</b><span>Alias: <span class="lin a"></span></span><span>Día: <span class="lin d"></span></span></div>
+<div class="eti">Mi hueso de hoy:</div>
+<div class="lin"></div>
+<div class="eti"><span class="cas"></span> Pide ayuda con: &nbsp;&nbsp; <span class="cas"></span> He apartado: &nbsp;&nbsp; <i>(solo si sale en tu pantalla; marca la casilla que te toque)</i></div>
+<div class="lin"></div>
+</div>
+<div class="tira corte">
+<div class="t1"><b>Resguardo de salida</b><span>Alias: <span class="lin a"></span></span><span>Día: <span class="lin d"></span></span></div>
+<div class="eti">Mi hueso de hoy:</div>
+<div class="lin"></div>
+<div class="eti"><span class="cas"></span> Pide ayuda con: &nbsp;&nbsp; <span class="cas"></span> He apartado: &nbsp;&nbsp; <i>(solo si sale en tu pantalla; marca la casilla que te toque)</i></div>
+<div class="lin"></div>
+</div></div>
+</div>
+<div class="pie"><span>Tiras de resguardo · no llevan nombre, nota ni ladrillos · se tiran al acabar el trimestre</span><span></span></div>
+</section>
+</body>
+</html>

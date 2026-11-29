@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matemópolis · Revisión de arte</title>
+<!--
+  Página para revisar un lote de arte. Abre arte/revision.html?lote=0 (hace falta un servidor:
+  node .claude/serve.js y http://localhost:4321/apps/matemopolis/arte/revision.html?lote=0).
+  Lee datos/arte.json y las imágenes ya integradas por herramientas/integrar_arte.py. No guarda nada.
+  Sirve para lo que una imagen suelta no enseña: el filtro gris, el color de los toldos, la ola de
+  color y cómo quedan dos edificios juntos. Lo que se decide se apunta en arte/lote-N/REVISION.md.
+-->
+<style>
+  :root { --tinta: #26324a; --papel: #f6f1e7; --raya: #cfcac0; --acento: #2f4b8f; --giro: 0deg; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.4 system-ui, sans-serif; color: var(--tinta); background: var(--papel); }
+  header, main { max-width: 1400px; margin: 0 auto; padding: 0.8rem; }
+  h1 { font-size: 1.3rem; margin: 0 0 0.3rem; }
+  h2 { font-size: 1.15rem; margin: 1.6rem 0 0.2rem; border-top: 2px solid var(--raya); padding-top: 0.8rem; }
+  p { margin: 0.3rem 0; }
+  .barra { position: sticky; top: 0; z-index: 5; padding: 0.4rem 0.8rem; background: #fff; border-bottom: 2px solid var(--raya); }
+  .mandos { display: flex; gap: 0.4rem; align-items: center; overflow-x: auto; white-space: nowrap; }
+  .mandos > * { flex: none; }
+  button, label.giro { font: inherit; padding: 0.55rem 0.8rem; min-height: 44px; border: 2px solid var(--tinta);
+           border-radius: 0.5rem; background: #fff; color: var(--tinta); }
+  button[aria-pressed="true"] { background: var(--acento); color: #fff; }
+  label.giro { display: flex; gap: 0.5rem; align-items: center; }
+  .fila { display: flex; gap: 0.8rem; overflow-x: auto; padding: 0.5rem 0; scroll-snap-type: x proximity; }
+  .ficha { flex: 0 0 min(78vw, 360px); scroll-snap-align: start; background: #fff; border: 2px solid var(--raya);
+           border-radius: 0.6rem; padding: 0.5rem; }
+  .ficha h3 { font-size: 1rem; margin: 0.3rem 0 0; }
+  .ficha .id { font: 0.8rem ui-monospace, monospace; }
+  .lienzo { position: relative; border-radius: 0.4rem; overflow: hidden; background: #e9e4d8; }
+  body.oscuro .lienzo { background: #2b2f38; }
+  .lienzo img { display: block; width: 100%; height: auto; }
+  .lienzo .capa { position: absolute; inset: 0; }
+  .hueco { display: grid; place-items: center; aspect-ratio: 1; white-space: pre-line; border: 3px dashed var(--raya); color: #6b6f78; text-align: center; padding: 1rem; }
+  .gris { filter: grayscale(1) brightness(1.05) contrast(0.9); }
+  /* La ola de color: debajo, la imagen en gris; encima, la misma a color, que se destapa en círculo desde la puerta. */
+  .ola .color { clip-path: circle(0% at var(--px, 65%) var(--py, 75%)); }
+  .ola.suelta .color { transition: clip-path 0.9s ease-in-out; clip-path: circle(105% at var(--px, 65%) var(--py, 75%)); }
+  .fundido .color { opacity: 0; }
+  .fundido.suelta .color { transition: opacity 0.9s linear; opacity: 1; }
+  .toldo { filter: hue-rotate(var(--giro)); }
+  .ola:not(.suelta) .toldo, .fundido:not(.suelta) .toldo { visibility: hidden; }
+  .suelta .toldo { transition: visibility 0s 0.9s; }
+  .superpuesta { opacity: 0.5; }
+  .frase { margin: 0.3rem 0 0; padding: 0.4rem 0.6rem; border-left: 4px solid var(--acento); background: var(--papel); }
+  .aviso { margin: 0.3rem 0 0; padding: 0.3rem 0.5rem; border: 2px dashed var(--tinta); font-size: 0.9rem; }
+  .estado { display: inline-block; padding: 0 0.4rem; border: 1px solid var(--tinta); border-radius: 0.3rem; font-size: 0.8rem; }
+  .marco { width: 100%; overflow: hidden; border: 2px solid var(--tinta); }
+  .pantalla { position: relative; width: 1366px; height: 768px; transform-origin: 0 0; background: #e3a93c center / cover no-repeat; }
+  .pantalla img { position: absolute; }
+  .pantalla .bocadillo { position: absolute; left: 330px; top: 250px; max-width: 320px; padding: 14px 18px; font-size: 22px;
+           background: #fff; border: 3px solid var(--tinta); border-radius: 18px; }
+  #medida { font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="barra" id="barra">
+  <div class="mandos">
+  <button id="b-gris" aria-pressed="false">Ver en gris</button>
+  <button id="b-ola">Ola de color</button>
+  <button id="b-fundido">Fundido simple</button>
+  <label class="giro">Color del toldo <input id="giro" type="range" min="0" max="330" step="30" value="0"></label>
+  <button id="b-oscuro" aria-pressed="false">Fondo oscuro</button>
+  </div>
+  <div id="medida"></div>
+</div>
+<header>
+  <h1 id="titulo">Revisión de arte</h1>
+  <p id="resumen"></p>
+</header>
+<main id="contenido"></main>
+<script type="module">
+const lote = new URLSearchParams(location.search).get('lote') ?? '0';
+const contenido = document.getElementById('contenido');
+const crea = (etiqueta, clase, texto) => {
+  const e = document.createElement(etiqueta);
+  if (clase) e.className = clase;
+  if (texto !== undefined) e.textContent = texto;
+  return e;
+};
+
+const arte = await (await fetch('../datos/arte.json', { cache: 'no-store' })).json();
+const datos = arte._lotes[lote];
+const ids = Object.keys(arte).filter((i) => !i.startsWith('_') && String(arte[i].lote) === lote)
+  .sort((a, b) => arte[a].orden - arte[b].orden);
+const ruta = (id) => (datos.muestras ? `lote-${lote}/` : '') + id + '.webp';
+const hay = Object.fromEntries(await Promise.all(ids.map(async (id) => {
+  const ok = ['entregada', 'aprobada', 'editar', 'repetir'].includes(arte[id].estado)
+    && (await fetch(ruta(id), { method: 'HEAD' }).catch(() => ({ ok: false }))).ok;
+  return [id, ok];
+})));
+
+document.getElementById('titulo').textContent = `Matemópolis · Lote ${lote}: ${datos.titulo}`;
+const cuenta = {};
+ids.forEach((id) => { cuenta[arte[id].estado] = (cuenta[arte[id].estado] ?? 0) + 1; });
+document.getElementById('resumen').textContent =
+  `${ids.length} imágenes. ` + Object.entries(cuenta).map(([e, n]) => `${n} «${e}»`).join(', ') + `. Estado del lote: ${datos.estado}.`;
+
+// El dibujo de una imagen. Los edificios llevan dos capas (gris debajo y color encima) para la ola,
+// y una capa más por cada toldo medido (polígonos en tantos por ciento, campo «toldos» del catálogo).
+function lienzo(id, opciones = {}) {
+  const e = arte[id];
+  const caja = crea('div', 'lienzo');
+  if (!hay[id]) {
+    caja.append(crea('div', 'hueco', `Sin entregar todavía\n${id}.png`));
+    return caja;
+  }
+  const img = (clase) => { const i = crea('img', clase); i.src = ruta(id); i.alt = e.nombre; return i; };
+  if (e.tipo === 'edificio') {
+    caja.dataset.edificio = '1';
+    if (e.puerta) { caja.style.setProperty('--px', e.puerta[0] + '%'); caja.style.setProperty('--py', e.puerta[1] + '%'); }
+    caja.append(img('gris'));
+    const color = img('capa color');
+    caja.append(color);
+    (e.toldos ?? []).forEach((poligono) => {
+      const t = img('capa toldo');
+      t.style.clipPath = `polygon(${poligono.map(([x, y]) => `${x}% ${y}%`).join(', ')})`;
+      caja.append(t);
+    });
+  } else {
+    caja.append(img('pieza'));
+  }
+  if (opciones.encima && hay[opciones.encima]) {
+    const otra = crea('img', 'capa superpuesta');
+    otra.src = ruta(opciones.encima);
+    otra.alt = '';
+    caja.append(otra);
+  }
+  return caja;
+}
+
+function ficha(id, etiqueta, conFrases) {
+  const e = arte[id];
+  const f = crea('div', 'ficha');
+  f.append(lienzo(id));
+  f.append(crea('h3', '', etiqueta ?? e.nombre));
+  const pie = crea('p', 'id', id + ' · ');
+  pie.append(crea('span', 'estado', e.estado));
+  f.append(pie);
+  if (conFrases) [e.frase, ...(e.frases ?? [])].filter(Boolean).forEach((t) => f.append(crea('p', 'frase', `«${t}»`)));
+  if (!etiqueta && e.prueba) f.append(crea('p', '', e.prueba));
+  (e.avisos ?? []).forEach((a) => f.append(crea('p', 'aviso', 'Aviso del programa: ' + a)));
+  if (e.nota_revision) f.append(crea('p', 'aviso', 'Corrección pedida: ' + e.nota_revision));
+  return f;
+}
+
+(datos.comparaciones ?? []).forEach((c) => {
+  contenido.append(crea('h2', '', c.titulo));
+  contenido.append(crea('p', '', c.pregunta));
+  const fila = crea('div', 'fila');
+  c.ids.forEach((id, k) => fila.append(ficha(id, c.etiquetas?.[k], c.frases)));
+  if (c.superponer) {
+    const f = crea('div', 'ficha');
+    f.append(lienzo(c.ids[0], { encima: c.ids[1] }));
+    f.append(crea('h3', '', 'Una encima de la otra'));
+    f.append(crea('p', '', 'Si la base y la cámara son las mismas, el rombo de abajo se ve una sola vez, sin doble borde.'));
+    fila.append(f);
+  }
+  contenido.append(fila);
+});
+
+if (datos.montaje) {
+  const m = datos.montaje;
+  contenido.append(crea('h2', '', 'Montaje a tamaño de ordenador (1366 × 768)'));
+  contenido.append(crea('p', '', 'Montaje aproximado, para ver si el personaje se lee grande y si los dos edificios casan sobre la calle. En el móvil sale encogido.'));
+  const marco = crea('div', 'marco');
+  const pantalla = crea('div', 'pantalla');
+  if (hay[m.fondo]) pantalla.style.backgroundImage = `url(${ruta(m.fondo)})`;
+  m.edificios.forEach((id, k) => {
+    if (!hay[id]) return;
+    const i = crea('img'); i.src = ruta(id); i.alt = arte[id].nombre;
+    i.style.cssText = `width: 320px; left: ${560 + k * 360}px; top: 300px;`;
+    pantalla.append(i);
+  });
+  if (hay[m.personaje]) {
+    const p = crea('img'); p.src = ruta(m.personaje); p.alt = arte[m.personaje].nombre;
+    p.style.cssText = 'height: 430px; left: 60px; top: 300px;';
+    pantalla.append(p);
+    pantalla.append(crea('div', 'bocadillo', m.frase));
+  }
+  marco.append(pantalla);
+  contenido.append(marco);
+  const encajar = () => {
+    const k = Math.min(1, marco.clientWidth / 1366);
+    pantalla.style.transform = `scale(${k})`;
+    marco.style.height = 768 * k + 'px';
+  };
+  addEventListener('resize', encajar);
+  encajar();
+}
+
+contenido.append(crea('h2', '', 'Todas las imágenes del lote, una a una'));
+const todas = crea('div', 'fila');
+todas.style.flexWrap = 'wrap';
+ids.forEach((id) => todas.append(ficha(id)));
+contenido.append(todas);
+
+// --- Los mandos ---
+const pulsa = (id, fn) => document.getElementById(id).addEventListener('click', fn);
+const conmuta = (boton, clase, donde) => {
+  const b = document.getElementById(boton);
+  const puesto = b.getAttribute('aria-pressed') !== 'true';
+  b.setAttribute('aria-pressed', String(puesto));
+  donde(puesto);
+};
+pulsa('b-gris', () => conmuta('b-gris', 'gris', (si) => {
+  document.querySelectorAll('.lienzo .color, .lienzo .pieza, .pantalla img').forEach((i) => i.classList.toggle('gris', si));
+  document.querySelectorAll('.lienzo .toldo').forEach((i) => { i.style.visibility = si ? 'hidden' : ''; });
+}));
+pulsa('b-oscuro', () => conmuta('b-oscuro', 'oscuro', (si) => document.body.classList.toggle('oscuro', si)));
+document.getElementById('giro').addEventListener('input', (ev) => {
+  document.documentElement.style.setProperty('--giro', ev.target.value + 'deg');
+});
+
+// La ola y el fundido se reproducen en todos los edificios a la vez, y se cuentan las imágenes por
+// segundo que da el navegador mientras duran: es el dato para el ordenador más flojo del centro.
+function reproducir(modo) {
+  const cajas = [...document.querySelectorAll('.lienzo[data-edificio]')];
+  cajas.forEach((c) => { c.classList.remove('ola', 'fundido', 'suelta'); c.classList.add(modo); });
+  void document.body.offsetWidth;
+  let cuadros = 0;
+  const inicio = performance.now();
+  const contar = (ahora) => {
+    cuadros += 1;
+    if (ahora - inicio < 900) return requestAnimationFrame(contar);
+    const porSegundo = Math.round(cuadros / ((ahora - inicio) / 1000));
+    document.getElementById('medida').textContent =
+      `${modo === 'ola' ? 'Ola' : 'Fundido'}: ${porSegundo} imágenes por segundo en ${cajas.length} edificios`;
+    document.body.dataset.medida = String(porSegundo);
+  };
+  requestAnimationFrame(() => {
+    cajas.forEach((c) => c.classList.add('suelta'));
+    requestAnimationFrame(contar);
+  });
+}
+pulsa('b-ola', () => reproducir('ola'));
+pulsa('b-fundido', () => reproducir('fundido'));
+document.body.dataset.lista = '1';
+</script>
+</body>
+</html>

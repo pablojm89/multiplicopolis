@@ -1,0 +1,432 @@
+{
+  "que_es": "Todos los números de la economía y del reloj de la primera calle de Matemópolis (capítulo 1, «La calle del Colegio»). Lo leen sim/economia.js (las reglas), herramientas/simular-economia.js (los alumnos robot) y pruebas/economia.test.js (las cotas). Las reglas en lenguaje llano y los resultados de la simulación están en diseno/01-economia-y-reloj.md.",
+  "version": 1,
+  "fecha": "2026-11-28",
+  "capitulo": 1,
+  "aviso": "Todo son supuestos de diseño sin probar con alumnado. Los números que vienen del concepto llevan «(concepto)» en su comentario; los demás se han ajustado con la simulación del 28-11-2026. Regla general que ha salido de ajustar: cada minuto de obra viene a costar unos 5 ladrillos; con obras más cortas las chispas sobran y con obras más largas quien va despacio se queda atrás. Si se toca un número, hay que volver a pasar: node --test apps/matemopolis/pruebas/economia.test.js",
+  "jornada": {
+    "comentario": "Una jornada dura 25 minutos reales (concepto) y un capítulo, 12 jornadas (concepto). El tope de una jornada al día y tres por semana es del concepto. El aviso tranquilo sale dos minutos antes del timbre (concepto). «salto_maximo_seg» es nuevo: si entre dos lecturas del reloj pasan más segundos que esos (el ordenador se durmió o se cerró la tapa), lo que sobra no cuenta ni para la campana ni para las obras.",
+    "minutos": 25,
+    "aviso_antes_del_timbre_min": 2,
+    "jornadas_del_capitulo": 12,
+    "tope_por_dia": 1,
+    "tope_por_semana": 3,
+    "salto_maximo_seg": 120
+  },
+  "inicio": {
+    "comentario": "Con qué se empieza (concepto, primeros cinco minutos): 80 ladrillos, la Conserjería encendida y gratis, la primera de las dos tiendas a elegir con una obra de 2 minutos en vez de la normal y una misión de tres clientes que paga 30 ladrillos (los mismos 10 por cliente de cualquier tienda abierta). Esa misión guiada no da chispas (supuesto nuevo): si las diera, el farol llegaría lleno a la cancela y la primera obra «que tarda de verdad» terminaría al instante.",
+    "ladrillos": 80,
+    "hechas": [
+      "conserjeria"
+    ],
+    "tiendas_a_elegir": [
+      "panaderia",
+      "papeleria"
+    ],
+    "obra_primera_tienda_min": 2,
+    "mision_tres_clientes_paga": 30
+  },
+  "chispas": {
+    "comentario": "Una chispa quita un minuto de obra (concepto). Solo las dan los aciertos a la primera y la revancha (concepto). Chispas por acierto según la tarea (concepto): 1 en la ronda de obra, 2 por cliente del turno de cinco y por cuenta de gestión, 3 por cliente del turno corto, 4 por problema del pedido de tres y 8 por el problema único del pedido corto. El pedido de dos problemas no tiene cifra en el concepto: se pone 6 para que el pedido entero dé las mismas 12 que el de tres.",
+    "minutos_por_chispa": 1,
+    "ronda": 1,
+    "gestion": 2,
+    "turno": {
+      "5": 2,
+      "3": 3
+    },
+    "pedido": {
+      "3": 4,
+      "2": 6,
+      "1": 8
+    }
+  },
+  "farol": {
+    "comentario": "El farol de Reme guarda las chispas que se ganan cuando no hay ninguna obra en marcha. Caben 6 (concepto). Lo que no cabe va a la hucha de la fiesta; cada chispa que rebosa vale allí 5 ladrillos (supuesto nuevo: el concepto no da el cambio).",
+    "capacidad": 6,
+    "ladrillos_de_hucha_por_chispa_que_rebosa": 5
+  },
+  "turnos": {
+    "comentario": "Un turno normal tiene 5 clientes y uno corto, 3 (concepto). La caja es de 30 ladrillos en un puesto provisional y de 50 en un lugar abierto (concepto), y es la misma para el turno normal y para el corto. Cada cliente a la primera cobra su parte entera y cada cliente corregido, la mitad (concepto); el total se redondea al múltiplo de 5 más cercano para que los ladrillos siempre acaben en 0 o en 5. El turno cuenta como «bien atendido» para la estrella si al menos la mitad de los clientes salen a la primera, contando la revancha (concepto). «corto_desde_seg_por_cuenta» es nuevo: el motor pasa a turnos cortos cuando la mediana propia del niño en los turnos llega a 40 segundos por cliente (con 45 quedaba un bache: quien tardaba 38-42 segundos cobraba menos que quien tardaba 46); el maestro también puede marcarlo en la ficha.",
+    "clientes_normal": 5,
+    "clientes_corto": 3,
+    "caja_puesto": 30,
+    "caja_tienda": 50,
+    "parte_del_corregido": 0.5,
+    "redondeo": 5,
+    "corto_desde_seg_por_cuenta": 40
+  },
+  "pedidos": {
+    "comentario": "Un pedido del tablón paga 60 ladrillos repartidos entre sus problemas: 3 de 20 (concepto), 2 de 30 o 1 de 60. El problema corregido cobra la mitad (concepto). El tamaño lo decide el motor por el ritmo del niño en los turnos: tres problemas si va por debajo de 36 segundos por cliente, dos entre 36 y 48, y uno solo y dibujado a partir de 48 (los dos umbrales son nuevos). Cuenta para la estrella del tablón el pedido terminado con al menos la mitad de sus problemas a la primera; en el pedido de un solo problema vale también si sale después de la primera corrección (supuesto nuevo: sin esa regla, quien va despacio ganaría la estrella un tercio menos de veces). Los pedidos de la fiesta llegan al tablón en la semana 10 del calendario, tenga el cole el nivel que tenga; mientras la hucha no está llena, su caja va entera a la hucha.",
+    "caja": 60,
+    "parte_del_corregido": 0.5,
+    "dos_desde_seg_por_cuenta": 36,
+    "uno_desde_seg_por_cuenta": 48,
+    "pedido_corto_vale_corregido_para_la_estrella": true,
+    "pedidos_de_fiesta_desde_semana": 10
+  },
+  "ronda_de_obra": {
+    "comentario": "Cinco cuentas rápidas (concepto). Da 1 chispa por acierto y no da ladrillos (concepto: los ladrillos salen solo de la caja de la noche, de los turnos y de los pedidos). Solo se ofrece si hay una obra en marcha.",
+    "cuentas": 5
+  },
+  "gestion": {
+    "comentario": "Una cuenta de gestión («Lo calculo yo») acertada a la primera da 2 chispas: la obra empieza con dos minutos hechos (concepto). En las compras con tres presupuestos, acertar deja pagar el más barato: 10 ladrillos menos (cifra nueva).",
+    "descuento_presupuesto": 10
+  },
+  "tope_de_paga": {
+    "comentario": "Paga completa en los 4 primeros turnos y en los 2 primeros pedidos de cada jornada (concepto). Después la caja es la mitad; las chispas, las medallas y la hucha siguen igual (concepto).",
+    "turnos": 4,
+    "pedidos": 2,
+    "parte_despues_del_tope": 0.5
+  },
+  "caja_de_la_noche": {
+    "comentario": "Se recoge al abrir cada jornada desde la segunda, igual tras un día o tras un mes (concepto). Suma 30 de los vecinos, 10 por cada tienda abierta y 5 por cada mejora (concepto). La Conserjería no cuenta como tienda (en el ejemplo del concepto, con Panadería y Papelería abiertas, la caja es de 50).",
+    "vecinos": 30,
+    "por_tienda_abierta": 10,
+    "por_mejora": 5
+  },
+  "adelanto_de_la_noche": {
+    "comentario": "Al abrir una jornada nueva, Reme ha adelantado 15 minutos de cada obra que quedó en marcha, una sola vez (concepto). Si con eso no se inaugura nada, Reme regala un arreglo pequeño que no cuesta ladrillos (concepto).",
+    "minutos": 15,
+    "regalos_de_reme": [
+      "banco",
+      "farola",
+      "naranjo"
+    ]
+  },
+  "estrellas": {
+    "comentario": "Hasta tres por jornada (concepto): mostrador (dos turnos bien atendidos en dos lugares distintos), tablón (un pedido resuelto) y mejora (el hueso de la jornada anterior, a la primera). Una más por cada destreza que llega a oro (concepto). «referencia_por_semana» es nuevo: las estrellas que tendría al empezar cada semana quien juega una jornada semanal y gana una el primer día y dos cada día siguiente (0, 1, 3, 5…). Quien está por debajo gana cada estrella doble hasta alcanzarla (concepto). Después de la semana 12 la referencia sigue subiendo de 2 en 2.",
+    "por_jornada": [
+      "mostrador",
+      "tablon",
+      "mejora"
+    ],
+    "lugares_distintos_para_mostrador": 2,
+    "referencia_por_semana": [
+      0,
+      1,
+      3,
+      5,
+      7,
+      9,
+      11,
+      13,
+      15,
+      17,
+      19,
+      21
+    ],
+    "referencia_sube_por_semana": 2
+  },
+  "cole": {
+    "comentario": "El cole empieza en nivel 1. Subir de nivel es una obra grande: pide estrellas, arreglos hechos y ladrillos (concepto: «pide estrellas y arreglos»). Precio y minutos son nuevos: el nivel 2 cuesta pocos ladrillos, porque lo que de verdad pide son estrellas, y los dos tardan mucho (60 y 100 minutos, más que los 40-60 de la tabla del concepto) para que esas semanas haya siempre una obra larga a la que echar una mano. El nivel 2 da la segunda cuadrilla y abre el solar libre; el nivel 3 abre la preparación de la fiesta (concepto).",
+    "niveles": [
+      {
+        "id": "cole-2",
+        "nivel": 2,
+        "nombre": "El cole sube a nivel 2",
+        "precio": 100,
+        "obra_min": 60,
+        "pide_estrellas": 5,
+        "pide_arreglos": 2,
+        "da": "Segunda cuadrilla y solar libre de la plaza"
+      },
+      {
+        "id": "cole-3",
+        "nivel": 3,
+        "nombre": "El cole sube a nivel 3",
+        "precio": 300,
+        "obra_min": 100,
+        "pide_estrellas": 14,
+        "pide_arreglos": 5,
+        "da": "Empieza la preparación de la chocolatada"
+      }
+    ],
+    "cuadrillas_por_nivel": {
+      "1": 1,
+      "2": 2,
+      "3": 2
+    }
+  },
+  "almacen": {
+    "comentario": "Tope de ladrillos que se pueden guardar: 400 al empezar y 100 más por cada arreglo del cole hecho (concepto: «unos cientos al principio» y «un arreglo amplía el almacén»; las cifras son nuevas). El tope de partida no puede ser menor que la compra más cara de la calle (300), o habría cosas imposibles de pagar. Lo que no cabe va a la hucha de la fiesta, ladrillo a ladrillo; nunca se pierde (concepto).",
+    "base": 400,
+    "por_arreglo": 100
+  },
+  "hucha_de_la_fiesta": {
+    "comentario": "La chocolatada es una obra sin reloj (concepto). Se llena con lo que rebosa del almacén, con lo que rebosa del farol y con los pedidos de la fiesta (concepto). Guarda desde el primer día, pero solo se ve con el cole en nivel 3 y solo se celebra desde la semana 12 del calendario de la clase (concepto: la chocolatada es el estreno de la jornada 12). «meta» es nuevo: 300 es lo que el robot lento reúne entre las jornadas 9 y 11; los robots medio y rápido lo tienen mucho antes. Después de celebrarla se puede volver a llenar (concepto).",
+    "meta": 300,
+    "pide_nivel": 3,
+    "desde_semana": 12
+  },
+  "poblacion": {
+    "comentario": "Marcador de vecinos en la placa del cole; no se gasta (concepto). Tres vecinos por lugar abierto y uno por arreglo (concepto).",
+    "por_lugar_abierto": 3,
+    "por_arreglo": 1
+  },
+  "lugares": {
+    "comentario": "Abrir un lugar es pasar de puesto provisional a tienda: la caja del turno sube de 30 a 50, el lugar entra en la caja de la noche y llegan tres vecinos (concepto). Precios y minutos del Huerto y del Aula: los del ejemplo de Vera (concepto). Las dos tiendas cuestan 50 (concepto); la que se elige primero tarda 2 minutos (concepto) y la otra, 25: así casi siempre se deja en marcha el primer día y se inaugura al empezar el segundo, que es su estreno en el calendario.",
+    "lista": [
+      {
+        "id": "conserjeria",
+        "nombre": "Conserjería de Reme",
+        "precio": 0,
+        "obra_min": 0,
+        "cuenta_en_la_caja_de_la_noche": false,
+        "nota": "Encendida y gratis desde el primer minuto. Allí están el farol, el almacén y la hucha."
+      },
+      {
+        "id": "panaderia",
+        "nombre": "Panadería de Rafa",
+        "precio": 50,
+        "obra_min": 25,
+        "cuenta_en_la_caja_de_la_noche": true
+      },
+      {
+        "id": "papeleria",
+        "nombre": "Papelería de Yoli",
+        "precio": 50,
+        "obra_min": 25,
+        "cuenta_en_la_caja_de_la_noche": true
+      },
+      {
+        "id": "aula",
+        "nombre": "Aula",
+        "precio": 100,
+        "obra_min": 24,
+        "cuenta_en_la_caja_de_la_noche": true
+      },
+      {
+        "id": "huerto",
+        "nombre": "Huerto",
+        "precio": 240,
+        "obra_min": 24,
+        "cuenta_en_la_caja_de_la_noche": true
+      }
+    ]
+  },
+  "mejoras": {
+    "comentario": "Una mejora deja 5 ladrillos más cada noche, hace mayores los pedidos de ese lugar, trae un cliente con manía y cambia el aspecto (concepto). Pide que el lugar esté abierto. Son obras grandes: 300 ladrillos y 60-65 minutos. En el ejemplo de Vera el horno costaba 60 ladrillos y 18 minutos y la tabla del concepto daba 15-25 minutos a una mejora; con esos números la calle se acababa hacia la jornada 6 y el farol pasaba lleno la mitad del tiempo. Los nombres del horno y de las estanterías son del concepto y del guion; los otros tres son provisionales.",
+    "lista": [
+      {
+        "id": "horno-nuevo",
+        "lugar": "panaderia",
+        "nombre": "El horno nuevo de Rafa",
+        "precio": 300,
+        "obra_min": 60
+      },
+      {
+        "id": "estanterias",
+        "lugar": "papeleria",
+        "nombre": "Las estanterías de Yoli",
+        "precio": 300,
+        "obra_min": 60
+      },
+      {
+        "id": "pizarra-nueva",
+        "lugar": "aula",
+        "nombre": "La pizarra nueva del Aula (nombre provisional)",
+        "precio": 300,
+        "obra_min": 65
+      },
+      {
+        "id": "riego",
+        "lugar": "huerto",
+        "nombre": "El riego del Huerto (nombre provisional)",
+        "precio": 300,
+        "obra_min": 65
+      },
+      {
+        "id": "taller-de-reme",
+        "lugar": "conserjeria",
+        "nombre": "El taller de Reme (nombre provisional)",
+        "precio": 300,
+        "obra_min": 65
+      }
+    ]
+  },
+  "arreglos": {
+    "comentario": "Un arreglo del cole cuenta para subir de nivel, trae un vecino y amplía el almacén en 100 ladrillos (concepto). Cancela (60 ladrillos y 8 minutos), fuente (40) y porche (50 y 10 minutos) llevan los números del concepto; la pista pintada es del concepto, sin números. Los otros cuatro son provisionales y hacen falta para que haya algo que comprar en las semanas 2 y 7. Desde la semana 2 los arreglos tardan de 20 a 30 minutos, más que los 5-10 de la tabla del concepto, por la misma razón que las mejoras.",
+    "lista": [
+      {
+        "id": "cancela",
+        "nombre": "La cancela del cole",
+        "precio": 60,
+        "obra_min": 8
+      },
+      {
+        "id": "albero",
+        "nombre": "El albero del patio (nombre provisional)",
+        "precio": 80,
+        "obra_min": 20
+      },
+      {
+        "id": "naranjos",
+        "nombre": "Los naranjos del patio (nombre provisional)",
+        "precio": 100,
+        "obra_min": 20
+      },
+      {
+        "id": "fuente",
+        "nombre": "La fuente",
+        "precio": 40,
+        "obra_min": 5
+      },
+      {
+        "id": "porche",
+        "nombre": "El porche",
+        "precio": 50,
+        "obra_min": 10
+      },
+      {
+        "id": "pista-pintada",
+        "nombre": "La pista pintada",
+        "precio": 150,
+        "obra_min": 25
+      },
+      {
+        "id": "reloj-de-la-fachada",
+        "nombre": "El reloj de la fachada (nombre provisional)",
+        "precio": 200,
+        "obra_min": 30
+      },
+      {
+        "id": "persianas",
+        "nombre": "Las persianas del cole (nombre provisional)",
+        "precio": 200,
+        "obra_min": 30
+      }
+    ]
+  },
+  "solar_libre": {
+    "comentario": "Se abre con el cole en nivel 2 y cabe una sola pieza de tres (concepto). Las tres cuestan y tardan lo mismo, traen tres vecinos y no cambian la economía (guion). Es una obra grande, como las mejoras.",
+    "id": "solar",
+    "nombre": "El solar libre de la plaza",
+    "precio": 300,
+    "obra_min": 65,
+    "piezas": [
+      "quiosco",
+      "petanca",
+      "templete"
+    ],
+    "pide_nivel": 2
+  },
+  "adornos": {
+    "comentario": "Un adorno no hace nada: es un adorno (concepto). Se pueden comprar sin límite de número y no ocupan cuadrilla. Precios nuevos.",
+    "lista": [
+      {
+        "id": "banco",
+        "nombre": "Un banco",
+        "precio": 20
+      },
+      {
+        "id": "naranjo",
+        "nombre": "Un naranjo",
+        "precio": 30
+      },
+      {
+        "id": "farola",
+        "nombre": "Una farola",
+        "precio": 40
+      }
+    ]
+  },
+  "calendario": {
+    "comentario": "Lo que abre el calendario de la clase cada semana (concepto: las llaves son de la clase y van por semanas desde la fecha de inicio, no por jornadas jugadas). «abre» son las obras que se pueden comprar desde esa semana; «estreno» es el del calendario de novedades del concepto. El solar y los niveles del cole piden además lo suyo (nivel, estrellas y arreglos). «pasos_por_semana» es nuevo y vale 1: si una clase juega dos o tres jornadas por semana y el maestro quiere que la calle siga durando 12 jornadas, se pone 2 o 3 y el calendario avanza un paso cada media semana o cada tercio (ver el apartado 9 de diseno/01-economia-y-reloj.md).",
+    "semanas": [
+      {
+        "semana": 1,
+        "abre": [
+          "panaderia",
+          "papeleria",
+          "cancela"
+        ],
+        "estreno": "La Conserjería, la primera tienda (a elegir entre dos), la cancela y la figurita propia"
+      },
+      {
+        "semana": 2,
+        "abre": [
+          "albero",
+          "naranjos"
+        ],
+        "estreno": "La otra tienda, el tablón de la plaza y el primer cliente con manía"
+      },
+      {
+        "semana": 3,
+        "abre": [
+          "aula",
+          "huerto",
+          "fuente",
+          "porche"
+        ],
+        "estreno": "Las llaves del Aula y del Huerto; primera carta de Tachón"
+      },
+      {
+        "semana": 4,
+        "abre": [
+          "cole-2"
+        ],
+        "estreno": "El cole sube a nivel 2: segunda cuadrilla"
+      },
+      {
+        "semana": 5,
+        "abre": [
+          "solar",
+          "pista-pintada"
+        ],
+        "estreno": "El solar libre de la plaza: elegir una de tres cosas"
+      },
+      {
+        "semana": 6,
+        "abre": [
+          "horno-nuevo",
+          "estanterias"
+        ],
+        "estreno": "Primeras mejoras (el horno nuevo); un vecino llega de visita desde los talleres"
+      },
+      {
+        "semana": 7,
+        "abre": [
+          "reloj-de-la-fachada",
+          "persianas"
+        ],
+        "estreno": "La votación del nombre de la plaza"
+      },
+      {
+        "semana": 8,
+        "abre": [
+          "pizarra-nueva",
+          "riego"
+        ],
+        "estreno": "Toldos de color y nombre para las tiendas; Tachón planta su cartel en un solar"
+      },
+      {
+        "semana": 9,
+        "abre": [
+          "cole-3"
+        ],
+        "estreno": "El cole sube a nivel 3: empieza la preparación de la fiesta"
+      },
+      {
+        "semana": 10,
+        "abre": [
+          "taller-de-reme"
+        ],
+        "estreno": "Los pedidos grandes de la chocolatada"
+      },
+      {
+        "semana": 11,
+        "abre": [],
+        "estreno": "Se desmonta el plan de Tachón para este capítulo"
+      },
+      {
+        "semana": 12,
+        "abre": [],
+        "estreno": "La chocolatada; la calle se queda con las luces encendidas"
+      }
+    ],
+    "tablon_desde_semana": 2,
+    "papeles_de_tachon_desde_semana": 3,
+    "pasos_por_semana": 1
+  }
+}

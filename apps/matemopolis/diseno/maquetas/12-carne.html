@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1366">
+<title>Maqueta 12 · Carné de delegado · Matemópolis</title>
+<link rel="stylesheet" href="estilos.css">
+<script src="estados.js"></script>
+</head>
+<body>
+
+<!-- Minuto 4 de la primera vez, mientras termina la cancela. Alias de lista cerrada: nunca se escribe un nombre. -->
+<main class="pantalla plena carne">
+  <section class="escena">
+    <div class="pila lado">
+      <div class="fila">
+        <span class="ilus fig" title="Reme, la conserje"></span>
+        <p class="bocadillo crece" data-estados="1"><span class="quien">Reme</span>¿Cómo te apunto en el llavero?</p>
+        <p class="bocadillo crece" data-estados="2"><span class="quien">Reme</span>Cópialo en tu tarjeta: alias y número de ordenador.</p>
+      </div>
+      <div class="ilus crece" data-estados="1"><span>Reme, con el llavero</span></div>
+      <div class="ilus crece" data-estados="2"><span>la tarjeta de papel y un lápiz</span></div>
+      <div class="caja pila">
+        <p class="rotulo">Mientras tanto, la obra sigue</p>
+        <p class="texto">La cancela del cole: quedan 2 min</p>
+        <div class="barra-obra"><i style="width:75%"></i></div>
+      </div>
+    </div>
+
+    <!-- Estado 1: elegir el alias -->
+    <div class="pila" data-estados="1">
+      <h1>Elige tu alias</h1>
+      <div class="alias crece">
+        <a class="boton elegida" href="?estado=2">Lince 7</a>
+        <a class="boton" href="?estado=2">Búho 12</a>
+        <a class="boton" href="?estado=2">Nutria 25</a>
+        <a class="boton" href="?estado=2">Gineta 31</a>
+        <a class="boton" href="?estado=2">Camaleón 18</a>
+        <a class="boton" href="?estado=2">Vencejo 44</a>
+        <a class="boton" href="?estado=2">Abejaruco 53</a>
+        <a class="boton" href="?estado=2">Halcón 9</a>
+        <a class="boton" href="?estado=2">Lechuza 36</a>
+        <a class="boton" href="?estado=2">Garza 62</a>
+        <a class="boton" href="?estado=2">Cigüeña 15</a>
+        <a class="boton" href="?estado=2">Delfín 28</a>
+      </div>
+      <div class="fila entre">
+        <a class="boton" href="?estado=1">Ver otros doce <kbd>O</kbd></a>
+        <a class="boton principal" href="?estado=2">Este <kbd>Intro</kbd></a>
+      </div>
+    </div>
+
+    <!-- Estado 2: el carné, para copiarlo en la tarjeta de papel -->
+    <div class="pila" data-estados="2">
+      <h1>Tu carné</h1>
+      <div class="tarjeta crece">
+        <span class="ilus figurita-carne"><span>tu figurita</span></span>
+        <div class="pila">
+          <p class="rotulo">Carné de delegado</p>
+          <p class="dato-carne">Alias: <b>Lince 7</b></p>
+          <p class="dato-carne">Ordenador n.º <b>12</b></p>
+        </div>
+      </div>
+      <div class="fila entre">
+        <a class="boton" href="?estado=1">Cambiar de alias <kbd>Esc</kbd></a>
+        <a class="boton principal" href="02-mapa.html">Ya lo he copiado <kbd>Intro</kbd></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav class="tira-maqueta" aria-label="Tira de la maqueta: no es parte del juego">
+  <p>Maqueta 12 · Carné de delegado. Esta tira no es parte del juego.</p>
+  <a href="index.html">Todas las maquetas</a>
+  <a href="11-libreta.html">← Anterior</a>
+  <a href="13-maestro-montaje.html">Siguiente →</a>
+  <a data-e="1" href="?estado=1">Estado 1 · Elegir el alias</a>
+  <a data-e="2" href="?estado=2">Estado 2 · El carné para copiar</a>
+  <a data-letra="normal" href="?">Letra normal</a>
+  <a data-letra="grande" href="?letra=grande">Letra grande</a>
+</nav>
+
+</body>
+</html>

@@ -1,0 +1,1976 @@
+{
+  "_nota": "Catálogo de arte de Matemópolis: la única lista válida de imágenes. Las claves que empiezan por «_» son comunes; las demás son una imagen cada una y su clave es el nombre del archivo (entrega: <id>.png; en el juego: arte/<id>.webp; las muestras del lote 0: arte/lote-0/<id>.webp). «encargo» es el texto completo para ChatGPT: lo monta herramientas/encargo_arte.py con las piezas comunes y la «descripcion», y no se escribe a mano. «estado» dice por dónde va cada imagen (ver _estados). «inventario» es la fila de la tabla del apartado 12.3 del concepto a la que pertenece: una prueba automática compara las dos listas. Todo lo exacto (monedas, relojes, balanzas, cuadrículas, gráficos, bandejas, iconos, textos) NO está aquí: lo dibuja el juego por programa.",
+  "_juego": {
+    "nombre": "Matemópolis: el cole y su barrio",
+    "en_una_linea": "Matemópolis: el cole y su barrio, un juego educativo de matemáticas para niñas y niños de 8 a 10 años (3.º y 4.º de Primaria, Andalucía).",
+    "presentacion": "Eres el ilustrador de **Matemópolis: el cole y su barrio**, un juego educativo de matemáticas para niñas y niños de 8 a 10 años (3.º y 4.º de Primaria, Andalucía). El jugador recibe las llaves de un colegio que reabre y de su barrio, dormido y en gris; cada lugar que se termina recupera el color. Se ve como el mapa de una calle visto desde arriba en tres cuartos, con edificios que se colocan en solares fijos; al trabajar en una tienda se ve un personaje grande junto a la tarea. Todo lo que hay que leer o contar (textos, monedas, relojes, bandejas, gráficos) lo dibuja el juego por programa: tú pones los edificios, los fondos y las personas."
+  },
+  "_estilo": "Un barrio andaluz de hoy, corriente y reconocible, alrededor de un colegio público: casas bajas encaladas con zócalo de color, tejas de barro, toldos, persianas, rejas sencillas, macetas, naranjos en sus alcorques, suelo de albero y aceras de baldosa. Es un barrio de vecinos de toda la vida, no una postal para turistas: sin trajes regionales, sin fiestas religiosas, sin toros y sin monumentos. Paleta común: blanco cal (#F6F1E7), amarillo albero (#E3A93C), azul añil (#2F4B8F), verde hoja de naranjo (#356B3B), rojo teja (#D05F45), naranja (#F08A24) y gris piedra claro (#CFCAC0) para las bases y las aceras. Colores limpios y vivos, de saturación media; nada de negro puro ni de colores fluorescentes. Luz de media mañana, limpia y cálida, que viene siempre de arriba a la izquierda; sombras cortas. Cada cosa se distingue de la de al lado también por lo clara u oscura que es, no solo por su color, porque el juego enseña la misma imagen en blanco y negro cuando el lugar está dormido. Tono cálido y con humor de vecindario; ni cursi ni de preescolar.",
+  "_paleta": [
+    {
+      "nombre": "blanco cal",
+      "hex": "#F6F1E7",
+      "uso": "paredes",
+      "gris": 95
+    },
+    {
+      "nombre": "gris piedra claro",
+      "hex": "#CFCAC0",
+      "uso": "bases de los edificios, solares y aceras",
+      "gris": 79
+    },
+    {
+      "nombre": "amarillo albero",
+      "hex": "#E3A93C",
+      "uso": "suelo, zócalos y toldos",
+      "gris": 68
+    },
+    {
+      "nombre": "naranja",
+      "hex": "#F08A24",
+      "uso": "naranjas y acentos pequeños",
+      "gris": 60
+    },
+    {
+      "nombre": "rojo teja",
+      "hex": "#D05F45",
+      "uso": "toldos y detalles; los tejados, algo más claros",
+      "gris": 46
+    },
+    {
+      "nombre": "verde hoja de naranjo",
+      "hex": "#356B3B",
+      "uso": "plantas, puertas y zócalos",
+      "gris": 36
+    },
+    {
+      "nombre": "azul añil",
+      "hex": "#2F4B8F",
+      "uso": "zócalos, puertas y la ropa de Reme",
+      "gris": 29
+    },
+    {
+      "nombre": "azul tinta",
+      "hex": "#26324A",
+      "uso": "lo más oscuro y, en el estilo 3, el contorno",
+      "gris": 19
+    }
+  ],
+  "_estilos": {
+    "cartulina": {
+      "numero": 1,
+      "nombre": "Maqueta de cartulina",
+      "prefijo": "l0-",
+      "texto": "Maqueta escolar hecha a mano con cartulina, papel recortado y cartón, como un trabajo de clase muy bien acabado: planos de color lisos y mates, capas de papel superpuestas con un pequeño grosor visible en los bordes, pliegues y solapas sencillos y textura suave de cartulina. Formas simples y de silueta clara, con proporciones un poco achatadas, de juguete. Las personas son figuras de papel recortado por capas, de cabeza grande y cara muy expresiva (ojos, cejas y boca grandes). Sombras cortas y suaves solo dentro del propio objeto. Todo nítido: sin desenfoque, sin profundidad de campo, sin viñeta, sin brillos ni destellos y sin aspecto de fotografía.",
+      "a_favor": "El más tolerante a que dos imágenes no salgan idénticas (concepto, apartado 10); bordes duros, que se recortan limpios.",
+      "riesgo": "Que parezca infantil, o que el modelo lo convierta en una foto de una maqueta, con desenfoque y sombras largas."
+    },
+    "juguete": {
+      "numero": 2,
+      "nombre": "Juguete o diorama 3D",
+      "prefijo": "l0e2-",
+      "texto": "Diorama de juguete en tres dimensiones, como la maqueta de plástico mate y madera pintada de un juego de construcción actual: volúmenes redondeados y macizos, esquinas suaves, materiales lisos con muy poco brillo y colores limpios. Las personas son muñecos de juguete de cabeza grande y manos grandes, con la cara muy expresiva (ojos, cejas y boca grandes); nunca figuras realistas ni diminutas. Iluminación de estudio suave y uniforme, la misma en todas las imágenes; sombras suaves solo dentro del propio objeto. Todo nítido de delante a atrás: sin desenfoque, sin profundidad de campo, sin viñeta, sin reflejos de cristal, sin destellos y sin aspecto de fotografía de producto.",
+      "a_favor": "El más vistoso (concepto, apartado 10).",
+      "riesgo": "Peor coherencia entre lotes: luz y materiales distintos de una tanda a otra; sombras y brillos suaves que se recortan mal."
+    },
+    "plana": {
+      "numero": 3,
+      "nombre": "Ilustración plana actual, de contorno grueso y personajes grandes",
+      "prefijo": "l0e3-",
+      "texto": "Ilustración plana actual, como la de una serie de animación de hoy: contorno exterior grueso y uniforme de color azul tinta (#26324A), formas geométricas simples y redondeadas, colores lisos sin degradados ni texturas y una sola sombra propia, en un tono más oscuro del mismo color. Las personas son grandes y muy expresivas: cabeza grande, ojos, cejas y boca grandes, manos grandes y posturas que se entienden por la silueta. Sin sombra proyectada, sin volumen pintado, sin brillos y sin trazo de lápiz ni de acuarela.",
+      "a_favor": "La más barata de mantener igual de un lote a otro (concepto, apartado 10); la que mejor se recorta y la que menos pesa.",
+      "riesgo": "Menos volumen: puede parecer un banco de iconos y lucir menos al recuperar el color."
+    }
+  },
+  "_estilo_elegido": null,
+  "_tonos": {
+    "a": {
+      "nombre": "Vecindario amable",
+      "texto": "«Vecindario amable». Formas redondeadas, postura abierta y relajada, sonrisa franca y mirada cálida; luz suave. El gesto dice «pasa, que estás en tu casa»."
+    },
+    "b": {
+      "nombre": "Más actual y con más tensión",
+      "texto": "«Más actual y con más tensión». Formas más angulosas y postura dinámica y decidida (el peso en una pierna, los hombros hacia delante), una ceja levantada, media sonrisa y mirada directa al espectador; contraste más fuerte entre luces y sombras. Tiene que parecer protagonista de una serie de aventuras actual, no un personaje de cuento. Sin enfado, sin amenaza y sin nada que dé miedo."
+    }
+  },
+  "_base": {
+    "comentario": "Medidas de la base de todo edificio en una imagen de 1024 × 1024. La plantilla arte/referencias/plantilla-base.png se dibuja con ellas (herramientas/encargo_arte.py --plantilla).",
+    "lienzo": [
+      1024,
+      1024
+    ],
+    "rombo": [
+      900,
+      450
+    ],
+    "margen": 62,
+    "vertices": {
+      "izquierdo": [
+        62,
+        737
+      ],
+      "trasero": [
+        512,
+        512
+      ],
+      "derecho": [
+        962,
+        737
+      ],
+      "delantero": [
+        512,
+        962
+      ]
+    },
+    "ancla": [
+      0.5,
+      0.94
+    ],
+    "planta": 180,
+    "puerta": 120
+  },
+  "_vistas": {
+    "edificio": "Vista de maqueta, desde arriba en tres cuartos: proyección isométrica, sin perspectiva (las líneas paralelas no se juntan a lo lejos). La esquina delantera apunta hacia abajo, al centro de la imagen, y se ven dos fachadas (la izquierda y la derecha) y el tejado. Todo descansa sobre una base de baldosa gris piedra claro con forma de rombo apaisado, el doble de ancha que de alta y con un grosor pequeño, como una peana. En la imagen de 1024 × 1024 la base mide 900 píxeles de ancho por 450 de alto; su punta delantera queda en el centro, a 62 píxeles del borde de abajo, y sus puntas laterales, a 62 píxeles de los bordes izquierdo y derecho: es el rombo de la plantilla. Nada sobresale de la base por los lados ni por delante. Cada planta mide de alto la quinta parte del ancho de la base (unos 180 píxeles) y una puerta mide dos tercios de una planta (unos 120 píxeles). Un solo motivo, entero, centrado y con margen libre alrededor; sin personas ni animales.",
+    "personaje": "Personaje de cuerpo entero, de pie, girado un poco hacia la derecha de la imagen y mirando al espectador. Cabeza grande: el cuerpo mide entre cuatro y cinco cabezas de alto. Ocupa casi todo el alto de la imagen, con margen libre por los cuatro lados: ni los pies, ni la cabeza, ni las manos, ni lo que lleve tocan el borde. Sin suelo, sin sombra en el suelo y sin fondo.",
+    "lamina": "Lámina apaisada vista desde arriba en tres cuartos, con la misma cámara que los edificios: proyección isométrica, sin perspectiva, mirando desde la misma esquina. Los solares son rombos apaisados de baldosa gris piedra claro, el doble de anchos que de altos, iguales que la base de los edificios, y quedan despejados: nada los pisa ni los tapa. Sin edificios encima de los solares, sin personas y sin animales.",
+    "lamina-entera": "Lámina apaisada que enseña un barrio entero desde arriba en tres cuartos, con la misma cámara que los edificios: proyección isométrica, sin perspectiva. Los edificios se ven pequeños y sencillos. Sin personas y sin animales. La franja central queda algo más tranquila y de menos contraste, porque el juego pone encima un cartel.",
+    "hoja-piezas": "Hoja de piezas sueltas, repartidas en filas, bien separadas, sin tocarse ni solaparse, todas dibujadas a la misma escala y en el orden indicado (de izquierda a derecha y de arriba abajo). Cada pieza se ve con la misma cámara que los edificios (desde arriba en tres cuartos, isométrica, sin perspectiva), entera y sin base. Sin personas ni animales.",
+    "hoja-figuritas": "Hoja de figuritas sueltas, repartidas en filas, bien separadas, sin tocarse ni solaparse, todas a la misma escala y en el orden indicado (de izquierda a derecha y de arriba abajo). Cada figurita es de cuerpo entero, de pie o sentada según se indique, girada un poco hacia la derecha de la imagen, de cabeza grande y silueta muy clara, pensada para verse pequeña. Sin suelo, sin peana y sin sombra en el suelo.",
+    "mostrador": "Interior visto de frente, a la altura de los ojos de un niño, sin perspectiva forzada y sin personas. El mostrador cruza la imagen de lado a lado en el tercio inferior. La pared del centro queda lisa y de poco contraste.",
+    "objeto": "Un solo motivo, de frente, entero, centrado y con margen libre alrededor.",
+    "icono": "Un solo motivo, de frente y un poco desde arriba, con la silueta más simple y reconocible posible, pocos detalles y formas gruesas: tiene que reconocerse a 48 píxeles de lado. Llena el cuadrado, con un margen pequeño.",
+    "transparente": "Fondo totalmente transparente (PNG con canal alfa): sin fondo de color, sin tablero de cuadros dibujado, sin sombra en el suelo y sin halo ni brillo alrededor. Si no puedes dar transparencia de verdad, usa un fondo liso magenta (#FF00FF) y dilo al entregar; nunca un tablero de cuadros.",
+    "opaco": "La imagen llena todo el rectángulo, sin transparencia, sin marco y sin bordes en blanco."
+  },
+  "_nunca": "Nada de texto, letras ni números en ninguna parte: rótulos, carteles, pizarras, papeles, etiquetas, libros, relojes y pantallas van en blanco o con rayitas que no se pueden leer. Nada de monedas, billetes, relojes con cifras, balanzas con escala, reglas graduadas, calendarios, cuadrículas ni gráficos: todo lo que hay que leer o contar con exactitud lo dibuja el juego. Nada de marcas, logotipos, escudos ni banderas. Nada de símbolos religiosos. Nada de personas reales ni de parecidos con personas reales; nada de personajes de series, juegos o películas. Nada de armas, de violencia ni de cosas que den miedo. Nada de trajes regionales, toros ni tópicos de postal.",
+  "_reglas": [
+    "**Sin texto, letras ni números dentro de la imagen.** Rótulos, papeles, etiquetas y relojes van en blanco: los textos los pone el juego.",
+    "**Una imagen por archivo** (salvo las hojas) y con su **nombre exacto**. El catálogo es la única lista válida.",
+    "**Transparentes de verdad:** fondo totalmente transparente, sin tablero de cuadros dibujado, sin sombra en el suelo y sin halo. Si no puedes dar transparencia real, entrega sobre fondo liso magenta (#FF00FF) y dilo en el manifiesto.",
+    "**El motivo, entero y con margen:** nada toca el borde de la imagen.",
+    "**Edificios sobre la base de la plantilla:** el mismo rombo, en el mismo sitio, sin salirse; la misma cámara y el mismo tamaño de puertas y ventanas en todos.",
+    "**El nivel 2 de un edificio se edita** a partir de la imagen de su nivel 1: cambia solo lo indicado y conserva la base, la cámara, la luz y los colores.",
+    "**Personajes:** el primer gesto sirve de referencia para los demás (misma cara, mismo pelo, misma ropa y mismos colores).",
+    "**Hojas:** los elementos bien separados, sin tocarse, todos a la misma escala y en el orden indicado.",
+    "**Nada de personas reales, marcas, logotipos, escudos, banderas ni símbolos religiosos;** nada de personajes de series, juegos o películas.",
+    "**Nada exacto:** ni monedas, ni billetes, ni relojes con cifras, ni balanzas, ni reglas, ni cuadrículas, ni gráficos. Eso lo dibuja el juego por programa.",
+    "Si algo no te sale tras **tres intentos**, entrégalo igualmente y anótalo en el manifiesto."
+  ],
+  "_formato": "Entrega en PNG. Edificios y piezas: 1024 × 1024, fondo transparente. Personajes: 1024 × 1536, fondo transparente. Láminas, hojas y fondos: 1536 × 1024 (las hojas, con fondo transparente; las láminas y los fondos, opacos). Icono: 1024 × 1024, opaco. En el juego quedan en .webp al tamaño de «final».",
+  "_estados": {
+    "pendiente-del-estilo": "Descrita, pero sin texto de encargo: espera a que el lote 0 decida el estilo.",
+    "lista-para-encargar": "Con el texto completo; su lote todavía no se ha lanzado.",
+    "encargada": "Su lote está lanzado (hay issue abierto).",
+    "entregada": "Integrada como .webp; espera la revisión de Pablo.",
+    "editar": "Pablo pide un cambio sobre la imagen entregada (ver nota_revision).",
+    "repetir": "Pablo pide repetirla desde cero (ver nota_revision).",
+    "aprobada": "Vale.",
+    "descartada": "No se va a usar."
+  },
+  "_lotes": {
+    "0": {
+      "titulo": "prueba de estilo",
+      "estado": "listo para lanzar",
+      "issue": null,
+      "rama": "gpt/matemopolis-lote-0",
+      "que_es": "Prueba de estilo y de tono: 10 imágenes en el estilo 1 y 3 en cada uno de los otros dos. Ninguna se usa en el juego.",
+      "muestras": true,
+      "comparaciones": [
+        {
+          "titulo": "Los tres estilos: un edificio",
+          "pregunta": "¿Cuál de los tres te gusta más? ¿Cuál parece de un juego al que jugarías tú?",
+          "ids": [
+            "l0-panaderia-n1",
+            "l0e2-panaderia-n1",
+            "l0e3-panaderia-n1"
+          ],
+          "etiquetas": [
+            "Estilo 1",
+            "Estilo 2",
+            "Estilo 3"
+          ]
+        },
+        {
+          "titulo": "Los tres estilos: Reme, la conserje",
+          "pregunta": "¿Con cuál de las tres te apetecería hablar? ¿Alguna te parece para niños más pequeños?",
+          "ids": [
+            "l0-reme-jarras",
+            "l0e2-reme-jarras",
+            "l0e3-reme-jarras"
+          ],
+          "etiquetas": [
+            "Estilo 1",
+            "Estilo 2",
+            "Estilo 3"
+          ]
+        },
+        {
+          "titulo": "Los tres estilos: don Próspero Tachón",
+          "pregunta": "¿Te fías de él? ¿Te dan ganas de pillarlo? ¿Da miedo? ¿Da risa?",
+          "ids": [
+            "l0-tachon",
+            "l0e2-tachon",
+            "l0e3-tachon"
+          ],
+          "etiquetas": [
+            "Estilo 1",
+            "Estilo 2",
+            "Estilo 3"
+          ],
+          "frases": true
+        },
+        {
+          "titulo": "Los dos tonos: Rafa, el panadero",
+          "pregunta": "¿Cuál de los dos Rafa te gusta más? ¿Cuál de las dos frases leerías?",
+          "ids": [
+            "l0-rafa-tono-a",
+            "l0-rafa-tono-b"
+          ],
+          "etiquetas": [
+            "Tono A",
+            "Tono B"
+          ],
+          "frases": true
+        },
+        {
+          "titulo": "El mismo personaje en tres gestos",
+          "pregunta": "¿Es la misma persona en las tres? ¿Cambia la cara, la ropa o el tamaño?",
+          "ids": [
+            "l0-reme-jarras",
+            "l0-reme-lapiz",
+            "l0-reme-farol"
+          ],
+          "etiquetas": [
+            "Gesto 1",
+            "Gesto 2",
+            "Gesto 3"
+          ]
+        },
+        {
+          "titulo": "La Panadería: nivel 1 y nivel 2",
+          "pregunta": "¿Se nota la mejora? ¿Se ha movido el edificio o ha cambiado de tamaño?",
+          "ids": [
+            "l0-panaderia-n1",
+            "l0-panaderia-n2"
+          ],
+          "etiquetas": [
+            "Nivel 1",
+            "Nivel 2"
+          ],
+          "superponer": true
+        },
+        {
+          "titulo": "Dos edificios hechos por separado",
+          "pregunta": "¿Parecen del mismo juego? ¿Tienen la misma base, la puerta del mismo tamaño y la misma luz?",
+          "ids": [
+            "l0-panaderia-n1",
+            "l0-papeleria-n1"
+          ],
+          "etiquetas": [
+            "Panadería",
+            "Papelería"
+          ],
+          "superponer": true
+        }
+      ],
+      "montaje": {
+        "fondo": "l0-calle",
+        "edificios": [
+          "l0-panaderia-n1",
+          "l0-papeleria-n1"
+        ],
+        "personaje": "l0-reme-jarras",
+        "frase": "A quien echa una mano, la obra le cunde."
+      },
+      "saludo": "Hola, GPT. Empezamos un juego nuevo: **Matemópolis: el cole y su barrio**, un juego de gestión para 3.º y 4.º de Primaria en el que un colegio que reabre y su barrio, dormidos y en gris, recuperan el color según se van abriendo. Se ve como el mapa de una calle visto desde arriba en tres cuartos, con edificios sobre solares fijos y personajes grandes. Este lote **no es producción**: sirve para que Pablo y tres o cuatro alumnos elijan entre tres estilos y dos tonos, y para comprobar que dos edificios hechos por separado salen con la misma cámara, la misma escala y la misma base. Entrega lo que salga y anota lo que te haya costado.",
+      "presentacion": "**Este lote no es producción.** Sirve para elegir entre tres estilos y dos tonos, y para comprobar que dos edificios hechos por separado salen con la misma cámara, la misma escala y la misma base, y que el nivel 2 de un edificio sale bien editando el nivel 1. Lo verán Pablo y tres o cuatro alumnos. Entrega lo que salga y anota lo que te haya costado: lo que falle aquí es justo lo que hay que saber.",
+      "grupos": {
+        "A": {
+          "titulo": "Dos edificios y un tramo de calle, en el estilo 1 (maqueta de cartulina)",
+          "nota": "La Panadería se dibuja primero; su nivel 2 se **edita** a partir de ella; la Papelería es una generación **nueva**, con la Panadería solo como referencia de estilo y de escala."
+        },
+        "B": {
+          "titulo": "Reme, la conserje, en tres gestos (estilo 1)",
+          "nota": "Dibuja primero `l0-reme-jarras.png` y úsala de referencia para los otros dos gestos."
+        },
+        "C": {
+          "titulo": "Rafa en dos tonos y don Próspero Tachón (estilo 1)",
+          "nota": "Rafa es el mismo en las dos imágenes: solo cambian la actitud y el acabado."
+        },
+        "D": {
+          "titulo": "Los mismos tres motivos en el estilo 2 (juguete o diorama 3D)",
+          "nota": "En una conversación nueva, sin usar como referencia las imágenes del estilo 1."
+        },
+        "E": {
+          "titulo": "Los mismos tres motivos en el estilo 3 (ilustración plana de contorno grueso)",
+          "nota": "En otra conversación nueva, sin usar como referencia las imágenes de los otros estilos."
+        }
+      },
+      "cuidar": [
+        "**Cada estilo, en su conversación.** Los grupos A, B y C van en el estilo 1; el D, en el estilo 2; el E, en el estilo 3. No uses imágenes de un estilo como referencia de otro: se trata de compararlos con los mismos motivos.",
+        "**La base manda.** Cada edificio se apoya en el rombo de `arte/referencias/plantilla-base.png`, sin moverlo ni cambiar su tamaño. Si el edificio no cabe, hazlo más pequeño; no agrandes la base.",
+        "**Ni una letra ni un número, y transparencia de verdad.** Rótulos, papeles y etiquetas, en blanco. Sin tablero de cuadros dibujado, sin sombra en el suelo y sin halo; si no puedes, fondo liso magenta (#FF00FF) y anótalo."
+      ],
+      "orden": "A (la Panadería, su nivel 2, la Papelería y la calle), B (Reme), C (Rafa y Tachón); después, en conversaciones nuevas, D y E."
+    },
+    "1": {
+      "titulo": "la calle del Colegio, lo que se ve la primera jornada",
+      "estado": "pendiente del estilo",
+      "issue": null,
+      "rama": "gpt/matemopolis-lote-1",
+      "que_es": "Primera mitad del inventario de la primera calle (reparto provisional). No se lanza hasta que el lote 0 decida el estilo y pase el piloto.",
+      "saludo": "(Se escribe al cerrar el lote 0.)",
+      "presentacion": "(Se escribe al cerrar el lote 0.)",
+      "grupos": {},
+      "cuidar": [],
+      "orden": "(Se escribe al cerrar el lote 0.)"
+    },
+    "2": {
+      "titulo": "la calle del Colegio, lo que llega después",
+      "estado": "pendiente del estilo",
+      "issue": null,
+      "rama": "gpt/matemopolis-lote-2",
+      "que_es": "Segunda mitad del inventario de la primera calle (reparto provisional).",
+      "saludo": "(Se escribe al cerrar el lote 0.)",
+      "presentacion": "(Se escribe al cerrar el lote 0.)",
+      "grupos": {},
+      "cuidar": [],
+      "orden": "(Se escribe al cerrar el lote 0.)"
+    }
+  },
+  "l0-panaderia-n1": {
+    "lote": 0,
+    "orden": 1,
+    "grupo": "A",
+    "tipo": "edificio",
+    "nombre": "La Panadería de Rafa, nivel 1 (estilo 1)",
+    "tamano": [
+      1024,
+      1024
+    ],
+    "final": [
+      1024,
+      1024
+    ],
+    "transparente": true,
+    "estilo": "cartulina",
+    "modo": "nueva",
+    "estado": "lista-para-encargar",
+    "uso": "Solo en la revisión del lote 0 (arte/lote-0/REVISION.md). No se usa en el juego.",
+    "descripcion": "La Panadería de Rafa recién abierta, de una sola planta: paredes encaladas con zócalo de azulejo azul añil, tejado de teja de barro a dos aguas, más claro y anaranjado que el toldo, con una chimenea pequeña de horno. En la fachada derecha, la puerta de madera verde hoja, abierta, y a su lado un escaparate con panes y molletes en cestas. Sobre el escaparate, un toldo recto y liso de color rojo teja, de bordes rectos, sin rayas ni dibujos y sin nada delante que lo tape. En la fachada izquierda, una ventana con reja sencilla y dos macetas. Junto a la puerta, un rótulo en blanco.",
+    "referencias": [
+      {
+        "archivo": "arte/referencias/plantilla-base.png",
+        "funcion": "solo geometría: el rombo marca dónde va la base y la caja, el volumen máximo; no copies su color ni sus líneas"
+      }
+    ],
+    "motivo": "panaderia-n1",
+    "prueba": "Es el edificio de muestra del estilo 1 y la referencia de cámara, escala y base. Sobre él se prueban el filtro gris, el cambio de color del toldo y la ola de color.",
+    "encargo": "ARCHIVO: `l0-panaderia-n1.png`. Juego: Matemópolis: el cole y su barrio, un juego educativo de matemáticas para niñas y niños de 8 a 10 años (3.º y 4.º de Primaria, Andalucía).\n\nESTILO: Maqueta escolar hecha a mano con cartulina, papel recortado y cartón, como un trabajo de clase muy bien acabado: planos de color lisos y mates, capas de papel superpuestas con un pequeño grosor visible en los bordes, pliegues y solapas sencillos y textura suave de cartulina. Formas simples y de silueta clara, con proporciones un poco achatadas, de juguete. Las personas son figuras de papel recortado por capas, de cabeza grande y cara muy expresiva (ojos, cejas y boca grandes). Sombras cortas y suaves solo dentro del propio objeto. Todo nítido: sin desenfoque, sin profundidad de campo, sin viñeta, sin brillos ni destellos y sin aspecto de fotografía.\n\nMUNDO: Un barrio andaluz de hoy, corriente y reconocible, alrededor de un colegio público: casas bajas encaladas con zócalo de color, tejas de barro, toldos, persianas, rejas sencillas, macetas, naranjos en sus alcorques, suelo de albero y aceras de baldosa. Es un barrio de vecinos de toda la vida, no una postal para turistas: sin trajes regionales, sin fiestas religiosas, sin toros y sin monumentos. Paleta común: blanco cal (#F6F1E7), amarillo albero (#E3A93C), azul añil (#2F4B8F), verde hoja de naranjo (#356B3B), rojo teja (#D05F45), naranja (#F08A24) y gris piedra claro (#CFCAC0) para las bases y las aceras. Colores limpios y vivos, de saturación media; nada de negro puro ni de colores fluorescentes. Luz de media mañana, limpia y cálida, que viene siempre de arriba a la izquierda; sombras cortas. Cada cosa se distingue de la de al lado también por lo clara u oscura que es, no solo por su color, porque el juego enseña la misma imagen en blanco y negro cuando el lugar está dormido. Tono cálido y con humor de vecindario; ni cursi ni de preescolar.\n\nVISTA: Vista de maqueta, desde arriba en tres cuartos: proyección isométrica, sin perspectiva (las líneas paralelas no se juntan a lo lejos). La esquina delantera apunta hacia abajo, al centro de la imagen, y se ven dos fachadas (la izquierda y la derecha) y el tejado. Todo descansa sobre una base de baldosa gris piedra claro con forma de rombo apaisado, el doble de ancha que de alta y con un grosor pequeño, como una peana. En la imagen de 1024 × 1024 la base mide 900 píxeles de ancho por 450 de alto; su punta delantera queda en el centro, a 62 píxeles del borde de abajo, y sus puntas laterales, a 62 píxeles de los bordes izquierdo y derecho: es el rombo de la plantilla. Nada sobresale de la base por los lados ni por delante. Cada planta mide de alto la quinta parte del ancho de la base (unos 180 píxeles) y una puerta mide dos tercios de una planta (unos 120 píxeles). Un solo motivo, entero, centrado y con margen libre alrededor; sin personas ni animales.\n\nQUÉ SE VE: La Panadería de Rafa recién abierta, de una sola planta: paredes encaladas con zócalo de azulejo azul añil, tejado de teja de barro a dos aguas, más claro y anaranjado que el toldo, con una chimenea pequeña de horno. En la fachada derecha, la puerta de madera verde hoja, abierta, y a su lado un escaparate con panes y molletes en cestas. Sobre el escaparate, un toldo recto y liso de color rojo teja, de bordes rectos, sin rayas ni dibujos y sin nada delante que lo tape. En la fachada izquierda, una ventana con reja sencilla y dos macetas. Junto a la puerta, un rótulo en blanco.\n\nIMÁGENES DE ENTRADA: Imagen 1: `arte/referencias/plantilla-base.png` (solo geometría: el rombo marca dónde va la base y la caja, el volumen máximo; no copies su color ni sus líneas).\n\nFORMATO: Imagen cuadrada de 1024 × 1024 píxeles; si no puedes dar ese tamaño exacto, la misma proporción y como mínimo ese tamaño. Fondo totalmente transparente (PNG con canal alfa): sin fondo de color, sin tablero de cuadros dibujado, sin sombra en el suelo y sin halo ni brillo alrededor. Si no puedes dar transparencia de verdad, usa un fondo liso magenta (#FF00FF) y dilo al entregar; nunca un tablero de cuadros.\n\nNUNCA: Nada de texto, letras ni números en ninguna parte: rótulos, carteles, pizarras, papeles, etiquetas, libros, relojes y pantallas van en blanco o con rayitas que no se pueden leer. Nada de monedas, billetes, relojes con cifras, balanzas con escala, reglas graduadas, calendarios, cuadrículas ni gráficos: todo lo que hay que leer o contar con exactitud lo dibuja el juego. Nada de marcas, logotipos, escudos ni banderas. Nada de símbolos religiosos. Nada de personas reales ni de parecidos con personas reales; nada de personajes de series, juegos o películas. Nada de armas, de violencia ni de cosas que den miedo. Nada de trajes regionales, toros ni tópicos de postal."
+  },
+  "l0-panaderia-n2": {
+    "lote": 0,
+    "orden": 2,
+    "grupo": "A",
+    "tipo": "edificio",
+    "nombre": "La Panadería de Rafa, nivel 2, por edición del nivel 1",
+    "tamano": [
+      1024,
+      1024
+    ],
+    "final": [
+      1024,
+      1024
+    ],
+    "transparente": true,
+    "estilo": "cartulina",
+    "modo": "edicion",
+    "estado": "lista-para-encargar",
+    "uso": "Solo en la revisión del lote 0 (arte/lote-0/REVISION.md). No se usa en el juego.",
+    "desde": "l0-panaderia-n1",
+    "descripcion": "La panadería estrena el horno nuevo. Añade en el tejado una chimenea de horno más grande, de ladrillo, con sombrerete; ensancha el escaparate hasta el doble y ponle una segunda repisa de panes; alarga el toldo para que cubra el escaparate nuevo, con el mismo color rojo teja y la misma forma recta y lisa; añade junto a la puerta una mesa alta con dos taburetes y un naranjo en maceta.",
+    "conserva": "la base de rombo, con su tamaño y su posición en la imagen; la cámara; la luz; los colores; las paredes, el zócalo, la puerta y todo lo que no se nombra arriba. El edificio no se mueve ni cambia de tamaño. Fondo totalmente transparente, como el original.",
+    "comparar_con": "l0-panaderia-n1",
+    "prueba": "Comprueba si el nivel 2 de un edificio sale bien editando el nivel 1, sin que se muevan la base ni la cámara.",
+    "encargo": "ARCHIVO: `l0-panaderia-n2.png`. Es una EDICIÓN de la imagen `l0-panaderia-n1.png` (adjúntala o usa la que acabas de generar): no la dibujes de nuevo desde cero. Juego: Matemópolis: el cole y su barrio, un juego educativo de matemáticas para niñas y niños de 8 a 10 años (3.º y 4.º de Primaria, Andalucía).\n\nCAMBIA SOLO ESTO: La panadería estrena el horno nuevo. Añade en el tejado una chimenea de horno más grande, de ladrillo, con sombrerete; ensancha el escaparate hasta el doble y ponle una segunda repisa de panes; alarga el toldo para que cubra el escaparate nuevo, con el mismo color rojo teja y la misma forma recta y lisa; añade junto a la puerta una mesa alta con dos taburetes y un naranjo en maceta.\n\nCONSERVA EXACTAMENTE: la base de rombo, con su tamaño y su posición en la imagen; la cámara; la luz; los colores; las paredes, el zócalo, la puerta y todo lo que no se nombra arriba. El edificio no se mueve ni cambia de tamaño. Fondo totalmente transparente, como el original.\n\nESTILO (el mismo de la imagen original): Maqueta escolar hecha a mano con cartulina, papel recortado y cartón, como un trabajo de clase muy bien acabado: planos de color lisos y mates, capas de papel superpuestas con un pequeño grosor visible en los bordes, pliegues y solapas sencillos y textura suave de cartulina. Formas simples y de silueta clara, con proporciones un poco achatadas, de juguete. Las personas son figuras de papel recortado por capas, de cabeza grande y cara muy expresiva (ojos, cejas y boca grandes). Sombras cortas y suaves solo dentro del propio objeto. Todo nítido: sin desenfoque, sin profundidad de campo, sin viñeta, sin brillos ni destellos y sin aspecto de fotografía.\n\nFORMATO: Imagen cuadrada de 1024 × 1024 píxeles; si no puedes dar ese tamaño exacto, la misma proporción y como mínimo ese tamaño. Fondo totalmente transparente (PNG con canal alfa): sin fondo de color, sin tablero de cuadros dibujado, sin sombra en el suelo y sin halo ni brillo alrededor. Si no puedes dar transparencia de verdad, usa un fondo liso magenta (#FF00FF) y dilo al entregar; nunca un tablero de cuadros.\n\nNUNCA: Nada de texto, letras ni números en ninguna parte: rótulos, carteles, pizarras, papeles, etiquetas, libros, relojes y pantallas van en blanco o con rayitas que no se pueden leer. Nada de monedas, billetes, relojes con cifras, balanzas con escala, reglas graduadas, calendarios, cuadrículas ni gráficos: todo lo que hay que leer o contar con exactitud lo dibuja el juego. Nada de marcas, logotipos, escudos ni banderas. Nada de símbolos religiosos. Nada de personas reales ni de parecidos con personas reales; nada de personajes de series, juegos o películas. Nada de armas, de violencia ni de cosas que den miedo. Nada de trajes regionales, toros ni tópicos de postal."
+  },
+  "l0-papeleria-n1": {
+    "lote": 0,
+    "orden": 3,
+    "grupo": "A",
+    "tipo": "edificio",
+    "nombre": "La Papelería de Yoli, nivel 1, generada aparte",
+    "tamano": [
+      1024,
+      1024
+    ],
+    "final": [
+      1024,
+      1024
+    ],
+    "transparente": true,
+    "estilo": "cartulina",
+    "modo": "nueva",
+    "estado": "lista-para-encargar",
+    "uso": "Solo en la revisión del lote 0 (arte/lote-0/REVISION.md). No se usa en el juego.",
+    "descripcion": "Generación NUEVA: no edites la panadería. La Papelería de Yoli recién abierta, de una sola planta y con azotea plana rodeada de un pretil encalado: paredes encaladas con zócalo de azulejo verde hoja. En la fachada derecha, una puerta acristalada con marco azul añil y, a su lado, un escaparate ancho con cuadernos, lápices y carpetas de colores. Sobre el escaparate, un toldo recto y liso de color amarillo albero, de bordes rectos, sin rayas ni dibujos y sin nada delante que lo tape. En la fachada izquierda, una ventana y un expositor giratorio con postales en blanco. En la azotea, dos macetas. Junto a la puerta, un rótulo en blanco.",
+    "referencias": [
+      {
+        "archivo": "arte/referencias/plantilla-base.png",
+        "funcion": "solo geometría: el rombo marca dónde va la base y la caja, el volumen máximo; no copies su color ni sus líneas"
+      },
+      {
+        "archivo": "l0-panaderia-n1.png",
+        "funcion": "estilo y escala: la misma cámara, la misma base, el mismo tamaño de puerta y de ventanas y la misma luz; no copies su contenido"
+      }
+    ],
+    "comparar_con": "l0-panaderia-n1",
+    "prueba": "Comprueba si dos edificios generados por separado conservan cámara, escala y base. Su toldo es amarillo para probar el cambio de color con otro color de partida.",
+    "encargo": "ARCHIVO: `l0-papeleria-n1.png`. Juego: Matemópolis: el cole y su barrio, un juego educativo de matemáticas para niñas y niños de 8 a 10 años (3.º y 4.º de Primaria, Andalucía).\n\nESTILO: Maqueta escolar hecha a mano con cartulina, papel recortado y cartón, como un trabajo de clase muy bien acabado: planos de color lisos y mates, capas de papel superpuestas con un pequeño grosor visible en los bordes, pliegues y solapas sencillos y textura suave de cartulina. Formas simples y de silueta clara, con proporciones un poco achatadas, de juguete. Las personas son figuras de papel recortado por capas, de cabeza grande y cara muy expresiva (ojos, cejas y boca grandes). Sombras cortas y suaves solo dentro del propio objeto. Todo nítido: sin desenfoque, sin profundidad de campo, sin viñeta, sin brillos ni destellos y sin aspecto de fotografía.\n\nMUNDO: Un barrio andaluz de hoy, corriente y reconocible, alrededor de un colegio público: casas bajas encaladas con zócalo de color, tejas de barro, toldos, persianas, rejas sencillas, macetas, naranjos en sus alcorques, suelo de albero y aceras de baldosa. Es un barrio de vecinos de toda la vida, no una postal para turistas: sin trajes regionales, sin fiestas religiosas, sin toros y sin monumentos. Paleta común: blanco cal (#F6F1E7), amarillo albero (#E3A93C), azul añil (#2F4B8F), verde hoja de naranjo (#356B3B), rojo teja (#D05F45), naranja (#F08A24) y gris piedra claro (#CFCAC0) para las bases y las aceras. Colores limpios y vivos, de saturación media; nada de negro puro ni de colores fluorescentes. Luz de media mañana, limpia y cálida, que viene siempre de arriba a la izquierda; sombras cortas. Cada cosa se distingue de la de al lado también por lo clara u oscura que es, no solo por su color, porque el juego enseña la misma imagen en blanco y negro cuando el lugar está dormido. Tono cálido y con humor de vecindario; ni cursi ni de preescolar.\n\nVISTA: Vista de maqueta, desde arriba en tres cuartos: proyección isométrica, sin perspectiva (las líneas paralelas no se juntan a lo lejos). La esquina delantera apunta hacia abajo, al centro de la imagen, y se ven dos fachadas (la izquierda y la derecha) y el tejado. Todo descansa sobre una base de baldosa gris piedra claro con forma de rombo apaisado, el doble de ancha que de alta y con un grosor pequeño, como una peana. En la imagen de 1024 × 1024 la base mide 900 píxeles de ancho por 450 de alto; su punta delantera queda en el centro, a 62 píxeles del borde de abajo, y sus puntas laterales, a 62 píxeles de los bordes izquierdo y derecho: es el rombo de la plantilla. Nada sobresale de la base por los lados ni por delante. Cada planta mide de alto la quinta parte del ancho de la base (unos 180 píxeles) y una puerta mide dos tercios de una planta (unos 120 píxeles). Un solo motivo, entero, centrado y con margen libre alrededor; sin personas ni animales.\n\nQUÉ SE VE: Generación NUEVA: no edites la panadería. La Papelería de Yoli recién abierta, de una sola planta y con azotea plana rodeada de un pretil encalado: paredes encaladas con zócalo de azulejo verde hoja. En la fachada derecha, una puerta acristalada con marco azul añil y, a su lado, un escaparate ancho con cuadernos, lápices y carpetas de colores. Sobre el escaparate, un toldo recto y liso de color amarillo albero, de bordes rectos, sin rayas ni dibujos y sin nada delante que lo tape. En la fachada izquierda, una ventana y un expositor giratorio con postales en blanco. En la azotea, dos macetas. Junto a la puerta, un rótulo en blanco.\n\nIMÁGENES DE ENTRADA: Imagen 1: `arte/referencias/plantilla-base.png` (solo geometría: el rombo marca dónde va la base y la caja, el volumen máximo; no copies su color ni sus líneas). Imagen 2: `l0-panaderia-n1.png` (estilo y escala: la misma cámara, la misma base, el mismo tamaño de puerta y de ventanas y la misma luz; no copies su contenido).\n\nFORMATO: Imagen cuadrada de 1024 × 1024 píxeles; si no puedes dar ese tamaño exacto, la misma proporción y como mínimo ese tamaño. Fondo totalmente transparente (PNG con canal alfa): sin fondo de color, sin tablero de cuadros dibujado, sin sombra en el suelo y sin halo ni brillo alrededor. Si no puedes dar transparencia de verdad, usa un fondo liso magenta (#FF00FF) y dilo al entregar; nunca un tablero de cuadros.\n\nNUNCA: Nada de texto, letras ni números en ninguna parte: rótulos, carteles, pizarras, papeles, etiquetas, libros, relojes y pantallas van en blanco o con rayitas que no se pueden leer. Nada de monedas, billetes, relojes con cifras, balanzas con escala, reglas graduadas, calendarios, cuadrículas ni gráficos: todo lo que hay que leer o contar con exactitud lo dibuja el juego. Nada de marcas, logotipos, escudos ni banderas. Nada de símbolos religiosos. Nada de personas reales ni de parecidos con personas reales; nada de personajes de series, juegos o películas. Nada de armas, de violencia ni de cosas que den miedo. Nada de trajes regionales, toros ni tópicos de postal."
+  },
+  "l0-calle": {
+    "lote": 0,
+    "orden": 4,
+    "grupo": "A",
+    "tipo": "lamina",
+    "nombre": "Un tramo de la calle del Colegio con dos solares vacíos",
+    "tamano": [
+      1536,
+      1024
+    ],
+    "final": [
+      1536,
+      1024
+    ],
+    "transparente": false,
+    "estilo": "cartulina",
+    "modo": "nueva",
+    "estado": "lista-para-encargar",
+    "uso": "Solo en la revisión del lote 0 (arte/lote-0/REVISION.md). No se usa en el juego.",
+    "descripcion": "Un tramo de la calle del Colegio, vacío y a pleno color: suelo de albero, una acera de baldosas con bordillo, dos naranjos en sus alcorques, un banco, una farola y, al fondo, una tapia baja encalada con zócalo azul añil. En el centro, dos solares vacíos, uno al lado del otro y bien separados; cada uno mide de ancho algo menos de un tercio de la imagen.",
+    "prueba": "Comprueba si la base que trae cada edificio encaja sobre los solares dibujados en una lámina. Es el suelo sobre el que se montan la Panadería y la Papelería para compararlas.",
+    "encargo": "ARCHIVO: `l0-calle.png`. Juego: Matemópolis: el cole y su barrio, un juego educativo de matemáticas para niñas y niños de 8 a 10 años (3.º y 4.º de Primaria, Andalucía).\n\nESTILO: Maqueta escolar hecha a mano con cartulina, papel recortado y cartón, como un trabajo de clase muy bien acabado: planos de color lisos y mates, capas de papel superpuestas con un pequeño grosor visible en los bordes, pliegues y solapas sencillos y textura suave de cartulina. Formas simples y de silueta clara, con proporciones un poco achatadas, de juguete. Las personas son figuras de papel recortado por capas, de cabeza grande y cara muy expresiva (ojos, cejas y boca grandes). Sombras cortas y suaves solo dentro del propio objeto. Todo nítido: sin desenfoque, sin profundidad de campo, sin viñeta, sin brillos ni destellos y sin aspecto de fotografía.\n\nMUNDO: Un barrio andaluz de hoy, corriente y reconocible, alrededor de un colegio público: casas bajas encaladas con zócalo de color, tejas de barro, toldos, persianas, rejas sencillas, macetas, naranjos en sus alcorques, suelo de albero y aceras de baldosa. Es un barrio de vecinos de toda la vida, no una postal para turistas: sin trajes regionales, sin fiestas religiosas, sin toros y sin monumentos. Paleta común: blanco cal (#F6F1E7), amarillo albero (#E3A93C), azul añil (#2F4B8F), verde hoja de naranjo (#356B3B), rojo teja (#D05F45), naranja (#F08A24) y gris piedra claro (#CFCAC0) para las bases y las aceras. Colores limpios y vivos, de saturación media; nada de negro puro ni de colores fluorescentes. Luz de media mañana, limpia y cálida, que viene siempre de arriba a la izquierda; sombras cortas. Cada cosa se distingue de la de al lado también por lo clara u oscura que es, no solo por su color, porque el juego enseña la misma imagen en blanco y negro cuando el lugar está dormido. Tono cálido y con humor de vecindario; ni cursi ni de preescolar.\n\nVISTA: Lámina apaisada vista desde arriba en tres cuartos, con la misma cámara que los edificios: proyección isométrica, sin perspectiva, mirando desde la misma esquina. Los solares son rombos apaisados de baldosa gris piedra claro, el doble de anchos que de altos, iguales que la base de los edificios, y quedan despejados: nada los pisa ni los tapa. Sin edificios encima de los solares, sin personas y sin animales.\n\nQUÉ SE VE: Un tramo de la calle del Colegio, vacío y a pleno color: suelo de albero, una acera de baldosas con bordillo, dos naranjos en sus alcorques, un banco, una farola y, al fondo, una tapia baja encalada con zócalo azul añil. En el centro, dos solares vacíos, uno al lado del otro y bien separados; cada uno mide de ancho algo menos de un tercio de la imagen.\n\nFORMATO: Imagen apaisada de 1536 × 1024 píxeles; si no puedes dar ese tamaño exacto, la misma proporción y como mínimo ese tamaño. La imagen llena todo el rectángulo, sin transparencia, sin marco y sin bordes en blanco.\n\nNUNCA: Nada de texto, letras ni números en ninguna parte: rótulos, carteles, pizarras, papeles, etiquetas, libros, relojes y pantallas van en blanco o con rayitas que no se pueden leer. Nada de monedas, billetes, relojes con cifras, balanzas con escala, reglas graduadas, calendarios, cuadrículas ni gráficos: todo lo que hay que leer o contar con exactitud lo dibuja el juego. Nada de marcas, logotipos, escudos ni banderas. Nada de símbolos religiosos. Nada de personas reales ni de parecidos con personas reales; nada de personajes de series, juegos o películas. Nada de armas, de violencia ni de cosas que den miedo. Nada de trajes regionales, toros ni tópicos de postal."
+  },
+  "l0-reme-jarras": {
+    "lote": 0,
+    "orden": 5,
+    "grupo": "B",
+    "tipo": "personaje",
+    "nombre": "Reme · brazos en jarras",
+    "tamano": [
+      1024,
+      1536
+    ],
+    "final": [
+      683,
+      1024
+    ],
+    "transparente": true,
+    "estilo": "cartulina",
+    "modo": "nueva",
+    "estado": "lista-para-encargar",
+    "uso": "Solo en la revisión del lote 0 (arte/lote-0/REVISION.md). No se usa en el juego.",
+    "descripcion": "Reme, la conserje del colegio: mujer de unos sesenta años, baja y fuerte, de pelo gris muy corto; mono de trabajo azul añil remangado, un llavero enorme al cinto y un lápiz en la oreja. Lleva un farol de mano. Manda sin levantar la voz. Gesto: brazos en jarras y media sonrisa; el farol cuelga del cinto, junto al llavero.",
+    "motivo": "reme-jarras",
+    "prueba": "Comprueba si un personaje se mantiene igual en tres gestos y si se lee grande a 1366 × 768. Es además el personaje de muestra del estilo 1.",
+    "encargo": "ARCHIVO: `l0-reme-jarras.png`. Juego: Matemópolis: el cole y su barrio, un juego educativo de matemáticas para niñas y niños de 8 a 10 años (3.º y 4.º de Primaria, Andalucía).\n\nESTILO: Maqueta escolar hecha a mano con cartulina, papel recortado y cartón, como un trabajo de clase muy bien acabado: planos de color lisos y mates, capas de papel superpuestas con un pequeño grosor visible en los bordes, pliegues y solapas sencillos y textura suave de cartulina. Formas simples y de silueta clara, con proporciones un poco achatadas, de juguete. Las personas son figuras de papel recortado por capas, de cabeza grande y cara muy expresiva (ojos, cejas y boca grandes). Sombras cortas y suaves solo dentro del propio objeto. Todo nítido: sin desenfoque, sin profundidad de campo, sin viñeta, sin brillos ni destellos y sin aspecto de fotografía.\n\nMUNDO: Un barrio andaluz de hoy, corriente y reconocible, alrededor de un colegio público: casas bajas encaladas con zócalo de color, tejas de barro, toldos, persianas, rejas sencillas, macetas, naranjos en sus alcorques, suelo de albero y aceras de baldosa. Es un barrio de vecinos de toda la vida, no una postal para turistas: sin trajes regionales, sin fiestas religiosas, sin toros y sin monumentos. Paleta común: blanco cal (#F6F1E7), amarillo albero (#E3A93C), azul añil (#2F4B8F), verde hoja de naranjo (#356B3B), rojo teja (#D05F45), naranja (#F08A24) y gris piedra claro (#CFCAC0) para las bases y las aceras. Colores limpios y vivos, de saturación media; nada de negro puro ni de colores fluorescentes. Luz de media mañana, limpia y cálida, que viene siempre de arriba a la izquierda; sombras cortas. Cada cosa se distingue de la de al lado también por lo clara u oscura que es, no solo por su color, porque el juego enseña la misma imagen en blanco y negro cuando el lugar está dormido. Tono cálido y con humor de vecindario; ni cursi ni de preescolar.\n\nVISTA: Personaje de cuerpo entero, de pie, girado un poco hacia la derecha de la imagen y mirando al espectador. Cabeza grande: el cuerpo mide entre cuatro y cinco cabezas de alto. Ocupa casi todo el alto de la imagen, con margen libre por los cuatro lados: ni los pies, ni la cabeza, ni las manos, ni lo que lleve tocan el borde. Sin suelo, sin sombra en el suelo y sin fondo.\n\nQUÉ SE VE: Reme, la conserje del colegio: mujer de unos sesenta años, baja y fuerte, de pelo gris muy corto; mono de trabajo azul añil remangado, un llavero enorme al cinto y un lápiz en la oreja. Lleva un farol de mano. Manda sin levantar la voz. Gesto: brazos en jarras y media sonrisa; el farol cuelga del cinto, junto al llavero.\n\nFORMATO: Imagen vertical de 1024 × 1536 píxeles; si no puedes dar ese tamaño exacto, la misma proporción y como mínimo ese tamaño. Fondo totalmente transparente (PNG con canal alfa): sin fondo de color, sin tablero de cuadros dibujado, sin sombra en el suelo y sin halo ni brillo alrededor. Si no puedes dar transparencia de verdad, usa un fondo liso magenta (#FF00FF) y dilo al entregar; nunca un tablero de cuadros.\n\nNUNCA: Nada de texto, letras ni números en ninguna parte: rótulos, carteles, pizarras, papeles, etiquetas, libros, relojes y pantallas van en blanco o con rayitas que no se pueden leer. Nada de monedas, billetes, relojes con cifras, balanzas con escala, reglas graduadas, calendarios, cuadrículas ni gráficos: todo lo que hay que leer o contar con exactitud lo dibuja el juego. Nada de marcas, logotipos, escudos ni banderas. Nada de símbolos religiosos. Nada de personas reales ni de parecidos con personas reales; nada de personajes de series, juegos o películas. Nada de armas, de violencia ni de cosas que den miedo. Nada de trajes regionales, toros ni tópicos de postal."
+  },
+  "l0-reme-lapiz": {
+    "lote": 0,
+    "orden": 6,
+    "grupo": "B",
+    "tipo": "personaje",
+    "nombre": "Reme · señalando con el lápiz",
+    "tamano": [
+      1024,
+      1536
+    ],
+    "final": [
+      683,
+      1024
+    ],
+    "transparente": true,
+    "estilo": "cartulina",
+    "modo": "nueva",
+    "estado": "lista-para-encargar",
+    "uso": "Solo en la revisión del lote 0 (arte/lote-0/REVISION.md). No se usa en el juego.",
+    "descripcion": "Reme, la conserje del colegio: mujer de unos sesenta años, baja y fuerte, de pelo gris muy corto; mono de trabajo azul añil remangado, un llavero enorme al cinto y un lápiz en la oreja. Lleva un farol de mano. Manda sin levantar la voz. Gesto: señala hacia delante con el lápiz, como quien da una instrucción, con la otra mano en la cadera y una ceja levantada; el farol cuelga del cinto.",
+    "referencias": [
+      {
+        "archivo": "l0-reme-jarras.png",
+        "funcion": "el mismo personaje: la misma cara, el mismo pelo, la misma ropa, los mismos colores y el mismo tamaño; cambia solo el gesto"
+      }
+    ],
+    "prueba": "Comprueba si un personaje se mantiene igual en tres gestos y si se lee grande a 1366 × 768.",
+    "encargo": "ARCHIVO: `l0-reme-lapiz.png`. Juego: Matemópolis: el cole y su barrio, un juego educativo de matemáticas para niñas y niños de 8 a 10 años (3.º y 4.º de Primaria, Andalucía).\n\nESTILO: Maqueta escolar hecha a mano con cartulina, papel recortado y cartón, como un trabajo de clase muy bien acabado: planos de color lisos y mates, capas de papel superpuestas con un pequeño grosor visible en los bordes, pliegues y solapas sencillos y textura suave de cartulina. Formas simples y de silueta clara, con proporciones un poco achatadas, de juguete. Las personas son figuras de papel recortado por capas, de cabeza grande y cara muy expresiva (ojos, cejas y boca grandes). Sombras cortas y suaves solo dentro del propio objeto. Todo nítido: sin desenfoque, sin profundidad de campo, sin viñeta, sin brillos ni destellos y sin aspecto de fotografía.\n\nMUNDO: Un barrio andaluz de hoy, corriente y reconocible, alrededor de un colegio público: casas bajas encaladas con zócalo de color, tejas de barro, toldos, persianas, rejas sencillas, macetas, naranjos en sus alcorques, suelo de albero y aceras de baldosa. Es un barrio de vecinos de toda la vida, no una postal para turistas: sin trajes regionales, sin fiestas religiosas, sin toros y sin monumentos. Paleta común: blanco cal (#F6F1E7), amarillo albero (#E3A93C), azul añil (#2F4B8F), verde hoja de naranjo (#356B3B), rojo teja (#D05F45), naranja (#F08A24) y gris piedra claro (#CFCAC0) para las bases y las aceras. Colores limpios y vivos, de saturación media; nada de negro puro ni de colores fluorescentes. Luz de media mañana, limpia y cálida, que viene siempre de arriba a la izquierda; sombras cortas. Cada cosa se distingue de la de al lado también por lo clara u oscura que es, no solo por su color, porque el juego enseña la misma imagen en blanco y negro cuando el lugar está dormido. Tono cálido y con humor de vecindario; ni cursi ni de preescolar.\n\nVISTA: Personaje de cuerpo entero, de pie, girado un poco hacia la derecha de la imagen y mirando al espectador. Cabeza grande: el cuerpo mide entre cuatro y cinco cabezas de alto. Ocupa casi todo el alto de la imagen, con margen libre por los cuatro lados: ni los pies, ni la cabeza, ni las manos, ni lo que lleve tocan el borde. Sin suelo, sin sombra en el suelo y sin fondo.\n\nQUÉ SE VE: Reme, la conserje del colegio: mujer de unos sesenta años, baja y fuerte, de pelo gris muy corto; mono de trabajo azul añil remangado, un llavero enorme al cinto y un lápiz en la oreja. Lleva un farol de mano. Manda sin levantar la voz. Gesto: señala hacia delante con el lápiz, como quien da una instrucción, con la otra mano en la cadera y una ceja levantada; el farol cuelga del cinto.\n\nIMÁGENES DE ENTRADA: Imagen 1: `l0-reme-jarras.png` (el mismo personaje: la misma cara, el mismo pelo, la misma ropa, los mismos colores y el mismo tamaño; cambia solo el gesto).\n\nFORMATO: Imagen vertical de 1024 × 1536 píxeles; si no puedes dar ese tamaño exacto, la misma proporción y como mínimo ese tamaño. Fondo totalmente transparente (PNG con canal alfa): sin fondo de color, sin tablero de cuadros dibujado, sin sombra en el suelo y sin halo ni brillo alrededor. Si no puedes dar transparencia de verdad, usa un fondo liso magenta (#FF00FF) y dilo al entregar; nunca un tablero de cuadros.\n\nNUNCA: Nada de texto, letras ni números en ninguna parte: rótulos, carteles, pizarras, papeles, etiquetas, libros, relojes y pantallas van en blanco o con rayitas que no se pueden leer. Nada de monedas, billetes, relojes con cifras, balanzas con escala, reglas graduadas, calendarios, cuadrículas ni gráficos: todo lo que hay que leer o contar con exactitud lo dibuja el juego. Nada de marcas, logotipos, escudos ni banderas. Nada de símbolos religiosos. Nada de personas reales ni de parecidos con personas reales; nada de personajes de series, juegos o películas. Nada de armas, de violencia ni de cosas que den miedo. Nada de trajes regionales, toros ni tópicos de postal."
+  },
+  "l0-reme-farol": {
+    "lote": 0,
+    "orden": 7,
+    "grupo": "B",
+    "tipo": "personaje",
+    "nombre": "Reme · farol en alto",
+    "tamano": [
+      1024,
+      1536
+    ],
+    "final": [
+      683,
+      1024
+    ],
+    "transparente": true,
+    "estilo": "cartulina",
+    "modo": "nueva",
+    "estado": "lista-para-encargar",
+    "uso": "Solo en la revisión del lote 0 (arte/lote-0/REVISION.md). No se usa en el juego.",
+    "descripcion": "Reme, la conserje del colegio: mujer de unos sesenta años, baja y fuerte, de pelo gris muy corto; mono de trabajo azul añil remangado, un llavero enorme al cinto y un lápiz en la oreja. Lleva un farol de mano. Manda sin levantar la voz. Gesto: levanta el farol encendido con una mano por encima de la cabeza y sonríe con la boca abierta, celebrando.",
+    "referencias": [
+      {
+        "archivo": "l0-reme-jarras.png",
+        "funcion": "el mismo personaje: la misma cara, el mismo pelo, la misma ropa, los mismos colores y el mismo tamaño; cambia solo el gesto"
+      }
+    ],
+    "prueba": "Comprueba si un personaje se mantiene igual en tres gestos y si se lee grande a 1366 × 768.",
+    "encargo": "ARCHIVO: `l0-reme-farol.png`. Juego: Matemópolis: el cole y su barrio, un juego educativo de matemáticas para niñas y niños de 8 a 10 años (3.º y 4.º de Primaria, Andalucía).\n\nESTILO: Maqueta escolar hecha a mano con cartulina, papel recortado y cartón, como un trabajo de clase muy bien acabado: planos de color lisos y mates, capas de papel superpuestas con un pequeño grosor visible en los bordes, pliegues y solapas sencillos y textura suave de cartulina. Formas simples y de silueta clara, con proporciones un poco achatadas, de juguete. Las personas son figuras de papel recortado por capas, de cabeza grande y cara muy expresiva (ojos, cejas y boca grandes). Sombras cortas y suaves solo dentro del propio objeto. Todo nítido: sin desenfoque, sin profundidad de campo, sin viñeta, sin brillos ni destellos y sin aspecto de fotografía.\n\nMUNDO: Un barrio andaluz de hoy, corriente y reconocible, alrededor de un colegio público: casas bajas encaladas con zócalo de color, tejas de barro, toldos, persianas, rejas sencillas, macetas, naranjos en sus alcorques, suelo de albero y aceras de baldosa. Es un barrio de vecinos de toda la vida, no una postal para turistas: sin trajes regionales, sin fiestas religiosas, sin toros y sin monumentos. Paleta común: blanco cal (#F6F1E7), amarillo albero (#E3A93C), azul añil (#2F4B8F), verde hoja de naranjo (#356B3B), rojo teja (#D05F45), naranja (#F08A24) y gris piedra claro (#CFCAC0) para las bases y las aceras. Colores limpios y vivos, de saturación media; nada de negro puro ni de colores fluorescentes. Luz de media mañana, limpia y cálida, que viene siempre de arriba a la izquierda; sombras cortas. Cada cosa se distingue de la de al lado también por lo clara u oscura que es, no solo por su color, porque el juego enseña la misma imagen en blanco y negro cuando el lugar está dormido. Tono cálido y con humor de vecindario; ni cursi ni de preescolar.\n\nVISTA: Personaje de cuerpo entero, de pie, girado un poco hacia la derecha de la imagen y mirando al espectador. Cabeza grande: el cuerpo mide entre cuatro y cinco cabezas de alto. Ocupa casi todo el alto de la imagen, con margen libre por los cuatro lados: ni los pies, ni la cabeza, ni las manos, ni lo que lleve tocan el borde. Sin suelo, sin sombra en el suelo y sin fondo.\n\nQUÉ SE VE: Reme, la conserje del colegio: mujer de unos sesenta años, baja y fuerte, de pelo gris muy corto; mono de trabajo azul añil remangado, un llavero enorme al cinto y un lápiz en la oreja. Lleva un farol de mano. Manda sin levantar la voz. Gesto: levanta el farol encendido con una mano por encima de la cabeza y sonríe con la boca abierta, celebrando.\n\nIMÁGENES DE ENTRADA: Imagen 1: `l0-reme-jarras.png` (el mismo personaje: la misma cara, el mismo pelo, la misma ropa, los mismos colores y el mismo tamaño; cambia solo el gesto).\n\nFORMATO: Imagen vertical de 1024 × 1536 píxeles; si no puedes dar ese tamaño exacto, la misma proporción y como mínimo ese tamaño. Fondo totalmente transparente (PNG con canal alfa): sin fondo de color, sin tablero de cuadros dibujado, sin sombra en el suelo y sin halo ni brillo alrededor. Si no puedes dar transparencia de verdad, usa un fondo liso magenta (#FF00FF) y dilo al entregar; nunca un tablero de cuadros.\n\nNUNCA: Nada de texto, letras ni números en ninguna parte: rótulos, carteles, pizarras, papeles, etiquetas, libros, relojes y pantallas van en blanco o con rayitas que no se pueden leer. Nada de monedas, billetes, relojes con cifras, balanzas con escala, reglas graduadas, calendarios, cuadrículas ni gráficos: todo lo que hay que leer o contar con exactitud lo dibuja el juego. Nada de marcas, logotipos, escudos ni banderas. Nada de símbolos religiosos. Nada de personas reales ni de parecidos con personas reales; nada de personajes de series, juegos o películas. Nada de armas, de violencia ni de cosas que den miedo. Nada de trajes regionales, toros ni tópicos de postal."
+  },
+  "l0-rafa-tono-a": {
+    "lote": 0,
+    "orden": 8,
+    "grupo": "C",
+    "tipo": "personaje",
+    "nombre": "Rafa, en el tono A: vecindario amable",
+    "tamano": [
+      1024,
+      1536
+    ],
+    "final": [
+      683,
+      1024
+    ],
+    "transparente": true,
+    "estilo": "cartulina",
+    "modo": "nueva",
+    "estado": "lista-para-encargar",
+    "uso": "Solo en la revisión del lote 0 (arte/lote-0/REVISION.md). No se usa en el juego.",
+    "tono": "a",
+    "descripcion": "Rafa, el panadero: hombre grandullón de unos cuarenta y cinco años, con delantal blanco, harina hasta en las cejas, gorro de tela ladeado y un trapo al hombro. Cejas muy expresivas: se le nota todo en la cara. Gesto: ofrece con las dos manos una bandeja con unos pocos molletes y sonríe de oreja a oreja.",
+    "frase": "¡Abierto! Llevaba años con ganas de decirlo.",
+    "prueba": "Muestra de personaje del tono A. Se enseña junto a la frase que dice Rafa en ese tono al inaugurar.",
+    "encargo": "ARCHIVO: `l0-rafa-tono-a.png`. Juego: Matemópolis: el cole y su barrio, un juego educativo de matemáticas para niñas y niños de 8 a 10 años (3.º y 4.º de Primaria, Andalucía).\n\nESTILO: Maqueta escolar hecha a mano con cartulina, papel recortado y cartón, como un trabajo de clase muy bien acabado: planos de color lisos y mates, capas de papel superpuestas con un pequeño grosor visible en los bordes, pliegues y solapas sencillos y textura suave de cartulina. Formas simples y de silueta clara, con proporciones un poco achatadas, de juguete. Las personas son figuras de papel recortado por capas, de cabeza grande y cara muy expresiva (ojos, cejas y boca grandes). Sombras cortas y suaves solo dentro del propio objeto. Todo nítido: sin desenfoque, sin profundidad de campo, sin viñeta, sin brillos ni destellos y sin aspecto de fotografía.\n\nMUNDO: Un barrio andaluz de hoy, corriente y reconocible, alrededor de un colegio público: casas bajas encaladas con zócalo de color, tejas de barro, toldos, persianas, rejas sencillas, macetas, naranjos en sus alcorques, suelo de albero y aceras de baldosa. Es un barrio de vecinos de toda la vida, no una postal para turistas: sin trajes regionales, sin fiestas religiosas, sin toros y sin monumentos. Paleta común: blanco cal (#F6F1E7), amarillo albero (#E3A93C), azul añil (#2F4B8F), verde hoja de naranjo (#356B3B), rojo teja (#D05F45), naranja (#F08A24) y gris piedra claro (#CFCAC0) para las bases y las aceras. Colores limpios y vivos, de saturación media; nada de negro puro ni de colores fluorescentes. Luz de media mañana, limpia y cálida, que viene siempre de arriba a la izquierda; sombras cortas. Cada cosa se distingue de la de al lado también por lo clara u oscura que es, no solo por su color, porque el juego enseña la misma imagen en blanco y negro cuando el lugar está dormido. Tono cálido y con humor de vecindario; ni cursi ni de preescolar.\n\nTONO: «Vecindario amable». Formas redondeadas, postura abierta y relajada, sonrisa franca y mirada cálida; luz suave. El gesto dice «pasa, que estás en tu casa».\n\nVISTA: Personaje de cuerpo entero, de pie, girado un poco hacia la derecha de la imagen y mirando al espectador. Cabeza grande: el cuerpo mide entre cuatro y cinco cabezas de alto. Ocupa casi todo el alto de la imagen, con margen libre por los cuatro lados: ni los pies, ni la cabeza, ni las manos, ni lo que lleve tocan el borde. Sin suelo, sin sombra en el suelo y sin fondo.\n\nQUÉ SE VE: Rafa, el panadero: hombre grandullón de unos cuarenta y cinco años, con delantal blanco, harina hasta en las cejas, gorro de tela ladeado y un trapo al hombro. Cejas muy expresivas: se le nota todo en la cara. Gesto: ofrece con las dos manos una bandeja con unos pocos molletes y sonríe de oreja a oreja.\n\nFORMATO: Imagen vertical de 1024 × 1536 píxeles; si no puedes dar ese tamaño exacto, la misma proporción y como mínimo ese tamaño. Fondo totalmente transparente (PNG con canal alfa): sin fondo de color, sin tablero de cuadros dibujado, sin sombra en el suelo y sin halo ni brillo alrededor. Si no puedes dar transparencia de verdad, usa un fondo liso magenta (#FF00FF) y dilo al entregar; nunca un tablero de cuadros.\n\nNUNCA: Nada de texto, letras ni números en ninguna parte: rótulos, carteles, pizarras, papeles, etiquetas, libros, relojes y pantallas van en blanco o con rayitas que no se pueden leer. Nada de monedas, billetes, relojes con cifras, balanzas con escala, reglas graduadas, calendarios, cuadrículas ni gráficos: todo lo que hay que leer o contar con exactitud lo dibuja el juego. Nada de marcas, logotipos, escudos ni banderas. Nada de símbolos religiosos. Nada de personas reales ni de parecidos con personas reales; nada de personajes de series, juegos o películas. Nada de armas, de violencia ni de cosas que den miedo. Nada de trajes regionales, toros ni tópicos de postal."
+  },
+  "l0-rafa-tono-b": {
+    "lote": 0,
+    "orden": 9,
+    "grupo": "C",
+    "tipo": "personaje",
+    "nombre": "Rafa, en el tono B: más actual y con más tensión",
+    "tamano": [
+      1024,
+      1536
+    ],
+    "final": [
+      683,
+      1024
+    ],
+    "transparente": true,
+    "estilo": "cartulina",
+    "modo": "nueva",
+    "estado": "lista-para-encargar",
+    "uso": "Solo en la revisión del lote 0 (arte/lote-0/REVISION.md). No se usa en el juego.",
+    "tono": "b",
+    "descripcion": "Rafa, el panadero: hombre grandullón de unos cuarenta y cinco años, con delantal blanco, harina hasta en las cejas, gorro de tela ladeado y un trapo al hombro. Cejas muy expresivas: se le nota todo en la cara. Gesto: se remanga con decisión, con un pie adelantado y el trapo echado al hombro, listo para ponerse a trabajar.",
+    "referencias": [
+      {
+        "archivo": "l0-rafa-tono-a.png",
+        "funcion": "el mismo personaje: la misma cara, la misma ropa y los mismos colores; cambian la actitud y el acabado"
+      }
+    ],
+    "frase": "Años con la persiana bajada. Se acabó.",
+    "prueba": "Muestra de personaje del tono B, con el mismo Rafa. Se enseña junto a la frase que dice en ese tono.",
+    "encargo": "ARCHIVO: `l0-rafa-tono-b.png`. Juego: Matemópolis: el cole y su barrio, un juego educativo de matemáticas para niñas y niños de 8 a 10 años (3.º y 4.º de Primaria, Andalucía).\n\nESTILO: Maqueta escolar hecha a mano con cartulina, papel recortado y cartón, como un trabajo de clase muy bien acabado: planos de color lisos y mates, capas de papel superpuestas con un pequeño grosor visible en los bordes, pliegues y solapas sencillos y textura suave de cartulina. Formas simples y de silueta clara, con proporciones un poco achatadas, de juguete. Las personas son figuras de papel recortado por capas, de cabeza grande y cara muy expresiva (ojos, cejas y boca grandes). Sombras cortas y suaves solo dentro del propio objeto. Todo nítido: sin desenfoque, sin profundidad de campo, sin viñeta, sin brillos ni destellos y sin aspecto de fotografía.\n\nMUNDO: Un barrio andaluz de hoy, corriente y reconocible, alrededor de un colegio público: casas bajas encaladas con zócalo de color, tejas de barro, toldos, persianas, rejas sencillas, macetas, naranjos en sus alcorques, suelo de albero y aceras de baldosa. Es un barrio de vecinos de toda la vida, no una postal para turistas: sin trajes regionales, sin fiestas religiosas, sin toros y sin monumentos. Paleta común: blanco cal (#F6F1E7), amarillo albero (#E3A93C), azul añil (#2F4B8F), verde hoja de naranjo (#356B3B), rojo teja (#D05F45), naranja (#F08A24) y gris piedra claro (#CFCAC0) para las bases y las aceras. Colores limpios y vivos, de saturación media; nada de negro puro ni de colores fluorescentes. Luz de media mañana, limpia y cálida, que viene siempre de arriba a la izquierda; sombras cortas. Cada cosa se distingue de la de al lado también por lo clara u oscura que es, no solo por su color, porque el juego enseña la misma imagen en blanco y negro cuando el lugar está dormido. Tono cálido y con humor de vecindario; ni cursi ni de preescolar.\n\nTONO: «Más actual y con más tensión». Formas más angulosas y postura dinámica y decidida (el peso en una pierna, los hombros hacia delante), una ceja levantada, media sonrisa y mirada directa al espectador; contraste más fuerte entre luces y sombras. Tiene que parecer protagonista de una serie de aventuras actual, no un personaje de cuento. Sin enfado, sin amenaza y sin nada que dé miedo.\n\nVISTA: Personaje de cuerpo entero, de pie, girado un poco hacia la derecha de la imagen y mirando al espectador. Cabeza grande: el cuerpo mide entre cuatro y cinco cabezas de alto. Ocupa casi todo el alto de la imagen, con margen libre por los cuatro lados: ni los pies, ni la cabeza, ni las manos, ni lo que lleve tocan el borde. Sin suelo, sin sombra en el suelo y sin fondo.\n\nQUÉ SE VE: Rafa, el panadero: hombre grandullón de unos cuarenta y cinco años, con delantal blanco, harina hasta en las cejas, gorro de tela ladeado y un trapo al hombro. Cejas muy expresivas: se le nota todo en la cara. Gesto: se remanga con decisión, con un pie adelantado y el trapo echado al hombro, listo para ponerse a trabajar.\n\nIMÁGENES DE ENTRADA: Imagen 1: `l0-rafa-tono-a.png` (el mismo personaje: la misma cara, la misma ropa y los mismos colores; cambian la actitud y el acabado).\n\nFORMATO: Imagen vertical de 1024 × 1536 píxeles; si no puedes dar ese tamaño exacto, la misma proporción y como mínimo ese tamaño. Fondo totalmente transparente (PNG con canal alfa): sin fondo de color, sin tablero de cuadros dibujado, sin sombra en el suelo y sin halo ni brillo alrededor. Si no puedes dar transparencia de verdad, usa un fondo liso magenta (#FF00FF) y dilo al entregar; nunca un tablero de cuadros.\n\nNUNCA: Nada de texto, letras ni números en ninguna parte: rótulos, carteles, pizarras, papeles, etiquetas, libros, relojes y pantallas van en blanco o con rayitas que no se pueden leer. Nada de monedas, billetes, relojes con cifras, balanzas con escala, reglas graduadas, calendarios, cuadrículas ni gráficos: todo lo que hay que leer o contar con exactitud lo dibuja el juego. Nada de marcas, logotipos, escudos ni banderas. Nada de símbolos religiosos. Nada de personas reales ni de parecidos con personas reales; nada de personajes de series, juegos o películas. Nada de armas, de violencia ni de cosas que den miedo. Nada de trajes regionales, toros ni tópicos de postal."
+  },
+  "l0-tachon": {
+    "lote": 0,
+    "orden": 10,
+    "grupo": "C",
+    "tipo": "personaje",
+    "nombre": "Don Próspero Tachón (estilo 1)",
+    "tamano": [
+      1024,
+      1536
+    ],
+    "final": [
+      683,
+      1024
+    ],
+    "transparente": true,
+    "estilo": "cartulina",
+    "modo": "nueva",
+    "estado": "lista-para-encargar",
+    "uso": "Solo en la revisión del lote 0 (arte/lote-0/REVISION.md). No se usa en el juego.",
+    "descripcion": "Don Próspero Tachón, de la empresa Megagrís: hombre de unos cincuenta años, alto y estirado; traje, corbata, pelo engominado y maletín, todo en tonos de gris (la piel sí tiene su color). Del bolsillo de la chaqueta asoma una pluma de tachar muy gorda, con capuchón: es lo único con forma llamativa. Sonrisa de anuncio. No da miedo y no hace el ridículo: es un vendedor educadísimo del que nadie se fía. Gesto: ofrece con una mano un papel en blanco y sonríe; en la otra mano lleva el maletín.",
+    "motivo": "tachon",
+    "frases": [
+      "¡Te doy 9 cajas de 100 ladrillos por el solar de la plaza! Es más de lo que vale.",
+      "Los números no mienten. Para eso estoy yo.",
+      "Un despiste lo tiene cualquiera. Mañana te mando otro papel."
+    ],
+    "prueba": "El dibujo de Tachón que se enseña a los alumnos con tres frases suyas, para saber si hace gracia y si dan ganas de pillarlo.",
+    "encargo": "ARCHIVO: `l0-tachon.png`. Juego: Matemópolis: el cole y su barrio, un juego educativo de matemáticas para niñas y niños de 8 a 10 años (3.º y 4.º de Primaria, Andalucía).\n\nESTILO: Maqueta escolar hecha a mano con cartulina, papel recortado y cartón, como un trabajo de clase muy bien acabado: planos de color lisos y mates, capas de papel superpuestas con un pequeño grosor visible en los bordes, pliegues y solapas sencillos y textura suave de cartulina. Formas simples y de silueta clara, con proporciones un poco achatadas, de juguete. Las personas son figuras de papel recortado por capas, de cabeza grande y cara muy expresiva (ojos, cejas y boca grandes). Sombras cortas y suaves solo dentro del propio objeto. Todo nítido: sin desenfoque, sin profundidad de campo, sin viñeta, sin brillos ni destellos y sin aspecto de fotografía.\n\nMUNDO: Un barrio andaluz de hoy, corriente y reconocible, alrededor de un colegio público: casas bajas encaladas con zócalo de color, tejas de barro, toldos, persianas, rejas sencillas, macetas, naranjos en sus alcorques, suelo de albero y aceras de baldosa. Es un barrio de vecinos de toda la vida, no una postal para turistas: sin trajes regionales, sin fiestas religiosas, sin toros y sin monumentos. Paleta común: blanco cal (#F6F1E7), amarillo albero (#E3A93C), azul añil (#2F4B8F), verde hoja de naranjo (#356B3B), rojo teja (#D05F45), naranja (#F08A24) y gris piedra claro (#CFCAC0) para las bases y las aceras. Colores limpios y vivos, de saturación media; nada de negro puro ni de colores fluorescentes. Luz de media mañana, limpia y cálida, que viene siempre de arriba a la izquierda; sombras cortas. Cada cosa se distingue de la de al lado también por lo clara u oscura que es, no solo por su color, porque el juego enseña la misma imagen en blanco y negro cuando el lugar está dormido. Tono cálido y con humor de vecindario; ni cursi ni de preescolar.\n\nVISTA: Personaje de cuerpo entero, de pie, girado un poco hacia la derecha de la imagen y mirando al espectador. Cabeza grande: el cuerpo mide entre cuatro y cinco cabezas de alto. Ocupa casi todo el alto de la imagen, con margen libre por los cuatro lados: ni los pies, ni la cabeza, ni las manos, ni lo que lleve tocan el borde. Sin suelo, sin sombra en el suelo y sin fondo.\n\nQUÉ SE VE: Don Próspero Tachón, de la empresa Megagrís: hombre de unos cincuenta años, alto y estirado; traje, corbata, pelo engominado y maletín, todo en tonos de gris (la piel sí tiene su color). Del bolsillo de la chaqueta asoma una pluma de tachar muy gorda, con capuchón: es lo único con forma llamativa. Sonrisa de anuncio. No da miedo y no hace el ridículo: es un vendedor educadísimo del que nadie se fía. Gesto: ofrece con una mano un papel en blanco y sonríe; en la otra mano lleva el maletín.\n\nFORMATO: Imagen vertical de 1024 × 1536 píxeles; si no puedes dar ese tamaño exacto, la misma proporción y como mínimo ese tamaño. Fondo totalmente transparente (PNG con canal alfa): sin fondo de color, sin tablero de cuadros dibujado, sin sombra en el suelo y sin halo ni brillo alrededor. Si no puedes dar transparencia de verdad, usa un fondo liso magenta (#FF00FF) y dilo al entregar; nunca un tablero de cuadros.\n\nNUNCA: Nada de texto, letras ni números en ninguna parte: rótulos, carteles, pizarras, papeles, etiquetas, libros, relojes y pantallas van en blanco o con rayitas que no se pueden leer. Nada de monedas, billetes, relojes con cifras, balanzas con escala, reglas graduadas, calendarios, cuadrículas ni gráficos: todo lo que hay que leer o contar con exactitud lo dibuja el juego. Nada de marcas, logotipos, escudos ni banderas. Nada de símbolos religiosos. Nada de personas reales ni de parecidos con personas reales; nada de personajes de series, juegos o películas. Nada de armas, de violencia ni de cosas que den miedo. Nada de trajes regionales, toros ni tópicos de postal."
+  },
+  "l0e2-panaderia-n1": {
+    "lote": 0,
+    "orden": 11,
+    "grupo": "D",
+    "tipo": "edificio",
+    "nombre": "La Panadería de Rafa, nivel 1 (estilo 2)",
+    "tamano": [
+      1024,
+      1024
+    ],
+    "final": [
+      1024,
+      1024
+    ],
+    "transparente": true,
+    "estilo": "juguete",
+    "modo": "nueva",
+    "estado": "lista-para-encargar",
+    "uso": "Solo en la revisión del lote 0 (arte/lote-0/REVISION.md). No se usa en el juego.",
+    "descripcion": "La Panadería de Rafa recién abierta, de una sola planta: paredes encaladas con zócalo de azulejo azul añil, tejado de teja de barro a dos aguas, más claro y anaranjado que el toldo, con una chimenea pequeña de horno. En la fachada derecha, la puerta de madera verde hoja, abierta, y a su lado un escaparate con panes y molletes en cestas. Sobre el escaparate, un toldo recto y liso de color rojo teja, de bordes rectos, sin rayas ni dibujos y sin nada delante que lo tape. En la fachada izquierda, una ventana con reja sencilla y dos macetas. Junto a la puerta, un rótulo en blanco.",
+    "referencias": [
+      {
+        "archivo": "arte/referencias/plantilla-base.png",
+        "funcion": "solo geometría: el rombo marca dónde va la base y la caja, el volumen máximo; no copies su color ni sus líneas"
+      }
+    ],
+    "motivo": "panaderia-n1",
+    "prueba": "El mismo edificio en el estilo 2, para comparar. Sobre él se prueban también el filtro gris, el toldo y la ola de color.",
+    "encargo": "ARCHIVO: `l0e2-panaderia-n1.png`. Juego: Matemópolis: el cole y su barrio, un juego educativo de matemáticas para niñas y niños de 8 a 10 años (3.º y 4.º de Primaria, Andalucía).\n\nESTILO: Diorama de juguete en tres dimensiones, como la maqueta de plástico mate y madera pintada de un juego de construcción actual: volúmenes redondeados y macizos, esquinas suaves, materiales lisos con muy poco brillo y colores limpios. Las personas son muñecos de juguete de cabeza grande y manos grandes, con la cara muy expresiva (ojos, cejas y boca grandes); nunca figuras realistas ni diminutas. Iluminación de estudio suave y uniforme, la misma en todas las imágenes; sombras suaves solo dentro del propio objeto. Todo nítido de delante a atrás: sin desenfoque, sin profundidad de campo, sin viñeta, sin reflejos de cristal, sin destellos y sin aspecto de fotografía de producto.\n\nMUNDO: Un barrio andaluz de hoy, corriente y reconocible, alrededor de un colegio público: casas bajas encaladas con zócalo de color, tejas de barro, toldos, persianas, rejas sencillas, macetas, naranjos en sus alcorques, suelo de albero y aceras de baldosa. Es un barrio de vecinos de toda la vida, no una postal para turistas: sin trajes regionales, sin fiestas religiosas, sin toros y sin monumentos. Paleta común: blanco cal (#F6F1E7), amarillo albero (#E3A93C), azul añil (#2F4B8F), verde hoja de naranjo (#356B3B), rojo teja (#D05F45), naranja (#F08A24) y gris piedra claro (#CFCAC0) para las bases y las aceras. Colores limpios y vivos, de saturación media; nada de negro puro ni de colores fluorescentes. Luz de media mañana, limpia y cálida, que viene siempre de arriba a la izquierda; sombras cortas. Cada cosa se distingue de la de al lado también por lo clara u oscura que es, no solo por su color, porque el juego enseña la misma imagen en blanco y negro cuando el lugar está dormido. Tono cálido y con humor de vecindario; ni cursi ni de preescolar.\n\nVISTA: Vista de maqueta, desde arriba en tres cuartos: proyección isométrica, sin perspectiva (las líneas paralelas no se juntan a lo lejos). La esquina delantera apunta hacia abajo, al centro de la imagen, y se ven dos fachadas (la izquierda y la derecha) y el tejado. Todo descansa sobre una base de baldosa gris piedra claro con forma de rombo apaisado, el doble de ancha que de alta y con un grosor pequeño, como una peana. En la imagen de 1024 × 1024 la base mide 900 píxeles de ancho por 450 de alto; su punta delantera queda en el centro, a 62 píxeles del borde de abajo, y sus puntas laterales, a 62 píxeles de los bordes izquierdo y derecho: es el rombo de la plantilla. Nada sobresale de la base por los lados ni por delante. Cada planta mide de alto la quinta parte del ancho de la base (unos 180 píxeles) y una puerta mide dos tercios de una planta (unos 120 píxeles). Un solo motivo, entero, centrado y con margen libre alrededor; sin personas ni animales.\n\nQUÉ SE VE: La Panadería de Rafa recién abierta, de una sola planta: paredes encaladas con zócalo de azulejo azul añil, tejado de teja de barro a dos aguas, más claro y anaranjado que el toldo, con una chimenea pequeña de horno. En la fachada derecha, la puerta de madera verde hoja, abierta, y a su lado un escaparate con panes y molletes en cestas. Sobre el escaparate, un toldo recto y liso de color rojo teja, de bordes rectos, sin rayas ni dibujos y sin nada delante que lo tape. En la fachada izquierda, una ventana con reja sencilla y dos macetas. Junto a la puerta, un rótulo en blanco.\n\nIMÁGENES DE ENTRADA: Imagen 1: `arte/referencias/plantilla-base.png` (solo geometría: el rombo marca dónde va la base y la caja, el volumen máximo; no copies su color ni sus líneas).\n\nFORMATO: Imagen cuadrada de 1024 × 1024 píxeles; si no puedes dar ese tamaño exacto, la misma proporción y como mínimo ese tamaño. Fondo totalmente transparente (PNG con canal alfa): sin fondo de color, sin tablero de cuadros dibujado, sin sombra en el suelo y sin halo ni brillo alrededor. Si no puedes dar transparencia de verdad, usa un fondo liso magenta (#FF00FF) y dilo al entregar; nunca un tablero de cuadros.\n\nNUNCA: Nada de texto, letras ni números en ninguna parte: rótulos, carteles, pizarras, papeles, etiquetas, libros, relojes y pantallas van en blanco o con rayitas que no se pueden leer. Nada de monedas, billetes, relojes con cifras, balanzas con escala, reglas graduadas, calendarios, cuadrículas ni gráficos: todo lo que hay que leer o contar con exactitud lo dibuja el juego. Nada de marcas, logotipos, escudos ni banderas. Nada de símbolos religiosos. Nada de personas reales ni de parecidos con personas reales; nada de personajes de series, juegos o películas. Nada de armas, de violencia ni de cosas que den miedo. Nada de trajes regionales, toros ni tópicos de postal."
+  },
+  "l0e2-reme-jarras": {
+    "lote": 0,
+    "orden": 12,
+    "grupo": "D",
+    "tipo": "personaje",
+    "nombre": "Reme · brazos en jarras (estilo 2)",
+    "tamano": [
+      1024,
+      1536
+    ],
+    "final": [
+      683,
+      1024
+    ],
+    "transparente": true,
+    "estilo": "juguete",
+    "modo": "nueva",
+    "estado": "lista-para-encargar",
+    "uso": "Solo en la revisión del lote 0 (arte/lote-0/REVISION.md). No se usa en el juego.",
+    "descripcion": "Reme, la conserje del colegio: mujer de unos sesenta años, baja y fuerte, de pelo gris muy corto; mono de trabajo azul añil remangado, un llavero enorme al cinto y un lápiz en la oreja. Lleva un farol de mano. Manda sin levantar la voz. Gesto: brazos en jarras y media sonrisa; el farol cuelga del cinto, junto al llavero.",
+    "motivo": "reme-jarras",
+    "prueba": "El mismo personaje en el estilo 2, para comparar.",
+    "encargo": "ARCHIVO: `l0e2-reme-jarras.png`. Juego: Matemópolis: el cole y su barrio, un juego educativo de matemáticas para niñas y niños de 8 a 10 años (3.º y 4.º de Primaria, Andalucía).\n\nESTILO: Diorama de juguete en tres dimensiones, como la maqueta de plástico mate y madera pintada de un juego de construcción actual: volúmenes redondeados y macizos, esquinas suaves, materiales lisos con muy poco brillo y colores limpios. Las personas son muñecos de juguete de cabeza grande y manos grandes, con la cara muy expresiva (ojos, cejas y boca grandes); nunca figuras realistas ni diminutas. Iluminación de estudio suave y uniforme, la misma en todas las imágenes; sombras suaves solo dentro del propio objeto. Todo nítido de delante a atrás: sin desenfoque, sin profundidad de campo, sin viñeta, sin reflejos de cristal, sin destellos y sin aspecto de fotografía de producto.\n\nMUNDO: Un barrio andaluz de hoy, corriente y reconocible, alrededor de un colegio público: casas bajas encaladas con zócalo de color, tejas de barro, toldos, persianas, rejas sencillas, macetas, naranjos en sus alcorques, suelo de albero y aceras de baldosa. Es un barrio de vecinos de toda la vida, no una postal para turistas: sin trajes regionales, sin fiestas religiosas, sin toros y sin monumentos. Paleta común: blanco cal (#F6F1E7), amarillo albero (#E3A93C), azul añil (#2F4B8F), verde hoja de naranjo (#356B3B), rojo teja (#D05F45), naranja (#F08A24) y gris piedra claro (#CFCAC0) para las bases y las aceras. Colores limpios y vivos, de saturación media; nada de negro puro ni de colores fluorescentes. Luz de media mañana, limpia y cálida, que viene siempre de arriba a la izquierda; sombras cortas. Cada cosa se distingue de la de al lado también por lo clara u oscura que es, no solo por su color, porque el juego enseña la misma imagen en blanco y negro cuando el lugar está dormido. Tono cálido y con humor de vecindario; ni cursi ni de preescolar.\n\nVISTA: Personaje de cuerpo entero, de pie, girado un poco hacia la derecha de la imagen y mirando al espectador. Cabeza grande: el cuerpo mide entre cuatro y cinco cabezas de alto. Ocupa casi todo el alto de la imagen, con margen libre por los cuatro lados: ni los pies, ni la cabeza, ni las manos, ni lo que lleve tocan el borde. Sin suelo, sin sombra en el suelo y sin fondo.\n\nQUÉ SE VE: Reme, la conserje del colegio: mujer de unos sesenta años, baja y fuerte, de pelo gris muy corto; mono de trabajo azul añil remangado, un llavero enorme al cinto y un lápiz en la oreja. Lleva un farol de mano. Manda sin levantar la voz. Gesto: brazos en jarras y media sonrisa; el farol cuelga del cinto, junto al llavero.\n\nFORMATO: Imagen vertical de 1024 × 1536 píxeles; si no puedes dar ese tamaño exacto, la misma proporción y como mínimo ese tamaño. Fondo totalmente transparente (PNG con canal alfa): sin fondo de color, sin tablero de cuadros dibujado, sin sombra en el suelo y sin halo ni brillo alrededor. Si no puedes dar transparencia de verdad, usa un fondo liso magenta (#FF00FF) y dilo al entregar; nunca un tablero de cuadros.\n\nNUNCA: Nada de texto, letras ni números en ninguna parte: rótulos, carteles, pizarras, papeles, etiquetas, libros, relojes y pantallas van en blanco o con rayitas que no se pueden leer. Nada de monedas, billetes, relojes con cifras, balanzas con escala, reglas graduadas, calendarios, cuadrículas ni gráficos: todo lo que hay que leer o contar con exactitud lo dibuja el juego. Nada de marcas, logotipos, escudos ni banderas. Nada de símbolos religiosos. Nada de personas reales ni de parecidos con personas reales; nada de personajes de series, juegos o películas. Nada de armas, de violencia ni de cosas que den miedo. Nada de trajes regionales, toros ni tópicos de postal."
+  },
+  "l0e2-tachon": {
+    "lote": 0,
+    "orden": 13,
+    "grupo": "D",
+    "tipo": "personaje",
+    "nombre": "Don Próspero Tachón (estilo 2)",
+    "tamano": [
+      1024,
+      1536
+    ],
+    "final": [
+      683,
+      1024
+    ],
+    "transparente": true,
+    "estilo": "juguete",
+    "modo": "nueva",
+    "estado": "lista-para-encargar",
+    "uso": "Solo en la revisión del lote 0 (arte/lote-0/REVISION.md). No se usa en el juego.",
+    "descripcion": "Don Próspero Tachón, de la empresa Megagrís: hombre de unos cincuenta años, alto y estirado; traje, corbata, pelo engominado y maletín, todo en tonos de gris (la piel sí tiene su color). Del bolsillo de la chaqueta asoma una pluma de tachar muy gorda, con capuchón: es lo único con forma llamativa. Sonrisa de anuncio. No da miedo y no hace el ridículo: es un vendedor educadísimo del que nadie se fía. Gesto: ofrece con una mano un papel en blanco y sonríe; en la otra mano lleva el maletín.",
+    "motivo": "tachon",
+    "frases": [
+      "¡Te doy 9 cajas de 100 ladrillos por el solar de la plaza! Es más de lo que vale.",
+      "Los números no mienten. Para eso estoy yo.",
+      "Un despiste lo tiene cualquiera. Mañana te mando otro papel."
+    ],
+    "prueba": "El mismo Tachón en el estilo 2, para comparar.",
+    "encargo": "ARCHIVO: `l0e2-tachon.png`. Juego: Matemópolis: el cole y su barrio, un juego educativo de matemáticas para niñas y niños de 8 a 10 años (3.º y 4.º de Primaria, Andalucía).\n\nESTILO: Diorama de juguete en tres dimensiones, como la maqueta de plástico mate y madera pintada de un juego de construcción actual: volúmenes redondeados y macizos, esquinas suaves, materiales lisos con muy poco brillo y colores limpios. Las personas son muñecos de juguete de cabeza grande y manos grandes, con la cara muy expresiva (ojos, cejas y boca grandes); nunca figuras realistas ni diminutas. Iluminación de estudio suave y uniforme, la misma en todas las imágenes; sombras suaves solo dentro del propio objeto. Todo nítido de delante a atrás: sin desenfoque, sin profundidad de campo, sin viñeta, sin reflejos de cristal, sin destellos y sin aspecto de fotografía de producto.\n\nMUNDO: Un barrio andaluz de hoy, corriente y reconocible, alrededor de un colegio público: casas bajas encaladas con zócalo de color, tejas de barro, toldos, persianas, rejas sencillas, macetas, naranjos en sus alcorques, suelo de albero y aceras de baldosa. Es un barrio de vecinos de toda la vida, no una postal para turistas: sin trajes regionales, sin fiestas religiosas, sin toros y sin monumentos. Paleta común: blanco cal (#F6F1E7), amarillo albero (#E3A93C), azul añil (#2F4B8F), verde hoja de naranjo (#356B3B), rojo teja (#D05F45), naranja (#F08A24) y gris piedra claro (#CFCAC0) para las bases y las aceras. Colores limpios y vivos, de saturación media; nada de negro puro ni de colores fluorescentes. Luz de media mañana, limpia y cálida, que viene siempre de arriba a la izquierda; sombras cortas. Cada cosa se distingue de la de al lado también por lo clara u oscura que es, no solo por su color, porque el juego enseña la misma imagen en blanco y negro cuando el lugar está dormido. Tono cálido y con humor de vecindario; ni cursi ni de preescolar.\n\nVISTA: Personaje de cuerpo entero, de pie, girado un poco hacia la derecha de la imagen y mirando al espectador. Cabeza grande: el cuerpo mide entre cuatro y cinco cabezas de alto. Ocupa casi todo el alto de la imagen, con margen libre por los cuatro lados: ni los pies, ni la cabeza, ni las manos, ni lo que lleve tocan el borde. Sin suelo, sin sombra en el suelo y sin fondo.\n\nQUÉ SE VE: Don Próspero Tachón, de la empresa Megagrís: hombre de unos cincuenta años, alto y estirado; traje, corbata, pelo engominado y maletín, todo en tonos de gris (la piel sí tiene su color). Del bolsillo de la chaqueta asoma una pluma de tachar muy gorda, con capuchón: es lo único con forma llamativa. Sonrisa de anuncio. No da miedo y no hace el ridículo: es un vendedor educadísimo del que nadie se fía. Gesto: ofrece con una mano un papel en blanco y sonríe; en la otra mano lleva el maletín.\n\nFORMATO: Imagen vertical de 1024 × 1536 píxeles; si no puedes dar ese tamaño exacto, la misma proporción y como mínimo ese tamaño. Fondo totalmente transparente (PNG con canal alfa): sin fondo de color, sin tablero de cuadros dibujado, sin sombra en el suelo y sin halo ni brillo alrededor. Si no puedes dar transparencia de verdad, usa un fondo liso magenta (#FF00FF) y dilo al entregar; nunca un tablero de cuadros.\n\nNUNCA: Nada de texto, letras ni números en ninguna parte: rótulos, carteles, pizarras, papeles, etiquetas, libros, relojes y pantallas van en blanco o con rayitas que no se pueden leer. Nada de monedas, billetes, relojes con cifras, balanzas con escala, reglas graduadas, calendarios, cuadrículas ni gráficos: todo lo que hay que leer o contar con exactitud lo dibuja el juego. Nada de marcas, logotipos, escudos ni banderas. Nada de símbolos religiosos. Nada de personas reales ni de parecidos con personas reales; nada de personajes de series, juegos o películas. Nada de armas, de violencia ni de cosas que den miedo. Nada de trajes regionales, toros ni tópicos de postal."
+  },
+  "l0e3-panaderia-n1": {
+    "lote": 0,
+    "orden": 14,
+    "grupo": "E",
+    "tipo": "edificio",
+    "nombre": "La Panadería de Rafa, nivel 1 (estilo 3)",
+    "tamano": [
+      1024,
+      1024
+    ],
+    "final": [
+      1024,
+      1024
+    ],
+    "transparente": true,
+    "estilo": "plana",
+    "modo": "nueva",
+    "estado": "lista-para-encargar",
+    "uso": "Solo en la revisión del lote 0 (arte/lote-0/REVISION.md). No se usa en el juego.",
+    "descripcion": "La Panadería de Rafa recién abierta, de una sola planta: paredes encaladas con zócalo de azulejo azul añil, tejado de teja de barro a dos aguas, más claro y anaranjado que el toldo, con una chimenea pequeña de horno. En la fachada derecha, la puerta de madera verde hoja, abierta, y a su lado un escaparate con panes y molletes en cestas. Sobre el escaparate, un toldo recto y liso de color rojo teja, de bordes rectos, sin rayas ni dibujos y sin nada delante que lo tape. En la fachada izquierda, una ventana con reja sencilla y dos macetas. Junto a la puerta, un rótulo en blanco.",
+    "referencias": [
+      {
+        "archivo": "arte/referencias/plantilla-base.png",
+        "funcion": "solo geometría: el rombo marca dónde va la base y la caja, el volumen máximo; no copies su color ni sus líneas"
+      }
+    ],
+    "motivo": "panaderia-n1",
+    "prueba": "El mismo edificio en el estilo 3, para comparar. Sobre él se prueban también el filtro gris, el toldo y la ola de color.",
+    "encargo": "ARCHIVO: `l0e3-panaderia-n1.png`. Juego: Matemópolis: el cole y su barrio, un juego educativo de matemáticas para niñas y niños de 8 a 10 años (3.º y 4.º de Primaria, Andalucía).\n\nESTILO: Ilustración plana actual, como la de una serie de animación de hoy: contorno exterior grueso y uniforme de color azul tinta (#26324A), formas geométricas simples y redondeadas, colores lisos sin degradados ni texturas y una sola sombra propia, en un tono más oscuro del mismo color. Las personas son grandes y muy expresivas: cabeza grande, ojos, cejas y boca grandes, manos grandes y posturas que se entienden por la silueta. Sin sombra proyectada, sin volumen pintado, sin brillos y sin trazo de lápiz ni de acuarela.\n\nMUNDO: Un barrio andaluz de hoy, corriente y reconocible, alrededor de un colegio público: casas bajas encaladas con zócalo de color, tejas de barro, toldos, persianas, rejas sencillas, macetas, naranjos en sus alcorques, suelo de albero y aceras de baldosa. Es un barrio de vecinos de toda la vida, no una postal para turistas: sin trajes regionales, sin fiestas religiosas, sin toros y sin monumentos. Paleta común: blanco cal (#F6F1E7), amarillo albero (#E3A93C), azul añil (#2F4B8F), verde hoja de naranjo (#356B3B), rojo teja (#D05F45), naranja (#F08A24) y gris piedra claro (#CFCAC0) para las bases y las aceras. Colores limpios y vivos, de saturación media; nada de negro puro ni de colores fluorescentes. Luz de media mañana, limpia y cálida, que viene siempre de arriba a la izquierda; sombras cortas. Cada cosa se distingue de la de al lado también por lo clara u oscura que es, no solo por su color, porque el juego enseña la misma imagen en blanco y negro cuando el lugar está dormido. Tono cálido y con humor de vecindario; ni cursi ni de preescolar.\n\nVISTA: Vista de maqueta, desde arriba en tres cuartos: proyección isométrica, sin perspectiva (las líneas paralelas no se juntan a lo lejos). La esquina delantera apunta hacia abajo, al centro de la imagen, y se ven dos fachadas (la izquierda y la derecha) y el tejado. Todo descansa sobre una base de baldosa gris piedra claro con forma de rombo apaisado, el doble de ancha que de alta y con un grosor pequeño, como una peana. En la imagen de 1024 × 1024 la base mide 900 píxeles de ancho por 450 de alto; su punta delantera queda en el centro, a 62 píxeles del borde de abajo, y sus puntas laterales, a 62 píxeles de los bordes izquierdo y derecho: es el rombo de la plantilla. Nada sobresale de la base por los lados ni por delante. Cada planta mide de alto la quinta parte del ancho de la base (unos 180 píxeles) y una puerta mide dos tercios de una planta (unos 120 píxeles). Un solo motivo, entero, centrado y con margen libre alrededor; sin personas ni animales.\n\nQUÉ SE VE: La Panadería de Rafa recién abierta, de una sola planta: paredes encaladas con zócalo de azulejo azul añil, tejado de teja de barro a dos aguas, más claro y anaranjado que el toldo, con una chimenea pequeña de horno. En la fachada derecha, la puerta de madera verde hoja, abierta, y a su lado un escaparate con panes y molletes en cestas. Sobre el escaparate, un toldo recto y liso de color rojo teja, de bordes rectos, sin rayas ni dibujos y sin nada delante que lo tape. En la fachada izquierda, una ventana con reja sencilla y dos macetas. Junto a la puerta, un rótulo en blanco.\n\nIMÁGENES DE ENTRADA: Imagen 1: `arte/referencias/plantilla-base.png` (solo geometría: el rombo marca dónde va la base y la caja, el volumen máximo; no copies su color ni sus líneas).\n\nFORMATO: Imagen cuadrada de 1024 × 1024 píxeles; si no puedes dar ese tamaño exacto, la misma proporción y como mínimo ese tamaño. Fondo totalmente transparente (PNG con canal alfa): sin fondo de color, sin tablero de cuadros dibujado, sin sombra en el suelo y sin halo ni brillo alrededor. Si no puedes dar transparencia de verdad, usa un fondo liso magenta (#FF00FF) y dilo al entregar; nunca un tablero de cuadros.\n\nNUNCA: Nada de texto, letras ni números en ninguna parte: rótulos, carteles, pizarras, papeles, etiquetas, libros, relojes y pantallas van en blanco o con rayitas que no se pueden leer. Nada de monedas, billetes, relojes con cifras, balanzas con escala, reglas graduadas, calendarios, cuadrículas ni gráficos: todo lo que hay que leer o contar con exactitud lo dibuja el juego. Nada de marcas, logotipos, escudos ni banderas. Nada de símbolos religiosos. Nada de personas reales ni de parecidos con personas reales; nada de personajes de series, juegos o películas. Nada de armas, de violencia ni de cosas que den miedo. Nada de trajes regionales, toros ni tópicos de postal."
+  },
+  "l0e3-reme-jarras": {
+    "lote": 0,
+    "orden": 15,
+    "grupo": "E",
+    "tipo": "personaje",
+    "nombre": "Reme · brazos en jarras (estilo 3)",
+    "tamano": [
+      1024,
+      1536
+    ],
+    "final": [
+      683,
+      1024
+    ],
+    "transparente": true,
+    "estilo": "plana",
+    "modo": "nueva",
+    "estado": "lista-para-encargar",
+    "uso": "Solo en la revisión del lote 0 (arte/lote-0/REVISION.md). No se usa en el juego.",
+    "descripcion": "Reme, la conserje del colegio: mujer de unos sesenta años, baja y fuerte, de pelo gris muy corto; mono de trabajo azul añil remangado, un llavero enorme al cinto y un lápiz en la oreja. Lleva un farol de mano. Manda sin levantar la voz. Gesto: brazos en jarras y media sonrisa; el farol cuelga del cinto, junto al llavero.",
+    "motivo": "reme-jarras",
+    "prueba": "El mismo personaje en el estilo 3, para comparar.",
+    "encargo": "ARCHIVO: `l0e3-reme-jarras.png`. Juego: Matemópolis: el cole y su barrio, un juego educativo de matemáticas para niñas y niños de 8 a 10 años (3.º y 4.º de Primaria, Andalucía).\n\nESTILO: Ilustración plana actual, como la de una serie de animación de hoy: contorno exterior grueso y uniforme de color azul tinta (#26324A), formas geométricas simples y redondeadas, colores lisos sin degradados ni texturas y una sola sombra propia, en un tono más oscuro del mismo color. Las personas son grandes y muy expresivas: cabeza grande, ojos, cejas y boca grandes, manos grandes y posturas que se entienden por la silueta. Sin sombra proyectada, sin volumen pintado, sin brillos y sin trazo de lápiz ni de acuarela.\n\nMUNDO: Un barrio andaluz de hoy, corriente y reconocible, alrededor de un colegio público: casas bajas encaladas con zócalo de color, tejas de barro, toldos, persianas, rejas sencillas, macetas, naranjos en sus alcorques, suelo de albero y aceras de baldosa. Es un barrio de vecinos de toda la vida, no una postal para turistas: sin trajes regionales, sin fiestas religiosas, sin toros y sin monumentos. Paleta común: blanco cal (#F6F1E7), amarillo albero (#E3A93C), azul añil (#2F4B8F), verde hoja de naranjo (#356B3B), rojo teja (#D05F45), naranja (#F08A24) y gris piedra claro (#CFCAC0) para las bases y las aceras. Colores limpios y vivos, de saturación media; nada de negro puro ni de colores fluorescentes. Luz de media mañana, limpia y cálida, que viene siempre de arriba a la izquierda; sombras cortas. Cada cosa se distingue de la de al lado también por lo clara u oscura que es, no solo por su color, porque el juego enseña la misma imagen en blanco y negro cuando el lugar está dormido. Tono cálido y con humor de vecindario; ni cursi ni de preescolar.\n\nVISTA: Personaje de cuerpo entero, de pie, girado un poco hacia la derecha de la imagen y mirando al espectador. Cabeza grande: el cuerpo mide entre cuatro y cinco cabezas de alto. Ocupa casi todo el alto de la imagen, con margen libre por los cuatro lados: ni los pies, ni la cabeza, ni las manos, ni lo que lleve tocan el borde. Sin suelo, sin sombra en el suelo y sin fondo.\n\nQUÉ SE VE: Reme, la conserje del colegio: mujer de unos sesenta años, baja y fuerte, de pelo gris muy corto; mono de trabajo azul añil remangado, un llavero enorme al cinto y un lápiz en la oreja. Lleva un farol de mano. Manda sin levantar la voz. Gesto: brazos en jarras y media sonrisa; el farol cuelga del cinto, junto al llavero.\n\nFORMATO: Imagen vertical de 1024 × 1536 píxeles; si no puedes dar ese tamaño exacto, la misma proporción y como mínimo ese tamaño. Fondo totalmente transparente (PNG con canal alfa): sin fondo de color, sin tablero de cuadros dibujado, sin sombra en el suelo y sin halo ni brillo alrededor. Si no puedes dar transparencia de verdad, usa un fondo liso magenta (#FF00FF) y dilo al entregar; nunca un tablero de cuadros.\n\nNUNCA: Nada de texto, letras ni números en ninguna parte: rótulos, carteles, pizarras, papeles, etiquetas, libros, relojes y pantallas van en blanco o con rayitas que no se pueden leer. Nada de monedas, billetes, relojes con cifras, balanzas con escala, reglas graduadas, calendarios, cuadrículas ni gráficos: todo lo que hay que leer o contar con exactitud lo dibuja el juego. Nada de marcas, logotipos, escudos ni banderas. Nada de símbolos religiosos. Nada de personas reales ni de parecidos con personas reales; nada de personajes de series, juegos o películas. Nada de armas, de violencia ni de cosas que den miedo. Nada de trajes regionales, toros ni tópicos de postal."
+  },
+  "l0e3-tachon": {
+    "lote": 0,
+    "orden": 16,
+    "grupo": "E",
+    "tipo": "personaje",
+    "nombre": "Don Próspero Tachón (estilo 3)",
+    "tamano": [
+      1024,
+      1536
+    ],
+    "final": [
+      683,
+      1024
+    ],
+    "transparente": true,
+    "estilo": "plana",
+    "modo": "nueva",
+    "estado": "lista-para-encargar",
+    "uso": "Solo en la revisión del lote 0 (arte/lote-0/REVISION.md). No se usa en el juego.",
+    "descripcion": "Don Próspero Tachón, de la empresa Megagrís: hombre de unos cincuenta años, alto y estirado; traje, corbata, pelo engominado y maletín, todo en tonos de gris (la piel sí tiene su color). Del bolsillo de la chaqueta asoma una pluma de tachar muy gorda, con capuchón: es lo único con forma llamativa. Sonrisa de anuncio. No da miedo y no hace el ridículo: es un vendedor educadísimo del que nadie se fía. Gesto: ofrece con una mano un papel en blanco y sonríe; en la otra mano lleva el maletín.",
+    "motivo": "tachon",
+    "frases": [
+      "¡Te doy 9 cajas de 100 ladrillos por el solar de la plaza! Es más de lo que vale.",
+      "Los números no mienten. Para eso estoy yo.",
+      "Un despiste lo tiene cualquiera. Mañana te mando otro papel."
+    ],
+    "prueba": "El mismo Tachón en el estilo 3, para comparar.",
+    "encargo": "ARCHIVO: `l0e3-tachon.png`. Juego: Matemópolis: el cole y su barrio, un juego educativo de matemáticas para niñas y niños de 8 a 10 años (3.º y 4.º de Primaria, Andalucía).\n\nESTILO: Ilustración plana actual, como la de una serie de animación de hoy: contorno exterior grueso y uniforme de color azul tinta (#26324A), formas geométricas simples y redondeadas, colores lisos sin degradados ni texturas y una sola sombra propia, en un tono más oscuro del mismo color. Las personas son grandes y muy expresivas: cabeza grande, ojos, cejas y boca grandes, manos grandes y posturas que se entienden por la silueta. Sin sombra proyectada, sin volumen pintado, sin brillos y sin trazo de lápiz ni de acuarela.\n\nMUNDO: Un barrio andaluz de hoy, corriente y reconocible, alrededor de un colegio público: casas bajas encaladas con zócalo de color, tejas de barro, toldos, persianas, rejas sencillas, macetas, naranjos en sus alcorques, suelo de albero y aceras de baldosa. Es un barrio de vecinos de toda la vida, no una postal para turistas: sin trajes regionales, sin fiestas religiosas, sin toros y sin monumentos. Paleta común: blanco cal (#F6F1E7), amarillo albero (#E3A93C), azul añil (#2F4B8F), verde hoja de naranjo (#356B3B), rojo teja (#D05F45), naranja (#F08A24) y gris piedra claro (#CFCAC0) para las bases y las aceras. Colores limpios y vivos, de saturación media; nada de negro puro ni de colores fluorescentes. Luz de media mañana, limpia y cálida, que viene siempre de arriba a la izquierda; sombras cortas. Cada cosa se distingue de la de al lado también por lo clara u oscura que es, no solo por su color, porque el juego enseña la misma imagen en blanco y negro cuando el lugar está dormido. Tono cálido y con humor de vecindario; ni cursi ni de preescolar.\n\nVISTA: Personaje de cuerpo entero, de pie, girado un poco hacia la derecha de la imagen y mirando al espectador. Cabeza grande: el cuerpo mide entre cuatro y cinco cabezas de alto. Ocupa casi todo el alto de la imagen, con margen libre por los cuatro lados: ni los pies, ni la cabeza, ni las manos, ni lo que lleve tocan el borde. Sin suelo, sin sombra en el suelo y sin fondo.\n\nQUÉ SE VE: Don Próspero Tachón, de la empresa Megagrís: hombre de unos cincuenta años, alto y estirado; traje, corbata, pelo engominado y maletín, todo en tonos de gris (la piel sí tiene su color). Del bolsillo de la chaqueta asoma una pluma de tachar muy gorda, con capuchón: es lo único con forma llamativa. Sonrisa de anuncio. No da miedo y no hace el ridículo: es un vendedor educadísimo del que nadie se fía. Gesto: ofrece con una mano un papel en blanco y sonríe; en la otra mano lleva el maletín.\n\nFORMATO: Imagen vertical de 1024 × 1536 píxeles; si no puedes dar ese tamaño exacto, la misma proporción y como mínimo ese tamaño. Fondo totalmente transparente (PNG con canal alfa): sin fondo de color, sin tablero de cuadros dibujado, sin sombra en el suelo y sin halo ni brillo alrededor. Si no puedes dar transparencia de verdad, usa un fondo liso magenta (#FF00FF) y dilo al entregar; nunca un tablero de cuadros.\n\nNUNCA: Nada de texto, letras ni números en ninguna parte: rótulos, carteles, pizarras, papeles, etiquetas, libros, relojes y pantallas van en blanco o con rayitas que no se pueden leer. Nada de monedas, billetes, relojes con cifras, balanzas con escala, reglas graduadas, calendarios, cuadrículas ni gráficos: todo lo que hay que leer o contar con exactitud lo dibuja el juego. Nada de marcas, logotipos, escudos ni banderas. Nada de símbolos religiosos. Nada de personas reales ni de parecidos con personas reales; nada de personajes de series, juegos o películas. Nada de armas, de violencia ni de cosas que den miedo. Nada de trajes regionales, toros ni tópicos de postal."
+  },
+  "lamina-calle-colegio": {
+    "lote": 1,
+    "orden": 1,
+    "tipo": "lamina",
+    "nombre": "Lámina de la calle del Colegio",
+    "tamano": [
+      1536,
+      1024
+    ],
+    "final": [
+      1536,
+      1024
+    ],
+    "transparente": false,
+    "modo": "nueva",
+    "inventario": "Lámina de la calle y lámina del barrio entero dormido",
+    "estado": "pendiente-del-estilo",
+    "descripcion": "La calle del Colegio entera, vacía y a pleno color: suelo de albero, aceras de baldosa, naranjos en sus alcorques, tapias encaladas y, a la derecha, una placita. Lleva diez solares vacíos: una fila de cinco al fondo (el del centro, doble de ancho, es el del colegio) y otra fila de cinco delante, con la calle entre las dos. Delante del solar del colegio queda sitio libre para una cancela, una fuente y un porche; en la placita, sitio para un tablón, un buzón y un farol. La colocación exacta de los solares se copia de la maqueta del mapa antes de lanzar el encargo.",
+    "uso": "Fondo del mapa de la calle (disposición «Mapa», zona central de 974 × 688 a 1366 × 768). Encima van los edificios, cada uno en su solar.",
+    "encargo": null
+  },
+  "lamina-barrio-dormido": {
+    "lote": 1,
+    "orden": 2,
+    "tipo": "lamina",
+    "nombre": "Lámina del barrio entero, dormido",
+    "tamano": [
+      1536,
+      1024
+    ],
+    "final": [
+      1920,
+      1080
+    ],
+    "transparente": false,
+    "modo": "nueva",
+    "inventario": "Lámina de la calle y lámina del barrio entero dormido",
+    "estado": "pendiente-del-estilo",
+    "vista": "lamina-entera",
+    "descripcion": "El barrio entero, dormido: en el centro, el colegio y su calle; alrededor, una plaza de mercado, un patio con talleres de oficios, una calle ancha con parada de autobús, la plaza del ayuntamiento y, al fondo, un recinto de feria. Todas las persianas están bajadas, todas las ventanas apagadas y no hay nadie. Se dibuja a color, con colores algo apagados: el gris lo pone el juego. Junto al colegio, la caseta de la conserjería tiene una ventana bien visible, apagada como las demás: la luz la enciende el juego.",
+    "uso": "Fondo de la portada (pantalla entera de 1366 × 768), en gris. El juego enciende por programa la ventana de la Conserjería y pone encima el cartel con el título.",
+    "encargo": null
+  },
+  "conserjeria-n1": {
+    "lote": 1,
+    "orden": 3,
+    "tipo": "edificio",
+    "nombre": "La Conserjería de Reme, nivel 1",
+    "tamano": [
+      1024,
+      1024
+    ],
+    "final": [
+      1024,
+      1024
+    ],
+    "transparente": true,
+    "modo": "nueva",
+    "inventario": "Cinco lugares en dos aspectos",
+    "estado": "pendiente-del-estilo",
+    "descripcion": "La Conserjería de Reme, de una sola planta y más pequeña que una tienda: caseta encalada con zócalo azul añil y tejado de teja a un agua. En la fachada derecha, una puerta estrecha de madera y, junto a ella, un tablero con ganchos y llaves colgadas, sin números. En la fachada izquierda, una ventana grande con repisa, por la que Reme atiende, y un reloj de pared redondo, liso, sin cifras y sin agujas. Una maceta y una escoba apoyada.",
+    "referencias": [
+      {
+        "archivo": "arte/referencias/plantilla-base.png",
+        "funcion": "solo geometría: el rombo marca dónde va la base y la caja, el volumen máximo; no copies su color ni sus líneas"
+      }
+    ],
+    "uso": "El mapa de la calle (disposición «Mapa»), en su solar; la pantalla de inauguración, a tamaño grande, con la ola de color; y, en gris, cuando el lugar está dormido.",
+    "encargo": null
+  },
+  "aula-n1": {
+    "lote": 1,
+    "orden": 4,
+    "tipo": "edificio",
+    "nombre": "El Aula, nivel 1",
+    "tamano": [
+      1024,
+      1024
+    ],
+    "final": [
+      1024,
+      1024
+    ],
+    "transparente": true,
+    "modo": "nueva",
+    "inventario": "Cinco lugares en dos aspectos",
+    "estado": "pendiente-del-estilo",
+    "descripcion": "El Aula, un pabellón de una sola planta con azotea plana y pretil encalado: paredes encaladas con zócalo amarillo albero. En la fachada izquierda, tres ventanales grandes por los que se ven pupitres y una pizarra en blanco. En la fachada derecha, una puerta doble de color verde hoja con un escalón y un felpudo liso.",
+    "referencias": [
+      {
+        "archivo": "arte/referencias/plantilla-base.png",
+        "funcion": "solo geometría: el rombo marca dónde va la base y la caja, el volumen máximo; no copies su color ni sus líneas"
+      }
+    ],
+    "uso": "El mapa de la calle (disposición «Mapa»), en su solar; la pantalla de inauguración, a tamaño grande, con la ola de color; y, en gris, cuando el lugar está dormido.",
+    "encargo": null
+  },
+  "huerto-n1": {
+    "lote": 1,
+    "orden": 5,
+    "tipo": "edificio",
+    "nombre": "El Huerto, nivel 1",
+    "tamano": [
+      1024,
+      1024
+    ],
+    "final": [
+      1024,
+      1024
+    ],
+    "transparente": true,
+    "modo": "nueva",
+    "inventario": "Cinco lugares en dos aspectos",
+    "estado": "pendiente-del-estilo",
+    "descripcion": "El Huerto del colegio. No es un edificio: sobre la base hay varios bancales de tierra con hortalizas en hileras, una valla baja de madera alrededor con una portezuela en el lado derecho, una caseta pequeña de aperos de madera pintada de verde hoja y una regadera. Todo bajo, sin nada que pase de una planta de alto.",
+    "referencias": [
+      {
+        "archivo": "arte/referencias/plantilla-base.png",
+        "funcion": "solo geometría: el rombo marca dónde va la base y la caja, el volumen máximo; no copies su color ni sus líneas"
+      }
+    ],
+    "uso": "El mapa de la calle (disposición «Mapa»), en su solar; la pantalla de inauguración, a tamaño grande, con la ola de color; y, en gris, cuando el lugar está dormido.",
+    "encargo": null
+  },
+  "panaderia-n1": {
+    "lote": 1,
+    "orden": 6,
+    "tipo": "edificio",
+    "nombre": "La Panadería de Rafa, nivel 1",
+    "tamano": [
+      1024,
+      1024
+    ],
+    "final": [
+      1024,
+      1024
+    ],
+    "transparente": true,
+    "modo": "nueva",
+    "inventario": "Cinco lugares en dos aspectos",
+    "estado": "pendiente-del-estilo",
+    "descripcion": "La Panadería de Rafa recién abierta, de una sola planta: paredes encaladas con zócalo de azulejo azul añil, tejado de teja de barro a dos aguas, más claro y anaranjado que el toldo, con una chimenea pequeña de horno. En la fachada derecha, la puerta de madera verde hoja, abierta, y a su lado un escaparate con panes y molletes en cestas. Sobre el escaparate, un toldo recto y liso de color rojo teja, de bordes rectos, sin rayas ni dibujos y sin nada delante que lo tape. En la fachada izquierda, una ventana con reja sencilla y dos macetas. Junto a la puerta, un rótulo en blanco.",
+    "referencias": [
+      {
+        "archivo": "arte/referencias/plantilla-base.png",
+        "funcion": "solo geometría: el rombo marca dónde va la base y la caja, el volumen máximo; no copies su color ni sus líneas"
+      }
+    ],
+    "uso": "El mapa de la calle (disposición «Mapa»), en su solar; la pantalla de inauguración, a tamaño grande, con la ola de color; y, en gris, cuando el lugar está dormido.",
+    "encargo": null
+  },
+  "papeleria-n1": {
+    "lote": 1,
+    "orden": 7,
+    "tipo": "edificio",
+    "nombre": "La Papelería de Yoli, nivel 1",
+    "tamano": [
+      1024,
+      1024
+    ],
+    "final": [
+      1024,
+      1024
+    ],
+    "transparente": true,
+    "modo": "nueva",
+    "inventario": "Cinco lugares en dos aspectos",
+    "estado": "pendiente-del-estilo",
+    "descripcion": "La Papelería de Yoli recién abierta, de una sola planta y con azotea plana rodeada de un pretil encalado: paredes encaladas con zócalo de azulejo verde hoja. En la fachada derecha, una puerta acristalada con marco azul añil y, a su lado, un escaparate ancho con cuadernos, lápices y carpetas de colores. Sobre el escaparate, un toldo recto y liso de color amarillo albero, de bordes rectos, sin rayas ni dibujos y sin nada delante que lo tape. En la fachada izquierda, una ventana y un expositor giratorio con postales en blanco. En la azotea, dos macetas. Junto a la puerta, un rótulo en blanco.",
+    "referencias": [
+      {
+        "archivo": "arte/referencias/plantilla-base.png",
+        "funcion": "solo geometría: el rombo marca dónde va la base y la caja, el volumen máximo; no copies su color ni sus líneas"
+      }
+    ],
+    "uso": "El mapa de la calle (disposición «Mapa»), en su solar; la pantalla de inauguración, a tamaño grande, con la ola de color; y, en gris, cuando el lugar está dormido.",
+    "encargo": null
+  },
+  "colegio-n1": {
+    "lote": 1,
+    "orden": 8,
+    "tipo": "edificio",
+    "nombre": "El colegio recién reabierto",
+    "tamano": [
+      1536,
+      1024
+    ],
+    "final": [
+      1536,
+      1024
+    ],
+    "transparente": true,
+    "modo": "nueva",
+    "inventario": "El colegio, en dos aspectos",
+    "estado": "pendiente-del-estilo",
+    "descripcion": "El colegio del barrio recién reabierto. Ocupa dos solares: su base es un rombo alargado, como dos bases normales unidas por un lado, y la imagen es apaisada. Edificio de dos plantas, encalado, con zócalo amarillo albero, tejado de teja, dos filas de ventanas con las persianas subidas y una puerta principal grande de madera en la fachada derecha, con una placa lisa y en blanco al lado. Delante, un trozo de patio de albero sin pintar. Sin cancela, sin fuente y sin porche: esas piezas van aparte. Sin mástil ni bandera. Las medidas exactas de esta base doble se fijan, con su propia plantilla, al cerrar el lote 0.",
+    "uso": "El mapa de la calle, en el solar doble del centro, mientras el cole está en nivel 1. El juego escribe en la placa el nivel y los vecinos.",
+    "encargo": null
+  },
+  "puesto-provisional": {
+    "lote": 1,
+    "orden": 9,
+    "tipo": "edificio",
+    "nombre": "El puesto provisional",
+    "tamano": [
+      1024,
+      1024
+    ],
+    "final": [
+      1024,
+      1024
+    ],
+    "transparente": true,
+    "modo": "nueva",
+    "inventario": "Puesto provisional y andamio",
+    "estado": "pendiente-del-estilo",
+    "descripcion": "Un puesto de mercadillo sencillo sobre la base vacía: un toldo recto y liso de color rojo teja sobre cuatro palos, una mesa larga con un mantel liso y dos cajas de madera cerradas. Sin mercancía que se reconozca, porque el mismo puesto sirve para cualquier lugar.",
+    "referencias": [
+      {
+        "archivo": "arte/referencias/plantilla-base.png",
+        "funcion": "solo geometría: el rombo marca dónde va la base y la caja, el volumen máximo; no copies su color ni sus líneas"
+      }
+    ],
+    "uso": "El mapa, sobre cualquier solar en estado «con llave». Es un único dibujo para todo el juego.",
+    "encargo": null
+  },
+  "andamio": {
+    "lote": 1,
+    "orden": 10,
+    "tipo": "edificio",
+    "nombre": "El andamio",
+    "tamano": [
+      1024,
+      1024
+    ],
+    "final": [
+      1024,
+      1024
+    ],
+    "transparente": true,
+    "modo": "nueva",
+    "inventario": "Puesto provisional y andamio",
+    "estado": "pendiente-del-estilo",
+    "descripcion": "Un andamio de tubos y tablones, de dos plantas de alto, que rodea un hueco vacío del tamaño de un edificio: se coloca encima de cualquier edificio, así que el centro queda vacío y transparente y solo se dibujan los tubos, los tablones y una lona en una esquina. Sobre la base, delante, un montón de ladrillos, una carretilla y una hormigonera pequeña.",
+    "referencias": [
+      {
+        "archivo": "arte/referencias/plantilla-base.png",
+        "funcion": "solo geometría: el rombo marca dónde va la base y la caja, el volumen máximo; no copies su color ni sus líneas"
+      }
+    ],
+    "uso": "El mapa, encima de cualquier edificio en estado «en obras». Es un único dibujo para todo el juego; el reloj de la obra lo pone el juego.",
+    "encargo": null
+  },
+  "talleres-de-tarde": {
+    "lote": 1,
+    "orden": 11,
+    "tipo": "edificio",
+    "nombre": "Los Talleres de tarde",
+    "tamano": [
+      1024,
+      1024
+    ],
+    "final": [
+      1024,
+      1024
+    ],
+    "transparente": true,
+    "modo": "nueva",
+    "inventario": "Talleres de tarde y tablón de la plaza",
+    "estado": "pendiente-del-estilo",
+    "descripcion": "Los Talleres de tarde del colegio: edificio de dos plantas, encalado, con zócalo verde hoja y azotea. Tiene ocho ventanas iguales y bien separadas, cuatro en cada fachada, con el cristal liso y oscuro, apagadas: el juego enciende una por cada tanda terminada. Puerta ancha con una marquesina sencilla en la fachada derecha y un banco al lado.",
+    "referencias": [
+      {
+        "archivo": "arte/referencias/plantilla-base.png",
+        "funcion": "solo geometría: el rombo marca dónde va la base y la caja, el volumen máximo; no copies su color ni sus líneas"
+      }
+    ],
+    "uso": "El mapa de la calle y la pantalla de los talleres de tarde, donde el juego enciende sus ventanas por programa.",
+    "encargo": null
+  },
+  "tablon-de-la-plaza": {
+    "lote": 1,
+    "orden": 12,
+    "tipo": "edificio",
+    "nombre": "El tablón de la plaza",
+    "tamano": [
+      1024,
+      1024
+    ],
+    "final": [
+      1024,
+      1024
+    ],
+    "transparente": true,
+    "modo": "nueva",
+    "inventario": "Talleres de tarde y tablón de la plaza",
+    "estado": "pendiente-del-estilo",
+    "descripcion": "El tablón de la plaza: un tablón de anuncios grande, de madera, con tejadillo de teja y dos postes, con varios papeles en blanco sujetos con chinchetas. A su pie, un banco y una maceta. No es un edificio: ocupa el centro de la base y no pasa de una planta de alto.",
+    "referencias": [
+      {
+        "archivo": "arte/referencias/plantilla-base.png",
+        "funcion": "solo geometría: el rombo marca dónde va la base y la caja, el volumen máximo; no copies su color ni sus líneas"
+      }
+    ],
+    "uso": "El mapa de la calle, en su solar de la plaza. Los pedidos y sus premios los escribe el juego.",
+    "encargo": null
+  },
+  "fruteria-dormida": {
+    "lote": 1,
+    "orden": 13,
+    "tipo": "edificio",
+    "nombre": "La Frutería, dormida",
+    "tamano": [
+      1024,
+      1024
+    ],
+    "final": [
+      1024,
+      1024
+    ],
+    "transparente": true,
+    "modo": "nueva",
+    "inventario": "La Frutería dormida (se reutiliza en el capítulo 2)",
+    "estado": "pendiente-del-estilo",
+    "descripcion": "La Frutería del barrio, cerrada: una sola planta, paredes encaladas con zócalo verde hoja, la persiana metálica bajada en el escaparate y en la puerta, el toldo recogido, unas cajas de fruta vacías apiladas junto a la puerta y un rótulo en blanco. Se dibuja a color: el gris lo pone el juego.",
+    "referencias": [
+      {
+        "archivo": "arte/referencias/plantilla-base.png",
+        "funcion": "solo geometría: el rombo marca dónde va la base y la caja, el volumen máximo; no copies su color ni sus líneas"
+      }
+    ],
+    "uso": "El mapa de la calle, al fondo, siempre en gris: es la «meta a la vista» del capítulo siguiente. Se reutiliza en el capítulo 2 como aspecto dormido de la Frutería.",
+    "encargo": null
+  },
+  "hoja-obras-pequenas": {
+    "lote": 1,
+    "orden": 14,
+    "tipo": "hoja",
+    "nombre": "Hoja de obras pequeñas: tres arreglos del cole y las tres piezas del solar libre",
+    "tamano": [
+      1536,
+      1024
+    ],
+    "final": [
+      1536,
+      1024
+    ],
+    "transparente": true,
+    "modo": "nueva",
+    "inventario": "Dos hojas de adornos y obras pequeñas (cancela, fuente, porche, naranjo, banco, farola, buzón, las tres piezas del solar libre)",
+    "estado": "pendiente-del-estilo",
+    "vista": "hoja-piezas",
+    "descripcion": "Seis piezas en dos filas de tres.",
+    "celdas": [
+      "La cancela del cole: una cancela de hierro de dos hojas, abierta, entre dos pilares encalados.",
+      "La fuente: una fuente de patio baja, con pila de azulejos y un caño.",
+      "El porche: un porche de tres arcos con tejadillo de teja y un banco corrido.",
+      "El quiosco: un quiosco redondo de hierro pintado, con tejadillo y persiana, periódicos sin letras y una silla plegable.",
+      "La pista de petanca: un rectángulo de albero con bordillo de madera, un banco largo y un marcador de pizarra en blanco.",
+      "El templete: un templete de música de ocho lados, de hierro, con zócalo de azulejo, tres escalones y atriles."
+    ],
+    "uso": "Recortadas, van sobre la lámina de la calle: los arreglos, delante del colegio; la pieza elegida, en el solar libre de la plaza.",
+    "encargo": null
+  },
+  "reme-jarras": {
+    "lote": 1,
+    "orden": 15,
+    "tipo": "personaje",
+    "nombre": "Reme, la conserje · brazos en jarras",
+    "tamano": [
+      1024,
+      1536
+    ],
+    "final": [
+      683,
+      1024
+    ],
+    "transparente": true,
+    "modo": "nueva",
+    "inventario": "Reme, el dire, la seño de apoyo, Rafa, Yoli y Tachón, en tres gestos",
+    "estado": "pendiente-del-estilo",
+    "descripcion": "Reme, la conserje del colegio: mujer de unos sesenta años, baja y fuerte, de pelo gris muy corto; mono de trabajo azul añil remangado, un llavero enorme al cinto y un lápiz en la oreja. Lleva un farol de mano. Manda sin levantar la voz. Gesto: brazos en jarras y media sonrisa; el farol cuelga del cinto, junto al llavero.",
+    "uso": "Personaje grande junto a su bocadillo: en el mapa, en la pantalla de trabajo y en las inauguraciones.",
+    "encargo": null
+  },
+  "reme-lapiz": {
+    "lote": 1,
+    "orden": 16,
+    "tipo": "personaje",
+    "nombre": "Reme, la conserje · señalando con el lápiz",
+    "tamano": [
+      1024,
+      1536
+    ],
+    "final": [
+      683,
+      1024
+    ],
+    "transparente": true,
+    "modo": "nueva",
+    "inventario": "Reme, el dire, la seño de apoyo, Rafa, Yoli y Tachón, en tres gestos",
+    "estado": "pendiente-del-estilo",
+    "descripcion": "Reme, la conserje del colegio: mujer de unos sesenta años, baja y fuerte, de pelo gris muy corto; mono de trabajo azul añil remangado, un llavero enorme al cinto y un lápiz en la oreja. Lleva un farol de mano. Manda sin levantar la voz. Gesto: señala hacia delante con el lápiz, como quien da una instrucción, con la otra mano en la cadera y una ceja levantada; el farol cuelga del cinto.",
+    "referencias": [
+      {
+        "archivo": "reme-jarras.png",
+        "funcion": "el mismo personaje: la misma cara, el mismo pelo, la misma ropa, los mismos colores y el mismo tamaño; cambia solo el gesto"
+      }
+    ],
+    "uso": "Personaje grande junto a su bocadillo: en el mapa, en la pantalla de trabajo y en las inauguraciones.",
+    "encargo": null
+  },
+  "reme-farol": {
+    "lote": 1,
+    "orden": 17,
+    "tipo": "personaje",
+    "nombre": "Reme, la conserje · farol en alto",
+    "tamano": [
+      1024,
+      1536
+    ],
+    "final": [
+      683,
+      1024
+    ],
+    "transparente": true,
+    "modo": "nueva",
+    "inventario": "Reme, el dire, la seño de apoyo, Rafa, Yoli y Tachón, en tres gestos",
+    "estado": "pendiente-del-estilo",
+    "descripcion": "Reme, la conserje del colegio: mujer de unos sesenta años, baja y fuerte, de pelo gris muy corto; mono de trabajo azul añil remangado, un llavero enorme al cinto y un lápiz en la oreja. Lleva un farol de mano. Manda sin levantar la voz. Gesto: levanta el farol encendido con una mano por encima de la cabeza y sonríe con la boca abierta, celebrando.",
+    "referencias": [
+      {
+        "archivo": "reme-jarras.png",
+        "funcion": "el mismo personaje: la misma cara, el mismo pelo, la misma ropa, los mismos colores y el mismo tamaño; cambia solo el gesto"
+      }
+    ],
+    "uso": "Personaje grande junto a su bocadillo: en el mapa, en la pantalla de trabajo y en las inauguraciones.",
+    "encargo": null
+  },
+  "dire-llavero": {
+    "lote": 1,
+    "orden": 18,
+    "tipo": "personaje",
+    "nombre": "El dire · entregando el llavero",
+    "tamano": [
+      1024,
+      1536
+    ],
+    "final": [
+      683,
+      1024
+    ],
+    "transparente": true,
+    "modo": "nueva",
+    "inventario": "Reme, el dire, la seño de apoyo, Rafa, Yoli y Tachón, en tres gestos",
+    "estado": "pendiente-del-estilo",
+    "descripcion": "El dire del colegio: maestro de treinta y tantos años, con chándal y zapatillas porque también da Educación Física; silbato al cuello y una carpeta bajo el brazo. Sonrisa franca; se agacha un poco, como quien habla de tú a tú con un niño. No se parece a ninguna persona real. Gesto: tiende hacia delante, con la mano abierta, un llavero grande con muchas llaves, a punto de entregarlo.",
+    "uso": "Personaje grande junto a su bocadillo: en el mapa, en la pantalla de trabajo y en las inauguraciones.",
+    "encargo": null
+  },
+  "dire-cinta": {
+    "lote": 1,
+    "orden": 19,
+    "tipo": "personaje",
+    "nombre": "El dire · con la cinta y las tijeras de inaugurar",
+    "tamano": [
+      1024,
+      1536
+    ],
+    "final": [
+      683,
+      1024
+    ],
+    "transparente": true,
+    "modo": "nueva",
+    "inventario": "Reme, el dire, la seño de apoyo, Rafa, Yoli y Tachón, en tres gestos",
+    "estado": "pendiente-del-estilo",
+    "descripcion": "El dire del colegio: maestro de treinta y tantos años, con chándal y zapatillas porque también da Educación Física; silbato al cuello y una carpeta bajo el brazo. Sonrisa franca; se agacha un poco, como quien habla de tú a tú con un niño. No se parece a ninguna persona real. Gesto: sostiene en una mano un trozo de cinta ancha de color rojo teja y en la otra unas tijeras grandes de punta redonda; sonríe.",
+    "referencias": [
+      {
+        "archivo": "dire-llavero.png",
+        "funcion": "el mismo personaje: la misma cara, el mismo pelo, la misma ropa, los mismos colores y el mismo tamaño; cambia solo el gesto"
+      }
+    ],
+    "uso": "Personaje grande junto a su bocadillo: en el mapa, en la pantalla de trabajo y en las inauguraciones.",
+    "encargo": null
+  },
+  "dire-aplauso": {
+    "lote": 1,
+    "orden": 20,
+    "tipo": "personaje",
+    "nombre": "El dire · aplaudiendo",
+    "tamano": [
+      1024,
+      1536
+    ],
+    "final": [
+      683,
+      1024
+    ],
+    "transparente": true,
+    "modo": "nueva",
+    "inventario": "Reme, el dire, la seño de apoyo, Rafa, Yoli y Tachón, en tres gestos",
+    "estado": "pendiente-del-estilo",
+    "descripcion": "El dire del colegio: maestro de treinta y tantos años, con chándal y zapatillas porque también da Educación Física; silbato al cuello y una carpeta bajo el brazo. Sonrisa franca; se agacha un poco, como quien habla de tú a tú con un niño. No se parece a ninguna persona real. Gesto: aplaude con las manos en alto, con la carpeta sujeta bajo el brazo y la boca abierta de alegría.",
+    "referencias": [
+      {
+        "archivo": "dire-llavero.png",
+        "funcion": "el mismo personaje: la misma cara, el mismo pelo, la misma ropa, los mismos colores y el mismo tamaño; cambia solo el gesto"
+      }
+    ],
+    "uso": "Personaje grande junto a su bocadillo: en el mapa, en la pantalla de trabajo y en las inauguraciones.",
+    "encargo": null
+  },
+  "rafa-bandeja": {
+    "lote": 1,
+    "orden": 21,
+    "tipo": "personaje",
+    "nombre": "Rafa, el panadero · ofreciendo la bandeja",
+    "tamano": [
+      1024,
+      1536
+    ],
+    "final": [
+      683,
+      1024
+    ],
+    "transparente": true,
+    "modo": "nueva",
+    "inventario": "Reme, el dire, la seño de apoyo, Rafa, Yoli y Tachón, en tres gestos",
+    "estado": "pendiente-del-estilo",
+    "descripcion": "Rafa, el panadero: hombre grandullón de unos cuarenta y cinco años, con delantal blanco, harina hasta en las cejas, gorro de tela ladeado y un trapo al hombro. Cejas muy expresivas: se le nota todo en la cara. Gesto: ofrece con las dos manos una bandeja con unos pocos molletes y sonríe de oreja a oreja.",
+    "uso": "Personaje grande junto a su bocadillo: en el mapa, en la pantalla de trabajo y en las inauguraciones.",
+    "encargo": null
+  },
+  "rafa-duda": {
+    "lote": 1,
+    "orden": 22,
+    "tipo": "personaje",
+    "nombre": "Rafa, el panadero · rascándose la cabeza",
+    "tamano": [
+      1024,
+      1536
+    ],
+    "final": [
+      683,
+      1024
+    ],
+    "transparente": true,
+    "modo": "nueva",
+    "inventario": "Reme, el dire, la seño de apoyo, Rafa, Yoli y Tachón, en tres gestos",
+    "estado": "pendiente-del-estilo",
+    "descripcion": "Rafa, el panadero: hombre grandullón de unos cuarenta y cinco años, con delantal blanco, harina hasta en las cejas, gorro de tela ladeado y un trapo al hombro. Cejas muy expresivas: se le nota todo en la cara. Gesto: se rasca la cabeza por debajo del gorro, con una ceja arriba y otra abajo, hecho un lío; sostiene la bandeja vacía con la otra mano.",
+    "referencias": [
+      {
+        "archivo": "rafa-bandeja.png",
+        "funcion": "el mismo personaje: la misma cara, el mismo pelo, la misma ropa, los mismos colores y el mismo tamaño; cambia solo el gesto"
+      }
+    ],
+    "uso": "Personaje grande junto a su bocadillo: en el mapa, en la pantalla de trabajo y en las inauguraciones.",
+    "encargo": null
+  },
+  "rafa-brazos": {
+    "lote": 1,
+    "orden": 23,
+    "tipo": "personaje",
+    "nombre": "Rafa, el panadero · brazos abiertos",
+    "tamano": [
+      1024,
+      1536
+    ],
+    "final": [
+      683,
+      1024
+    ],
+    "transparente": true,
+    "modo": "nueva",
+    "inventario": "Reme, el dire, la seño de apoyo, Rafa, Yoli y Tachón, en tres gestos",
+    "estado": "pendiente-del-estilo",
+    "descripcion": "Rafa, el panadero: hombre grandullón de unos cuarenta y cinco años, con delantal blanco, harina hasta en las cejas, gorro de tela ladeado y un trapo al hombro. Cejas muy expresivas: se le nota todo en la cara. Gesto: abre los brazos de par en par, con el trapo en una mano, encantado.",
+    "referencias": [
+      {
+        "archivo": "rafa-bandeja.png",
+        "funcion": "el mismo personaje: la misma cara, el mismo pelo, la misma ropa, los mismos colores y el mismo tamaño; cambia solo el gesto"
+      }
+    ],
+    "uso": "Personaje grande junto a su bocadillo: en el mapa, en la pantalla de trabajo y en las inauguraciones.",
+    "encargo": null
+  },
+  "yoli-caja": {
+    "lote": 1,
+    "orden": 24,
+    "tipo": "personaje",
+    "nombre": "Yoli, la papelera · señalando una caja",
+    "tamano": [
+      1024,
+      1536
+    ],
+    "final": [
+      683,
+      1024
+    ],
+    "transparente": true,
+    "modo": "nueva",
+    "inventario": "Reme, el dire, la seño de apoyo, Rafa, Yoli y Tachón, en tres gestos",
+    "estado": "pendiente-del-estilo",
+    "descripcion": "Yoli, la papelera: mujer de unos treinta años, con el moño sujeto con dos lápices, gafas de pasta de color y sudadera remangada; riñonera llena de rotuladores y celo. Habla con las manos y le pone etiqueta a todo. Gesto: señala con el dedo una caja de cartón a medio abrir que sostiene con el otro brazo.",
+    "uso": "Personaje grande junto a su bocadillo: en el mapa, en la pantalla de trabajo y en las inauguraciones.",
+    "encargo": null
+  },
+  "yoli-etiqueta": {
+    "lote": 1,
+    "orden": 25,
+    "tipo": "personaje",
+    "nombre": "Yoli, la papelera · etiqueta en alto",
+    "tamano": [
+      1024,
+      1536
+    ],
+    "final": [
+      683,
+      1024
+    ],
+    "transparente": true,
+    "modo": "nueva",
+    "inventario": "Reme, el dire, la seño de apoyo, Rafa, Yoli y Tachón, en tres gestos",
+    "estado": "pendiente-del-estilo",
+    "descripcion": "Yoli, la papelera: mujer de unos treinta años, con el moño sujeto con dos lápices, gafas de pasta de color y sudadera remangada; riñonera llena de rotuladores y celo. Habla con las manos y le pone etiqueta a todo. Gesto: levanta una etiqueta adhesiva en blanco entre dos dedos, con cara de haber encontrado la solución.",
+    "referencias": [
+      {
+        "archivo": "yoli-caja.png",
+        "funcion": "el mismo personaje: la misma cara, el mismo pelo, la misma ropa, los mismos colores y el mismo tamaño; cambia solo el gesto"
+      }
+    ],
+    "uso": "Personaje grande junto a su bocadillo: en el mapa, en la pantalla de trabajo y en las inauguraciones.",
+    "encargo": null
+  },
+  "yoli-satisfecha": {
+    "lote": 1,
+    "orden": 26,
+    "tipo": "personaje",
+    "nombre": "Yoli, la papelera · brazos cruzados, satisfecha",
+    "tamano": [
+      1024,
+      1536
+    ],
+    "final": [
+      683,
+      1024
+    ],
+    "transparente": true,
+    "modo": "nueva",
+    "inventario": "Reme, el dire, la seño de apoyo, Rafa, Yoli y Tachón, en tres gestos",
+    "estado": "pendiente-del-estilo",
+    "descripcion": "Yoli, la papelera: mujer de unos treinta años, con el moño sujeto con dos lápices, gafas de pasta de color y sudadera remangada; riñonera llena de rotuladores y celo. Habla con las manos y le pone etiqueta a todo. Gesto: brazos cruzados y sonrisa de lado, satisfecha, con un rotulador detrás de la oreja.",
+    "referencias": [
+      {
+        "archivo": "yoli-caja.png",
+        "funcion": "el mismo personaje: la misma cara, el mismo pelo, la misma ropa, los mismos colores y el mismo tamaño; cambia solo el gesto"
+      }
+    ],
+    "uso": "Personaje grande junto a su bocadillo: en el mapa, en la pantalla de trabajo y en las inauguraciones.",
+    "encargo": null
+  },
+  "mostrador-panaderia": {
+    "lote": 1,
+    "orden": 27,
+    "tipo": "fondo",
+    "nombre": "Fondo del mostrador de la Panadería",
+    "tamano": [
+      1536,
+      1024
+    ],
+    "final": [
+      1024,
+      683
+    ],
+    "transparente": false,
+    "modo": "nueva",
+    "inventario": "Dos fondos de mostrador",
+    "estado": "pendiente-del-estilo",
+    "vista": "mostrador",
+    "descripcion": "El interior de la Panadería: mostrador de madera con una vitrina de panes y molletes a la izquierda, estantes con pan al fondo y azulejos azul añil en la pared.",
+    "uso": "Pantalla de trabajo de la Panadería, en la zona de «quién pide». Las bandejas, las monedas y el papel del pedido los dibuja el juego.",
+    "encargo": null
+  },
+  "mostrador-papeleria": {
+    "lote": 1,
+    "orden": 28,
+    "tipo": "fondo",
+    "nombre": "Fondo del mostrador de la Papelería",
+    "tamano": [
+      1536,
+      1024
+    ],
+    "final": [
+      1024,
+      683
+    ],
+    "transparente": false,
+    "modo": "nueva",
+    "inventario": "Dos fondos de mostrador",
+    "estado": "pendiente-del-estilo",
+    "vista": "mostrador",
+    "descripcion": "El interior de la Papelería: mostrador claro con botes de lápices y un rollo de papel de envolver, estanterías con cuadernos y cajas de lomos lisos al fondo y un zócalo verde hoja.",
+    "uso": "Pantalla de trabajo de la Papelería, en la zona de «quién pide». Las cajas del camión, las monedas y el papel del pedido los dibuja el juego.",
+    "encargo": null
+  },
+  "hoja-delegados": {
+    "lote": 1,
+    "orden": 29,
+    "tipo": "hoja",
+    "nombre": "Hoja de seis figuritas de delegado",
+    "tamano": [
+      1536,
+      1024
+    ],
+    "final": [
+      1536,
+      1024
+    ],
+    "transparente": true,
+    "modo": "nueva",
+    "inventario": "Hojas de seis: clientes con manía, figuritas de población y figuritas de delegado",
+    "estado": "pendiente-del-estilo",
+    "vista": "hoja-figuritas",
+    "descripcion": "Seis figuritas de niñas y niños de 8 a 10 años, de pie, en dos filas de tres. Todas llevan un llavero grande colgado del cuello: es lo que las distingue como delegados de clase. Ropa de calle, sin uniforme.",
+    "celdas": [
+      "Niña de piel oscura, con dos moños, peto vaquero y zapatillas.",
+      "Niño de piel clara y pecas, pelirrojo, con gafas y sudadera azul añil.",
+      "Niña en silla de ruedas, de piel morena clara, con coleta negra y sudadera verde hoja.",
+      "Niño de piel morena, pelo negro rizado y chándal amarillo albero.",
+      "Niña de piel clara, pelo castaño corto, camiseta de rayas y un audífono.",
+      "Niño de rasgos asiáticos, pelo negro liso, camisa de cuadros y pantalón corto."
+    ],
+    "uso": "El jugador elige una al empezar («¿Quién eres tú?»). Sale en la barra de arriba, en su ficha de la portada, en el carné y sobre el lugar pulsado del mapa.",
+    "encargo": null
+  },
+  "portada": {
+    "lote": 1,
+    "orden": 30,
+    "tipo": "objeto",
+    "nombre": "El cartel de la portada",
+    "tamano": [
+      1536,
+      1024
+    ],
+    "final": [
+      1536,
+      1024
+    ],
+    "transparente": true,
+    "modo": "nueva",
+    "inventario": "Portada e icono",
+    "estado": "pendiente-del-estilo",
+    "descripcion": "El marco ilustrado del cartel de la portada: un cartel grande y apaisado de azulejos con cenefa azul añil y amarillo albero, con el centro completamente liso y de color blanco cal, donde el juego escribe el título. Lo adornan dos ramas de naranjo con naranjas; un farol encendido cuelga de una esquina y un gato de pelo color cobre duerme encima.",
+    "uso": "Portada, encima de la lámina del barrio dormido. El título, el subtítulo y el botón «Empezar» los escribe el juego en el centro liso.",
+    "encargo": null
+  },
+  "icono": {
+    "lote": 1,
+    "orden": 31,
+    "tipo": "icono",
+    "nombre": "El icono del juego",
+    "tamano": [
+      1024,
+      1024
+    ],
+    "final": [
+      512,
+      512
+    ],
+    "transparente": false,
+    "modo": "nueva",
+    "inventario": "Portada e icono",
+    "estado": "pendiente-del-estilo",
+    "descripcion": "La cancela del colegio abierta, con una fachada encalada detrás y un farol encendido encima; delante, sentado, un gato de pelo color cobre. Fondo liso azul añil.",
+    "uso": "Icono del juego en el acceso directo del escritorio y en la pestaña del navegador.",
+    "encargo": null
+  },
+  "conserjeria-n2": {
+    "lote": 2,
+    "orden": 1,
+    "tipo": "edificio",
+    "nombre": "La Conserjería de Reme, nivel 2",
+    "tamano": [
+      1024,
+      1024
+    ],
+    "final": [
+      1024,
+      1024
+    ],
+    "transparente": true,
+    "modo": "edicion",
+    "inventario": "Cinco lugares en dos aspectos",
+    "estado": "pendiente-del-estilo",
+    "desde": "conserjeria-n1",
+    "descripcion": "El taller de Reme: añade, adosado a la fachada izquierda, un cobertizo abierto con un banco de trabajo, herramientas colgadas en la pared y una escalera de mano apoyada; delante, una carretilla.",
+    "conserva": "la base de rombo, con su tamaño y su posición en la imagen; la cámara; la luz; los colores; las paredes, el zócalo, la puerta y todo lo que no se nombra arriba. El edificio no se mueve ni cambia de tamaño. Fondo totalmente transparente, como el original.",
+    "comparar_con": "conserjeria-n1",
+    "uso": "El mapa de la calle y la inauguración de la mejora: es el segundo aspecto del lugar, cuando se compra su mejora.",
+    "encargo": null
+  },
+  "aula-n2": {
+    "lote": 2,
+    "orden": 2,
+    "tipo": "edificio",
+    "nombre": "El Aula, nivel 2",
+    "tamano": [
+      1024,
+      1024
+    ],
+    "final": [
+      1024,
+      1024
+    ],
+    "transparente": true,
+    "modo": "edicion",
+    "inventario": "Cinco lugares en dos aspectos",
+    "estado": "pendiente-del-estilo",
+    "desde": "aula-n1",
+    "descripcion": "La pizarra nueva: por los ventanales se ve ahora una pizarra más grande y una estantería con libros de lomos lisos; añade jardineras con flores bajo las tres ventanas y, junto a la puerta, un perchero con dos mochilas colgadas.",
+    "conserva": "la base de rombo, con su tamaño y su posición en la imagen; la cámara; la luz; los colores; las paredes, el zócalo, la puerta y todo lo que no se nombra arriba. El edificio no se mueve ni cambia de tamaño. Fondo totalmente transparente, como el original.",
+    "comparar_con": "aula-n1",
+    "uso": "El mapa de la calle y la inauguración de la mejora: es el segundo aspecto del lugar, cuando se compra su mejora.",
+    "encargo": null
+  },
+  "huerto-n2": {
+    "lote": 2,
+    "orden": 3,
+    "tipo": "edificio",
+    "nombre": "El Huerto, nivel 2",
+    "tamano": [
+      1024,
+      1024
+    ],
+    "final": [
+      1024,
+      1024
+    ],
+    "transparente": true,
+    "modo": "edicion",
+    "inventario": "Cinco lugares en dos aspectos",
+    "estado": "pendiente-del-estilo",
+    "desde": "huerto-n1",
+    "descripcion": "El riego: añade tubos de riego por goteo a lo largo de los bancales, un depósito de agua con grifo junto a la caseta, un espantapájaros simpático y unas cañas con tomateras.",
+    "conserva": "la base de rombo, con su tamaño y su posición en la imagen; la cámara; la luz; los colores; las paredes, el zócalo, la puerta y todo lo que no se nombra arriba. El edificio no se mueve ni cambia de tamaño. Fondo totalmente transparente, como el original.",
+    "comparar_con": "huerto-n1",
+    "uso": "El mapa de la calle y la inauguración de la mejora: es el segundo aspecto del lugar, cuando se compra su mejora.",
+    "encargo": null
+  },
+  "panaderia-n2": {
+    "lote": 2,
+    "orden": 4,
+    "tipo": "edificio",
+    "nombre": "La Panadería de Rafa, nivel 2",
+    "tamano": [
+      1024,
+      1024
+    ],
+    "final": [
+      1024,
+      1024
+    ],
+    "transparente": true,
+    "modo": "edicion",
+    "inventario": "Cinco lugares en dos aspectos",
+    "estado": "pendiente-del-estilo",
+    "desde": "panaderia-n1",
+    "descripcion": "La panadería estrena el horno nuevo. Añade en el tejado una chimenea de horno más grande, de ladrillo, con sombrerete; ensancha el escaparate hasta el doble y ponle una segunda repisa de panes; alarga el toldo para que cubra el escaparate nuevo, con el mismo color rojo teja y la misma forma recta y lisa; añade junto a la puerta una mesa alta con dos taburetes y un naranjo en maceta.",
+    "conserva": "la base de rombo, con su tamaño y su posición en la imagen; la cámara; la luz; los colores; las paredes, el zócalo, la puerta y todo lo que no se nombra arriba. El edificio no se mueve ni cambia de tamaño. Fondo totalmente transparente, como el original.",
+    "comparar_con": "panaderia-n1",
+    "uso": "El mapa de la calle y la inauguración de la mejora: es el segundo aspecto del lugar, cuando se compra su mejora.",
+    "encargo": null
+  },
+  "papeleria-n2": {
+    "lote": 2,
+    "orden": 5,
+    "tipo": "edificio",
+    "nombre": "La Papelería de Yoli, nivel 2",
+    "tamano": [
+      1024,
+      1024
+    ],
+    "final": [
+      1024,
+      1024
+    ],
+    "transparente": true,
+    "modo": "edicion",
+    "inventario": "Cinco lugares en dos aspectos",
+    "estado": "pendiente-del-estilo",
+    "desde": "papeleria-n1",
+    "descripcion": "Las estanterías de Yoli: ensancha el escaparate hasta el doble y llénalo de estanterías con cuadernos y cajas de colores ordenadas; alarga el toldo para que cubra el escaparate nuevo, con el mismo color amarillo albero y la misma forma recta y lisa; añade junto a la puerta un carrito con rollos de papel y, en la azotea, una tercera maceta.",
+    "conserva": "la base de rombo, con su tamaño y su posición en la imagen; la cámara; la luz; los colores; las paredes, el zócalo, la puerta y todo lo que no se nombra arriba. El edificio no se mueve ni cambia de tamaño. Fondo totalmente transparente, como el original.",
+    "comparar_con": "papeleria-n1",
+    "uso": "El mapa de la calle y la inauguración de la mejora: es el segundo aspecto del lugar, cuando se compra su mejora.",
+    "encargo": null
+  },
+  "colegio-n2": {
+    "lote": 2,
+    "orden": 6,
+    "tipo": "edificio",
+    "nombre": "El colegio, crecido",
+    "tamano": [
+      1536,
+      1024
+    ],
+    "final": [
+      1536,
+      1024
+    ],
+    "transparente": true,
+    "modo": "edicion",
+    "inventario": "El colegio, en dos aspectos",
+    "estado": "pendiente-del-estilo",
+    "desde": "colegio-n1",
+    "descripcion": "El colegio ha crecido: añade un ala lateral de una planta con más ventanas, placas solares en el tejado, toldos lisos en las ventanas de la planta alta, jardineras junto a la puerta y un banco.",
+    "conserva": "la base de rombo, con su tamaño y su posición en la imagen; la cámara; la luz; los colores; las paredes, el zócalo, la puerta y todo lo que no se nombra arriba. El edificio no se mueve ni cambia de tamaño. Fondo totalmente transparente, como el original.",
+    "comparar_con": "colegio-n1",
+    "uso": "El mapa de la calle, en el solar doble, desde que el cole sube a nivel 2. El nivel 3 usa este mismo aspecto: lo distinguen la placa, que escribe el juego, y los preparativos de la fiesta.",
+    "encargo": null
+  },
+  "hoja-adornos": {
+    "lote": 2,
+    "orden": 7,
+    "tipo": "hoja",
+    "nombre": "Hoja de adornos: naranjo, banco, farola y buzón",
+    "tamano": [
+      1536,
+      1024
+    ],
+    "final": [
+      1536,
+      1024
+    ],
+    "transparente": true,
+    "modo": "nueva",
+    "inventario": "Dos hojas de adornos y obras pequeñas (cancela, fuente, porche, naranjo, banco, farola, buzón, las tres piezas del solar libre)",
+    "estado": "pendiente-del-estilo",
+    "vista": "hoja-piezas",
+    "descripcion": "Cuatro piezas en dos filas de dos.",
+    "celdas": [
+      "Un naranjo con naranjas, en su alcorque cuadrado.",
+      "Un banco de hierro y madera.",
+      "Una farola de forja con un solo farol, apagada.",
+      "Un buzón de pie de color azul añil, sin logotipo ni letras, con la ranura a la vista."
+    ],
+    "uso": "Recortados, van sobre la lámina de la calle: el niño los compra y los coloca; el buzón está siempre en la plaza y recibe las cartas de Tachón.",
+    "encargo": null
+  },
+  "apoyo-barra": {
+    "lote": 2,
+    "orden": 8,
+    "tipo": "personaje",
+    "nombre": "La seño de apoyo · ofreciendo una barra",
+    "tamano": [
+      1024,
+      1536
+    ],
+    "final": [
+      683,
+      1024
+    ],
+    "transparente": true,
+    "modo": "nueva",
+    "inventario": "Reme, el dire, la seño de apoyo, Rafa, Yoli y Tachón, en tres gestos",
+    "estado": "pendiente-del-estilo",
+    "descripcion": "La seño de apoyo: mujer de unos treinta y cinco años, con peto vaquero y zapatillas y las gafas subidas a la cabeza. Tira de un carrito de ruedas lleno de barras de colores y de bloques; del carrito asoma una cinta enrollada, lisa y sin marcas ni números. Gesto: se inclina hacia delante y ofrece con una mano una barra larga de color, con gesto de «a ver, enséñamelo»; el carrito queda a su lado.",
+    "uso": "Aparece con su material cuando el niño pide ayuda o falla por segunda vez, en la pantalla de trabajo.",
+    "encargo": null
+  },
+  "apoyo-recta": {
+    "lote": 2,
+    "orden": 9,
+    "tipo": "personaje",
+    "nombre": "La seño de apoyo · desenrollando la cinta",
+    "tamano": [
+      1024,
+      1536
+    ],
+    "final": [
+      683,
+      1024
+    ],
+    "transparente": true,
+    "modo": "nueva",
+    "inventario": "Reme, el dire, la seño de apoyo, Rafa, Yoli y Tachón, en tres gestos",
+    "estado": "pendiente-del-estilo",
+    "descripcion": "La seño de apoyo: mujer de unos treinta y cinco años, con peto vaquero y zapatillas y las gafas subidas a la cabeza. Tira de un carrito de ruedas lleno de barras de colores y de bloques; del carrito asoma una cinta enrollada, lisa y sin marcas ni números. Gesto: desenrolla con las dos manos la cinta que lleva en el carrito, lisa y sin marcas ni números, y la mira con atención.",
+    "uso": "Aparece con su material cuando el niño pide ayuda o falla por segunda vez, en la pantalla de trabajo.",
+    "referencias": [
+      {
+        "archivo": "apoyo-barra.png",
+        "funcion": "el mismo personaje: la misma cara, el mismo pelo, la misma ropa, los mismos colores y el mismo tamaño; cambia solo el gesto"
+      }
+    ],
+    "encargo": null
+  },
+  "apoyo-carrito": {
+    "lote": 2,
+    "orden": 10,
+    "tipo": "personaje",
+    "nombre": "La seño de apoyo · recogiendo el carrito",
+    "tamano": [
+      1024,
+      1536
+    ],
+    "final": [
+      683,
+      1024
+    ],
+    "transparente": true,
+    "modo": "nueva",
+    "inventario": "Reme, el dire, la seño de apoyo, Rafa, Yoli y Tachón, en tres gestos",
+    "estado": "pendiente-del-estilo",
+    "descripcion": "La seño de apoyo: mujer de unos treinta y cinco años, con peto vaquero y zapatillas y las gafas subidas a la cabeza. Tira de un carrito de ruedas lleno de barras de colores y de bloques; del carrito asoma una cinta enrollada, lisa y sin marcas ni números. Gesto: se marcha tirando del carrito, vuelve la cabeza hacia el espectador y se despide con la mano y una sonrisa.",
+    "uso": "Aparece con su material cuando el niño pide ayuda o falla por segunda vez, en la pantalla de trabajo.",
+    "referencias": [
+      {
+        "archivo": "apoyo-barra.png",
+        "funcion": "el mismo personaje: la misma cara, el mismo pelo, la misma ropa, los mismos colores y el mismo tamaño; cambia solo el gesto"
+      }
+    ],
+    "encargo": null
+  },
+  "tachon-papel": {
+    "lote": 2,
+    "orden": 11,
+    "tipo": "personaje",
+    "nombre": "Don Próspero Tachón · ofreciendo un papel con sonrisa",
+    "tamano": [
+      1024,
+      1536
+    ],
+    "final": [
+      683,
+      1024
+    ],
+    "transparente": true,
+    "modo": "nueva",
+    "inventario": "Reme, el dire, la seño de apoyo, Rafa, Yoli y Tachón, en tres gestos",
+    "estado": "pendiente-del-estilo",
+    "descripcion": "Don Próspero Tachón, de la empresa Megagrís: hombre de unos cincuenta años, alto y estirado; traje, corbata, pelo engominado y maletín, todo en tonos de gris (la piel sí tiene su color). Del bolsillo de la chaqueta asoma una pluma de tachar muy gorda, con capuchón: es lo único con forma llamativa. Sonrisa de anuncio. No da miedo y no hace el ridículo: es un vendedor educadísimo del que nadie se fía. Gesto: ofrece con una mano un papel en blanco y sonríe; en la otra mano lleva el maletín.",
+    "uso": "Junto a sus cartas, carteles y contratos, en el buzón y en la pantalla de «¿Cuela?».",
+    "encargo": null
+  },
+  "tachon-reloj": {
+    "lote": 2,
+    "orden": 12,
+    "tipo": "personaje",
+    "nombre": "Don Próspero Tachón · mirando su reloj con suficiencia",
+    "tamano": [
+      1024,
+      1536
+    ],
+    "final": [
+      683,
+      1024
+    ],
+    "transparente": true,
+    "modo": "nueva",
+    "inventario": "Reme, el dire, la seño de apoyo, Rafa, Yoli y Tachón, en tres gestos",
+    "estado": "pendiente-del-estilo",
+    "descripcion": "Don Próspero Tachón, de la empresa Megagrís: hombre de unos cincuenta años, alto y estirado; traje, corbata, pelo engominado y maletín, todo en tonos de gris (la piel sí tiene su color). Del bolsillo de la chaqueta asoma una pluma de tachar muy gorda, con capuchón: es lo único con forma llamativa. Sonrisa de anuncio. No da miedo y no hace el ridículo: es un vendedor educadísimo del que nadie se fía. Gesto: se mira el reloj de pulsera, que es liso y sin cifras, con las cejas levantadas y aire de tener prisa; el maletín, en la otra mano.",
+    "uso": "Junto a sus cartas, carteles y contratos, en el buzón y en la pantalla de «¿Cuela?».",
+    "referencias": [
+      {
+        "archivo": "tachon-papel.png",
+        "funcion": "el mismo personaje: la misma cara, el mismo pelo, la misma ropa, los mismos colores y el mismo tamaño; cambia solo el gesto"
+      }
+    ],
+    "encargo": null
+  },
+  "tachon-corbata": {
+    "lote": 2,
+    "orden": 13,
+    "tipo": "personaje",
+    "nombre": "Don Próspero Tachón · recolocándose la corbata",
+    "tamano": [
+      1024,
+      1536
+    ],
+    "final": [
+      683,
+      1024
+    ],
+    "transparente": true,
+    "modo": "nueva",
+    "inventario": "Reme, el dire, la seño de apoyo, Rafa, Yoli y Tachón, en tres gestos",
+    "estado": "pendiente-del-estilo",
+    "descripcion": "Don Próspero Tachón, de la empresa Megagrís: hombre de unos cincuenta años, alto y estirado; traje, corbata, pelo engominado y maletín, todo en tonos de gris (la piel sí tiene su color). Del bolsillo de la chaqueta asoma una pluma de tachar muy gorda, con capuchón: es lo único con forma llamativa. Sonrisa de anuncio. No da miedo y no hace el ridículo: es un vendedor educadísimo del que nadie se fía. Gesto: se recoloca la corbata con una mano y en la otra lleva un papel con un tachón grande de tinta; sonríe igual, sin enfadarse.",
+    "uso": "Junto a sus cartas, carteles y contratos, en el buzón y en la pantalla de «¿Cuela?».",
+    "referencias": [
+      {
+        "archivo": "tachon-papel.png",
+        "funcion": "el mismo personaje: la misma cara, el mismo pelo, la misma ropa, los mismos colores y el mismo tamaño; cambia solo el gesto"
+      }
+    ],
+    "encargo": null
+  },
+  "hoja-vecinos-con-mania": {
+    "lote": 2,
+    "orden": 14,
+    "tipo": "hoja",
+    "nombre": "Hoja de los seis clientes con manía",
+    "tamano": [
+      1536,
+      1024
+    ],
+    "final": [
+      1536,
+      1024
+    ],
+    "transparente": true,
+    "modo": "nueva",
+    "inventario": "Hojas de seis: clientes con manía, figuritas de población y figuritas de delegado",
+    "estado": "pendiente-del-estilo",
+    "vista": "hoja-figuritas",
+    "descripcion": "Seis vecinos del barrio, en dos filas de tres. Las mellizas van juntas y cuentan como un solo elemento. Orígenes variados, sin subrayarlos.",
+    "celdas": [
+      "Doña Angustias: señora mayor, menuda y muy arreglada, con un bolso enorme agarrado con las dos manos y un monedero de clic cerrado.",
+      "Las mellizas Vega: dos niñas de diez años, iguales salvo el peinado (una con coleta alta y la otra con dos trenzas), con chándal de equipo sin escudo y mochilas idénticas; cada una señala a la otra.",
+      "Don Evaristo: señor mayor, alto y tieso, con chaleco de punto y gorra; tira de un carrito de la compra de cuadros y lleva una huevera de cartón vacía bajo el brazo.",
+      "El entrenador Quique: hombre de unos treinta y cinco años, en silla de ruedas deportiva, con sudadera de equipo sin escudo, un silbato y una pizarra de tácticas en blanco sobre las piernas.",
+      "Nora: mujer de unos cuarenta años, con auriculares al cuello, un móvil de pantalla lisa en una mano, una bolsa de tela y un dedo en alto, pidiendo un momento.",
+      "Don Fermín: hombre de unos setenta años, bajito, con rebeca de coderas, gafas en la punta de la nariz, una libreta de tapas negras y un bolígrafo colgado del cuello con un cordón."
+    ],
+    "uso": "Recortados, son los clientes habituales de los turnos y los vecinos que llegan de visita a la plaza. También salen en el álbum.",
+    "encargo": null
+  },
+  "hoja-poblacion": {
+    "lote": 2,
+    "orden": 15,
+    "tipo": "hoja",
+    "nombre": "Hoja de seis figuritas de población",
+    "tamano": [
+      1536,
+      1024
+    ],
+    "final": [
+      1536,
+      1024
+    ],
+    "transparente": true,
+    "modo": "nueva",
+    "inventario": "Hojas de seis: clientes con manía, figuritas de población y figuritas de delegado",
+    "estado": "pendiente-del-estilo",
+    "vista": "hoja-figuritas",
+    "descripcion": "Seis vecinos corrientes del barrio, sin nombre, en dos filas de tres. Ropa de calle normal, sin marcas.",
+    "celdas": [
+      "Un abuelo de piel morena, con gorra y bastón.",
+      "Una mujer joven de piel oscura, con mono de trabajo y un casco de bici bajo el brazo.",
+      "Un padre de piel clara y barba, con un bebé en una mochila portabebés.",
+      "Una niña de unos nueve años, con mochila y un balón liso.",
+      "Una mujer de unos cincuenta años, con gafas y un carro de la compra.",
+      "Un chico de unos quince años, de pelo rizado, con una barra de pan bajo el brazo."
+    ],
+    "uso": "Recortadas, son los vecinos que llegan con cada inauguración: figuritas quietas en puntos fijos del mapa. Se repiten.",
+    "encargo": null
+  },
+  "hoja-centimo": {
+    "lote": 2,
+    "orden": 16,
+    "tipo": "hoja",
+    "nombre": "Hoja de Céntimo, el gato de Reme, en tres posturas",
+    "tamano": [
+      1536,
+      1024
+    ],
+    "final": [
+      1536,
+      1024
+    ],
+    "transparente": true,
+    "modo": "nueva",
+    "inventario": "Céntimo (una hoja con tres posturas)",
+    "estado": "pendiente-del-estilo",
+    "vista": "hoja-figuritas",
+    "descripcion": "El mismo gato tres veces, en una sola fila: un gato callejero de pelo color cobre, como una moneda de céntimo, con una oreja doblada y la cola en gancho; cara de pocos amigos que no engaña a nadie.",
+    "celdas": [
+      "Hecho un rosco, dormido.",
+      "A medio colarse: se le ve medio cuerpo, como si atravesara un hueco que no se dibuja.",
+      "Sentado, con cara de fastidio."
+    ],
+    "uso": "Recortado, cambia de postura y de sitio en el mapa sin animación: duerme en la obra que más prisa corre y se cuela por donde falta valla.",
+    "encargo": null
+  }
+}

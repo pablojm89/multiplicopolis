@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1366">
+<title>Maqueta 11 · Mi libreta, con medallas · Matemópolis</title>
+<link rel="stylesheet" href="estilos.css">
+<script src="estados.js"></script>
+</head>
+<body>
+
+<!-- Sin porcentajes, sin comparación con nadie, sin tiempos y sin casillas vacías. -->
+<main class="pantalla libro">
+  <header class="barra">
+    <div class="yo"><span class="ilus fig" title="Figurita del delegado"></span><span class="titulo">Lince 7</span></div>
+    <h1 class="crece">Mi libreta</h1>
+    <a class="boton" href="09-talleres.html">Talleres <kbd>T</kbd></a>
+    <a class="boton" href="02-mapa.html">Volver al mapa <kbd>Esc</kbd></a>
+  </header>
+
+  <section class="hoja libreta">
+
+    <!-- Las destrezas, agrupadas por lugar. Estado 1: en la jornada 3. -->
+    <div class="lugares" data-estados="1">
+      <div class="caja blanca">
+        <h2>Panadería</h2>
+        <div class="destreza"><span class="medalla plata"><span>P</span></span><span class="que">Filas por columnas: el de las bandejas</span><span class="como">Plata · nueva de hoy</span></div>
+        <div class="destreza"><span class="medalla plata"><span>P</span></span><span class="que">Las tablas del 2, del 5 y del 10</span><span class="como">Plata</span></div>
+        <div class="destreza"><span class="medalla"><span>B</span></span><span class="que">Las tablas del 3, del 4 y del 6</span><span class="como">Bronce</span></div>
+        <div class="destreza"><span class="medalla"><span>B</span></span><span class="que">Dar la vuelta</span><span class="como">Bronce</span></div>
+      </div>
+      <div class="caja blanca">
+        <h2>Papelería</h2>
+        <div class="destreza"><span class="medalla plata"><span>P</span></span><span class="que">Leer y descomponer números hasta 9 999 (el del camión)</span><span class="como">Plata</span></div>
+      </div>
+      <div class="caja blanca">
+        <h2>Aula y obra</h2>
+        <div class="destreza"><span class="medalla plata"><span>P</span></span><span class="que">Sumar y restar de cabeza hasta 100</span><span class="como">Plata</span></div>
+      </div>
+      <div class="caja blanca">
+        <h2>Tablón de la plaza</h2>
+        <div class="destreza"><span class="medalla"><span>B</span></span><span class="que">Problema de un paso</span><span class="como">Bronce</span></div>
+        <div class="destreza"><span class="medalla"><span>B</span></span><span class="que">¿Qué operación es?</span><span class="como">Bronce</span></div>
+      </div>
+    </div>
+
+    <!-- Estado 2: más adelante, con oro, diamante y una medalla por sacarle brillo. -->
+    <div class="lugares" data-estados="2">
+      <div class="caja blanca">
+        <h2>Panadería</h2>
+        <div class="destreza"><span class="medalla diamante"><span>D</span></span><span class="que">Las tablas del 2, del 5 y del 10</span><span class="como">Diamante</span></div>
+        <div class="destreza"><span class="medalla oro"><span>O</span></span><span class="que">Filas por columnas: el de las bandejas</span><span class="como">Oro</span></div>
+        <div class="destreza"><span class="medalla oro"><span>O</span></span><span class="que">Las tablas del 3, del 4 y del 6</span><span class="como">Oro · placa en la Panadería</span></div>
+        <div class="destreza"><span class="medalla plata"><span>P</span></span><span class="que">Dar la vuelta</span><span class="como">Plata · doña Angustias, de visita</span></div>
+        <div class="destreza"><span class="medalla"><span>B</span></span><span class="que">Repartir en cajas y bolsas, con lo que sobra</span><span class="como">Bronce</span></div>
+      </div>
+      <div class="caja blanca">
+        <h2>Papelería</h2>
+        <div class="destreza"><span class="medalla oro sin-brillo"><span>O</span></span><span class="que">Leer y descomponer números hasta 9 999 (el del camión)</span><span class="como">Oro · por sacarle brillo</span></div>
+      </div>
+      <div class="caja blanca">
+        <h2>Aula y obra</h2>
+        <div class="destreza"><span class="medalla oro"><span>O</span></span><span class="que">Sumar y restar de cabeza hasta 100</span><span class="como">Oro</span></div>
+        <div class="destreza"><span class="medalla"><span>B</span></span><span class="que">Resta con llevadas hasta 999</span><span class="como">Bronce</span></div>
+      </div>
+      <div class="caja blanca">
+        <h2>Tablón de la plaza</h2>
+        <div class="destreza"><span class="medalla oro"><span>O</span></span><span class="que">¿Qué operación es?</span><span class="como">Oro</span></div>
+        <div class="destreza"><span class="medalla plata"><span>P</span></span><span class="que">Problema de un paso</span><span class="como">Plata</span></div>
+      </div>
+    </div>
+
+    <!-- A la derecha: qué significa cada medalla y los vecinos -->
+    <div class="pila">
+      <div class="caja pila">
+        <h2>Las medallas</h2>
+        <div class="destreza"><span class="medalla"><span>B</span></span><span class="que">Bronce</span><span class="como">La estás aprendiendo</span></div>
+        <div class="destreza"><span class="medalla plata"><span>P</span></span><span class="que">Plata</span><span class="como">Te sale sin ayuda</span></div>
+        <div class="destreza"><span class="medalla oro"><span>O</span></span><span class="que">Oro</span><span class="como">La demuestras otro día</span></div>
+        <div class="destreza"><span class="medalla diamante"><span>D</span></span><span class="que">Diamante</span><span class="como">Sigue ahí semanas después</span></div>
+      </div>
+      <div class="caja blanca pila crece" data-estados="1">
+        <h2>Vecinos</h2>
+        <p class="texto">Cuando una destreza llega a plata en los talleres, un vecino viene de visita.</p>
+      </div>
+      <div class="caja blanca pila crece" data-estados="2">
+        <h2>Vecinos</h2>
+        <div class="fila"><span class="ilus fig" title="Don Evaristo"></span><p class="texto"><b>Don Evaristo</b><br>Amigo: se ha quedado</p></div>
+        <div class="fila"><span class="ilus fig" title="Doña Angustias"></span><p class="texto"><b>Doña Angustias</b><br>De visita en la plaza</p></div>
+      </div>
+      <a class="boton" href="?estado=1">El álbum <kbd>B</kbd></a>
+    </div>
+  </section>
+</main>
+
+<nav class="tira-maqueta" aria-label="Tira de la maqueta: no es parte del juego">
+  <p>Maqueta 11 · Mi libreta, con medallas. Esta tira no es parte del juego.</p>
+  <a href="index.html">Todas las maquetas</a>
+  <a href="10-tanda.html">← Anterior</a>
+  <a href="12-carne.html">Siguiente →</a>
+  <a data-e="1" href="?estado=1">Estado 1 · En la jornada 3</a>
+  <a data-e="2" href="?estado=2">Estado 2 · Más adelante</a>
+  <a data-letra="normal" href="?">Letra normal</a>
+  <a data-letra="grande" href="?letra=grande">Letra grande</a>
+</nav>
+
+</body>
+</html>

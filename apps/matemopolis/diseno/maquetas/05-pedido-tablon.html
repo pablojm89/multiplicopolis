@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1366">
+<title>Maqueta 05 · Pedido del tablón con las barras · Matemópolis</title>
+<link rel="stylesheet" href="estilos.css">
+<script src="estados.js"></script>
+</head>
+<body>
+
+<!-- ESTADO 1: EL TABLÓN DE LA PLAZA. Tres pedidos con su premio a la vista. No hay tarea delante: se ve la barra entera. -->
+<main class="pantalla libro" data-estados="1">
+  <header class="barra">
+    <div class="yo"><span class="ilus fig" title="Figurita del delegado"></span><span class="titulo">Lince 7</span></div>
+    <div class="contador"><span class="rotulo">Ladrillos</span><span class="valor"><i class="ico ladrillo"></i>85</span></div>
+    <div class="contador"><span class="rotulo">Chispas</span><span class="valor"><i class="ico chispa"></i>0 de 6</span></div>
+    <div class="contador"><span class="rotulo">Estrellas</span><span class="valor"><i class="ico estrella"></i>4</span></div>
+    <div class="contador campana">
+      <span class="rotulo">Campana de la jornada</span>
+      <div class="barra-obra" role="img" aria-label="La campana va por la cuarta parte"><i style="width:26%"></i></div>
+    </div>
+    <a class="boton" href="08-timbre.html">Tocar el<br>timbre ya</a>
+    <a class="boton" href="02-mapa.html">Volver al mapa <kbd>Esc</kbd></a>
+  </header>
+  <section class="hoja tablon">
+    <div class="fila entre">
+      <h1>Tablón de la plaza</h1>
+      <p class="texto">Elige un pedido. Cada problema acertado a la primera da 4 chispas.</p>
+    </div>
+    <div class="tres">
+      <a class="papel pila pedido" href="?estado=2">
+        <span class="fila entre"><span class="rotulo">Pide el cole a la Panadería</span><kbd>1</kbd></span>
+        <span class="grande">El desayuno del viernes</span>
+        <span class="ilus crece"><span>dibujo del pedido</span></span>
+        <span class="texto">3 problemas</span>
+        <span class="fila"><i class="ico ladrillo"></i><b>60 ladrillos</b></span>
+        <span class="fila"><i class="ico estrella"></i><b>La estrella del tablón</b></span>
+      </a>
+      <a class="papel pila pedido" href="?estado=2">
+        <span class="fila entre"><span class="rotulo">Pide el cole a la Papelería</span><kbd>2</kbd></span>
+        <span class="grande">Cuadernos para 3.º</span>
+        <span class="ilus crece"><span>dibujo del pedido</span></span>
+        <span class="texto">3 problemas</span>
+        <span class="fila"><i class="ico ladrillo"></i><b>60 ladrillos</b></span>
+        <span class="fila"><i class="ico estrella"></i><b>La estrella del tablón</b></span>
+      </a>
+      <a class="papel pila pedido" href="?estado=2">
+        <span class="fila entre"><span class="rotulo">Pide el cole al Huerto</span><kbd>3</kbd></span>
+        <span class="grande">La valla del huerto</span>
+        <span class="ilus crece"><span>dibujo del pedido</span></span>
+        <span class="texto">3 problemas</span>
+        <span class="fila"><i class="ico ladrillo"></i><b>60 ladrillos</b></span>
+        <span class="fila"><i class="ico estrella"></i><b>La estrella del tablón</b></span>
+      </a>
+    </div>
+  </section>
+</main>
+
+<!-- ESTADOS 2 Y 3: UN PROBLEMA DELANTE. La franja, quieta; sin campana y sin contadores. -->
+<main class="pantalla tarea" data-estados="2 3">
+  <header class="franja">
+    <div class="obra">
+      <span class="ilus fig" title="La grúa de la obra"></span>
+      <span class="titulo">Obra en curso: el Huerto</span>
+      <span class="titulo" data-estados="2">Quedan 9 min</span>
+      <span class="titulo" data-estados="3">Obra terminada</span>
+      <div class="barra-obra" data-estados="2"><i style="width:62%"></i></div>
+      <div class="barra-obra" data-estados="3"><i style="width:100%"></i></div>
+    </div>
+    <div class="pila turno">
+      <span class="rotulo" data-estados="2">Pedido · problema 1 de 3</span>
+      <span class="rotulo" data-estados="3">Pedido · problema 3 de 3</span>
+      <div class="cola" data-estados="2" role="img" aria-label="Problema 1 de 3"><span class="punto ahora">1</span><span class="punto">2</span><span class="punto">3</span></div>
+      <div class="cola" data-estados="3" role="img" aria-label="Problema 3 de 3"><span class="punto hecho">1</span><span class="punto hecho">2</span><span class="punto ahora">3</span></div>
+    </div>
+    <a class="boton" href="08-timbre.html">Tocar el<br>timbre ya</a>
+  </header>
+
+  <section class="trabajo dos">
+    <!-- Izquierda: el papel del pedido. Tres frases cortas como mucho y la pregunta en línea aparte. -->
+    <div class="pila">
+      <div class="papel pila crece" data-estados="2">
+        <p class="rotulo">El desayuno del viernes</p>
+        <p class="enunciado">Rafa vendió ayer 55 molletes.</p>
+        <p class="enunciado">Hoy ha vendido 30 más que ayer.</p>
+        <p class="pregunta">¿Cuántos ha vendido hoy?</p>
+        <div class="ilus crece"><span>dibujo de la situación (sin pistas de la operación)</span></div>
+      </div>
+      <div class="papel pila crece" data-estados="3">
+        <p class="rotulo">El desayuno del viernes</p>
+        <p class="enunciado">Yoli tenía 120 cuadernos y ha vendido 45.</p>
+        <p class="pregunta">¿Cuántos le quedan?</p>
+        <div class="ilus crece"><span>dibujo de la situación (sin pistas de la operación)</span></div>
+      </div>
+    </div>
+
+    <!-- Derecha, estado 2: primero se elige el dibujo de barras; después se responde con su unidad -->
+    <div class="pila" data-estados="2">
+      <div class="caja blanca pila">
+        <p class="titulo">1. ¿Qué dibujo cuenta lo que pasa?</p>
+        <div class="dos-dibujos">
+          <a class="boton dibujo elegido-dibujo" href="?estado=2" aria-label="Dibujo 1: hoy es ayer y 30 más. Elegido.">
+            <span class="fila entre"><span class="chip acento">ELEGIDO</span><kbd>1</kbd></span>
+            <span class="barras">
+              <span>Ayer</span><span class="tramo-fila"><span class="tramo" style="width:55%">55</span></span>
+              <span>Hoy</span><span class="tramo-fila"><span class="tramo" style="width:55%">55</span><span class="tramo rayado" style="width:30%">30</span></span>
+            </span>
+          </a>
+          <a class="boton dibujo" href="?estado=2" aria-label="Dibujo 2: hoy es ayer menos 30.">
+            <span class="fila entre"><span></span><kbd>2</kbd></span>
+            <span class="barras">
+              <span>Ayer</span><span class="tramo-fila"><span class="tramo" style="width:55%">55</span></span>
+              <span>Hoy</span><span class="tramo-fila"><span class="tramo duda" style="width:25%">?</span><span class="tramo hueco" style="width:30%">30</span></span>
+            </span>
+          </a>
+        </div>
+      </div>
+      <div class="caja blanca crece fila entre respuesta">
+        <div class="pila">
+          <p class="titulo">2. ¿Cuántos ha vendido hoy?</p>
+          <div class="fila"><span class="casilla activa">85</span></div>
+          <div class="fila envuelve unidades" role="group" aria-label="Elige la unidad">
+            <a class="boton elegida" href="?estado=2">molletes</a>
+            <a class="boton" href="?estado=2">bandejas</a>
+            <a class="boton" href="?estado=2">euros</a>
+          </div>
+          <a class="boton principal" href="?estado=3">Comprobar <kbd>Intro</kbd></a>
+        </div>
+        <div class="teclado" aria-label="Teclado de números">
+          <button class="boton">7</button><button class="boton">8</button><button class="boton">9</button>
+          <button class="boton">4</button><button class="boton">5</button><button class="boton">6</button>
+          <button class="boton">1</button><button class="boton">2</button><button class="boton">3</button>
+          <button class="boton">0</button><button class="boton doble">Borrar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Derecha, estado 3: la primera respuesta (85) no era; se ven las barras con los mismos datos -->
+    <div class="pila" data-estados="3">
+      <div class="caja blanca pila">
+        <div class="fila"><span class="texto">Antes has puesto</span><span class="casilla antes">85</span><span class="texto">cuadernos</span></div>
+        <span class="barras ancha" role="img" aria-label="Barra de 120 partida en 40, 5 y lo que queda">
+          <span>Tenía</span><span class="tramo-fila"><span class="tramo" style="width:100%">120</span></span>
+          <span>Ahora</span><span class="tramo-fila"><span class="tramo rayado" style="width:33%">vende 40</span><span class="tramo rayado" style="width:9%">5</span><span class="tramo duda" style="width:58%">le quedan ?</span></span>
+        </span>
+        <div class="fila">
+          <span class="ilus fig" title="La seño de apoyo"></span>
+          <p class="bocadillo crece"><span class="quien">La seño de apoyo</span>A 120 le quitas 40 y son 80. ¿Y si quitas 5 más?</p>
+        </div>
+      </div>
+      <div class="caja blanca crece fila entre respuesta">
+        <div class="pila">
+          <p class="titulo">¿Cuántos le quedan?</p>
+          <div class="fila"><span class="casilla activa" aria-label="Casilla de respuesta, vacía"></span></div>
+          <div class="fila envuelve unidades" role="group" aria-label="Elige la unidad">
+            <a class="boton elegida" href="?estado=3">cuadernos</a>
+            <a class="boton" href="?estado=3">cajas</a>
+            <a class="boton" href="?estado=3">euros</a>
+          </div>
+          <a class="boton principal" href="07-inauguracion.html">Comprobar <kbd>Intro</kbd></a>
+        </div>
+        <div class="teclado" aria-label="Teclado de números">
+          <button class="boton">7</button><button class="boton">8</button><button class="boton">9</button>
+          <button class="boton">4</button><button class="boton">5</button><button class="boton">6</button>
+          <button class="boton">1</button><button class="boton">2</button><button class="boton">3</button>
+          <button class="boton">0</button><button class="boton doble">Borrar</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <aside class="ayudas">
+    <a class="boton" href="?estado=3">Ayuda: represéntalo <kbd>A</kbd></a>
+    <a class="boton" href="?estado=3">Enséñame uno <kbd>E</kbd></a>
+    <a class="boton" href="?estado=2">Esto aún no lo hemos dado <kbd>N</kbd></a>
+    <a class="boton abajo" href="?estado=1">Pausa <kbd>Esc</kbd></a>
+  </aside>
+</main>
+
+<nav class="tira-maqueta" aria-label="Tira de la maqueta: no es parte del juego">
+  <p>Maqueta 05 · Pedido del tablón con las barras. Esta tira no es parte del juego.</p>
+  <a href="index.html">Todas las maquetas</a>
+  <a href="04-vuelta-monedas.html">← Anterior</a>
+  <a href="06-ronda-obra.html">Siguiente →</a>
+  <a data-e="1" href="?estado=1">Estado 1 · El tablón: tres pedidos</a>
+  <a data-e="2" href="?estado=2">Estado 2 · Problema con dos dibujos de barras</a>
+  <a data-e="3" href="?estado=3">Estado 3 · Un fallo se ve en las barras</a>
+  <a data-letra="normal" href="?">Letra normal</a>
+  <a data-letra="grande" href="?letra=grande">Letra grande</a>
+</nav>
+
+</body>
+</html>

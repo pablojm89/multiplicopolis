@@ -1,0 +1,1 @@
+Aquí llegan los PNG de ChatGPT con su `MANIFIESTO.json`, cada uno con el nombre exacto del catálogo; Claude los integra con `herramientas/integrar_arte.py --borrar` y la carpeta vuelve a quedar vacía.

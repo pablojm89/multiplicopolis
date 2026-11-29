@@ -1,0 +1,1 @@
+Imágenes que se adjuntan a los encargos, siempre en PNG: la plantilla de la base (`plantilla-base.png`, dibujada por programa) y, cuando las haya, `aprobadas/` (las que Pablo ha dado por buenas y fijan el estilo) y `rechazadas/` (ejemplos de «así no»).

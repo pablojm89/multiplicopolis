@@ -1,0 +1,2126 @@
+{
+  "que_es": "Plantillas de problemas escritos para el tablón de la plaza de Matemópolis (primera calle). Las vigila herramientas/comprobar-problemas.js. Se explican en diseno/03-actividades-primera-calle.md.",
+  "version": 1,
+  "fecha": "2026-11-29",
+  "como_se_lee": {
+    "plantilla": "Un problema con huecos. Cada vez que sale se rellenan los huecos con números nuevos, dentro de los rangos del escalón.",
+    "tipo": "La situación: cambio, combinacion, comparacion, igualacion, grupos-iguales, reparto, agrupamiento o dos-pasos. «codigo» es la etiqueta de la investigación (CA1, CM5…) y solo sirve de referencia.",
+    "incognita": "Qué cantidad se pregunta.",
+    "lenguaje_que_engana": "true si una palabra del enunciado empuja a la operación contraria («30 más que ayer» y hay que quitar). Solo le llegan al niño que ya resuelve los directos de ese tipo.",
+    "palabra_clave": "La palabra que usaría de atajo un niño que no lee el problema entero, la operación a la que empuja y si con ese atajo acertaría («acierta»). null si no hay ninguna. La herramienta la vuelve a buscar por su cuenta con la lista de «reglas.palabras_clave».",
+    "destrezas": "Desde qué escalón de cada destreza del mapa puede salir (null: no sale en esa destreza). «despues» es la destreza de un capítulo posterior a la que alimentará cuando exista.",
+    "primera_calle": "true si puede salir con la primera calle, aunque sea solo en «¿Qué operación es?».",
+    "huecos": "Los números. Cada hueco trae sus rangos para los tres escalones de tamaño (e1, e2 y e3): {min, max, paso} o {valores}. Un hueco con «formula» se calcula a partir de otros. Un hueco «oculto» no aparece en el enunciado: sirve para fabricar repartos que salgan como deben.",
+    "escalones_de_tamano": "e1 = números pequeños, para que la cuenta no tape la comprensión; e2 = números del curso; e3 = el techo de 3.º. Qué tamaño toca lo decide la regla del apartado de pedidos del documento 03: el primero la primera vez que un tipo de situación le sale a un niño.",
+    "restricciones": "Condiciones que tienen que cumplir los números. Si no se cumplen, se sacan otros.",
+    "enunciado": "Una o dos frases. La pregunta va siempre aparte.",
+    "respuesta": "«formula» da el número; «unidad» es la que hay que elegir entre las tres de «unidades». «segunda» es la segunda casilla (lo que sobra). «intermedia» es el resultado del primer paso en los problemas de dos pasos (se llama m).",
+    "interpretacion": "Solo en repartos y agrupamientos: exacto (nunca sobra nada), llenas-y-sobran (dos casillas) o hacen-falta (se redondea hacia arriba). Evita la doble lectura.",
+    "comprobacion": "El segundo camino: una relación que la respuesta tiene que cumplir y que no es la fórmula con la que se calculó.",
+    "barras": "El dibujo de barras correcto y el distractor que se ofrecen cuando hay guía completa. tipo: parte-todo, comparacion o grupos-iguales. «?» marca lo que se busca; «?2», lo que sobra; «m», el resultado del primer paso. El distractor es el dibujo de quien se deja llevar por la palabra clave o junta los números sin mirar.",
+    "sobrante": "El dato que sobra, si la plantilla lo admite: en el dibujo (un cartel) o en el texto (una frase más con su hueco s). Sale al azar.",
+    "pedido_corto": "La versión dibujada para quien lee despacio: piezas que el juego dibuja por programa (grupo con su número, lo que entra, lo que sale, recipientes repetidos, un cartel y el interrogante), con una nota de pocas palabras cada una. La pregunta es la misma.",
+    "fiesta": "true en los pedidos grandes de la chocolatada (desde la semana 10).",
+    "ejemplos_de_referencia": "Problemas que ya están escritos en el concepto, en el mapa o en los textos de la calle. La herramienta comprueba que cada uno puede salir de su plantilla, en ese escalón y con esa respuesta."
+  },
+  "reglas": {
+    "frases_como_mucho": 3,
+    "palabras_como_mucho": 30,
+    "palabras_de_la_pregunta_como_mucho": 12,
+    "palabras_del_pedido_corto_como_mucho": 12,
+    "como_se_cuentan_las_palabras": "Igual que en datos/textos-calle-1.json: cuenta todo trozo separado por espacios que tenga una letra o una cifra. Los signos sueltos (€) no cuentan.",
+    "como_se_cuentan_las_frases": "Las frases del enunciado, más una por la línea de la pregunta (aunque en un reparto con dos casillas esa línea lleve dos preguntas).",
+    "numero_maximo": 9999,
+    "decimales": false,
+    "dinero": "En los problemas del tablón, solo euros enteros. Los euros con céntimos se quedan en los mostradores.",
+    "techo_de_las_cuentas": "Como mucho, el techo de 3.º: en una multiplicación, uno de los dos números no pasa de 10; en una división, el divisor es de una cifra, o es 10, o es 12 con un cociente que no pasa de 10 (una docena). Multiplicar por dos cifras y dividir entre dos cifras quedan fuera.",
+    "nadie_anuncia_la_operacion": [ "sumar", "suma", "suman", "restar", "resta", "restan", "multiplicar", "multiplica", "dividir", "divide", "veces" ],
+    "signos_prohibidos": [ "+", "−", "×", "÷", "=", ":" ],
+    "donde_se_miran_los_signos": "En el enunciado, en la frase del dato que sobra y en la pregunta. El cartel del dibujo sí puede llevar una hora (9:30).",
+    "una_sola_operacion_da_la_respuesta": "Se descartan los números con los que otra operación, u otro par de datos, da el mismo resultado (por ejemplo 2 y 2, que juntos y por grupos dan 4).",
+    "palabras_clave": {
+      "como_se_usa": "Es el atajo de quien no lee: se queda con la primera palabra de la lista «fuertes» que encuentra al leer; si no hay ninguna, con la primera de «de la accion»; y hace esa operación con todos los números del texto.",
+      "fuertes": {
+        "division": [ "reparte", "reparten", "repartir", "partes iguales" ],
+        "suma": [ "más", "total", "juntos", "juntas" ],
+        "resta": [ "menos", "quedan", "queda", "faltan", "falta" ],
+        "multiplicacion": [ "cada" ]
+      },
+      "de_la_accion": {
+        "suma": [ "recibe", "reciben", "trae", "traen", "llegan", "llega", "gana", "ganan", "ganado", "añade", "añaden" ],
+        "resta": [ "vende", "venden", "vendido", "vendió", "vender", "gasta", "gastan", "gastado", "quita", "quitan", "quitar", "pierde", "pierden", "come", "comen", "regala", "rompen" ]
+      }
+    },
+    "atajo_en_los_pedidos": "En cada escalón de «problema de un paso», al menos un tercio de las plantillas disponibles no se deja resolver con el atajo de la palabra clave (porque no hay palabra o porque la palabra falla). Así el motor puede cumplir su regla: en un pedido de tres problemas, como mucho dos se pueden acertar con el atajo.",
+    "gemela": "El cliente gemelo de la revancha es otra plantilla con el mismo tipo, la misma operación, la misma interpretación y el mismo valor de lenguaje_que_engana. Si no hay otra, la misma plantilla con otros números."
+  },
+  "tipos": [
+    { "id": "cambio", "nombre": "Cambio", "dice": "Había una cantidad y pasa algo que la aumenta o la disminuye." },
+    { "id": "combinacion", "nombre": "Combinación", "dice": "Dos partes forman un todo; no pasa nada, solo se juntan." },
+    { "id": "comparacion", "nombre": "Comparación", "dice": "Dos cantidades y la diferencia entre ellas." },
+    { "id": "igualacion", "nombre": "Igualación", "dice": "Lo que hay que añadir o quitar a una cantidad para que sea igual que otra." },
+    {
+      "id": "grupos-iguales",
+      "nombre": "Grupos iguales",
+      "dice": "Varios grupos con lo mismo en cada uno, o filas por columnas; se pregunta el total."
+    },
+    {
+      "id": "reparto",
+      "nombre": "Reparto",
+      "dice": "Un total que se reparte a partes iguales; se pregunta cuánto toca a cada parte. Siempre exacto."
+    },
+    {
+      "id": "agrupamiento",
+      "nombre": "Agrupamiento",
+      "dice": "Un total que se mete en grupos de un tamaño; se pregunta cuántos grupos. Puede sobrar."
+    },
+    { "id": "dos-pasos", "nombre": "Dos pasos", "dice": "Hace falta un resultado intermedio. No salen en la primera calle." }
+  ],
+  "escenarios": [ "colegio", "aula", "conserjeria", "huerto", "panaderia", "papeleria" ],
+  "iconos": [ "cuaderno", "magdalena", "mollete", "cuento", "folio", "hucha", "moneda", "billete", "lapiz", "pico", "nino", "paquete", "planta", "lechuga", "tomatera", "rotulador", "vaso", "mesa", "bandeja", "caja", "fila", "tira", "farolillo", "azulejo", "planton", "bancal", "bolsa", "silla" ],
+  "ejemplos_de_referencia": [
+    {
+      "de": "concepto, apartado 2.1 (pedido de Vera)",
+      "plantilla": "molletes-de-hoy",
+      "escalon": "e1",
+      "valores": { "a": 55, "d": 30 },
+      "respuesta": 85
+    },
+    {
+      "de": "concepto, apartado 2.1 (pedido de Vera)",
+      "plantilla": "mesas-del-desayuno",
+      "escalon": "e1",
+      "valores": { "n": 6, "k": 8 },
+      "respuesta": 48
+    },
+    {
+      "de": "concepto, apartado 2.1 (pedido de Vera)",
+      "plantilla": "cuadernos-vendidos",
+      "escalon": "e1",
+      "valores": { "a": 120, "b": 45 },
+      "respuesta": 75
+    },
+    {
+      "de": "mapa de destrezas, «¿qué operación es?», escalón 3",
+      "plantilla": "molletes-de-ayer",
+      "escalon": "e1",
+      "valores": { "a": 85, "d": 30 },
+      "respuesta": 55
+    },
+    {
+      "de": "concepto, apartado 4.2, acción 13",
+      "plantilla": "bandejas-justas",
+      "escalon": "e1",
+      "valores": { "k": 6, "q": 4, "t": 24 },
+      "respuesta": 4
+    },
+    {
+      "de": "concepto, apartado 4.2, acción 15",
+      "plantilla": "bolsas-de-molletes",
+      "escalon": "e1",
+      "valores": { "k": 4, "q": 7, "s": 2, "t": 30 },
+      "respuesta": 7,
+      "segunda": 2
+    },
+    { "de": "concepto, apartado 4.2, acción 17", "plantilla": "cajas-para-todos", "escalon": "e2", "valores": { "t": 25, "k": 12 }, "respuesta": 3 },
+    { "de": "concepto, apartado 4.2, acción 21", "plantilla": "mesas-para-todos", "escalon": "e2", "valores": { "t": 52, "k": 8 }, "respuesta": 7 },
+    {
+      "de": "textos de la calle, pedido de los vasos",
+      "plantilla": "vasos-de-la-chocolatada",
+      "escalon": "e2",
+      "valores": { "c": 350, "a": 185 },
+      "respuesta": 165
+    },
+    {
+      "de": "textos de la calle, pedido de los farolillos",
+      "plantilla": "tiras-de-farolillos",
+      "escalon": "e1",
+      "valores": { "n": 7, "k": 6 },
+      "respuesta": 42
+    },
+    {
+      "de": "textos de la calle, pedido de las sillas",
+      "plantilla": "filas-de-sillas",
+      "escalon": "e1",
+      "valores": { "k": 6, "q": 8, "s": 2, "t": 50 },
+      "respuesta": 8,
+      "segunda": 2
+    }
+  ],
+  "plantillas": [
+    {
+      "id": "cuadernos-vendidos",
+      "titulo": "Los cuadernos de Yoli",
+      "escenario": "papeleria",
+      "tipo": "cambio",
+      "codigo": "CA2",
+      "incognita": "final",
+      "sentido": "disminucion",
+      "pasos": 1,
+      "operacion": "resta",
+      "lenguaje_que_engana": false,
+      "palabra_clave": { "palabra": "quedan", "empuja_a": "resta", "acierta": true },
+      "destrezas": { "que-operacion-es": 1, "problema-de-un-paso": 1 },
+      "primera_calle": true,
+      "huecos": {
+        "a": { "e1": { "min": 40, "max": 200, "paso": 5 }, "e2": { "min": 100, "max": 400, "paso": 1 }, "e3": { "min": 300, "max": 999, "paso": 1 } },
+        "b": { "e1": { "min": 10, "max": 150, "paso": 5 }, "e2": { "min": 15, "max": 250, "paso": 1 }, "e3": { "min": 105, "max": 600, "paso": 1 } }
+      },
+      "restricciones": [ "b <= a - 10" ],
+      "enunciado": [ "Yoli tenía {a} cuadernos y ha vendido {b}." ],
+      "pregunta": "¿Cuántos le quedan?",
+      "respuesta": { "formula": "a - b", "unidad": "cuadernos", "unidades": [ "cuadernos", "cajas", "euros" ] },
+      "comprobacion": "r + b == a",
+      "barras": {
+        "correcta": {
+          "tipo": "parte-todo",
+          "todo": { "valor": "a", "rotulo": "tenía" },
+          "partes": [ { "valor": "b", "rotulo": "vendidos" }, { "valor": "?", "rotulo": "quedan" } ]
+        },
+        "distractor": {
+          "tipo": "parte-todo",
+          "todo": { "valor": "?", "rotulo": "quedan" },
+          "partes": [ { "valor": "a", "rotulo": "tenía" }, { "valor": "b", "rotulo": "vendidos" } ]
+        }
+      },
+      "sobrante": { "donde": "dibujo", "cartel": "Abierto de 9 a 2" },
+      "pedido_corto": {
+        "piezas": [
+          { "pieza": "grupo", "icono": "cuaderno", "numero": "a", "nota": "tenía" },
+          { "pieza": "sale", "icono": "cuaderno", "numero": "b", "nota": "vendidos" },
+          { "pieza": "interrogante", "icono": "cuaderno", "nota": "quedan" }
+        ]
+      }
+    },
+    {
+      "id": "magdalenas-del-recreo",
+      "titulo": "Las magdalenas del recreo",
+      "escenario": "panaderia",
+      "tipo": "cambio",
+      "codigo": "CA2",
+      "incognita": "final",
+      "sentido": "disminucion",
+      "pasos": 1,
+      "operacion": "resta",
+      "lenguaje_que_engana": false,
+      "palabra_clave": { "palabra": "quedan", "empuja_a": "resta", "acierta": true },
+      "destrezas": { "que-operacion-es": 1, "problema-de-un-paso": 1 },
+      "primera_calle": true,
+      "huecos": {
+        "a": { "e1": { "min": 30, "max": 120, "paso": 5 }, "e2": { "min": 48, "max": 240, "paso": 1 }, "e3": { "min": 150, "max": 600, "paso": 1 } },
+        "b": { "e1": { "min": 10, "max": 100, "paso": 5 }, "e2": { "min": 12, "max": 200, "paso": 1 }, "e3": { "min": 55, "max": 480, "paso": 1 } }
+      },
+      "restricciones": [ "b <= a - 5" ],
+      "enunciado": [ "Rafa lleva {a} magdalenas al recreo del cole.", "Los niños se comen {b}." ],
+      "pregunta": "¿Cuántas magdalenas quedan?",
+      "respuesta": { "formula": "a - b", "unidad": "magdalenas", "unidades": [ "magdalenas", "niños", "bandejas" ] },
+      "comprobacion": "r + b == a",
+      "barras": {
+        "correcta": {
+          "tipo": "parte-todo",
+          "todo": { "valor": "a", "rotulo": "lleva" },
+          "partes": [ { "valor": "b", "rotulo": "se comen" }, { "valor": "?", "rotulo": "quedan" } ]
+        },
+        "distractor": {
+          "tipo": "parte-todo",
+          "todo": { "valor": "?", "rotulo": "quedan" },
+          "partes": [ { "valor": "a", "rotulo": "lleva" }, { "valor": "b", "rotulo": "se comen" } ]
+        }
+      },
+      "sobrante": { "donde": "dibujo", "cartel": "Recreo a las 11:30" },
+      "pedido_corto": {
+        "piezas": [
+          { "pieza": "grupo", "icono": "magdalena", "numero": "a", "nota": "lleva" },
+          { "pieza": "sale", "icono": "magdalena", "numero": "b", "nota": "se comen" },
+          { "pieza": "interrogante", "icono": "magdalena", "nota": "quedan" }
+        ]
+      }
+    },
+    {
+      "id": "molletes-del-horno",
+      "titulo": "Molletes recién hechos",
+      "escenario": "panaderia",
+      "tipo": "cambio",
+      "codigo": "CA1",
+      "incognita": "final",
+      "sentido": "aumento",
+      "pasos": 1,
+      "operacion": "suma",
+      "lenguaje_que_engana": false,
+      "palabra_clave": null,
+      "destrezas": { "que-operacion-es": 1, "problema-de-un-paso": 1 },
+      "primera_calle": true,
+      "huecos": {
+        "a": { "e1": { "min": 10, "max": 60, "paso": 5 }, "e2": { "min": 24, "max": 150, "paso": 1 }, "e3": { "min": 100, "max": 400, "paso": 1 } },
+        "b": { "e1": { "min": 10, "max": 40, "paso": 5 }, "e2": { "min": 12, "max": 96, "paso": 1 }, "e3": { "min": 48, "max": 300, "paso": 1 } }
+      },
+      "restricciones": [ "a != b" ],
+      "enunciado": [ "Rafa tenía {a} molletes en el mostrador.", "Saca {b} del horno para el recreo." ],
+      "pregunta": "¿Cuántos molletes tiene ahora?",
+      "respuesta": { "formula": "a + b", "unidad": "molletes", "unidades": [ "molletes", "bandejas", "hornos" ] },
+      "comprobacion": "r - b == a",
+      "barras": {
+        "correcta": {
+          "tipo": "parte-todo",
+          "todo": { "valor": "?", "rotulo": "ahora" },
+          "partes": [ { "valor": "a", "rotulo": "tenía" }, { "valor": "b", "rotulo": "del horno" } ]
+        },
+        "distractor": {
+          "tipo": "parte-todo",
+          "todo": { "valor": "a", "rotulo": "tenía" },
+          "partes": [ { "valor": "b", "rotulo": "del horno" }, { "valor": "?", "rotulo": "ahora" } ]
+        }
+      },
+      "sobrante": null,
+      "pedido_corto": {
+        "piezas": [
+          { "pieza": "grupo", "icono": "mollete", "numero": "a", "nota": "tenía" },
+          { "pieza": "entra", "icono": "mollete", "numero": "b", "nota": "del horno" },
+          { "pieza": "interrogante", "icono": "mollete", "nota": "ahora" }
+        ]
+      }
+    },
+    {
+      "id": "cuentos-nuevos",
+      "titulo": "Cuentos para la biblioteca del aula",
+      "escenario": "aula",
+      "tipo": "cambio",
+      "codigo": "CA1",
+      "incognita": "final",
+      "sentido": "aumento",
+      "pasos": 1,
+      "operacion": "suma",
+      "lenguaje_que_engana": false,
+      "palabra_clave": { "palabra": "trae", "empuja_a": "suma", "acierta": true },
+      "destrezas": { "que-operacion-es": 1, "problema-de-un-paso": 1 },
+      "primera_calle": true,
+      "huecos": {
+        "a": { "e1": { "min": 15, "max": 60, "paso": 5 }, "e2": { "min": 35, "max": 150, "paso": 1 }, "e3": { "min": 120, "max": 500, "paso": 1 } },
+        "b": { "e1": { "min": 5, "max": 30, "paso": 5 }, "e2": { "min": 12, "max": 75, "paso": 1 }, "e3": { "min": 45, "max": 250, "paso": 1 } }
+      },
+      "restricciones": [ "a != b" ],
+      "enunciado": [ "En la biblioteca del aula había {a} cuentos.", "Yoli trae {b} cuentos nuevos." ],
+      "pregunta": "¿Cuántos cuentos hay ahora?",
+      "respuesta": { "formula": "a + b", "unidad": "cuentos", "unidades": [ "cuentos", "aulas", "euros" ] },
+      "comprobacion": "r - a == b",
+      "barras": {
+        "correcta": {
+          "tipo": "parte-todo",
+          "todo": { "valor": "?", "rotulo": "ahora" },
+          "partes": [ { "valor": "a", "rotulo": "había" }, { "valor": "b", "rotulo": "nuevos" } ]
+        },
+        "distractor": {
+          "tipo": "parte-todo",
+          "todo": { "valor": "a", "rotulo": "había" },
+          "partes": [ { "valor": "b", "rotulo": "nuevos" }, { "valor": "?", "rotulo": "ahora" } ]
+        }
+      },
+      "sobrante": { "donde": "dibujo", "cartel": "Préstamo: los viernes" },
+      "pedido_corto": {
+        "piezas": [
+          { "pieza": "grupo", "icono": "cuento", "numero": "a", "nota": "había" },
+          { "pieza": "entra", "icono": "cuento", "numero": "b", "nota": "nuevos" },
+          { "pieza": "interrogante", "icono": "cuento", "nota": "ahora" }
+        ]
+      }
+    },
+    {
+      "id": "folios-gastados",
+      "titulo": "Los folios de la conserjería",
+      "escenario": "conserjeria",
+      "tipo": "cambio",
+      "codigo": "CA4",
+      "incognita": "cambio",
+      "sentido": "disminucion",
+      "pasos": 1,
+      "operacion": "resta",
+      "lenguaje_que_engana": false,
+      "palabra_clave": { "palabra": "gastado", "empuja_a": "resta", "acierta": true },
+      "destrezas": { "que-operacion-es": 1, "problema-de-un-paso": 1 },
+      "primera_calle": true,
+      "huecos": {
+        "a": {
+          "e1": { "min": 100, "max": 500, "paso": 50 },
+          "e2": { "min": 200, "max": 900, "paso": 10 },
+          "e3": { "min": 1000, "max": 5000, "paso": 100 }
+        },
+        "c": { "e1": { "min": 50, "max": 450, "paso": 50 }, "e2": { "min": 50, "max": 880, "paso": 10 }, "e3": { "min": 200, "max": 4900, "paso": 50 } }
+      },
+      "restricciones": [ "c <= a - 20" ],
+      "enunciado": [ "El lunes había {a} folios en la conserjería.", "El viernes Reme cuenta {c}." ],
+      "pregunta": "¿Cuántos folios se han gastado?",
+      "respuesta": { "formula": "a - c", "unidad": "folios", "unidades": [ "folios", "días", "paquetes" ] },
+      "comprobacion": "c + r == a",
+      "barras": {
+        "correcta": {
+          "tipo": "parte-todo",
+          "todo": { "valor": "a", "rotulo": "el lunes" },
+          "partes": [ { "valor": "c", "rotulo": "el viernes" }, { "valor": "?", "rotulo": "gastados" } ]
+        },
+        "distractor": {
+          "tipo": "parte-todo",
+          "todo": { "valor": "?", "rotulo": "gastados" },
+          "partes": [ { "valor": "a", "rotulo": "el lunes" }, { "valor": "c", "rotulo": "el viernes" } ]
+        }
+      },
+      "sobrante": null,
+      "pedido_corto": {
+        "piezas": [
+          { "pieza": "grupo", "icono": "folio", "numero": "a", "nota": "el lunes" },
+          { "pieza": "grupo", "icono": "folio", "numero": "c", "nota": "el viernes" },
+          { "pieza": "interrogante", "icono": "folio", "nota": "gastados" }
+        ]
+      }
+    },
+    {
+      "id": "hucha-del-teatro",
+      "titulo": "La hucha de la clase",
+      "escenario": "aula",
+      "tipo": "cambio",
+      "codigo": "CA3",
+      "incognita": "cambio",
+      "sentido": "aumento",
+      "pasos": 1,
+      "operacion": "resta",
+      "lenguaje_que_engana": false,
+      "palabra_clave": { "palabra": "ganado", "empuja_a": "suma", "acierta": false },
+      "destrezas": { "que-operacion-es": 3, "problema-de-un-paso": 2 },
+      "primera_calle": true,
+      "huecos": {
+        "a": { "e1": { "min": 10, "max": 60, "paso": 5 }, "e2": { "min": 35, "max": 250, "paso": 1 }, "e3": { "min": 120, "max": 600, "paso": 1 } },
+        "c": { "e1": { "min": 30, "max": 120, "paso": 5 }, "e2": { "min": 60, "max": 400, "paso": 1 }, "e3": { "min": 200, "max": 999, "paso": 1 } }
+      },
+      "restricciones": [ "c >= a + 10" ],
+      "enunciado": [ "La clase tenía {a} € en la hucha.", "Después del teatro tiene {c} €." ],
+      "pregunta": "¿Cuántos euros ha ganado con el teatro?",
+      "respuesta": { "formula": "c - a", "unidad": "euros", "unidades": [ "euros", "huchas", "entradas" ] },
+      "comprobacion": "a + r == c",
+      "barras": {
+        "correcta": {
+          "tipo": "parte-todo",
+          "todo": { "valor": "c", "rotulo": "después" },
+          "partes": [ { "valor": "a", "rotulo": "antes" }, { "valor": "?", "rotulo": "ganado" } ]
+        },
+        "distractor": {
+          "tipo": "parte-todo",
+          "todo": { "valor": "?", "rotulo": "ganado" },
+          "partes": [ { "valor": "a", "rotulo": "antes" }, { "valor": "c", "rotulo": "después" } ]
+        }
+      },
+      "sobrante": null,
+      "pedido_corto": {
+        "piezas": [
+          { "pieza": "grupo", "icono": "hucha", "numero": "a", "nota": "antes", "unidad": "€" },
+          { "pieza": "grupo", "icono": "hucha", "numero": "c", "nota": "después", "unidad": "€" },
+          { "pieza": "interrogante", "icono": "moneda", "nota": "ganado" }
+        ]
+      }
+    },
+    {
+      "id": "lapices-del-camion",
+      "titulo": "El camión de los lápices",
+      "escenario": "papeleria",
+      "tipo": "cambio",
+      "codigo": "CA5",
+      "incognita": "inicial",
+      "sentido": "aumento",
+      "pasos": 1,
+      "operacion": "resta",
+      "lenguaje_que_engana": true,
+      "palabra_clave": { "palabra": "recibe", "empuja_a": "suma", "acierta": false },
+      "destrezas": { "que-operacion-es": 3, "problema-de-un-paso": null, "despues": "problema-con-el-dato-escondido" },
+      "primera_calle": true,
+      "huecos": {
+        "b": { "e1": { "min": 10, "max": 50, "paso": 5 }, "e2": { "min": 24, "max": 144, "paso": 1 }, "e3": { "min": 100, "max": 500, "paso": 10 } },
+        "c": { "e1": { "min": 30, "max": 120, "paso": 5 }, "e2": { "min": 60, "max": 400, "paso": 1 }, "e3": { "min": 300, "max": 999, "paso": 1 } }
+      },
+      "restricciones": [ "c >= b + 10" ],
+      "enunciado": [ "Yoli recibe {b} lápices del camión.", "Ahora tiene {c} lápices en la tienda." ],
+      "pregunta": "¿Cuántos lápices tenía antes?",
+      "respuesta": { "formula": "c - b", "unidad": "lápices", "unidades": [ "lápices", "camiones", "cajas" ] },
+      "comprobacion": "r + b == c",
+      "barras": {
+        "correcta": {
+          "tipo": "parte-todo",
+          "todo": { "valor": "c", "rotulo": "ahora" },
+          "partes": [ { "valor": "?", "rotulo": "antes" }, { "valor": "b", "rotulo": "del camión" } ]
+        },
+        "distractor": {
+          "tipo": "parte-todo",
+          "todo": { "valor": "?", "rotulo": "antes" },
+          "partes": [ { "valor": "b", "rotulo": "del camión" }, { "valor": "c", "rotulo": "ahora" } ]
+        }
+      },
+      "sobrante": null,
+      "pedido_corto": {
+        "piezas": [
+          { "pieza": "interrogante", "icono": "lapiz", "nota": "antes" },
+          { "pieza": "entra", "icono": "lapiz", "numero": "b", "nota": "del camión" },
+          { "pieza": "grupo", "icono": "lapiz", "numero": "c", "nota": "ahora" }
+        ]
+      }
+    },
+    {
+      "id": "picos-al-abrir",
+      "titulo": "La cesta de los picos",
+      "escenario": "panaderia",
+      "tipo": "cambio",
+      "codigo": "CA6",
+      "incognita": "inicial",
+      "sentido": "disminucion",
+      "pasos": 1,
+      "operacion": "suma",
+      "lenguaje_que_engana": true,
+      "palabra_clave": { "palabra": "quedan", "empuja_a": "resta", "acierta": false },
+      "destrezas": { "que-operacion-es": 3, "problema-de-un-paso": null, "despues": "problema-con-el-dato-escondido" },
+      "primera_calle": true,
+      "huecos": {
+        "b": { "e1": { "min": 10, "max": 50, "paso": 5 }, "e2": { "min": 15, "max": 120, "paso": 1 }, "e3": { "min": 100, "max": 400, "paso": 1 } },
+        "c": { "e1": { "min": 5, "max": 40, "paso": 5 }, "e2": { "min": 12, "max": 90, "paso": 1 }, "e3": { "min": 50, "max": 300, "paso": 1 } }
+      },
+      "restricciones": [ "b != c" ],
+      "enunciado": [ "Rafa ha vendido {b} picos esta mañana.", "Le quedan {c} en la cesta." ],
+      "pregunta": "¿Cuántos picos tenía al abrir?",
+      "respuesta": { "formula": "b + c", "unidad": "picos", "unidades": [ "picos", "cestas", "euros" ] },
+      "comprobacion": "r - b == c",
+      "barras": {
+        "correcta": {
+          "tipo": "parte-todo",
+          "todo": { "valor": "?", "rotulo": "al abrir" },
+          "partes": [ { "valor": "b", "rotulo": "vendidos" }, { "valor": "c", "rotulo": "quedan" } ]
+        },
+        "distractor": {
+          "tipo": "parte-todo",
+          "todo": { "valor": "b", "rotulo": "vendidos" },
+          "partes": [ { "valor": "c", "rotulo": "quedan" }, { "valor": "?", "rotulo": "al abrir" } ]
+        }
+      },
+      "sobrante": null,
+      "pedido_corto": {
+        "piezas": [
+          { "pieza": "interrogante", "icono": "pico", "nota": "al abrir" },
+          { "pieza": "sale", "icono": "pico", "numero": "b", "nota": "vendidos" },
+          { "pieza": "grupo", "icono": "pico", "numero": "c", "nota": "quedan" }
+        ]
+      }
+    },
+    {
+      "id": "desayuno-de-dos-cursos",
+      "titulo": "El desayuno del viernes",
+      "escenario": "colegio",
+      "tipo": "combinacion",
+      "codigo": "CO1",
+      "incognita": "todo",
+      "sentido": "ninguno",
+      "pasos": 1,
+      "operacion": "suma",
+      "lenguaje_que_engana": false,
+      "palabra_clave": null,
+      "destrezas": { "que-operacion-es": 1, "problema-de-un-paso": 1 },
+      "primera_calle": true,
+      "huecos": {
+        "a": { "e1": { "min": 10, "max": 30, "paso": 1 }, "e2": { "min": 20, "max": 75, "paso": 1 }, "e3": { "min": 45, "max": 90, "paso": 1 } },
+        "b": { "e1": { "min": 10, "max": 30, "paso": 1 }, "e2": { "min": 20, "max": 75, "paso": 1 }, "e3": { "min": 45, "max": 90, "paso": 1 } }
+      },
+      "restricciones": [ "a != b" ],
+      "enunciado": [ "En el desayuno del cole hay {a} niños de tercero y {b} de cuarto." ],
+      "pregunta": "¿Cuántos niños desayunan?",
+      "respuesta": { "formula": "a + b", "unidad": "niños", "unidades": [ "niños", "mesas", "molletes" ] },
+      "comprobacion": "r - a == b",
+      "barras": {
+        "correcta": {
+          "tipo": "parte-todo",
+          "todo": { "valor": "?", "rotulo": "todos" },
+          "partes": [ { "valor": "a", "rotulo": "tercero" }, { "valor": "b", "rotulo": "cuarto" } ]
+        },
+        "distractor": {
+          "tipo": "parte-todo",
+          "todo": { "valor": "a", "rotulo": "tercero" },
+          "partes": [ { "valor": "b", "rotulo": "cuarto" }, { "valor": "?", "rotulo": "todos" } ]
+        }
+      },
+      "sobrante": {
+        "donde": "texto",
+        "frase": "El desayuno empieza a las {s}.",
+        "hueco": { "e1": { "valores": [ 9, 10 ] }, "e2": { "valores": [ 9, 10 ] }, "e3": { "valores": [ 9, 10 ] } }
+      },
+      "pedido_corto": {
+        "piezas": [
+          { "pieza": "grupo", "icono": "nino", "numero": "a", "nota": "tercero" },
+          { "pieza": "grupo", "icono": "nino", "numero": "b", "nota": "cuarto" },
+          { "pieza": "interrogante", "icono": "nino", "nota": "todos" }
+        ]
+      }
+    },
+    {
+      "id": "paquetes-del-camion",
+      "titulo": "El reparto del camión",
+      "escenario": "papeleria",
+      "tipo": "combinacion",
+      "codigo": "CO1",
+      "incognita": "todo",
+      "sentido": "ninguno",
+      "pasos": 1,
+      "operacion": "suma",
+      "lenguaje_que_engana": false,
+      "palabra_clave": null,
+      "destrezas": { "que-operacion-es": 1, "problema-de-un-paso": 1 },
+      "primera_calle": true,
+      "huecos": {
+        "a": { "e1": { "min": 10, "max": 50, "paso": 5 }, "e2": { "min": 24, "max": 180, "paso": 1 }, "e3": { "min": 125, "max": 600, "paso": 1 } },
+        "b": { "e1": { "min": 10, "max": 50, "paso": 5 }, "e2": { "min": 18, "max": 150, "paso": 1 }, "e3": { "min": 110, "max": 390, "paso": 1 } }
+      },
+      "restricciones": [ "a != b" ],
+      "enunciado": [ "El camión deja {a} paquetes de folios en la papelería y {b} en el colegio." ],
+      "pregunta": "¿Cuántos paquetes ha dejado?",
+      "respuesta": { "formula": "a + b", "unidad": "paquetes", "unidades": [ "paquetes", "camiones", "folios" ] },
+      "comprobacion": "r - b == a",
+      "barras": {
+        "correcta": {
+          "tipo": "parte-todo",
+          "todo": { "valor": "?", "rotulo": "todos" },
+          "partes": [ { "valor": "a", "rotulo": "papelería" }, { "valor": "b", "rotulo": "colegio" } ]
+        },
+        "distractor": {
+          "tipo": "parte-todo",
+          "todo": { "valor": "a", "rotulo": "papelería" },
+          "partes": [ { "valor": "b", "rotulo": "colegio" }, { "valor": "?", "rotulo": "todos" } ]
+        }
+      },
+      "sobrante": {
+        "donde": "texto",
+        "frase": "Pasa a las {s}.",
+        "hueco": { "e1": { "valores": [ 8, 9, 10 ] }, "e2": { "valores": [ 8, 9, 10 ] }, "e3": { "valores": [ 8, 9, 10 ] } }
+      },
+      "pedido_corto": {
+        "piezas": [
+          { "pieza": "grupo", "icono": "paquete", "numero": "a", "nota": "papelería" },
+          { "pieza": "grupo", "icono": "paquete", "numero": "b", "nota": "colegio" },
+          { "pieza": "interrogante", "icono": "paquete", "nota": "todos" }
+        ]
+      }
+    },
+    {
+      "id": "plantas-del-huerto",
+      "titulo": "Lechugas y tomateras",
+      "escenario": "huerto",
+      "tipo": "combinacion",
+      "codigo": "CO2",
+      "incognita": "parte",
+      "sentido": "ninguno",
+      "pasos": 1,
+      "operacion": "resta",
+      "lenguaje_que_engana": false,
+      "palabra_clave": null,
+      "destrezas": { "que-operacion-es": 1, "problema-de-un-paso": 1 },
+      "primera_calle": true,
+      "huecos": {
+        "t": { "e1": { "min": 20, "max": 60, "paso": 5 }, "e2": { "min": 40, "max": 150, "paso": 1 }, "e3": { "min": 120, "max": 400, "paso": 1 } },
+        "a": { "e1": { "min": 5, "max": 50, "paso": 5 }, "e2": { "min": 12, "max": 130, "paso": 1 }, "e3": { "min": 35, "max": 350, "paso": 1 } }
+      },
+      "restricciones": [ "a <= t - 5", "a + a != t" ],
+      "enunciado": [ "En el huerto hay {t} plantas.", "{a} son lechugas y las demás, tomateras." ],
+      "pregunta": "¿Cuántas tomateras hay?",
+      "respuesta": { "formula": "t - a", "unidad": "tomateras", "unidades": [ "tomateras", "lechugas", "bancales" ] },
+      "comprobacion": "a + r == t",
+      "barras": {
+        "correcta": {
+          "tipo": "parte-todo",
+          "todo": { "valor": "t", "rotulo": "plantas" },
+          "partes": [ { "valor": "a", "rotulo": "lechugas" }, { "valor": "?", "rotulo": "tomateras" } ]
+        },
+        "distractor": {
+          "tipo": "parte-todo",
+          "todo": { "valor": "?", "rotulo": "tomateras" },
+          "partes": [ { "valor": "t", "rotulo": "plantas" }, { "valor": "a", "rotulo": "lechugas" } ]
+        }
+      },
+      "sobrante": { "donde": "dibujo", "cartel": "Se riega a las 8:00" },
+      "pedido_corto": {
+        "piezas": [
+          { "pieza": "grupo", "icono": "planta", "numero": "t", "nota": "plantas" },
+          { "pieza": "grupo", "icono": "lechuga", "numero": "a", "nota": "lechugas" },
+          { "pieza": "interrogante", "icono": "tomatera", "nota": "tomateras" }
+        ]
+      }
+    },
+    {
+      "id": "rotuladores-en-total",
+      "titulo": "El recuento de rotuladores",
+      "escenario": "conserjeria",
+      "tipo": "combinacion",
+      "codigo": "CO2",
+      "incognita": "parte",
+      "sentido": "ninguno",
+      "pasos": 1,
+      "operacion": "resta",
+      "lenguaje_que_engana": true,
+      "palabra_clave": { "palabra": "total", "empuja_a": "suma", "acierta": false },
+      "destrezas": { "que-operacion-es": 3, "problema-de-un-paso": null, "despues": "problema-con-el-dato-escondido" },
+      "primera_calle": true,
+      "huecos": {
+        "t": { "e1": { "min": 30, "max": 100, "paso": 5 }, "e2": { "min": 60, "max": 300, "paso": 1 }, "e3": { "min": 150, "max": 600, "paso": 1 } },
+        "a": { "e1": { "min": 10, "max": 90, "paso": 5 }, "e2": { "min": 24, "max": 270, "paso": 1 }, "e3": { "min": 55, "max": 540, "paso": 1 } }
+      },
+      "restricciones": [ "a <= t - 10", "a + a != t" ],
+      "enunciado": [ "Entre el aula y la conserjería hay {t} rotuladores en total.", "En el aula hay {a}." ],
+      "pregunta": "¿Cuántos hay en la conserjería?",
+      "respuesta": { "formula": "t - a", "unidad": "rotuladores", "unidades": [ "rotuladores", "aulas", "cajas" ] },
+      "comprobacion": "a + r == t",
+      "barras": {
+        "correcta": {
+          "tipo": "parte-todo",
+          "todo": { "valor": "t", "rotulo": "los dos sitios" },
+          "partes": [ { "valor": "a", "rotulo": "aula" }, { "valor": "?", "rotulo": "conserjería" } ]
+        },
+        "distractor": {
+          "tipo": "parte-todo",
+          "todo": { "valor": "?", "rotulo": "conserjería" },
+          "partes": [ { "valor": "t", "rotulo": "los dos sitios" }, { "valor": "a", "rotulo": "aula" } ]
+        }
+      },
+      "sobrante": null,
+      "pedido_corto": {
+        "piezas": [
+          { "pieza": "grupo", "icono": "rotulador", "numero": "t", "nota": "los dos sitios" },
+          { "pieza": "grupo", "icono": "rotulador", "numero": "a", "nota": "aula" },
+          { "pieza": "interrogante", "icono": "rotulador", "nota": "conserjería" }
+        ]
+      }
+    },
+    {
+      "id": "molletes-de-hoy",
+      "titulo": "Los molletes de hoy",
+      "escenario": "panaderia",
+      "tipo": "comparacion",
+      "codigo": "CM3",
+      "incognita": "comparada",
+      "sentido": "mas",
+      "pasos": 1,
+      "operacion": "suma",
+      "lenguaje_que_engana": false,
+      "palabra_clave": { "palabra": "más", "empuja_a": "suma", "acierta": true },
+      "destrezas": { "que-operacion-es": 2, "problema-de-un-paso": 2 },
+      "primera_calle": true,
+      "huecos": {
+        "a": { "e1": { "min": 20, "max": 90, "paso": 5 }, "e2": { "min": 45, "max": 250, "paso": 1 }, "e3": { "min": 150, "max": 600, "paso": 1 } },
+        "d": { "e1": { "min": 5, "max": 50, "paso": 5 }, "e2": { "min": 12, "max": 95, "paso": 1 }, "e3": { "min": 25, "max": 300, "paso": 1 } }
+      },
+      "restricciones": [ "a != d" ],
+      "enunciado": [ "Rafa vendió ayer {a} molletes.", "Hoy ha vendido {d} más que ayer." ],
+      "pregunta": "¿Cuántos ha vendido hoy?",
+      "respuesta": { "formula": "a + d", "unidad": "molletes", "unidades": [ "molletes", "días", "euros" ] },
+      "comprobacion": "r - a == d",
+      "barras": {
+        "correcta": {
+          "tipo": "comparacion",
+          "mayor": { "valor": "?", "rotulo": "hoy" },
+          "menor": { "valor": "a", "rotulo": "ayer" },
+          "diferencia": { "valor": "d", "rotulo": "de más" }
+        },
+        "distractor": {
+          "tipo": "comparacion",
+          "mayor": { "valor": "a", "rotulo": "ayer" },
+          "menor": { "valor": "?", "rotulo": "hoy" },
+          "diferencia": { "valor": "d", "rotulo": "de más" }
+        }
+      },
+      "sobrante": { "donde": "dibujo", "cartel": "Molletes: 60 cts" },
+      "pedido_corto": {
+        "piezas": [
+          { "pieza": "grupo", "icono": "mollete", "numero": "a", "nota": "ayer" },
+          { "pieza": "entra", "icono": "mollete", "numero": "d", "nota": "más que ayer" },
+          { "pieza": "interrogante", "icono": "mollete", "nota": "hoy" }
+        ]
+      }
+    },
+    {
+      "id": "lapices-de-la-caja-pequena",
+      "titulo": "Dos cajas de lápices",
+      "escenario": "papeleria",
+      "tipo": "comparacion",
+      "codigo": "CM4",
+      "incognita": "comparada",
+      "sentido": "menos",
+      "pasos": 1,
+      "operacion": "resta",
+      "lenguaje_que_engana": false,
+      "palabra_clave": { "palabra": "menos", "empuja_a": "resta", "acierta": true },
+      "destrezas": { "que-operacion-es": 2, "problema-de-un-paso": 2 },
+      "primera_calle": true,
+      "huecos": {
+        "a": { "e1": { "min": 30, "max": 100, "paso": 5 }, "e2": { "min": 50, "max": 200, "paso": 1 }, "e3": { "min": 144, "max": 500, "paso": 1 } },
+        "d": { "e1": { "min": 5, "max": 80, "paso": 5 }, "e2": { "min": 12, "max": 150, "paso": 1 }, "e3": { "min": 25, "max": 400, "paso": 1 } }
+      },
+      "restricciones": [ "d <= a - 10", "d + d != a" ],
+      "enunciado": [ "En la caja grande hay {a} lápices.", "En la pequeña hay {d} menos que en la grande." ],
+      "pregunta": "¿Cuántos lápices hay en la caja pequeña?",
+      "respuesta": { "formula": "a - d", "unidad": "lápices", "unidades": [ "lápices", "cajas", "euros" ] },
+      "comprobacion": "r + d == a",
+      "barras": {
+        "correcta": {
+          "tipo": "comparacion",
+          "mayor": { "valor": "a", "rotulo": "grande" },
+          "menor": { "valor": "?", "rotulo": "pequeña" },
+          "diferencia": { "valor": "d", "rotulo": "de menos" }
+        },
+        "distractor": {
+          "tipo": "comparacion",
+          "mayor": { "valor": "?", "rotulo": "pequeña" },
+          "menor": { "valor": "a", "rotulo": "grande" },
+          "diferencia": { "valor": "d", "rotulo": "de menos" }
+        }
+      },
+      "sobrante": null,
+      "pedido_corto": {
+        "piezas": [
+          { "pieza": "grupo", "icono": "lapiz", "numero": "a", "nota": "caja grande" },
+          { "pieza": "sale", "icono": "lapiz", "numero": "d", "nota": "menos" },
+          { "pieza": "interrogante", "icono": "lapiz", "nota": "caja pequeña" }
+        ]
+      }
+    },
+    {
+      "id": "molletes-y-picos",
+      "titulo": "Molletes y picos",
+      "escenario": "panaderia",
+      "tipo": "comparacion",
+      "codigo": "CM1",
+      "incognita": "diferencia",
+      "sentido": "mas",
+      "pasos": 1,
+      "operacion": "resta",
+      "lenguaje_que_engana": false,
+      "palabra_clave": { "palabra": "más", "empuja_a": "suma", "acierta": false },
+      "destrezas": { "que-operacion-es": 3, "problema-de-un-paso": 2 },
+      "primera_calle": true,
+      "huecos": {
+        "a": { "e1": { "min": 30, "max": 100, "paso": 5 }, "e2": { "min": 60, "max": 300, "paso": 1 }, "e3": { "min": 200, "max": 800, "paso": 1 } },
+        "c": { "e1": { "min": 10, "max": 90, "paso": 5 }, "e2": { "min": 24, "max": 280, "paso": 1 }, "e3": { "min": 100, "max": 750, "paso": 1 } }
+      },
+      "restricciones": [ "c <= a - 5", "c + c != a" ],
+      "enunciado": [ "Rafa ha hecho {a} molletes y {c} picos." ],
+      "pregunta": "¿Cuántos molletes más que picos ha hecho?",
+      "respuesta": { "formula": "a - c", "unidad": "molletes", "unidades": [ "molletes", "picos", "bandejas" ] },
+      "comprobacion": "c + r == a",
+      "barras": {
+        "correcta": {
+          "tipo": "comparacion",
+          "mayor": { "valor": "a", "rotulo": "molletes" },
+          "menor": { "valor": "c", "rotulo": "picos" },
+          "diferencia": { "valor": "?", "rotulo": "de más" }
+        },
+        "distractor": {
+          "tipo": "parte-todo",
+          "todo": { "valor": "?", "rotulo": "todo" },
+          "partes": [ { "valor": "a", "rotulo": "molletes" }, { "valor": "c", "rotulo": "picos" } ]
+        }
+      },
+      "sobrante": {
+        "donde": "texto",
+        "frase": "Abrió a las {s}.",
+        "hueco": { "e1": { "valores": [ 6, 7 ] }, "e2": { "valores": [ 6, 7 ] }, "e3": { "valores": [ 6, 7 ] } }
+      },
+      "pedido_corto": {
+        "piezas": [
+          { "pieza": "grupo", "icono": "mollete", "numero": "a", "nota": "molletes" },
+          { "pieza": "grupo", "icono": "pico", "numero": "c", "nota": "picos" },
+          { "pieza": "interrogante", "icono": "mollete", "nota": "molletes de más" }
+        ]
+      }
+    },
+    {
+      "id": "folios-de-dos-aulas",
+      "titulo": "Los folios de dos aulas",
+      "escenario": "aula",
+      "tipo": "comparacion",
+      "codigo": "CM2",
+      "incognita": "diferencia",
+      "sentido": "menos",
+      "pasos": 1,
+      "operacion": "resta",
+      "lenguaje_que_engana": false,
+      "palabra_clave": { "palabra": "menos", "empuja_a": "resta", "acierta": true },
+      "destrezas": { "que-operacion-es": 2, "problema-de-un-paso": 2 },
+      "primera_calle": true,
+      "huecos": {
+        "a": { "e1": { "min": 40, "max": 150, "paso": 10 }, "e2": { "min": 100, "max": 500, "paso": 5 }, "e3": { "min": 400, "max": 999, "paso": 1 } },
+        "c": { "e1": { "min": 10, "max": 140, "paso": 10 }, "e2": { "min": 45, "max": 485, "paso": 5 }, "e3": { "min": 150, "max": 950, "paso": 1 } }
+      },
+      "restricciones": [ "c <= a - 10", "c + c != a" ],
+      "enunciado": [ "El aula de tercero ha gastado {a} folios y la de cuarto, {c}." ],
+      "pregunta": "¿Cuántos folios menos ha gastado la de cuarto?",
+      "respuesta": { "formula": "a - c", "unidad": "folios", "unidades": [ "folios", "aulas", "paquetes" ] },
+      "comprobacion": "c + r == a",
+      "barras": {
+        "correcta": {
+          "tipo": "comparacion",
+          "mayor": { "valor": "a", "rotulo": "tercero" },
+          "menor": { "valor": "c", "rotulo": "cuarto" },
+          "diferencia": { "valor": "?", "rotulo": "de menos" }
+        },
+        "distractor": {
+          "tipo": "parte-todo",
+          "todo": { "valor": "?", "rotulo": "todo" },
+          "partes": [ { "valor": "a", "rotulo": "tercero" }, { "valor": "c", "rotulo": "cuarto" } ]
+        }
+      },
+      "sobrante": null,
+      "pedido_corto": {
+        "piezas": [
+          { "pieza": "grupo", "icono": "folio", "numero": "a", "nota": "tercero" },
+          { "pieza": "grupo", "icono": "folio", "numero": "c", "nota": "cuarto" },
+          { "pieza": "interrogante", "icono": "folio", "nota": "de menos en cuarto" }
+        ]
+      }
+    },
+    {
+      "id": "molletes-de-ayer",
+      "titulo": "Los molletes de ayer",
+      "escenario": "panaderia",
+      "tipo": "comparacion",
+      "codigo": "CM5",
+      "incognita": "referente",
+      "sentido": "mas",
+      "pasos": 1,
+      "operacion": "resta",
+      "lenguaje_que_engana": true,
+      "palabra_clave": { "palabra": "más", "empuja_a": "suma", "acierta": false },
+      "destrezas": { "que-operacion-es": 3, "problema-de-un-paso": null, "despues": "problema-con-el-dato-escondido" },
+      "primera_calle": true,
+      "huecos": {
+        "a": { "e1": { "min": 40, "max": 120, "paso": 5 }, "e2": { "min": 60, "max": 300, "paso": 1 }, "e3": { "min": 250, "max": 800, "paso": 1 } },
+        "d": { "e1": { "min": 5, "max": 100, "paso": 5 }, "e2": { "min": 12, "max": 270, "paso": 1 }, "e3": { "min": 30, "max": 700, "paso": 1 } }
+      },
+      "restricciones": [ "d <= a - 10", "d + d != a" ],
+      "enunciado": [ "Hoy Rafa ha vendido {a} molletes, que son {d} más que ayer." ],
+      "pregunta": "¿Cuántos vendió ayer?",
+      "respuesta": { "formula": "a - d", "unidad": "molletes", "unidades": [ "molletes", "días", "euros" ] },
+      "comprobacion": "r + d == a",
+      "barras": {
+        "correcta": {
+          "tipo": "comparacion",
+          "mayor": { "valor": "a", "rotulo": "hoy" },
+          "menor": { "valor": "?", "rotulo": "ayer" },
+          "diferencia": { "valor": "d", "rotulo": "de más" }
+        },
+        "distractor": {
+          "tipo": "comparacion",
+          "mayor": { "valor": "?", "rotulo": "ayer" },
+          "menor": { "valor": "a", "rotulo": "hoy" },
+          "diferencia": { "valor": "d", "rotulo": "de más" }
+        }
+      },
+      "sobrante": null,
+      "pedido_corto": {
+        "piezas": [
+          { "pieza": "grupo", "icono": "mollete", "numero": "a", "nota": "hoy" },
+          { "pieza": "cartel", "numero": "d", "nota": "más que ayer" },
+          { "pieza": "interrogante", "icono": "mollete", "nota": "ayer" }
+        ]
+      }
+    },
+    {
+      "id": "cuadernos-de-cuadros",
+      "titulo": "Rayas y cuadros",
+      "escenario": "papeleria",
+      "tipo": "comparacion",
+      "codigo": "CM6",
+      "incognita": "referente",
+      "sentido": "menos",
+      "pasos": 1,
+      "operacion": "suma",
+      "lenguaje_que_engana": true,
+      "palabra_clave": { "palabra": "menos", "empuja_a": "resta", "acierta": false },
+      "destrezas": { "que-operacion-es": 3, "problema-de-un-paso": null, "despues": "problema-con-el-dato-escondido" },
+      "primera_calle": true,
+      "huecos": {
+        "a": { "e1": { "min": 20, "max": 80, "paso": 5 }, "e2": { "min": 45, "max": 200, "paso": 1 }, "e3": { "min": 150, "max": 500, "paso": 1 } },
+        "d": { "e1": { "min": 5, "max": 40, "paso": 5 }, "e2": { "min": 12, "max": 90, "paso": 1 }, "e3": { "min": 25, "max": 250, "paso": 1 } }
+      },
+      "restricciones": [ "a != d", "d + d != a" ],
+      "enunciado": [ "Yoli tiene {a} cuadernos de rayas.", "Son {d} menos que los de cuadros." ],
+      "pregunta": "¿Cuántos cuadernos de cuadros tiene?",
+      "respuesta": { "formula": "a + d", "unidad": "cuadernos", "unidades": [ "cuadernos", "rayas", "cajas" ] },
+      "comprobacion": "r - d == a",
+      "barras": {
+        "correcta": {
+          "tipo": "comparacion",
+          "mayor": { "valor": "?", "rotulo": "de cuadros" },
+          "menor": { "valor": "a", "rotulo": "de rayas" },
+          "diferencia": { "valor": "d", "rotulo": "de menos" }
+        },
+        "distractor": {
+          "tipo": "comparacion",
+          "mayor": { "valor": "a", "rotulo": "de rayas" },
+          "menor": { "valor": "?", "rotulo": "de cuadros" },
+          "diferencia": { "valor": "d", "rotulo": "de menos" }
+        }
+      },
+      "sobrante": null,
+      "pedido_corto": {
+        "piezas": [
+          { "pieza": "grupo", "icono": "cuaderno", "numero": "a", "nota": "de rayas" },
+          { "pieza": "cartel", "numero": "d", "nota": "menos que los de cuadros" },
+          { "pieza": "interrogante", "icono": "cuaderno", "nota": "de cuadros" }
+        ]
+      }
+    },
+    {
+      "id": "cuentos-para-igualar",
+      "titulo": "Las bibliotecas de aula",
+      "escenario": "aula",
+      "tipo": "igualacion",
+      "codigo": "IG1",
+      "incognita": "diferencia",
+      "sentido": "crece-la-menor",
+      "pasos": 1,
+      "operacion": "resta",
+      "lenguaje_que_engana": false,
+      "palabra_clave": { "palabra": "faltan", "empuja_a": "resta", "acierta": true },
+      "destrezas": { "que-operacion-es": 2, "problema-de-un-paso": 2 },
+      "primera_calle": true,
+      "huecos": {
+        "a": { "e1": { "min": 10, "max": 50, "paso": 5 }, "e2": { "min": 35, "max": 150, "paso": 1 }, "e3": { "min": 120, "max": 400, "paso": 1 } },
+        "c": { "e1": { "min": 15, "max": 80, "paso": 5 }, "e2": { "min": 50, "max": 250, "paso": 1 }, "e3": { "min": 160, "max": 700, "paso": 1 } }
+      },
+      "restricciones": [ "c >= a + 5", "a + a != c" ],
+      "enunciado": [ "En el aula de tercero hay {a} cuentos y en la de cuarto, {c}." ],
+      "pregunta": "¿Cuántos cuentos faltan en tercero para tener los mismos?",
+      "respuesta": { "formula": "c - a", "unidad": "cuentos", "unidades": [ "cuentos", "aulas", "niños" ] },
+      "comprobacion": "a + r == c",
+      "barras": {
+        "correcta": {
+          "tipo": "comparacion",
+          "mayor": { "valor": "c", "rotulo": "cuarto" },
+          "menor": { "valor": "a", "rotulo": "tercero" },
+          "diferencia": { "valor": "?", "rotulo": "faltan" }
+        },
+        "distractor": {
+          "tipo": "parte-todo",
+          "todo": { "valor": "?", "rotulo": "todo" },
+          "partes": [ { "valor": "a", "rotulo": "tercero" }, { "valor": "c", "rotulo": "cuarto" } ]
+        }
+      },
+      "sobrante": null,
+      "pedido_corto": {
+        "piezas": [
+          { "pieza": "grupo", "icono": "cuento", "numero": "a", "nota": "tercero" },
+          { "pieza": "grupo", "icono": "cuento", "numero": "c", "nota": "cuarto" },
+          { "pieza": "interrogante", "icono": "cuento", "nota": "faltan en tercero" }
+        ]
+      }
+    },
+    {
+      "id": "lechugas-para-igualar",
+      "titulo": "Dos bancales parejos",
+      "escenario": "huerto",
+      "tipo": "igualacion",
+      "codigo": "IG2",
+      "incognita": "diferencia",
+      "sentido": "decrece-la-mayor",
+      "pasos": 1,
+      "operacion": "resta",
+      "lenguaje_que_engana": false,
+      "palabra_clave": { "palabra": "quitar", "empuja_a": "resta", "acierta": true },
+      "destrezas": { "que-operacion-es": 2, "problema-de-un-paso": 2 },
+      "primera_calle": true,
+      "huecos": {
+        "a": { "e1": { "min": 12, "max": 40, "paso": 1 }, "e2": { "min": 24, "max": 60, "paso": 1 }, "e3": { "min": 48, "max": 96, "paso": 1 } },
+        "c": { "e1": { "min": 6, "max": 36, "paso": 1 }, "e2": { "min": 12, "max": 55, "paso": 1 }, "e3": { "min": 24, "max": 84, "paso": 1 } }
+      },
+      "restricciones": [ "c <= a - 3", "c + c != a" ],
+      "enunciado": [ "El bancal de tercero tiene {a} lechugas y el de cuarto, {c}." ],
+      "pregunta": "¿Cuántas lechugas hay que quitar en tercero para igualarlos?",
+      "respuesta": { "formula": "a - c", "unidad": "lechugas", "unidades": [ "lechugas", "bancales", "filas" ] },
+      "comprobacion": "c + r == a",
+      "barras": {
+        "correcta": {
+          "tipo": "comparacion",
+          "mayor": { "valor": "a", "rotulo": "tercero" },
+          "menor": { "valor": "c", "rotulo": "cuarto" },
+          "diferencia": { "valor": "?", "rotulo": "quitar" }
+        },
+        "distractor": {
+          "tipo": "parte-todo",
+          "todo": { "valor": "?", "rotulo": "todo" },
+          "partes": [ { "valor": "a", "rotulo": "tercero" }, { "valor": "c", "rotulo": "cuarto" } ]
+        }
+      },
+      "sobrante": null,
+      "pedido_corto": {
+        "piezas": [
+          { "pieza": "grupo", "icono": "lechuga", "numero": "a", "nota": "tercero" },
+          { "pieza": "grupo", "icono": "lechuga", "numero": "c", "nota": "cuarto" },
+          { "pieza": "interrogante", "icono": "lechuga", "nota": "quitar en tercero" }
+        ]
+      }
+    },
+    {
+      "id": "vasos-de-la-chocolatada",
+      "titulo": "Los vasos de la chocolatada",
+      "escenario": "papeleria",
+      "fiesta": true,
+      "tipo": "igualacion",
+      "codigo": "IG1",
+      "incognita": "diferencia",
+      "sentido": "crece-la-menor",
+      "pasos": 1,
+      "operacion": "resta",
+      "lenguaje_que_engana": false,
+      "palabra_clave": { "palabra": "falta", "empuja_a": "resta", "acierta": true },
+      "destrezas": { "que-operacion-es": 2, "problema-de-un-paso": 2 },
+      "primera_calle": true,
+      "huecos": {
+        "c": { "e1": { "min": 50, "max": 150, "paso": 10 }, "e2": { "min": 150, "max": 400, "paso": 5 }, "e3": { "min": 300, "max": 900, "paso": 1 } },
+        "a": { "e1": { "min": 20, "max": 140, "paso": 10 }, "e2": { "min": 60, "max": 375, "paso": 5 }, "e3": { "min": 110, "max": 850, "paso": 1 } }
+      },
+      "restricciones": [ "a <= c - 10", "a + a != c" ],
+      "enunciado": [ "Para la chocolatada hacen falta {c} vasos.", "Yoli tiene {a} en el almacén." ],
+      "pregunta": "¿Cuántos vasos faltan?",
+      "respuesta": { "formula": "c - a", "unidad": "vasos", "unidades": [ "vasos", "almacenes", "litros" ] },
+      "comprobacion": "a + r == c",
+      "barras": {
+        "correcta": {
+          "tipo": "comparacion",
+          "mayor": { "valor": "c", "rotulo": "hacen falta" },
+          "menor": { "valor": "a", "rotulo": "hay" },
+          "diferencia": { "valor": "?", "rotulo": "faltan" }
+        },
+        "distractor": {
+          "tipo": "parte-todo",
+          "todo": { "valor": "?", "rotulo": "todo" },
+          "partes": [ { "valor": "c", "rotulo": "hacen falta" }, { "valor": "a", "rotulo": "hay" } ]
+        }
+      },
+      "sobrante": null,
+      "pedido_corto": {
+        "piezas": [
+          { "pieza": "cartel", "numero": "c", "nota": "hacen falta" },
+          { "pieza": "grupo", "icono": "vaso", "numero": "a", "nota": "hay" },
+          { "pieza": "interrogante", "icono": "vaso", "nota": "faltan" }
+        ]
+      }
+    },
+    {
+      "id": "cuentos-con-mas",
+      "titulo": "Para tener los mismos cuentos",
+      "escenario": "aula",
+      "tipo": "igualacion",
+      "codigo": "IG3",
+      "incognita": "la-otra-cantidad",
+      "sentido": "crece-la-menor",
+      "pasos": 1,
+      "operacion": "resta",
+      "lenguaje_que_engana": true,
+      "palabra_clave": { "palabra": "más", "empuja_a": "suma", "acierta": false },
+      "destrezas": { "que-operacion-es": 3, "problema-de-un-paso": null, "despues": "problema-con-el-dato-escondido" },
+      "primera_calle": true,
+      "huecos": {
+        "a": { "e1": { "min": 30, "max": 90, "paso": 5 }, "e2": { "min": 60, "max": 200, "paso": 1 }, "e3": { "min": 150, "max": 500, "paso": 1 } },
+        "d": { "e1": { "min": 5, "max": 70, "paso": 5 }, "e2": { "min": 12, "max": 170, "paso": 1 }, "e3": { "min": 25, "max": 440, "paso": 1 } }
+      },
+      "restricciones": [ "d <= a - 10", "d + d != a" ],
+      "enunciado": [ "En el aula de cuarto hay {a} cuentos.", "Si la de tercero recibe {d} más, tendrá los mismos." ],
+      "pregunta": "¿Cuántos cuentos hay en tercero?",
+      "respuesta": { "formula": "a - d", "unidad": "cuentos", "unidades": [ "cuentos", "aulas", "niños" ] },
+      "comprobacion": "r + d == a",
+      "barras": {
+        "correcta": {
+          "tipo": "comparacion",
+          "mayor": { "valor": "a", "rotulo": "cuarto" },
+          "menor": { "valor": "?", "rotulo": "tercero" },
+          "diferencia": { "valor": "d", "rotulo": "le faltan" }
+        },
+        "distractor": {
+          "tipo": "comparacion",
+          "mayor": { "valor": "?", "rotulo": "tercero" },
+          "menor": { "valor": "a", "rotulo": "cuarto" },
+          "diferencia": { "valor": "d", "rotulo": "le faltan" }
+        }
+      },
+      "sobrante": null,
+      "pedido_corto": {
+        "piezas": [
+          { "pieza": "grupo", "icono": "cuento", "numero": "a", "nota": "cuarto" },
+          { "pieza": "cartel", "numero": "d", "nota": "más y empatan" },
+          { "pieza": "interrogante", "icono": "cuento", "nota": "tercero" }
+        ]
+      }
+    },
+    {
+      "id": "mesas-del-desayuno",
+      "titulo": "Las mesas del desayuno",
+      "escenario": "colegio",
+      "tipo": "grupos-iguales",
+      "codigo": "IM1",
+      "incognita": "total",
+      "sentido": "ninguno",
+      "pasos": 1,
+      "operacion": "multiplicacion",
+      "lenguaje_que_engana": false,
+      "palabra_clave": { "palabra": "cada", "empuja_a": "multiplicacion", "acierta": true },
+      "destrezas": { "que-operacion-es": 2, "problema-de-un-paso": 3 },
+      "primera_calle": true,
+      "huecos": {
+        "n": { "e1": { "valores": [ 2, 3, 4, 5, 6 ] }, "e2": { "min": 4, "max": 9, "paso": 1 }, "e3": { "min": 11, "max": 24, "paso": 1 } },
+        "k": { "e1": { "min": 4, "max": 10, "paso": 1 }, "e2": { "min": 6, "max": 9, "paso": 1 }, "e3": { "min": 6, "max": 9, "paso": 1 } }
+      },
+      "restricciones": [ "n != k" ],
+      "enunciado": [ "Hay {n} mesas.", "En cada mesa desayunan {k} niños." ],
+      "pregunta": "¿Cuántos niños desayunan?",
+      "respuesta": { "formula": "n * k", "unidad": "niños", "unidades": [ "niños", "mesas", "sillas" ] },
+      "comprobacion": "r / n == k",
+      "barras": {
+        "correcta": {
+          "tipo": "grupos-iguales",
+          "grupos": { "valor": "n", "rotulo": "mesas" },
+          "tamano": { "valor": "k", "rotulo": "en cada mesa" },
+          "total": { "valor": "?", "rotulo": "niños" }
+        },
+        "distractor": {
+          "tipo": "parte-todo",
+          "todo": { "valor": "?", "rotulo": "niños" },
+          "partes": [ { "valor": "n", "rotulo": "mesas" }, { "valor": "k", "rotulo": "en cada mesa" } ]
+        }
+      },
+      "sobrante": { "donde": "dibujo", "cartel": "El autobús sale a las 9:30" },
+      "pedido_corto": {
+        "piezas": [
+          { "pieza": "repetido", "icono": "mesa", "cuantos": "n", "dentro": "nino", "numero": "k", "nota": "en cada mesa" },
+          { "pieza": "interrogante", "icono": "nino", "nota": "niños" }
+        ]
+      }
+    },
+    {
+      "id": "bandejas-para-el-cole",
+      "titulo": "La hornada del cole",
+      "escenario": "panaderia",
+      "tipo": "grupos-iguales",
+      "codigo": "IM1",
+      "incognita": "total",
+      "sentido": "ninguno",
+      "pasos": 1,
+      "operacion": "multiplicacion",
+      "lenguaje_que_engana": false,
+      "palabra_clave": null,
+      "destrezas": { "que-operacion-es": 2, "problema-de-un-paso": 3 },
+      "primera_calle": true,
+      "huecos": {
+        "n": { "e1": { "valores": [ 3, 4, 5, 6, 10 ] }, "e2": { "min": 6, "max": 9, "paso": 1 }, "e3": { "min": 12, "max": 40, "paso": 1 } },
+        "k": { "e1": { "valores": [ 4, 5, 6, 8 ] }, "e2": { "valores": [ 6, 7, 8, 9 ] }, "e3": { "valores": [ 6, 8 ] } }
+      },
+      "restricciones": [ "n != k" ],
+      "enunciado": [ "Rafa hornea {n} bandejas de {k} molletes para el cole." ],
+      "pregunta": "¿Cuántos molletes hornea?",
+      "respuesta": { "formula": "n * k", "unidad": "molletes", "unidades": [ "molletes", "bandejas", "hornos" ] },
+      "comprobacion": "r / n == k",
+      "barras": {
+        "correcta": {
+          "tipo": "grupos-iguales",
+          "grupos": { "valor": "n", "rotulo": "bandejas" },
+          "tamano": { "valor": "k", "rotulo": "en cada bandeja" },
+          "total": { "valor": "?", "rotulo": "molletes" }
+        },
+        "distractor": {
+          "tipo": "parte-todo",
+          "todo": { "valor": "?", "rotulo": "molletes" },
+          "partes": [ { "valor": "n", "rotulo": "bandejas" }, { "valor": "k", "rotulo": "en cada bandeja" } ]
+        }
+      },
+      "sobrante": { "donde": "dibujo", "cartel": "Horno: 20 minutos" },
+      "pedido_corto": {
+        "piezas": [
+          { "pieza": "repetido", "icono": "bandeja", "cuantos": "n", "dentro": "mollete", "numero": "k", "nota": "en cada bandeja" },
+          { "pieza": "interrogante", "icono": "mollete", "nota": "molletes" }
+        ]
+      }
+    },
+    {
+      "id": "cajas-de-lapices",
+      "titulo": "Lápices para el colegio",
+      "escenario": "papeleria",
+      "tipo": "grupos-iguales",
+      "codigo": "IM1",
+      "incognita": "total",
+      "sentido": "ninguno",
+      "pasos": 1,
+      "operacion": "multiplicacion",
+      "lenguaje_que_engana": false,
+      "palabra_clave": null,
+      "destrezas": { "que-operacion-es": 2, "problema-de-un-paso": 3 },
+      "primera_calle": true,
+      "huecos": {
+        "n": { "e1": { "min": 2, "max": 6, "paso": 1 }, "e2": { "min": 3, "max": 9, "paso": 1 }, "e3": { "min": 4, "max": 9, "paso": 1 } },
+        "k": { "e1": { "valores": [ 5, 10 ] }, "e2": { "valores": [ 6, 8, 10 ] }, "e3": { "valores": [ 12, 24, 25, 50 ] } }
+      },
+      "restricciones": [ "n != k" ],
+      "enunciado": [ "Yoli lleva al colegio {n} cajas de {k} lápices." ],
+      "pregunta": "¿Cuántos lápices lleva?",
+      "respuesta": { "formula": "n * k", "unidad": "lápices", "unidades": [ "lápices", "cajas", "colegios" ] },
+      "comprobacion": "r / n == k",
+      "barras": {
+        "correcta": {
+          "tipo": "grupos-iguales",
+          "grupos": { "valor": "n", "rotulo": "cajas" },
+          "tamano": { "valor": "k", "rotulo": "en cada caja" },
+          "total": { "valor": "?", "rotulo": "lápices" }
+        },
+        "distractor": {
+          "tipo": "parte-todo",
+          "todo": { "valor": "?", "rotulo": "lápices" },
+          "partes": [ { "valor": "n", "rotulo": "cajas" }, { "valor": "k", "rotulo": "en cada caja" } ]
+        }
+      },
+      "sobrante": {
+        "donde": "texto",
+        "frase": "La papelería abre a las {s}.",
+        "hueco": { "e1": { "valores": [ 8, 9 ] }, "e2": { "valores": [ 11, 12 ] }, "e3": { "valores": [ 11, 13 ] } }
+      },
+      "pedido_corto": {
+        "piezas": [
+          { "pieza": "repetido", "icono": "caja", "cuantos": "n", "dentro": "lapiz", "numero": "k", "nota": "en cada caja" },
+          { "pieza": "interrogante", "icono": "lapiz", "nota": "lápices" }
+        ]
+      }
+    },
+    {
+      "id": "filas-de-lechugas",
+      "titulo": "Las filas del huerto",
+      "escenario": "huerto",
+      "tipo": "grupos-iguales",
+      "codigo": "RE1",
+      "incognita": "total",
+      "sentido": "ninguno",
+      "pasos": 1,
+      "operacion": "multiplicacion",
+      "lenguaje_que_engana": false,
+      "palabra_clave": { "palabra": "cada", "empuja_a": "multiplicacion", "acierta": true },
+      "destrezas": { "que-operacion-es": 2, "problema-de-un-paso": 3 },
+      "primera_calle": true,
+      "huecos": {
+        "f": { "e1": { "valores": [ 2, 3, 4, 5, 6 ] }, "e2": { "min": 6, "max": 9, "paso": 1 }, "e3": { "min": 4, "max": 9, "paso": 1 } },
+        "c": { "e1": { "min": 3, "max": 10, "paso": 1 }, "e2": { "min": 6, "max": 9, "paso": 1 }, "e3": { "min": 12, "max": 30, "paso": 1 } }
+      },
+      "restricciones": [ "f != c" ],
+      "enunciado": [ "El huerto tiene {f} filas de lechugas.", "En cada fila hay {c} lechugas." ],
+      "pregunta": "¿Cuántas lechugas hay?",
+      "respuesta": { "formula": "f * c", "unidad": "lechugas", "unidades": [ "lechugas", "filas", "huertos" ] },
+      "comprobacion": "r / f == c",
+      "barras": {
+        "correcta": {
+          "tipo": "grupos-iguales",
+          "grupos": { "valor": "f", "rotulo": "filas" },
+          "tamano": { "valor": "c", "rotulo": "en cada fila" },
+          "total": { "valor": "?", "rotulo": "lechugas" }
+        },
+        "distractor": {
+          "tipo": "parte-todo",
+          "todo": { "valor": "?", "rotulo": "lechugas" },
+          "partes": [ { "valor": "f", "rotulo": "filas" }, { "valor": "c", "rotulo": "en cada fila" } ]
+        }
+      },
+      "sobrante": { "donde": "dibujo", "cartel": "Se riega a las 8:00" },
+      "pedido_corto": {
+        "piezas": [
+          { "pieza": "repetido", "icono": "fila", "cuantos": "f", "dentro": "lechuga", "numero": "c", "nota": "en cada fila" },
+          { "pieza": "interrogante", "icono": "lechuga", "nota": "lechugas" }
+        ]
+      }
+    },
+    {
+      "id": "tiras-de-farolillos",
+      "titulo": "Los farolillos de la fiesta",
+      "escenario": "conserjeria",
+      "fiesta": true,
+      "tipo": "grupos-iguales",
+      "codigo": "IM1",
+      "incognita": "total",
+      "sentido": "ninguno",
+      "pasos": 1,
+      "operacion": "multiplicacion",
+      "lenguaje_que_engana": false,
+      "palabra_clave": { "palabra": "cada", "empuja_a": "multiplicacion", "acierta": true },
+      "destrezas": { "que-operacion-es": 2, "problema-de-un-paso": 3 },
+      "primera_calle": true,
+      "huecos": {
+        "n": { "e1": { "min": 2, "max": 9, "paso": 1 }, "e2": { "min": 6, "max": 9, "paso": 1 }, "e3": { "min": 12, "max": 30, "paso": 1 } },
+        "k": { "e1": { "valores": [ 5, 6, 10 ] }, "e2": { "valores": [ 6, 7, 8, 9 ] }, "e3": { "valores": [ 6, 8 ] } }
+      },
+      "restricciones": [ "n != k" ],
+      "enunciado": [ "Reme cuelga {n} tiras de farolillos.", "Cada tira lleva {k} farolillos." ],
+      "pregunta": "¿Cuántos farolillos cuelga?",
+      "respuesta": { "formula": "n * k", "unidad": "farolillos", "unidades": [ "farolillos", "tiras", "metros" ] },
+      "comprobacion": "r / n == k",
+      "barras": {
+        "correcta": {
+          "tipo": "grupos-iguales",
+          "grupos": { "valor": "n", "rotulo": "tiras" },
+          "tamano": { "valor": "k", "rotulo": "en cada tira" },
+          "total": { "valor": "?", "rotulo": "farolillos" }
+        },
+        "distractor": {
+          "tipo": "parte-todo",
+          "todo": { "valor": "?", "rotulo": "farolillos" },
+          "partes": [ { "valor": "n", "rotulo": "tiras" }, { "valor": "k", "rotulo": "en cada tira" } ]
+        }
+      },
+      "sobrante": null,
+      "pedido_corto": {
+        "piezas": [
+          { "pieza": "repetido", "icono": "tira", "cuantos": "n", "dentro": "farolillo", "numero": "k", "nota": "en cada tira" },
+          { "pieza": "interrogante", "icono": "farolillo", "nota": "farolillos" }
+        ]
+      }
+    },
+    {
+      "id": "paquetes-de-folios",
+      "titulo": "Los paquetes de folios",
+      "escenario": "conserjeria",
+      "tipo": "grupos-iguales",
+      "codigo": "IM1",
+      "incognita": "total",
+      "sentido": "ninguno",
+      "pasos": 1,
+      "operacion": "multiplicacion",
+      "lenguaje_que_engana": false,
+      "palabra_clave": { "palabra": "cada", "empuja_a": "multiplicacion", "acierta": true },
+      "destrezas": { "que-operacion-es": 2, "problema-de-un-paso": 3 },
+      "primera_calle": true,
+      "huecos": {
+        "n": { "e1": { "min": 2, "max": 9, "paso": 1 }, "e2": { "min": 2, "max": 9, "paso": 1 }, "e3": { "min": 2, "max": 9, "paso": 1 } },
+        "k": { "e1": { "valores": [ 10 ] }, "e2": { "valores": [ 100 ] }, "e3": { "valores": [ 500 ] } }
+      },
+      "restricciones": [ "n != k" ],
+      "enunciado": [ "Reme guarda {n} paquetes de folios.", "Cada paquete tiene {k} folios." ],
+      "pregunta": "¿Cuántos folios guarda?",
+      "respuesta": { "formula": "n * k", "unidad": "folios", "unidades": [ "folios", "paquetes", "armarios" ] },
+      "comprobacion": "r / n == k",
+      "barras": {
+        "correcta": {
+          "tipo": "grupos-iguales",
+          "grupos": { "valor": "n", "rotulo": "paquetes" },
+          "tamano": { "valor": "k", "rotulo": "en cada paquete" },
+          "total": { "valor": "?", "rotulo": "folios" }
+        },
+        "distractor": {
+          "tipo": "parte-todo",
+          "todo": { "valor": "?", "rotulo": "folios" },
+          "partes": [ { "valor": "n", "rotulo": "paquetes" }, { "valor": "k", "rotulo": "en cada paquete" } ]
+        }
+      },
+      "sobrante": null,
+      "pedido_corto": {
+        "piezas": [
+          { "pieza": "repetido", "icono": "paquete", "cuantos": "n", "dentro": "folio", "numero": "k", "nota": "en cada paquete" },
+          { "pieza": "interrogante", "icono": "folio", "nota": "folios" }
+        ]
+      }
+    },
+    {
+      "id": "azulejos-del-zocalo",
+      "titulo": "El zócalo del porche",
+      "escenario": "colegio",
+      "tipo": "grupos-iguales",
+      "codigo": "RE1",
+      "incognita": "total",
+      "sentido": "ninguno",
+      "pasos": 1,
+      "operacion": "multiplicacion",
+      "lenguaje_que_engana": false,
+      "palabra_clave": null,
+      "destrezas": { "que-operacion-es": 2, "problema-de-un-paso": 3 },
+      "primera_calle": true,
+      "huecos": {
+        "f": { "e1": { "valores": [ 2, 3, 4, 5, 6 ] }, "e2": { "min": 4, "max": 9, "paso": 1 }, "e3": { "min": 4, "max": 9, "paso": 1 } },
+        "c": { "e1": { "min": 4, "max": 10, "paso": 1 }, "e2": { "min": 6, "max": 9, "paso": 1 }, "e3": { "min": 15, "max": 40, "paso": 1 } }
+      },
+      "restricciones": [ "f != c" ],
+      "enunciado": [ "El zócalo del porche tiene {f} filas de {c} azulejos." ],
+      "pregunta": "¿Cuántos azulejos tiene el zócalo?",
+      "respuesta": { "formula": "f * c", "unidad": "azulejos", "unidades": [ "azulejos", "filas", "porches" ] },
+      "comprobacion": "r / f == c",
+      "barras": {
+        "correcta": {
+          "tipo": "grupos-iguales",
+          "grupos": { "valor": "f", "rotulo": "filas" },
+          "tamano": { "valor": "c", "rotulo": "en cada fila" },
+          "total": { "valor": "?", "rotulo": "azulejos" }
+        },
+        "distractor": {
+          "tipo": "parte-todo",
+          "todo": { "valor": "?", "rotulo": "azulejos" },
+          "partes": [ { "valor": "f", "rotulo": "filas" }, { "valor": "c", "rotulo": "en cada fila" } ]
+        }
+      },
+      "sobrante": null,
+      "pedido_corto": {
+        "piezas": [
+          { "pieza": "repetido", "icono": "fila", "cuantos": "f", "dentro": "azulejo", "numero": "c", "nota": "en cada fila" },
+          { "pieza": "interrogante", "icono": "azulejo", "nota": "azulejos" }
+        ]
+      }
+    },
+    {
+      "id": "precio-de-los-cuadernos",
+      "titulo": "La compra de cuadernos",
+      "escenario": "papeleria",
+      "tipo": "grupos-iguales",
+      "codigo": "IM1",
+      "incognita": "total",
+      "sentido": "ninguno",
+      "pasos": 1,
+      "operacion": "multiplicacion",
+      "lenguaje_que_engana": false,
+      "palabra_clave": null,
+      "destrezas": { "que-operacion-es": 2, "problema-de-un-paso": 3 },
+      "primera_calle": true,
+      "huecos": {
+        "n": { "e1": { "min": 3, "max": 10, "paso": 1 }, "e2": { "min": 6, "max": 9, "paso": 1 }, "e3": { "min": 24, "max": 75, "paso": 1 } },
+        "p": { "e1": { "valores": [ 2, 3 ] }, "e2": { "min": 3, "max": 5, "paso": 1 }, "e3": { "min": 2, "max": 4, "paso": 1 } }
+      },
+      "restricciones": [ "n != p" ],
+      "enunciado": [ "Un cuaderno cuesta {p} €.", "El cole compra {n} cuadernos." ],
+      "pregunta": "¿Cuántos euros paga?",
+      "respuesta": { "formula": "n * p", "unidad": "euros", "unidades": [ "euros", "cuadernos", "céntimos" ] },
+      "comprobacion": "r / n == p",
+      "barras": {
+        "correcta": {
+          "tipo": "grupos-iguales",
+          "grupos": { "valor": "n", "rotulo": "cuadernos" },
+          "tamano": { "valor": "p", "rotulo": "cada cuaderno" },
+          "total": { "valor": "?", "rotulo": "euros" }
+        },
+        "distractor": {
+          "tipo": "parte-todo",
+          "todo": { "valor": "?", "rotulo": "euros" },
+          "partes": [ { "valor": "n", "rotulo": "cuadernos" }, { "valor": "p", "rotulo": "cada cuaderno" } ]
+        }
+      },
+      "sobrante": null,
+      "pedido_corto": {
+        "piezas": [
+          { "pieza": "repetido", "icono": "cuaderno", "cuantos": "n", "dentro": "moneda", "numero": "p", "nota": "cada cuaderno" },
+          { "pieza": "interrogante", "icono": "moneda", "nota": "euros" }
+        ]
+      }
+    },
+    {
+      "id": "molletes-por-mesa",
+      "titulo": "Molletes para cada mesa",
+      "escenario": "panaderia",
+      "tipo": "reparto",
+      "codigo": "IM2",
+      "incognita": "tamano-del-grupo",
+      "sentido": "ninguno",
+      "pasos": 1,
+      "operacion": "division",
+      "interpretacion": "exacto",
+      "lenguaje_que_engana": false,
+      "palabra_clave": { "palabra": "reparte", "empuja_a": "division", "acierta": true },
+      "destrezas": { "que-operacion-es": 2, "problema-de-un-paso": null, "despues": "problema-de-repartir-y-agrupar" },
+      "primera_calle": true,
+      "huecos": {
+        "n": { "e1": { "valores": [ 2, 3, 4, 5, 6 ] }, "e2": { "min": 6, "max": 9, "paso": 1 }, "e3": { "min": 3, "max": 9, "paso": 1 } },
+        "q": {
+          "oculto": true,
+          "e1": { "min": 2, "max": 10, "paso": 1 },
+          "e2": { "min": 6, "max": 9, "paso": 1 },
+          "e3": { "min": 11, "max": 40, "paso": 1 }
+        },
+        "t": { "formula": "n * q" }
+      },
+      "restricciones": [ "n != q" ],
+      "enunciado": [ "Rafa reparte {t} molletes a partes iguales entre {n} mesas." ],
+      "pregunta": "¿Cuántos molletes van a cada mesa?",
+      "respuesta": { "formula": "t / n", "unidad": "molletes", "unidades": [ "molletes", "mesas", "niños" ] },
+      "comprobacion": "r * n == t",
+      "barras": {
+        "correcta": {
+          "tipo": "grupos-iguales",
+          "grupos": { "valor": "n", "rotulo": "mesas" },
+          "tamano": { "valor": "?", "rotulo": "en cada mesa" },
+          "total": { "valor": "t", "rotulo": "molletes" }
+        },
+        "distractor": {
+          "tipo": "grupos-iguales",
+          "grupos": { "valor": "n", "rotulo": "mesas" },
+          "tamano": { "valor": "t", "rotulo": "en cada mesa" },
+          "total": { "valor": "?", "rotulo": "molletes" }
+        }
+      },
+      "sobrante": null,
+      "pedido_corto": {
+        "piezas": [
+          { "pieza": "grupo", "icono": "mollete", "numero": "t", "nota": "molletes" },
+          { "pieza": "repetido", "icono": "mesa", "cuantos": "n", "dentro": "mollete", "nota": "lo mismo en cada mesa" },
+          { "pieza": "interrogante", "icono": "mollete", "nota": "en cada mesa" }
+        ]
+      }
+    },
+    {
+      "id": "plantones-por-bancal",
+      "titulo": "Plantones para los bancales",
+      "escenario": "huerto",
+      "tipo": "reparto",
+      "codigo": "IM2",
+      "incognita": "tamano-del-grupo",
+      "sentido": "ninguno",
+      "pasos": 1,
+      "operacion": "division",
+      "interpretacion": "exacto",
+      "lenguaje_que_engana": false,
+      "palabra_clave": { "palabra": "cada", "empuja_a": "multiplicacion", "acierta": false },
+      "destrezas": { "que-operacion-es": 3, "problema-de-un-paso": null, "despues": "problema-de-repartir-y-agrupar" },
+      "primera_calle": true,
+      "huecos": {
+        "n": { "e1": { "valores": [ 2, 3, 4, 5, 6 ] }, "e2": { "min": 6, "max": 9, "paso": 1 }, "e3": { "min": 3, "max": 9, "paso": 1 } },
+        "q": {
+          "oculto": true,
+          "e1": { "min": 3, "max": 10, "paso": 1 },
+          "e2": { "min": 6, "max": 9, "paso": 1 },
+          "e3": { "min": 12, "max": 50, "paso": 1 }
+        },
+        "t": { "formula": "n * q" }
+      },
+      "restricciones": [ "n != q" ],
+      "enunciado": [ "Hay {t} plantones para {n} bancales.", "En todos se planta lo mismo." ],
+      "pregunta": "¿Cuántos plantones van en cada bancal?",
+      "respuesta": { "formula": "t / n", "unidad": "plantones", "unidades": [ "plantones", "bancales", "filas" ] },
+      "comprobacion": "r * n == t",
+      "barras": {
+        "correcta": {
+          "tipo": "grupos-iguales",
+          "grupos": { "valor": "n", "rotulo": "bancales" },
+          "tamano": { "valor": "?", "rotulo": "en cada bancal" },
+          "total": { "valor": "t", "rotulo": "plantones" }
+        },
+        "distractor": {
+          "tipo": "grupos-iguales",
+          "grupos": { "valor": "n", "rotulo": "bancales" },
+          "tamano": { "valor": "t", "rotulo": "en cada bancal" },
+          "total": { "valor": "?", "rotulo": "plantones" }
+        }
+      },
+      "sobrante": null,
+      "pedido_corto": {
+        "piezas": [
+          { "pieza": "grupo", "icono": "planton", "numero": "t", "nota": "plantones" },
+          { "pieza": "repetido", "icono": "bancal", "cuantos": "n", "dentro": "planton", "nota": "lo mismo en cada bancal" },
+          { "pieza": "interrogante", "icono": "planton", "nota": "en cada bancal" }
+        ]
+      }
+    },
+    {
+      "id": "bolsas-de-molletes",
+      "titulo": "Bolsas para vender",
+      "escenario": "panaderia",
+      "tipo": "agrupamiento",
+      "codigo": "IM3",
+      "incognita": "numero-de-grupos",
+      "sentido": "ninguno",
+      "pasos": 1,
+      "operacion": "division",
+      "interpretacion": "llenas-y-sobran",
+      "lenguaje_que_engana": false,
+      "palabra_clave": { "palabra": "vender", "empuja_a": "resta", "acierta": false },
+      "destrezas": { "que-operacion-es": 3, "problema-de-un-paso": null, "despues": "problema-de-repartir-y-agrupar" },
+      "primera_calle": true,
+      "huecos": {
+        "k": { "e1": { "valores": [ 2, 3, 4, 5, 6 ] }, "e2": { "min": 6, "max": 9, "paso": 1 }, "e3": { "valores": [ 4, 6, 8 ] } },
+        "q": {
+          "oculto": true,
+          "e1": { "min": 2, "max": 9, "paso": 1 },
+          "e2": { "min": 3, "max": 9, "paso": 1 },
+          "e3": { "min": 11, "max": 30, "paso": 1 }
+        },
+        "s": { "oculto": true, "e1": { "min": 1, "max": 5, "paso": 1 }, "e2": { "min": 1, "max": 8, "paso": 1 }, "e3": { "min": 1, "max": 7, "paso": 1 } },
+        "t": { "formula": "k * q + s" }
+      },
+      "restricciones": [ "k != q", "s < k" ],
+      "enunciado": [ "Rafa tiene {t} molletes.", "Los mete en bolsas de {k}." ],
+      "pregunta": "¿Cuántas bolsas llenas puede vender? ¿Cuántos molletes sobran?",
+      "respuesta": {
+        "formula": "suelo(t / k)",
+        "unidad": "bolsas",
+        "unidades": [ "bolsas", "molletes", "euros" ],
+        "segunda": { "formula": "t % k", "unidad": "molletes" }
+      },
+      "comprobacion": "r * k + r2 == t && r2 < k && r2 >= 1",
+      "barras": {
+        "correcta": {
+          "tipo": "grupos-iguales",
+          "grupos": { "valor": "?", "rotulo": "bolsas llenas" },
+          "tamano": { "valor": "k", "rotulo": "en cada bolsa" },
+          "total": { "valor": "t", "rotulo": "molletes" },
+          "modo": "llenas-y-sobran",
+          "sobra": { "valor": "?2", "rotulo": "sobran" }
+        },
+        "distractor": {
+          "tipo": "grupos-iguales",
+          "grupos": { "valor": "t", "rotulo": "bolsas llenas" },
+          "tamano": { "valor": "k", "rotulo": "en cada bolsa" },
+          "total": { "valor": "?", "rotulo": "molletes" },
+          "modo": "exacto"
+        }
+      },
+      "sobrante": null,
+      "pedido_corto": {
+        "piezas": [
+          { "pieza": "grupo", "icono": "mollete", "numero": "t", "nota": "molletes" },
+          { "pieza": "repetido", "icono": "bolsa", "cuantos": "?", "dentro": "mollete", "numero": "k", "nota": "en cada bolsa" },
+          { "pieza": "interrogante", "icono": "bolsa", "nota": "bolsas llenas y sueltos" }
+        ]
+      }
+    },
+    {
+      "id": "filas-de-sillas",
+      "titulo": "Las sillas de la plaza",
+      "escenario": "conserjeria",
+      "fiesta": true,
+      "tipo": "agrupamiento",
+      "codigo": "IM3",
+      "incognita": "numero-de-grupos",
+      "sentido": "ninguno",
+      "pasos": 1,
+      "operacion": "division",
+      "interpretacion": "llenas-y-sobran",
+      "lenguaje_que_engana": false,
+      "palabra_clave": null,
+      "destrezas": { "que-operacion-es": 2, "problema-de-un-paso": null, "despues": "problema-de-repartir-y-agrupar" },
+      "primera_calle": true,
+      "huecos": {
+        "k": { "e1": { "valores": [ 2, 3, 4, 5, 6 ] }, "e2": { "min": 6, "max": 9, "paso": 1 }, "e3": { "valores": [ 6, 8, 9 ] } },
+        "q": {
+          "oculto": true,
+          "e1": { "min": 3, "max": 9, "paso": 1 },
+          "e2": { "min": 4, "max": 9, "paso": 1 },
+          "e3": { "min": 11, "max": 25, "paso": 1 }
+        },
+        "s": { "oculto": true, "e1": { "min": 1, "max": 5, "paso": 1 }, "e2": { "min": 1, "max": 8, "paso": 1 }, "e3": { "min": 1, "max": 8, "paso": 1 } },
+        "t": { "formula": "k * q + s" }
+      },
+      "restricciones": [ "k != q", "s < k" ],
+      "enunciado": [ "Hay {t} sillas para la plaza.", "Reme las pone en filas de {k}." ],
+      "pregunta": "¿Cuántas filas completas salen? ¿Cuántas sillas sobran?",
+      "respuesta": {
+        "formula": "suelo(t / k)",
+        "unidad": "filas",
+        "unidades": [ "filas", "sillas", "plazas" ],
+        "segunda": { "formula": "t % k", "unidad": "sillas" }
+      },
+      "comprobacion": "r * k + r2 == t && r2 < k && r2 >= 1",
+      "barras": {
+        "correcta": {
+          "tipo": "grupos-iguales",
+          "grupos": { "valor": "?", "rotulo": "filas completas" },
+          "tamano": { "valor": "k", "rotulo": "en cada fila" },
+          "total": { "valor": "t", "rotulo": "sillas" },
+          "modo": "llenas-y-sobran",
+          "sobra": { "valor": "?2", "rotulo": "sobran" }
+        },
+        "distractor": {
+          "tipo": "grupos-iguales",
+          "grupos": { "valor": "t", "rotulo": "filas completas" },
+          "tamano": { "valor": "k", "rotulo": "en cada fila" },
+          "total": { "valor": "?", "rotulo": "sillas" },
+          "modo": "exacto"
+        }
+      },
+      "sobrante": null,
+      "pedido_corto": {
+        "piezas": [
+          { "pieza": "grupo", "icono": "silla", "numero": "t", "nota": "sillas" },
+          { "pieza": "repetido", "icono": "fila", "cuantos": "?", "dentro": "silla", "numero": "k", "nota": "en cada fila" },
+          { "pieza": "interrogante", "icono": "fila", "nota": "filas completas y sueltas" }
+        ]
+      }
+    },
+    {
+      "id": "cajas-para-todos",
+      "titulo": "Un lápiz para cada uno",
+      "escenario": "papeleria",
+      "tipo": "agrupamiento",
+      "codigo": "IM3",
+      "incognita": "numero-de-grupos",
+      "sentido": "ninguno",
+      "pasos": 1,
+      "operacion": "division",
+      "interpretacion": "hacen-falta",
+      "lenguaje_que_engana": false,
+      "palabra_clave": { "palabra": "falta", "empuja_a": "resta", "acierta": false },
+      "destrezas": { "que-operacion-es": 3, "problema-de-un-paso": null, "despues": "problema-de-repartir-y-agrupar" },
+      "primera_calle": true,
+      "huecos": {
+        "t": { "e1": { "min": 12, "max": 30, "paso": 1 }, "e2": { "min": 22, "max": 60, "paso": 1 }, "e3": { "min": 50, "max": 120, "paso": 1 } },
+        "k": { "e1": { "valores": [ 5, 6, 10 ] }, "e2": { "valores": [ 4, 6, 8, 12 ] }, "e3": { "valores": [ 6, 8, 12 ] } }
+      },
+      "restricciones": [ "t > k + 1" ],
+      "enunciado": [ "En tercero hay {t} alumnos.", "Los lápices vienen en cajas de {k}." ],
+      "pregunta": "¿Cuántas cajas hacen falta para que todos tengan lápiz?",
+      "respuesta": { "formula": "techo(t / k)", "unidad": "cajas", "unidades": [ "cajas", "lápices", "alumnos" ] },
+      "comprobacion": "(r - 1) * k < t && r * k >= t",
+      "barras": {
+        "correcta": {
+          "tipo": "grupos-iguales",
+          "grupos": { "valor": "?", "rotulo": "cajas" },
+          "tamano": { "valor": "k", "rotulo": "en cada caja" },
+          "total": { "valor": "t", "rotulo": "alumnos" },
+          "modo": "hacen-falta"
+        },
+        "distractor": {
+          "tipo": "grupos-iguales",
+          "grupos": { "valor": "t", "rotulo": "cajas" },
+          "tamano": { "valor": "k", "rotulo": "en cada caja" },
+          "total": { "valor": "?", "rotulo": "alumnos" },
+          "modo": "exacto"
+        }
+      },
+      "sobrante": null,
+      "pedido_corto": {
+        "piezas": [
+          { "pieza": "grupo", "icono": "lapiz", "numero": "t", "nota": "alumnos" },
+          { "pieza": "repetido", "icono": "caja", "cuantos": "?", "dentro": "lapiz", "numero": "k", "nota": "en cada caja" },
+          { "pieza": "interrogante", "icono": "caja", "nota": "cajas para todos" }
+        ]
+      }
+    },
+    {
+      "id": "mesas-para-todos",
+      "titulo": "Sitio para todos",
+      "escenario": "colegio",
+      "tipo": "agrupamiento",
+      "codigo": "IM3",
+      "incognita": "numero-de-grupos",
+      "sentido": "ninguno",
+      "pasos": 1,
+      "operacion": "division",
+      "interpretacion": "hacen-falta",
+      "lenguaje_que_engana": false,
+      "palabra_clave": { "palabra": "cada", "empuja_a": "multiplicacion", "acierta": false },
+      "destrezas": { "que-operacion-es": 3, "problema-de-un-paso": null, "despues": "problema-de-repartir-y-agrupar" },
+      "primera_calle": true,
+      "huecos": {
+        "t": { "e1": { "min": 12, "max": 40, "paso": 1 }, "e2": { "min": 30, "max": 80, "paso": 1 }, "e3": { "min": 80, "max": 200, "paso": 1 } },
+        "k": { "e1": { "valores": [ 4, 5, 6 ] }, "e2": { "valores": [ 6, 8 ] }, "e3": { "valores": [ 6, 8, 10 ] } }
+      },
+      "restricciones": [ "t > k + 1" ],
+      "enunciado": [ "Al desayuno van {t} niños.", "En cada mesa caben {k}." ],
+      "pregunta": "¿Cuántas mesas hacen falta para que todos se sienten?",
+      "respuesta": { "formula": "techo(t / k)", "unidad": "mesas", "unidades": [ "mesas", "niños", "sillas" ] },
+      "comprobacion": "(r - 1) * k < t && r * k >= t",
+      "barras": {
+        "correcta": {
+          "tipo": "grupos-iguales",
+          "grupos": { "valor": "?", "rotulo": "mesas" },
+          "tamano": { "valor": "k", "rotulo": "en cada mesa" },
+          "total": { "valor": "t", "rotulo": "niños" },
+          "modo": "hacen-falta"
+        },
+        "distractor": {
+          "tipo": "grupos-iguales",
+          "grupos": { "valor": "t", "rotulo": "mesas" },
+          "tamano": { "valor": "k", "rotulo": "en cada mesa" },
+          "total": { "valor": "?", "rotulo": "niños" },
+          "modo": "exacto"
+        }
+      },
+      "sobrante": null,
+      "pedido_corto": {
+        "piezas": [
+          { "pieza": "grupo", "icono": "nino", "numero": "t", "nota": "niños" },
+          { "pieza": "repetido", "icono": "mesa", "cuantos": "?", "dentro": "nino", "numero": "k", "nota": "en cada mesa" },
+          { "pieza": "interrogante", "icono": "mesa", "nota": "mesas para todos" }
+        ]
+      }
+    },
+    {
+      "id": "bandejas-justas",
+      "titulo": "El pedido del cole",
+      "escenario": "panaderia",
+      "tipo": "agrupamiento",
+      "codigo": "IM3",
+      "incognita": "numero-de-grupos",
+      "sentido": "ninguno",
+      "pasos": 1,
+      "operacion": "division",
+      "interpretacion": "exacto",
+      "lenguaje_que_engana": false,
+      "palabra_clave": { "palabra": "cada", "empuja_a": "multiplicacion", "acierta": false },
+      "destrezas": { "que-operacion-es": 3, "problema-de-un-paso": null, "despues": "problema-de-repartir-y-agrupar" },
+      "primera_calle": true,
+      "huecos": {
+        "k": { "e1": { "valores": [ 4, 5, 6 ] }, "e2": { "valores": [ 6, 7, 8, 9 ] }, "e3": { "valores": [ 6, 8 ] } },
+        "q": {
+          "oculto": true,
+          "e1": { "min": 2, "max": 10, "paso": 1 },
+          "e2": { "min": 4, "max": 9, "paso": 1 },
+          "e3": { "min": 12, "max": 40, "paso": 1 }
+        },
+        "t": { "formula": "k * q" }
+      },
+      "restricciones": [ "k != q" ],
+      "enunciado": [ "El cole pide {t} molletes.", "En cada bandeja caben {k}." ],
+      "pregunta": "¿Cuántas bandejas llena Rafa?",
+      "respuesta": { "formula": "t / k", "unidad": "bandejas", "unidades": [ "bandejas", "molletes", "hornos" ] },
+      "comprobacion": "r * k == t",
+      "barras": {
+        "correcta": {
+          "tipo": "grupos-iguales",
+          "grupos": { "valor": "?", "rotulo": "bandejas" },
+          "tamano": { "valor": "k", "rotulo": "en cada bandeja" },
+          "total": { "valor": "t", "rotulo": "molletes" },
+          "modo": "exacto"
+        },
+        "distractor": {
+          "tipo": "grupos-iguales",
+          "grupos": { "valor": "t", "rotulo": "bandejas" },
+          "tamano": { "valor": "k", "rotulo": "en cada bandeja" },
+          "total": { "valor": "?", "rotulo": "molletes" },
+          "modo": "exacto"
+        }
+      },
+      "sobrante": null,
+      "pedido_corto": {
+        "piezas": [
+          { "pieza": "grupo", "icono": "mollete", "numero": "t", "nota": "molletes" },
+          { "pieza": "repetido", "icono": "bandeja", "cuantos": "?", "dentro": "mollete", "numero": "k", "nota": "en cada bandeja" },
+          { "pieza": "interrogante", "icono": "bandeja", "nota": "bandejas" }
+        ]
+      }
+    },
+    {
+      "id": "cuadernos-en-cajas-y-sueltos",
+      "titulo": "Cajas y cuadernos sueltos",
+      "escenario": "papeleria",
+      "tipo": "dos-pasos",
+      "codigo": "2OP-jerarquica",
+      "incognita": "total",
+      "sentido": "ninguno",
+      "pasos": 2,
+      "operacion": [ "multiplicacion", "suma" ],
+      "lenguaje_que_engana": false,
+      "palabra_clave": { "palabra": "total", "empuja_a": "suma", "acierta": false },
+      "destrezas": { "que-operacion-es": null, "problema-de-un-paso": null, "despues": "problema-de-dos-pasos-guiado" },
+      "primera_calle": false,
+      "huecos": {
+        "n": { "e1": { "min": 2, "max": 6, "paso": 1 }, "e2": { "min": 3, "max": 9, "paso": 1 }, "e3": { "min": 4, "max": 9, "paso": 1 } },
+        "k": { "e1": { "valores": [ 5, 10 ] }, "e2": { "valores": [ 6, 8, 10 ] }, "e3": { "valores": [ 12, 25, 50 ] } },
+        "s": { "e1": { "min": 2, "max": 9, "paso": 1 }, "e2": { "min": 3, "max": 15, "paso": 1 }, "e3": { "min": 5, "max": 40, "paso": 1 } }
+      },
+      "restricciones": [ "s != n", "s != k", "n != k" ],
+      "enunciado": [ "Yoli lleva al cole {n} cajas de {k} cuadernos.", "También lleva {s} cuadernos sueltos." ],
+      "pregunta": "¿Cuántos cuadernos lleva en total?",
+      "pregunta_intermedia": "¿Cuántos cuadernos van en las cajas?",
+      "respuesta": { "intermedia": "n * k", "formula": "m + s", "unidad": "cuadernos", "unidades": [ "cuadernos", "cajas", "colegios" ] },
+      "comprobacion": "(r - s) / n == k",
+      "barras": {
+        "correcta": [
+          {
+            "tipo": "grupos-iguales",
+            "grupos": { "valor": "n", "rotulo": "cajas" },
+            "tamano": { "valor": "k", "rotulo": "en cada caja" },
+            "total": { "valor": "?", "rotulo": "en las cajas" }
+          },
+          {
+            "tipo": "parte-todo",
+            "todo": { "valor": "?", "rotulo": "todos" },
+            "partes": [ { "valor": "m", "rotulo": "en las cajas" }, { "valor": "s", "rotulo": "sueltos" } ]
+          }
+        ],
+        "distractor": [
+          {
+            "tipo": "parte-todo",
+            "todo": { "valor": "?", "rotulo": "todos" },
+            "partes": [ { "valor": "n", "rotulo": "cajas" }, { "valor": "k", "rotulo": "en cada caja" }, { "valor": "s", "rotulo": "sueltos" } ]
+          }
+        ]
+      },
+      "sobrante": null,
+      "pedido_corto": {
+        "piezas": [
+          { "pieza": "repetido", "icono": "caja", "cuantos": "n", "dentro": "cuaderno", "numero": "k", "nota": "en cada caja" },
+          { "pieza": "grupo", "icono": "cuaderno", "numero": "s", "nota": "sueltos" },
+          { "pieza": "interrogante", "icono": "cuaderno", "nota": "todos" }
+        ]
+      }
+    },
+    {
+      "id": "mesas-de-dos-cursos",
+      "titulo": "Mesas para dos cursos",
+      "escenario": "colegio",
+      "tipo": "dos-pasos",
+      "codigo": "2OP-compartir-el-todo",
+      "incognita": "numero-de-grupos",
+      "sentido": "ninguno",
+      "pasos": 2,
+      "operacion": [ "suma", "division" ],
+      "interpretacion": "hacen-falta",
+      "lenguaje_que_engana": false,
+      "palabra_clave": { "palabra": "cada", "empuja_a": "multiplicacion", "acierta": false },
+      "destrezas": { "que-operacion-es": null, "problema-de-un-paso": null, "despues": "problema-de-dos-pasos-guiado" },
+      "primera_calle": false,
+      "huecos": {
+        "a": { "e1": { "min": 10, "max": 20, "paso": 1 }, "e2": { "min": 18, "max": 30, "paso": 1 }, "e3": { "min": 40, "max": 75, "paso": 1 } },
+        "c": { "e1": { "min": 10, "max": 20, "paso": 1 }, "e2": { "min": 18, "max": 30, "paso": 1 }, "e3": { "min": 40, "max": 75, "paso": 1 } },
+        "k": { "e1": { "valores": [ 5, 10 ] }, "e2": { "valores": [ 6, 8 ] }, "e3": { "valores": [ 6, 8, 10 ] } }
+      },
+      "restricciones": [ "a != c" ],
+      "enunciado": [ "Desayunan {a} niños de tercero y {c} de cuarto.", "En cada mesa caben {k}." ],
+      "pregunta": "¿Cuántas mesas hacen falta para que todos se sienten?",
+      "pregunta_intermedia": "¿Cuántos niños desayunan?",
+      "respuesta": { "intermedia": "a + c", "formula": "techo(m / k)", "unidad": "mesas", "unidades": [ "mesas", "niños", "sillas" ] },
+      "comprobacion": "(r - 1) * k < a + c && r * k >= a + c",
+      "barras": {
+        "correcta": [
+          {
+            "tipo": "parte-todo",
+            "todo": { "valor": "?", "rotulo": "todos" },
+            "partes": [ { "valor": "a", "rotulo": "tercero" }, { "valor": "c", "rotulo": "cuarto" } ]
+          },
+          {
+            "tipo": "grupos-iguales",
+            "grupos": { "valor": "?", "rotulo": "mesas" },
+            "tamano": { "valor": "k", "rotulo": "en cada mesa" },
+            "total": { "valor": "m", "rotulo": "niños" },
+            "modo": "hacen-falta"
+          }
+        ],
+        "distractor": [
+          {
+            "tipo": "grupos-iguales",
+            "grupos": { "valor": "?", "rotulo": "mesas" },
+            "tamano": { "valor": "k", "rotulo": "en cada mesa" },
+            "total": { "valor": "a", "rotulo": "niños" },
+            "modo": "hacen-falta"
+          }
+        ]
+      },
+      "sobrante": null,
+      "pedido_corto": {
+        "piezas": [
+          { "pieza": "grupo", "icono": "nino", "numero": "a", "nota": "tercero" },
+          { "pieza": "grupo", "icono": "nino", "numero": "c", "nota": "cuarto" },
+          { "pieza": "repetido", "icono": "mesa", "cuantos": "?", "dentro": "nino", "numero": "k", "nota": "en cada mesa" }
+        ]
+      }
+    },
+    {
+      "id": "tizas-y-vuelta",
+      "titulo": "Las tizas de Reme",
+      "escenario": "papeleria",
+      "tipo": "dos-pasos",
+      "codigo": "2OP-jerarquica",
+      "incognita": "final",
+      "sentido": "ninguno",
+      "pasos": 2,
+      "operacion": [ "multiplicacion", "resta" ],
+      "lenguaje_que_engana": false,
+      "palabra_clave": { "palabra": "cada", "empuja_a": "multiplicacion", "acierta": false },
+      "destrezas": { "que-operacion-es": null, "problema-de-un-paso": null, "despues": "problema-de-dos-pasos-guiado" },
+      "primera_calle": false,
+      "huecos": {
+        "n": { "e1": { "min": 2, "max": 4, "paso": 1 }, "e2": { "min": 3, "max": 6, "paso": 1 }, "e3": { "min": 4, "max": 9, "paso": 1 } },
+        "p": { "e1": { "min": 2, "max": 3, "paso": 1 }, "e2": { "min": 3, "max": 6, "paso": 1 }, "e3": { "min": 4, "max": 9, "paso": 1 } },
+        "d": { "e1": { "valores": [ 10, 20 ] }, "e2": { "valores": [ 20, 50 ] }, "e3": { "valores": [ 50, 100 ] } }
+      },
+      "restricciones": [ "d >= n * p + 1", "n != p" ],
+      "enunciado": [ "Reme compra {n} cajas de tizas a {p} € cada una.", "Paga con {d} €." ],
+      "pregunta": "¿Cuántos euros le devuelven?",
+      "pregunta_intermedia": "¿Cuántos euros cuestan las tizas?",
+      "respuesta": { "intermedia": "n * p", "formula": "d - m", "unidad": "euros", "unidades": [ "euros", "cajas", "tizas" ] },
+      "comprobacion": "r + n * p == d",
+      "barras": {
+        "correcta": [
+          {
+            "tipo": "grupos-iguales",
+            "grupos": { "valor": "n", "rotulo": "cajas" },
+            "tamano": { "valor": "p", "rotulo": "cada caja" },
+            "total": { "valor": "?", "rotulo": "cuestan" }
+          },
+          {
+            "tipo": "parte-todo",
+            "todo": { "valor": "d", "rotulo": "paga" },
+            "partes": [ { "valor": "m", "rotulo": "cuestan" }, { "valor": "?", "rotulo": "le devuelven" } ]
+          }
+        ],
+        "distractor": [
+          {
+            "tipo": "parte-todo",
+            "todo": { "valor": "d", "rotulo": "paga" },
+            "partes": [ { "valor": "p", "rotulo": "cada caja" }, { "valor": "?", "rotulo": "le devuelven" } ]
+          }
+        ]
+      },
+      "sobrante": null,
+      "pedido_corto": {
+        "piezas": [
+          { "pieza": "repetido", "icono": "caja", "cuantos": "n", "dentro": "moneda", "numero": "p", "nota": "cada caja", "unidad": "€" },
+          { "pieza": "grupo", "icono": "billete", "numero": "d", "nota": "paga", "unidad": "€" },
+          { "pieza": "interrogante", "icono": "moneda", "nota": "le devuelven" }
+        ]
+      }
+    }
+  ],
+  "pedidos_abiertos": [
+    {
+      "id": "la-merienda",
+      "titulo": "La merienda de la clase",
+      "escenario": "panaderia",
+      "forma_de_responder": "marcar-dibujo",
+      "enunciado": [ "Prepara la merienda de la clase.", "Gasta entre {min} € y {max} €." ],
+      "pregunta": "¿Qué pones en la cesta? ¿Cuántos euros gastas?",
+      "etiquetas": [
+        { "variable": "bandejas", "nombre": "bandeja de molletes", "icono": "bandeja", "precio": "pb" },
+        { "variable": "cajas", "nombre": "caja de magdalenas", "icono": "caja", "precio": "pc" },
+        { "variable": "bolsas", "nombre": "bolsa de picos", "icono": "bolsa", "precio": "pp" }
+      ],
+      "huecos": {
+        "pb": { "oculto": true, "e1": { "valores": [ 6 ] }, "e2": { "valores": [ 6 ] }, "e3": { "valores": [ 8 ] } },
+        "pc": { "oculto": true, "e1": { "valores": [ 4 ] }, "e2": { "valores": [ 5 ] }, "e3": { "valores": [ 5 ] } },
+        "pp": { "oculto": true, "e1": { "valores": [ 2 ] }, "e2": { "valores": [ 3 ] }, "e3": { "valores": [ 3 ] } },
+        "min": { "e1": { "valores": [ 18, 20, 24 ] }, "e2": { "valores": [ 45 ] }, "e3": { "valores": [ 92, 95 ] } },
+        "ancho": { "oculto": true, "e1": { "valores": [ 4 ] }, "e2": { "valores": [ 5 ] }, "e3": { "valores": [ 5 ] } },
+        "max": { "formula": "min + ancho" }
+      },
+      "variables": { "bandejas": [ 0, 12 ], "cajas": [ 0, 12 ], "bolsas": [ 0, 12 ] },
+      "calculos": { "total": "bandejas * pb + cajas * pc + bolsas * pp" },
+      "se_valida": [ "total >= min", "total <= max" ],
+      "se_teclea": "total",
+      "soluciones_como_poco": 3,
+      "nota": "El escalón 2 es el ejemplo del concepto: «Gasta entre 45 € y 50 € en la merienda». Los precios van en las etiquetas del dibujo, no en el texto."
+    },
+    {
+      "id": "mesas-iguales",
+      "titulo": "Mesas iguales para el desayuno",
+      "escenario": "colegio",
+      "forma_de_responder": "teclear-numero",
+      "enunciado": [ "Al desayuno van {t} niños.", "Siéntalos en mesas iguales, sin que sobre sitio." ],
+      "pregunta": "¿Cuántas mesas pones? ¿Cuántos niños en cada mesa?",
+      "huecos": { "t": { "e1": { "valores": [ 12, 18, 20, 24 ] }, "e2": { "valores": [ 24, 30, 36, 40 ] }, "e3": { "valores": [ 48, 60, 72 ] } } },
+      "variables": { "mesas": [ 2, 12 ], "por_mesa": [ 2, 10 ] },
+      "calculos": { "total": "mesas * por_mesa" },
+      "se_valida": [ "total == t" ],
+      "se_teclea": "mesas y por_mesa",
+      "soluciones_como_poco": 3
+    },
+    {
+      "id": "bancal-a-medida",
+      "titulo": "Un bancal a tu medida",
+      "escenario": "huerto",
+      "forma_de_responder": "marcar-dibujo",
+      "enunciado": [ "Planta un bancal de filas iguales.", "Tiene que haber entre {min} y {max} lechugas." ],
+      "pregunta": "¿Cuántas filas? ¿Cuántas lechugas en cada fila?",
+      "huecos": {
+        "min": { "e1": { "valores": [ 18, 20, 22 ] }, "e2": { "valores": [ 30, 34, 38 ] }, "e3": { "valores": [ 50, 55, 58 ] } },
+        "ancho": { "oculto": true, "e1": { "valores": [ 4 ] }, "e2": { "valores": [ 4 ] }, "e3": { "valores": [ 6 ] } },
+        "max": { "formula": "min + ancho" }
+      },
+      "variables": { "filas": [ 2, 8 ], "por_fila": [ 2, 10 ] },
+      "calculos": { "total": "filas * por_fila" },
+      "se_valida": [ "total >= min", "total <= max" ],
+      "se_teclea": "total",
+      "soluciones_como_poco": 3
+    }
+  ]
+}

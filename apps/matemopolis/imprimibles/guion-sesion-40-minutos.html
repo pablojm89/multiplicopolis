@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guion de una sesión de 40 minutos · Matemópolis</title>
+<style>
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { font-family: Arial, Helvetica, "Liberation Sans", sans-serif; font-size: 10.5pt; line-height: 1.32; color: #111; }
+.hoja { width: 210mm; height: 297mm; padding: 12mm 14mm 14mm; position: relative; overflow: hidden; page-break-after: always; break-after: page; }
+.hoja:last-of-type { page-break-after: auto; break-after: auto; }
+.cabecera { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 0.6mm solid #111; padding-bottom: 1.2mm; margin-bottom: 3mm; }
+.cabecera .juego { font-size: 8.5pt; letter-spacing: 0.04em; text-transform: uppercase; color: #333; }
+.cabecera .para { font-size: 8.5pt; color: #333; }
+h1 { font-size: 17pt; line-height: 1.15; margin: 0 0 1.5mm; }
+h2 { font-size: 12pt; margin: 3.5mm 0 1.2mm; }
+h3 { font-size: 10.5pt; margin: 2mm 0 0.8mm; }
+p { margin: 0 0 1.6mm; }
+ul, ol { margin: 0 0 1.6mm; padding-left: 5mm; }
+li { margin-bottom: 0.7mm; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 0.3mm solid #333; padding: 1.2mm 1.6mm; vertical-align: top; text-align: left; }
+th { background: #e6e6e6; font-size: 9.5pt; }
+.entradilla { font-size: 10.5pt; color: #222; margin-bottom: 2.5mm; }
+.caja { border: 0.4mm solid #333; border-radius: 1.5mm; padding: 2mm 2.6mm; }
+.caja.gris { background: #efefef; }
+.caja h3 { margin-top: 0; }
+.dos { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
+.tres { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 3mm; }
+.pie { position: absolute; left: 14mm; right: 14mm; bottom: 6mm; font-size: 7.5pt; color: #444; display: flex; justify-content: space-between; border-top: 0.2mm solid #999; padding-top: 1mm; }
+.sol { color: #333; font-weight: bold; }
+.peq { font-size: 8.5pt; color: #333; }
+.raya { display: inline-block; border-bottom: 0.3mm solid #111; min-width: 20mm; height: 1em; vertical-align: baseline; }
+.corte { border: 0.3mm dashed #555; }
+.tit-borrador { display: flex; justify-content: space-between; align-items: center; }
+.borrador { border: 0.5mm solid #111; padding: 0.6mm 2.5mm; font-size: 9pt; font-weight: bold; letter-spacing: 0.08em; }
+.hueco { background: #e6e6e6; padding: 0 1mm; border-radius: 0.6mm; }
+@media screen {
+  body { background: #d9d9d9; }
+  .hoja { background: #fff; margin: 6mm auto; box-shadow: 0 0 3mm rgba(0,0,0,0.3); }
+  .aviso-pantalla { max-width: 210mm; margin: 4mm auto 0; padding: 2mm 3mm; background: #fffbe0; border: 0.3mm solid #b9a400; font-size: 10pt; }
+}
+@media print { .aviso-pantalla { display: none; } }
+/* Estilos propios de esta hoja */
+.gui td{font-size:9.6pt;line-height:1.28}.cuatro .caja{font-size:9.4pt;line-height:1.26;padding:1.6mm 2.4mm}.cuatro ul,.cuatro ol{margin-bottom:0;padding-left:4.4mm}.cuatro li{margin-bottom:.4mm}.cuatro{gap:2.5mm}.caja.gris{font-size:9.8pt}.entradilla{font-size:10pt}
+</style>
+</head>
+<body>
+<p class="aviso-pantalla">Hoja para imprimir en A4, en vertical y a tamaño real (sin «ajustar a la página»). Este aviso no se imprime.</p>
+<section class="hoja">
+<div class="cuerpo">
+<div class="cabecera"><span class="juego">Matemópolis: el cole y su barrio</span><span class="para">Hoja para el maestro</span></div>
+
+<h1>Guion de una sesión de 40 minutos</h1>
+<p class="entradilla">Cinco minutos de problema del día, veinticinco de jornada, cinco de timbre y resguardos y cinco de puesta en común. Si un día no se hace nada de esta hoja, cada niño abre el juego y juega una jornada normal: sirve igual con sustituto.</p>
+
+<div class="caja gris">
+<h3>Antes de que entren (2 minutos)</h3>
+<ul style="margin-bottom:0">
+<li>Ordenadores encendidos, con el acceso directo «Matemópolis» en el escritorio: nadie teclea una dirección. El sonido viene apagado.</li>
+<li>En la pizarra: el tema de la semana («Esta semana, en el Aula: la tabla del 4») y el problema del día, tapado.</li>
+<li>En cada puesto: cuaderno, lápiz y una tira de resguardo. Las tarjetas de los carnés, en tu mesa.</li>
+</ul>
+</div>
+
+<table class="gui" style="margin-top:2.5mm">
+<tr><th style="width:19mm">Minuto</th><th style="width:66mm">Qué hace la clase</th><th>Qué haces tú</th><th style="width:27mm">Material</th></tr>
+<tr><td><b>0 a 5</b><br>Apertura</td>
+<td><b>El problema del día,</b> con las pantallas apagadas. Se destapa por pasos: qué sabemos, qué nos preguntan, las barras, la cuenta y la respuesta con su unidad.</td>
+<td>Lees el enunciado dos veces. Preguntas «¿qué sabemos?» y «¿qué nos preguntan?» antes de que nadie calcule. No dices qué operación es.</td>
+<td>Hoja de rutinas. Pizarritas.</td></tr>
+<tr><td><b>5 a 30</b><br>Jornada</td>
+<td><b>Cada uno abre el juego, elige su ficha y juega 25 minutos.</b> Las cuentas largas, en el cuaderno; en la pantalla solo va el resultado. Quien quiera hace el turno del Aula con el tema de la semana.</td>
+<td>Paseas y miras tres cosas (cuadro de abajo). No resuelves cuentas: señalas «Ayuda» o «Enséñame uno».</td>
+<td>Carnés. Cuadernos.</td></tr>
+<tr><td><b>30 a 35</b><br>Timbre</td>
+<td>Dices <b>«Tocad el timbre».</b> Quien tenga una cuenta o un turno abierto lo termina y lo cobra. La pantalla enseña el resumen y <b>dos líneas</b> que se copian en la tira. Después, «Salir».</td>
+<td>Recoges las tiras en la puerta. Las que dicen «Pide ayuda con…» las apartas: son para esta misma semana.</td>
+<td>Tiras de resguardo.</td></tr>
+<tr><td><b>35 a 40</b><br>Puesta en común</td>
+<td><b>Dos voluntarios</b> cuentan una decisión que les salió bien y una cuenta que les costó, y cómo la hicieron. Con el cartel de la fiesta: la clase suma las bombillas de hoy.</td>
+<td>Preguntas «¿cómo lo has hecho?» y «¿alguien lo hizo de otra manera?». Cierras poniendo nombre a algo de lo jugado.</td>
+<td>Una tarjeta «ponerle nombre».</td></tr>
+</table>
+
+<div class="dos cuatro" style="margin-top:2.5mm">
+<div class="caja">
+<h3>Mientras juegan, mira tres cosas</h3>
+<ol>
+<li>Quién lleva un rato sin ninguna cuenta en pantalla: solo compra y pasea.</li>
+<li>Quién pide ayuda sin haberlo intentado, o pulsa «Esto aún no lo hemos dado».</li>
+<li>Quién cuenta con los dedos lo que los demás hacen de cabeza. Apúntalo detrás de su tira al recogerla.</li>
+</ol>
+</div>
+<div class="caja">
+<h3>Si algo falla</h3>
+<ul>
+<li><b>No encuentra su ficha:</b> mira el número de ordenador de su carné. Si no aparece, partida de rescate.</li>
+<li><b>Faltan ordenadores:</b> «Hoy somos dos» en la pantalla de entrada.</li>
+<li><b>La sesión se corta:</b> se cierra sin más; la jornada se retoma donde quedó.</li>
+<li><b>No hay proyector:</b> el problema del día se copia en la pizarra.</li>
+<li><b>No quedan tiras:</b> las dos líneas, en el cuaderno.</li>
+</ul>
+</div>
+<div class="caja">
+<h3>El primer día (10 minutos más)</h3>
+<ul>
+<li>Cada niño juega los cinco primeros minutos, elige un alias de la lista y copia su carné en la tarjeta: alias y número de ordenador.</li>
+<li>Recoges las tarjetas y apuntas a mano el número de lista. El nombre de verdad no se escribe en ningún ordenador.</li>
+<li>Ese día no hay problema del día ni resguardo.</li>
+</ul>
+</div>
+<div class="caja">
+<h3>Lo que no se hace</h3>
+<ul>
+<li>No se proyecta la pantalla de ningún niño ni se comparan barrios en voz alta.</li>
+<li>El tema de la semana se dice; no se manda a nadie ni lleva fecha de entrega.</li>
+<li>Nada va para casa como deberes. En casa es otra partida, voluntaria, y no cuenta.</li>
+</ul>
+</div>
+</div>
+<p class="peq" style="margin-top:2mm"><span data-cuenta="5+25+5+5=40">5 + 25 + 5 + 5 = 40 minutos.</span> Los minutos de la jornada se cambian en el montaje de cada ordenador. Si la sesión es de 30, la jornada se deja en 20 y la puesta en común pasa al día siguiente<span data-cuenta="5+20+5=30"></span>.</p>
+</div>
+<div class="pie"><span>Guion de una sesión de 40 minutos · todos los tiempos son un punto de partida sin medir con alumnado</span><span></span></div>
+</section>
+</body>
+</html>

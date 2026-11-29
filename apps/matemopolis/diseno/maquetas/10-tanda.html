@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1366">
+<title>Maqueta 10 · Una tanda de los talleres · Matemópolis</title>
+<link rel="stylesheet" href="estilos.css">
+<script src="estados.js"></script>
+</head>
+<body>
+
+<!-- Tanda de 10 con la pantalla limpia: sin clientes, sin decorado, sin obra y sin ningún reloj. -->
+<main class="pantalla tarea">
+
+  <header class="franja">
+    <div class="pila crece sin-hueco">
+      <span class="rotulo">Talleres de tarde</span>
+      <span class="titulo">La tabla del 4</span>
+    </div>
+    <div class="pila turno">
+      <span class="rotulo" data-estados="1">Tanda de 10 · cuenta 4 de 10</span>
+      <span class="rotulo" data-estados="2">Tanda de 10 · terminada</span>
+      <div class="cola" data-estados="1" role="img" aria-label="Cuenta 4 de 10: dos a la primera y una corregida">
+        <span class="punto hecho">1</span><span class="punto corregido">2</span><span class="punto hecho">3</span><span class="punto ahora">4</span><span class="punto">5</span><span class="punto">6</span><span class="punto">7</span><span class="punto">8</span><span class="punto">9</span><span class="punto">10</span>
+      </div>
+      <div class="cola" data-estados="2" role="img" aria-label="Ocho a la primera y dos corregidas">
+        <span class="punto hecho">1</span><span class="punto corregido">2</span><span class="punto hecho">3</span><span class="punto hecho">4</span><span class="punto hecho">5</span><span class="punto hecho">6</span><span class="punto corregido">7</span><span class="punto hecho">8</span><span class="punto hecho">9</span><span class="punto hecho">10</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Estado 1: una cuenta -->
+  <section class="trabajo" data-estados="1">
+    <div class="caja blanca fila entre respuesta limpia">
+      <div class="pila">
+        <div class="fila cuenta">
+          <span class="cuenta-grande">4 × 6 =</span>
+          <span class="casilla activa" aria-label="Casilla de respuesta, vacía"></span>
+        </div>
+        <p class="texto suave">Escribe el número y pulsa Intro</p>
+        <a class="boton principal" href="?estado=2">Comprobar <kbd>Intro</kbd></a>
+      </div>
+      <div class="teclado" aria-label="Teclado de números">
+        <button class="boton">7</button><button class="boton">8</button><button class="boton">9</button>
+        <button class="boton">4</button><button class="boton">5</button><button class="boton">6</button>
+        <button class="boton">1</button><button class="boton">2</button><button class="boton">3</button>
+        <button class="boton">0</button><button class="boton doble">Borrar</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Estado 2: la tanda ha terminado. Lo que da el taller, el mismo día. -->
+  <section class="trabajo" data-estados="2">
+    <div class="caja blanca pila fin-tanda">
+      <p class="grande">Tanda terminada.</p>
+      <p class="enunciado">8 a la primera y 2 corregidas.</p>
+      <p class="enunciado">Tu mejor tanda sigue siendo 9 de 10.</p>
+      <div class="fila">
+        <span class="medalla plata"><span>P</span></span>
+        <p class="enunciado"><b>Medalla de plata: las tablas del 3, del 4 y del 6.</b></p>
+      </div>
+      <p class="enunciado">Se enciende una ventana de los talleres. Un vecino viene de visita: míralo en la plaza.</p>
+      <div class="fila entre pie">
+        <a class="boton" href="?estado=1">Otra tanda <kbd>O</kbd></a>
+        <a class="boton principal" href="09-talleres.html">Volver a los talleres <kbd>Intro</kbd></a>
+      </div>
+    </div>
+  </section>
+
+  <aside class="ayudas">
+    <a class="boton" href="?estado=1" data-estados="1">Ayuda <kbd>A</kbd></a>
+    <a class="boton" href="?estado=1" data-estados="1">Enséñame uno <kbd>E</kbd></a>
+    <a class="boton abajo" href="09-talleres.html" data-estados="1">Pausa <kbd>Esc</kbd></a>
+  </aside>
+</main>
+
+<nav class="tira-maqueta" aria-label="Tira de la maqueta: no es parte del juego">
+  <p>Maqueta 10 · Una tanda de los talleres. Esta tira no es parte del juego.</p>
+  <a href="index.html">Todas las maquetas</a>
+  <a href="09-talleres.html">← Anterior</a>
+  <a href="11-libreta.html">Siguiente →</a>
+  <a data-e="1" href="?estado=1">Estado 1 · Cuenta 4 de 10</a>
+  <a data-e="2" href="?estado=2">Estado 2 · Tanda terminada</a>
+  <a data-letra="normal" href="?">Letra normal</a>
+  <a data-letra="grande" href="?letra=grande">Letra grande</a>
+</nav>
+
+</body>
+</html>

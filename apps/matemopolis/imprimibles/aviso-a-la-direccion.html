@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Borrador de aviso a la dirección · Matemópolis</title>
+<style>
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { font-family: Arial, Helvetica, "Liberation Sans", sans-serif; font-size: 10.5pt; line-height: 1.32; color: #111; }
+.hoja { width: 210mm; height: 297mm; padding: 12mm 14mm 14mm; position: relative; overflow: hidden; page-break-after: always; break-after: page; }
+.hoja:last-of-type { page-break-after: auto; break-after: auto; }
+.cabecera { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 0.6mm solid #111; padding-bottom: 1.2mm; margin-bottom: 3mm; }
+.cabecera .juego { font-size: 8.5pt; letter-spacing: 0.04em; text-transform: uppercase; color: #333; }
+.cabecera .para { font-size: 8.5pt; color: #333; }
+h1 { font-size: 17pt; line-height: 1.15; margin: 0 0 1.5mm; }
+h2 { font-size: 12pt; margin: 3.5mm 0 1.2mm; }
+h3 { font-size: 10.5pt; margin: 2mm 0 0.8mm; }
+p { margin: 0 0 1.6mm; }
+ul, ol { margin: 0 0 1.6mm; padding-left: 5mm; }
+li { margin-bottom: 0.7mm; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 0.3mm solid #333; padding: 1.2mm 1.6mm; vertical-align: top; text-align: left; }
+th { background: #e6e6e6; font-size: 9.5pt; }
+.entradilla { font-size: 10.5pt; color: #222; margin-bottom: 2.5mm; }
+.caja { border: 0.4mm solid #333; border-radius: 1.5mm; padding: 2mm 2.6mm; }
+.caja.gris { background: #efefef; }
+.caja h3 { margin-top: 0; }
+.dos { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
+.tres { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 3mm; }
+.pie { position: absolute; left: 14mm; right: 14mm; bottom: 6mm; font-size: 7.5pt; color: #444; display: flex; justify-content: space-between; border-top: 0.2mm solid #999; padding-top: 1mm; }
+.sol { color: #333; font-weight: bold; }
+.peq { font-size: 8.5pt; color: #333; }
+.raya { display: inline-block; border-bottom: 0.3mm solid #111; min-width: 20mm; height: 1em; vertical-align: baseline; }
+.corte { border: 0.3mm dashed #555; }
+.tit-borrador { display: flex; justify-content: space-between; align-items: center; }
+.borrador { border: 0.5mm solid #111; padding: 0.6mm 2.5mm; font-size: 9pt; font-weight: bold; letter-spacing: 0.08em; }
+.hueco { background: #e6e6e6; padding: 0 1mm; border-radius: 0.6mm; }
+@media screen {
+  body { background: #d9d9d9; }
+  .hoja { background: #fff; margin: 6mm auto; box-shadow: 0 0 3mm rgba(0,0,0,0.3); }
+  .aviso-pantalla { max-width: 210mm; margin: 4mm auto 0; padding: 2mm 3mm; background: #fffbe0; border: 0.3mm solid #b9a400; font-size: 10pt; }
+}
+@media print { .aviso-pantalla { display: none; } }
+/* Estilos propios de esta hoja */
+.carta{border:.4mm solid #333;padding:4mm 5mm 3mm;font-size:10.2pt}.carta li{margin-bottom:.8mm}
+</style>
+</head>
+<body>
+<p class="aviso-pantalla">Hoja para imprimir en A4, en vertical y a tamaño real (sin «ajustar a la página»). Este aviso no se imprime.</p>
+<section class="hoja">
+<div class="cuerpo">
+<div class="cabecera"><span class="juego">Matemópolis: el cole y su barrio</span><span class="para">Borrador · para entregar antes de empezar</span></div>
+
+<div class="tit-borrador"><h1>Aviso a la dirección del centro</h1><span class="borrador">BORRADOR</span></div>
+<p class="peq">Texto para adaptar. Lo que va entre corchetes se cambia o se quita. No es un dictamen jurídico: ordena lo que el juego hace con los datos para que la dirección pueda decidir.</p>
+<div class="carta">
+<p><span class="hueco">[Localidad]</span>, <span class="hueco">[fecha]</span></p>
+<p><b>A la dirección de <span class="hueco">[nombre del centro]</span></b><br><b>Asunto:</b> uso en Matemáticas de <span class="hueco">[3.º o 4.º]</span> del juego web «Matemópolis: el cole y su barrio».</p>
+<p><b>Qué es.</b> Un juego web de elaboración propia para trabajar las matemáticas del segundo ciclo. No tiene publicidad, compras ni cuentas de usuario. Se abre con el navegador en los ordenadores del centro, desde <span class="hueco">[dirección de la página]</span>. Lo usaremos <span class="hueco">[una sesión por semana]</span>.</p>
+<p><b>Qué datos maneja.</b></p>
+<ul>
+<li>No pide ni admite nombres. Cada alumno elige un alias de una lista cerrada; no hay ningún campo de texto libre.</li>
+<li>El progreso de cada alias (qué cuentas le salen y cuáles le cuestan) se guarda en la memoria del navegador del propio ordenador. <b>No se envía a ningún servidor.</b> No hay analítica ni recursos cargados de otros sitios.</li>
+<li>La correspondencia entre alias y alumno la llevo <b>en papel</b> (tarjetas de carné y una lista con el número de lista), guardada en el centro.</li>
+<li>Al terminar cada sesión recojo una tira de papel por alumno con el alias y la destreza que más le ha costado.</li>
+<li>No usa cámara, micrófono, fotos ni voz del alumnado.</li>
+<li>La página está alojada en GitHub Pages, que registra la dirección IP de quien la visita, como cualquier sitio web.</li>
+</ul>
+<p>Entiendo que, aunque solo haya alias, esos resultados <b>son datos personales seudonimizados</b>, porque yo sé a quién corresponde cada alias. Por eso lo comunico.</p>
+<p><b>Conservación y borrado.</b> Al acabar el curso borro las partidas de cada ordenador desde la zona del maestro del juego («Borrado de fin de curso») y destruyo las tarjetas, la lista y las tiras.</p>
+<p><b>Qué solicito.</b></p>
+<ol>
+<li>Que la dirección tenga conocimiento de este uso y, si lo ve oportuno, lo autorice y lo haga constar en <span class="hueco">[el plan de actuación digital del centro]</span>.</li>
+<li>Que me indique si debo consultar antes a la persona delegada de protección de datos de la Consejería (dpd.ced@juntadeandalucia.es).</li>
+<li>El visto bueno a la nota informativa para las familias, que adjunto.</li>
+</ol>
+<p><b>Lo que no haré sin una autorización nueva.</b> Sacar de los ordenadores los informes por alias para reunirlos en mi ordenador del centro; usar para ello una carpeta de red, una memoria USB o Moodle Centros; y cualquier servidor o servicio en la nube. Si más adelante lo necesito, lo pediré por escrito con la lista exacta de datos que saldrían.</p>
+<p style="margin-top:3mm"><span class="hueco">[Nombre y firma]</span> · <span class="hueco">[tutoría o especialidad]</span></p>
+</div>
+<div class="caja gris" style="margin-top:3mm">
+<h3>Para tener a mano si preguntan</h3>
+<ul style="margin-bottom:0">
+<li>Evaluar no necesita el consentimiento de las familias, pero sí informarlas y cuidar la seguridad de los datos (Ley Orgánica de Educación, disposición adicional 23.ª).</li>
+<li>La guía de protección de datos para centros educativos de Andalucía (Consejo de Transparencia y Protección de Datos, 2024) pide usar equipos del centro y aplicaciones autorizadas, y seguir las instrucciones del centro.</li>
+<li>Las dos referencias están tomadas del documento de privacidad del proyecto; conviene abrir la fuente oficial antes de citarlas.</li>
+</ul>
+</div>
+</div>
+<div class="pie"><span>Borrador de aviso a la dirección · para la primera calle: todo se queda en el ordenador y en papel</span><span></span></div>
+</section>
+</body>
+</html>

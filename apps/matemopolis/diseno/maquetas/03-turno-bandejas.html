@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1366">
+<title>Maqueta 03 · Turno en la Panadería: el de las bandejas · Matemópolis</title>
+<link rel="stylesheet" href="estilos.css">
+<script src="estados.js"></script>
+</head>
+<body>
+
+<!-- Jornada de Vera, minuto 2:40. Turno de cinco clientes en la Panadería. -->
+<main class="pantalla tarea">
+
+  <!-- FRANJA DE LA OBRA: quieta mientras se piensa. No hay campana, ni ladrillos, ni chispas. -->
+  <header class="franja">
+    <div class="obra">
+      <span class="ilus fig" title="La grúa de la obra"></span>
+      <span class="titulo">Obra en curso: el Huerto</span>
+      <span class="titulo" data-estados="1">Quedan 22 min</span>
+      <span class="titulo" data-estados="2">Quedan 19 min <span class="chip acento">3 minutos menos</span></span>
+      <span class="titulo" data-estados="3">Quedan 14 min</span>
+      <div class="barra-obra" data-estados="1"><i style="width:8%"></i></div>
+      <div class="barra-obra salto" data-estados="2"><i style="width:21%"></i></div>
+      <div class="barra-obra" data-estados="3"><i style="width:42%"></i></div>
+    </div>
+    <div class="pila turno">
+      <span class="rotulo" data-estados="1">Panadería · cliente 1 de 5</span>
+      <span class="rotulo" data-estados="2">Panadería · cliente 1 de 5, atendido</span>
+      <span class="rotulo" data-estados="3">Panadería · cliente 4 de 5</span>
+      <div class="cola" data-estados="1" role="img" aria-label="Cliente 1 de 5"><span class="punto ahora">1</span><span class="punto">2</span><span class="punto">3</span><span class="punto">4</span><span class="punto">5</span></div>
+      <div class="cola" data-estados="2" role="img" aria-label="Cliente 1 atendido"><span class="punto hecho">1</span><span class="punto">2</span><span class="punto">3</span><span class="punto">4</span><span class="punto">5</span></div>
+      <div class="cola" data-estados="3" role="img" aria-label="Cliente 4 de 5"><span class="punto hecho">1</span><span class="punto hecho">2</span><span class="punto hecho">3</span><span class="punto ahora">4</span><span class="punto">5</span></div>
+    </div>
+    <a class="boton" href="08-timbre.html">Tocar el<br>timbre ya</a>
+  </header>
+
+  <!-- CENTRO: LA PANTALLA DE TRABAJO -->
+  <section class="trabajo dos">
+
+    <!-- A la izquierda: quién pide y qué pide -->
+    <div class="pila">
+      <div class="ilus crece mostrador" data-estados="1 2"><span>El dire, con el pedido del cole (mostrador de frente)</span></div>
+      <div class="ilus crece mostrador" data-estados="3"><span>Una clienta (mostrador de frente)</span></div>
+
+      <div class="papel" data-estados="1 2">
+        <p class="enunciado">El cole pide 24 molletes. En cada bandeja caben 6.</p>
+        <p class="pregunta">Llena bandejas hasta que no quede ninguno.</p>
+      </div>
+      <div class="papel" data-estados="3">
+        <p class="enunciado">3 bandejas de 6 molletes:</p>
+        <p class="pregunta">¿cuántos van?</p>
+      </div>
+
+      <div class="fila">
+        <span class="ilus fig" title="Rafa, el panadero"></span>
+        <p class="bocadillo crece" data-estados="1"><span class="quien">Rafa</span>Mis molletes no se venden solos. Bueno, casi.</p>
+        <p class="bocadillo crece" data-estados="2"><span class="quien">Rafa</span>Cuatro bandejas. ¡Al horno!</p>
+        <p class="bocadillo crece" data-estados="3"><span class="quien">Rafa</span>Cuéntalos por filas.</p>
+      </div>
+    </div>
+
+    <!-- A la derecha: el juego del lugar -->
+    <!-- Estados 1 y 2: llenar bandejas con clics -->
+    <div class="pila" data-estados="1 2">
+      <div class="caja blanca">
+        <p class="rotulo">Molletes por colocar</p>
+        <div class="monton" data-estados="1" role="img" aria-label="Quedan 12 molletes por colocar">
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        </div>
+        <p class="texto" data-estados="2">No queda ninguno.</p>
+      </div>
+
+      <div class="caja blanca crece pila">
+        <p class="rotulo">Bandejas (clic para llenar una; otro clic, para vaciarla)</p>
+        <div class="bandejas" data-estados="1">
+          <button class="bandeja llena" aria-label="Bandeja 1, llena"><i></i><i></i><i></i><i></i><i></i><i></i></button>
+          <button class="bandeja llena" aria-label="Bandeja 2, llena"><i></i><i></i><i></i><i></i><i></i><i></i></button>
+          <button class="bandeja" aria-label="Bandeja 3, vacía"><i></i><i></i><i></i><i></i><i></i><i></i></button>
+          <button class="bandeja" aria-label="Bandeja 4, vacía"><i></i><i></i><i></i><i></i><i></i><i></i></button>
+          <button class="bandeja" aria-label="Bandeja 5, vacía"><i></i><i></i><i></i><i></i><i></i><i></i></button>
+          <button class="bandeja" aria-label="Bandeja 6, vacía"><i></i><i></i><i></i><i></i><i></i><i></i></button>
+        </div>
+        <div class="bandejas" data-estados="2">
+          <button class="bandeja llena" aria-label="Bandeja 1, llena"><i></i><i></i><i></i><i></i><i></i><i></i></button>
+          <button class="bandeja llena" aria-label="Bandeja 2, llena"><i></i><i></i><i></i><i></i><i></i><i></i></button>
+          <button class="bandeja llena" aria-label="Bandeja 3, llena"><i></i><i></i><i></i><i></i><i></i><i></i></button>
+          <button class="bandeja llena" aria-label="Bandeja 4, llena"><i></i><i></i><i></i><i></i><i></i><i></i></button>
+          <button class="bandeja" aria-label="Bandeja 5, vacía"><i></i><i></i><i></i><i></i><i></i><i></i></button>
+          <button class="bandeja" aria-label="Bandeja 6, vacía"><i></i><i></i><i></i><i></i><i></i><i></i></button>
+        </div>
+        <p class="texto suave" data-estados="1">Con el teclado: <kbd>Espacio</kbd> llena otra y <kbd>Retroceso</kbd> vacía la última.</p>
+        <p class="nota-maqueta" data-estados="2">Nota de maqueta: la franja ha saltado 3 minutos. Uno es el rato que ha pasado mientras pensaba y dos son las chispas del acierto. Dura menos de un segundo.</p>
+      </div>
+
+      <div class="fila entre" data-estados="1">
+        <a class="boton" href="?estado=1">Vaciar la última <kbd>Retroceso</kbd></a>
+        <a class="boton principal" href="?estado=2">Listo <kbd>Intro</kbd></a>
+      </div>
+      <div class="fila entre" data-estados="2">
+        <span></span>
+        <a class="boton principal" href="04-vuelta-monedas.html">Siguiente cliente <kbd>Intro</kbd></a>
+      </div>
+    </div>
+
+    <!-- Estado 3: teclear un número; la primera respuesta (16) no era -->
+    <div class="pila" data-estados="3">
+      <div class="caja blanca pila">
+        <p class="rotulo">Las tres bandejas, con sus filas</p>
+        <div class="bandejas">
+          <span class="bandeja llena"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="bandeja llena"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="bandeja llena"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        </div>
+      </div>
+      <div class="caja blanca crece fila entre respuesta">
+        <div class="pila">
+          <div class="fila"><span class="texto">Antes has puesto</span><span class="casilla antes">16</span></div>
+          <div class="fila"><span class="titulo">Ahora:</span><span class="casilla activa" aria-label="Casilla de respuesta, vacía"></span><span class="titulo">molletes</span></div>
+          <p class="texto suave">Escribe el número y pulsa Intro</p>
+          <a class="boton principal" href="?estado=3">Comprobar <kbd>Intro</kbd></a>
+        </div>
+        <div class="teclado" aria-label="Teclado de números">
+          <button class="boton">7</button><button class="boton">8</button><button class="boton">9</button>
+          <button class="boton">4</button><button class="boton">5</button><button class="boton">6</button>
+          <button class="boton">1</button><button class="boton">2</button><button class="boton">3</button>
+          <button class="boton">0</button><button class="boton doble">Borrar</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DERECHA: LAS AYUDAS, SIEMPRE EN EL MISMO SITIO -->
+  <aside class="ayudas">
+    <a class="boton" href="?estado=3">Ayuda <kbd>A</kbd></a>
+    <a class="boton" href="?estado=3">Enséñame uno <kbd>E</kbd></a>
+    <a class="boton" href="?estado=1">Esto aún no lo hemos dado <kbd>N</kbd></a>
+    <a class="boton abajo" href="02-mapa.html">Pausa <kbd>Esc</kbd></a>
+  </aside>
+</main>
+
+<nav class="tira-maqueta" aria-label="Tira de la maqueta: no es parte del juego">
+  <p>Maqueta 03 · Turno en la Panadería: el de las bandejas. Esta tira no es parte del juego.</p>
+  <a href="index.html">Todas las maquetas</a>
+  <a href="02-mapa.html">← Anterior</a>
+  <a href="04-vuelta-monedas.html">Siguiente →</a>
+  <a data-e="1" href="?estado=1">Estado 1 · Llenando bandejas</a>
+  <a data-e="2" href="?estado=2">Estado 2 · Tras acertar: salta la franja</a>
+  <a data-e="3" href="?estado=3">Estado 3 · Un fallo se ve en las bandejas</a>
+  <a data-letra="normal" href="?">Letra normal</a>
+  <a data-letra="grande" href="?letra=grande">Letra grande</a>
+</nav>
+
+</body>
+</html>

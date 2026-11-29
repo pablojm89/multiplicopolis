@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tarjetas «ponerle nombre» · Matemópolis</title>
+<style>
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { font-family: Arial, Helvetica, "Liberation Sans", sans-serif; font-size: 10.5pt; line-height: 1.32; color: #111; }
+.hoja { width: 210mm; height: 297mm; padding: 12mm 14mm 14mm; position: relative; overflow: hidden; page-break-after: always; break-after: page; }
+.hoja:last-of-type { page-break-after: auto; break-after: auto; }
+.cabecera { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 0.6mm solid #111; padding-bottom: 1.2mm; margin-bottom: 3mm; }
+.cabecera .juego { font-size: 8.5pt; letter-spacing: 0.04em; text-transform: uppercase; color: #333; }
+.cabecera .para { font-size: 8.5pt; color: #333; }
+h1 { font-size: 17pt; line-height: 1.15; margin: 0 0 1.5mm; }
+h2 { font-size: 12pt; margin: 3.5mm 0 1.2mm; }
+h3 { font-size: 10.5pt; margin: 2mm 0 0.8mm; }
+p { margin: 0 0 1.6mm; }
+ul, ol { margin: 0 0 1.6mm; padding-left: 5mm; }
+li { margin-bottom: 0.7mm; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 0.3mm solid #333; padding: 1.2mm 1.6mm; vertical-align: top; text-align: left; }
+th { background: #e6e6e6; font-size: 9.5pt; }
+.entradilla { font-size: 10.5pt; color: #222; margin-bottom: 2.5mm; }
+.caja { border: 0.4mm solid #333; border-radius: 1.5mm; padding: 2mm 2.6mm; }
+.caja.gris { background: #efefef; }
+.caja h3 { margin-top: 0; }
+.dos { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
+.tres { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 3mm; }
+.pie { position: absolute; left: 14mm; right: 14mm; bottom: 6mm; font-size: 7.5pt; color: #444; display: flex; justify-content: space-between; border-top: 0.2mm solid #999; padding-top: 1mm; }
+.sol { color: #333; font-weight: bold; }
+.peq { font-size: 8.5pt; color: #333; }
+.raya { display: inline-block; border-bottom: 0.3mm solid #111; min-width: 20mm; height: 1em; vertical-align: baseline; }
+.corte { border: 0.3mm dashed #555; }
+.tit-borrador { display: flex; justify-content: space-between; align-items: center; }
+.borrador { border: 0.5mm solid #111; padding: 0.6mm 2.5mm; font-size: 9pt; font-weight: bold; letter-spacing: 0.08em; }
+.hueco { background: #e6e6e6; padding: 0 1mm; border-radius: 0.6mm; }
+@media screen {
+  body { background: #d9d9d9; }
+  .hoja { background: #fff; margin: 6mm auto; box-shadow: 0 0 3mm rgba(0,0,0,0.3); }
+  .aviso-pantalla { max-width: 210mm; margin: 4mm auto 0; padding: 2mm 3mm; background: #fffbe0; border: 0.3mm solid #b9a400; font-size: 10pt; }
+}
+@media print { .aviso-pantalla { display: none; } }
+/* Estilos propios de esta hoja */
+.rej{display:grid;grid-template-columns:1fr 1fr}.tar{height:59mm;padding:2.4mm 4mm;margin:-.15mm}.tar .k{font-size:7.6pt;text-transform:uppercase;letter-spacing:.05em;color:#444}.tar .arr{display:flex;justify-content:space-between}.tar .nt{font-size:8pt;color:#444}.tar .jue{font-size:14pt;font-weight:bold;line-height:1.15}.tar .don{font-size:8.6pt;color:#333;margin-bottom:2mm}.tar .nom{font-size:15pt;font-weight:bold;line-height:1.15;border:.5mm solid #111;background:#eee;padding:1.2mm 2mm;margin:.6mm 0 2mm}.tar .ej{font-size:10.5pt;line-height:1.3}.tar .ej b{font-size:12pt}.tar .dice{font-size:9.4pt;color:#222;margin-top:1.2mm;font-style:italic}
+</style>
+</head>
+<body>
+<p class="aviso-pantalla">Hoja para imprimir en A4, en vertical y a tamaño real (sin «ajustar a la página»). Este aviso no se imprime.</p>
+<section class="hoja">
+<div class="cuerpo">
+<div class="cabecera"><span class="juego">Matemópolis: el cole y su barrio</span><span class="para">Para recortar · una tarjeta por puesta en común</span></div>
+
+<h1>Tarjetas «ponerle nombre»</h1>
+<p class="entradilla" style="margin-bottom:2mm">Dieciséis tarjetas, ocho por hoja, para recortar. Unen lo que se juega en la primera calle con el nombre que tiene en el libro y en el cuaderno. Se usa <b>una</b> al cerrar la sesión («hoy habéis hecho el de las bolsas: eso se llama…») y se cuelga en la pared. Todas las cuentas están comprobadas.</p><div class="rej">
+<div class="tar corte">
+<div class="arr"><span class="k">En Matemópolis es</span><span class="nt">1</span></div>
+<div class="jue">El de las bandejas</div>
+<div class="don">Panadería y Huerto</div>
+<div class="k">En el libro y en el cuaderno se llama</div>
+<div class="nom">Multiplicación</div>
+<div class="ej" data-cuenta="3*6=18"><span class="k">Ejemplo</span> 3 bandejas de 6 molletes<br><b>3 × 6 = 18</b></div>
+<div class="dice" data-cuenta="6+6+6=18">Se lee «3 por 6». También vale 6 + 6 + 6.</div>
+</div>
+<div class="tar corte">
+<div class="arr"><span class="k">En Matemópolis es</span><span class="nt">2</span></div>
+<div class="jue">«¿Cuántas bandejas hacen falta?»</div>
+<div class="don">Panadería</div>
+<div class="k">En el libro y en el cuaderno se llama</div>
+<div class="nom">División exacta</div>
+<div class="ej" data-cuenta="24/6=4"><span class="k">Ejemplo</span> 24 molletes y 6 en cada bandeja<br><b>24 : 6 = 4</b></div>
+<div class="dice" data-cuenta="4*6=24">Es la tabla del 6 al revés: 4 × 6 = 24.</div>
+</div>
+<div class="tar corte">
+<div class="arr"><span class="k">En Matemópolis es</span><span class="nt">3</span></div>
+<div class="jue">El de las bolsas, cuando sobran</div>
+<div class="don">Panadería y Papelería</div>
+<div class="k">En el libro y en el cuaderno se llama</div>
+<div class="nom">División con resto</div>
+<div class="ej" data-cuenta="30=4*7+2;2<4"><span class="k">Ejemplo</span> 30 molletes en bolsas de 4<br><b>30 : 4 = 7 y sobran 2</b></div>
+<div class="dice" data-cuenta="7*4+2=30">Lo que sobra se llama resto. Prueba: 7 × 4 + 2 = 30.</div>
+</div>
+<div class="tar corte">
+<div class="arr"><span class="k">En Matemópolis es</span><span class="nt">4</span></div>
+<div class="jue">El de la vuelta</div>
+<div class="don">Panadería y Papelería</div>
+<div class="k">En el libro y en el cuaderno se llama</div>
+<div class="nom">Resta (contando hacia delante)</div>
+<div class="ej" data-cuenta="500-160=340"><span class="k">Ejemplo</span> Debe 1 € 60 cts y paga con 5 €<br><b>5 € − 1 € 60 cts = 3 € 40 cts</b></div>
+<div class="dice" data-cuenta="160+40=200;200+300=500">De 1 € 60 cts a 2 € van 40 cts; de 2 € a 5 € van 3 €.</div>
+</div>
+<div class="tar corte">
+<div class="arr"><span class="k">En Matemópolis es</span><span class="nt">5</span></div>
+<div class="jue">El del camión</div>
+<div class="don">Papelería</div>
+<div class="k">En el libro y en el cuaderno se llama</div>
+<div class="nom">Descomponer un número</div>
+<div class="ej" data-cuenta="2340=2000+300+40;2*1000+3*100+4*10=2340"><span class="k">Ejemplo</span> 2 cajas de 1 000, 3 paquetes de 100 y 4 de 10<br><b>2 340 = 2 000 + 300 + 40</b></div>
+<div class="dice">2 unidades de millar, 3 centenas y 4 decenas.</div>
+</div>
+<div class="tar corte">
+<div class="arr"><span class="k">En Matemópolis es</span><span class="nt">6</span></div>
+<div class="jue">Ordenar los pedidos</div>
+<div class="don">Papelería y presupuestos</div>
+<div class="k">En el libro y en el cuaderno se llama</div>
+<div class="nom">Comparar y ordenar: &lt; y &gt;</div>
+<div class="ej" data-cuenta="2000<2305;2305<2350"><span class="k">Ejemplo</span> 2 350, 2 305 y 2 000<br><b>2 000 &lt; 2 305 &lt; 2 350</b></div>
+<div class="dice">El signo se abre hacia el número mayor.</div>
+</div>
+<div class="tar corte">
+<div class="arr"><span class="k">En Matemópolis es</span><span class="nt">7</span></div>
+<div class="jue">Lo que le falta para llegar</div>
+<div class="don">Ronda de obra con Reme</div>
+<div class="k">En el libro y en el cuaderno se llama</div>
+<div class="nom">Complemento a 100</div>
+<div class="ej" data-cuenta="63+37=100"><span class="k">Ejemplo</span> Lo que le falta a 63 para llegar a 100<br><b>63 + 37 = 100</b></div>
+<div class="dice" data-cuenta="100-63=37">También es una resta: 100 − 63 = 37.</div>
+</div>
+<div class="tar corte">
+<div class="arr"><span class="k">En Matemópolis es</span><span class="nt">8</span></div>
+<div class="jue">«¿Me llega?»</div>
+<div class="don">Al comprar en el mapa</div>
+<div class="k">En el libro y en el cuaderno se llama</div>
+<div class="nom">Sumar y comparar</div>
+<div class="ej" data-cuenta="100+40=140;135<140"><span class="k">Ejemplo</span> Tengo 135. El Aula cuesta 100 y la fuente 40<br><b>100 + 40 = 140 y 135 &lt; 140</b></div>
+<div class="dice" data-cuenta="140-135=5">No me llega: me faltan 140 − 135 = 5.</div>
+</div></div>
+</div>
+<div class="pie"><span>Tarjetas «ponerle nombre» · primera calle</span><span>Hoja 1 de 2</span></div>
+</section>
+<section class="hoja">
+<div class="cuerpo">
+<div class="cabecera"><span class="juego">Matemópolis: el cole y su barrio</span><span class="para">Para recortar · una tarjeta por puesta en común</span></div>
+<h2 style="margin-top:0">Tarjetas «ponerle nombre» (sigue)</h2><p class="peq" style="margin-bottom:2mm">Si una tarjeta no encaja con cómo lo llama vuestro libro, tacha el nombre y escribe el vuestro encima: lo que importa es que sea el mismo en la pantalla, en la pizarra y en el cuaderno.</p><div class="rej">
+<div class="tar corte">
+<div class="arr"><span class="k">En Matemópolis es</span><span class="nt">9</span></div>
+<div class="jue">Vallar el huerto</div>
+<div class="don">Huerto</div>
+<div class="k">En el libro y en el cuaderno se llama</div>
+<div class="nom">Perímetro</div>
+<div class="ej" data-cuenta="6+4+6+4=20"><span class="k">Ejemplo</span> El huerto mide 6 m por 4 m<br><b>6 + 4 + 6 + 4 = 20 m</b></div>
+<div class="dice">El perímetro es lo que mide el borde entero.</div>
+</div>
+<div class="tar corte">
+<div class="arr"><span class="k">En Matemópolis es</span><span class="nt">10</span></div>
+<div class="jue">«¿Cuela?»</div>
+<div class="don">Papeles y cartas del buzón</div>
+<div class="k">En el libro y en el cuaderno se llama</div>
+<div class="nom">Comprobar: la prueba de la resta</div>
+<div class="ej" data-cuenta="120-45=75;75+45=120"><span class="k">Ejemplo</span> ¿Está bien 120 − 45 = 75?<br><b>75 + 45 = 120: está bien</b></div>
+<div class="dice">Una resta se comprueba sumando.</div>
+</div>
+<div class="tar corte">
+<div class="arr"><span class="k">En Matemópolis es</span><span class="nt">11</span></div>
+<div class="jue">La cuenta con hueco</div>
+<div class="don">Ronda de obra</div>
+<div class="k">En el libro y en el cuaderno se llama</div>
+<div class="nom">Igualdad con un número que falta</div>
+<div class="ej" data-cuenta="64+56=120"><span class="k">Ejemplo</span> 64 + ☐ = 120<br><b>☐ = 56</b></div>
+<div class="dice">A los dos lados del signo = tiene que haber lo mismo.</div>
+</div>
+<div class="tar corte">
+<div class="arr"><span class="k">En Matemópolis es</span><span class="nt">12</span></div>
+<div class="jue">El del reloj</div>
+<div class="don">Conserjería</div>
+<div class="k">En el libro y en el cuaderno se llama</div>
+<div class="nom">Sumar tiempo: la duración</div>
+<div class="ej" data-cuenta="10*60+40+35=11*60+15"><span class="k">Ejemplo</span> Empieza a las 10:40 y tarda 35 minutos<br><b>Acaba a las 11:15</b></div>
+<div class="dice" data-cuenta="40+20=60;20+15=35">Hasta las 11:00 van 20 minutos; quedan 15 más.</div>
+</div>
+<div class="tar corte">
+<div class="arr"><span class="k">En Matemópolis es</span><span class="nt">13</span></div>
+<div class="jue">La hornada del día</div>
+<div class="don">Panadería</div>
+<div class="k">En el libro y en el cuaderno se llama</div>
+<div class="nom">Gráfico de barras</div>
+<div class="ej" data-cuenta="12+18+24=54;54/6=9"><span class="k">Ejemplo</span> Pedidos: 12, 18 y 24 molletes<br><b>12 + 18 + 24 = 54 → 9 bandejas de 6</b></div>
+<div class="dice">Cada barra dice cuánto hay de una cosa.</div>
+</div>
+<div class="tar corte">
+<div class="arr"><span class="k">En Matemópolis es</span><span class="nt">14</span></div>
+<div class="jue">Las docenas de don Evaristo</div>
+<div class="don">Panadería</div>
+<div class="k">En el libro y en el cuaderno se llama</div>
+<div class="nom">La docena</div>
+<div class="ej" data-cuenta="2*12=24"><span class="k">Ejemplo</span> Dos docenas de magdalenas<br><b>2 × 12 = 24</b></div>
+<div class="dice" data-cuenta="12/2=6">Una docena son 12. Media docena son 6.</div>
+</div>
+<div class="tar corte">
+<div class="arr"><span class="k">En Matemópolis es</span><span class="nt">15</span></div>
+<div class="jue">Lo de las mellizas Vega</div>
+<div class="don">Panadería</div>
+<div class="k">En el libro y en el cuaderno se llama</div>
+<div class="nom">El doble y la mitad</div>
+<div class="ej" data-cuenta="7*2=14"><span class="k">Ejemplo</span> Su hermana lleva 7 picos y ella quiere el doble<br><b>7 × 2 = 14</b></div>
+<div class="dice" data-cuenta="14/2=7">Al revés: la mitad de 14 es 7.</div>
+</div>
+<div class="tar corte">
+<div class="arr"><span class="k">En Matemópolis es</span><span class="nt">16</span></div>
+<div class="jue">El pedido del tablón</div>
+<div class="don">Tablón de la plaza</div>
+<div class="k">En el libro y en el cuaderno se llama</div>
+<div class="nom">Problema: elegir la operación</div>
+<div class="ej" data-cuenta="55+30=85"><span class="k">Ejemplo</span> Ayer vendió 55 molletes y hoy 30 más que ayer<br><b>55 + 30 = 85 molletes</b></div>
+<div class="dice">Antes de calcular: ¿qué sé? ¿qué me preguntan?</div>
+</div></div>
+</div>
+<div class="pie"><span>Tarjetas «ponerle nombre» · primera calle</span><span>Hoja 2 de 2</span></div>
+</section>
+</body>
+</html>

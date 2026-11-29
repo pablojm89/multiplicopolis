@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1366">
+<title>Maqueta 07 · Inauguración · Matemópolis</title>
+<link rel="stylesheet" href="estilos.css">
+<script src="estados.js"></script>
+</head>
+<body>
+
+<!-- Jornada de Vera, minuto 0:20. La Papelería se quedó en obras y ya está. Aquí no se pregunta nada. -->
+<main class="pantalla plena inauguracion">
+
+  <!-- Estados 1 y 2: la inauguración ocupa la pantalla entera -->
+  <section class="escena" data-estados="1 2">
+    <div class="pila lado">
+      <div class="fila">
+        <span class="ilus fig" title="Reme, la conserje"></span>
+        <p class="bocadillo crece"><span class="quien">Reme</span>Dejaste en obras la Papelería. Ya está.</p>
+      </div>
+      <div class="fila" data-estados="2">
+        <span class="ilus fig" title="Yoli, la papelera"></span>
+        <p class="bocadillo crece"><span class="quien">Yoli</span>¡Persiana arriba! Qué bien suena eso.</p>
+      </div>
+      <div class="caja blanca pila crece" data-estados="2">
+        <h2>Ahora la Papelería…</h2>
+        <p class="texto">paga 50 ladrillos por turno (antes, 30),</p>
+        <p class="texto">deja 10 ladrillos cada noche</p>
+        <p class="texto">y trae 3 vecinos.</p>
+        <p class="titulo">Llegan 3 vecinos</p>
+        <div class="fila"><span class="ilus fig" title="Vecino"></span><span class="ilus fig" title="Vecino"></span><span class="ilus fig" title="Vecino"></span></div>
+      </div>
+      <div class="ilus crece" data-estados="1"><span>el dire, con la cinta</span></div>
+    </div>
+
+    <div class="pila">
+      <h1 class="centrado">Papelería de Yoli</h1>
+      <div class="ilus dormida crece fachada" data-estados="1">
+        <span>la fachada, todavía en gris</span>
+        <div class="cinta">LA CINTA</div>
+      </div>
+      <div class="ilus a-color crece fachada" data-estados="2">
+        <span>la fachada, a color: la ola ha salido de la puerta y la ha recorrido</span>
+      </div>
+      <div class="fila centro" data-estados="1">
+        <a class="boton principal" href="?estado=2">Corta la cinta <kbd>Espacio</kbd></a>
+      </div>
+      <div class="fila centro" data-estados="2">
+        <a class="boton principal" href="?estado=3">Seguir <kbd>Intro</kbd></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Estado 3: la caja de la noche y las llaves nuevas. Tampoco se pregunta nada. -->
+  <section class="escena noche" data-estados="3">
+    <div class="pila lado">
+      <div class="fila">
+        <span class="ilus fig" title="Reme, la conserje"></span>
+        <p class="bocadillo crece"><span class="quien">Reme</span>La caja de la noche: 50 ladrillos. Recógela.</p>
+      </div>
+      <div class="fila">
+        <span class="ilus fig" title="Reme, la conserje"></span>
+        <p class="bocadillo crece"><span class="quien">Reme</span>Llaves nuevas: el Aula y el Huerto. Tú eliges el orden.</p>
+      </div>
+      <div class="ilus crece"><span>el llavero, con dos llaves nuevas</span></div>
+    </div>
+    <div class="caja blanca fuerte pila caja-noche">
+      <h1>La caja de la noche</h1>
+      <div class="suma">
+        <span>Los vecinos</span><span class="numero">30</span>
+        <span>La Panadería</span><span class="numero">10</span>
+        <span>La Papelería</span><span class="numero">10</span>
+        <span class="total">En total</span><span class="numero total">50</span>
+      </div>
+      <p class="enunciado">Tenías 230 ladrillos. Ahora tienes <b>280</b>.</p>
+      <div class="fila centro">
+        <a class="boton principal" href="02-mapa.html">Recoger <kbd>Intro</kbd></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav class="tira-maqueta" aria-label="Tira de la maqueta: no es parte del juego">
+  <p>Maqueta 07 · Inauguración. Esta tira no es parte del juego.</p>
+  <a href="index.html">Todas las maquetas</a>
+  <a href="06-ronda-obra.html">← Anterior</a>
+  <a href="08-timbre.html">Siguiente →</a>
+  <a data-e="1" href="?estado=1">Estado 1 · Antes de cortar la cinta</a>
+  <a data-e="2" href="?estado=2">Estado 2 · La ola de color</a>
+  <a data-e="3" href="?estado=3">Estado 3 · La caja de la noche</a>
+  <a data-letra="normal" href="?">Letra normal</a>
+  <a data-letra="grande" href="?letra=grande">Letra grande</a>
+</nav>
+
+</body>
+</html>

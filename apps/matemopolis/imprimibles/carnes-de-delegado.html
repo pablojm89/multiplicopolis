@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carnés de delegado · Matemópolis</title>
+<style>
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { font-family: Arial, Helvetica, "Liberation Sans", sans-serif; font-size: 10.5pt; line-height: 1.32; color: #111; }
+.hoja { width: 210mm; height: 297mm; padding: 12mm 14mm 14mm; position: relative; overflow: hidden; page-break-after: always; break-after: page; }
+.hoja:last-of-type { page-break-after: auto; break-after: auto; }
+.cabecera { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 0.6mm solid #111; padding-bottom: 1.2mm; margin-bottom: 3mm; }
+.cabecera .juego { font-size: 8.5pt; letter-spacing: 0.04em; text-transform: uppercase; color: #333; }
+.cabecera .para { font-size: 8.5pt; color: #333; }
+h1 { font-size: 17pt; line-height: 1.15; margin: 0 0 1.5mm; }
+h2 { font-size: 12pt; margin: 3.5mm 0 1.2mm; }
+h3 { font-size: 10.5pt; margin: 2mm 0 0.8mm; }
+p { margin: 0 0 1.6mm; }
+ul, ol { margin: 0 0 1.6mm; padding-left: 5mm; }
+li { margin-bottom: 0.7mm; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 0.3mm solid #333; padding: 1.2mm 1.6mm; vertical-align: top; text-align: left; }
+th { background: #e6e6e6; font-size: 9.5pt; }
+.entradilla { font-size: 10.5pt; color: #222; margin-bottom: 2.5mm; }
+.caja { border: 0.4mm solid #333; border-radius: 1.5mm; padding: 2mm 2.6mm; }
+.caja.gris { background: #efefef; }
+.caja h3 { margin-top: 0; }
+.dos { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
+.tres { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 3mm; }
+.pie { position: absolute; left: 14mm; right: 14mm; bottom: 6mm; font-size: 7.5pt; color: #444; display: flex; justify-content: space-between; border-top: 0.2mm solid #999; padding-top: 1mm; }
+.sol { color: #333; font-weight: bold; }
+.peq { font-size: 8.5pt; color: #333; }
+.raya { display: inline-block; border-bottom: 0.3mm solid #111; min-width: 20mm; height: 1em; vertical-align: baseline; }
+.corte { border: 0.3mm dashed #555; }
+.tit-borrador { display: flex; justify-content: space-between; align-items: center; }
+.borrador { border: 0.5mm solid #111; padding: 0.6mm 2.5mm; font-size: 9pt; font-weight: bold; letter-spacing: 0.08em; }
+.hueco { background: #e6e6e6; padding: 0 1mm; border-radius: 0.6mm; }
+@media screen {
+  body { background: #d9d9d9; }
+  .hoja { background: #fff; margin: 6mm auto; box-shadow: 0 0 3mm rgba(0,0,0,0.3); }
+  .aviso-pantalla { max-width: 210mm; margin: 4mm auto 0; padding: 2mm 3mm; background: #fffbe0; border: 0.3mm solid #b9a400; font-size: 10pt; }
+}
+@media print { .aviso-pantalla { display: none; } }
+/* Estilos propios de esta hoja */
+.rejilla{display:grid;grid-template-columns:1fr 1fr;gap:0}.carne{height:47.5mm;padding:2.2mm 3mm;margin:-.15mm}.carne .tit{display:flex;justify-content:space-between;align-items:baseline;font-weight:bold;font-size:13pt;border-bottom:.4mm solid #111;padding-bottom:.6mm;margin-bottom:1.6mm}.carne .tit .mm{font-size:8pt;font-weight:normal;letter-spacing:.06em;text-transform:uppercase}.cuerpoc{display:grid;grid-template-columns:1fr 24mm;gap:3mm}.campo{display:flex;align-items:flex-end;gap:1.5mm;margin-bottom:3.2mm;font-size:10.5pt}.campo .eti{white-space:nowrap;font-weight:bold}.lin{flex:1;border-bottom:.35mm solid #111;height:6.5mm;display:inline-block}.lin.corta{flex:none;width:16mm}.carne .nota{font-size:7.6pt;color:#333;line-height:1.25}.fig{border:.35mm solid #111;height:26mm;display:flex;align-items:flex-end;justify-content:center;text-align:center;font-size:7.2pt;color:#444;padding-bottom:.8mm}.lista{font-size:7.6pt;margin-top:1.6mm;display:flex;align-items:flex-end;gap:1.5mm}.lista .lin{height:4mm}
+.lis td{height:6.2mm;padding:.6mm 1.6mm}.lis td.c{text-align:center}
+</style>
+</head>
+<body>
+<p class="aviso-pantalla">Hoja para imprimir en A4, en vertical y a tamaño real (sin «ajustar a la página»). Este aviso no se imprime.</p>
+<section class="hoja">
+<div class="cuerpo">
+<div class="cabecera"><span class="juego">Matemópolis: el cole y su barrio</span><span class="para">Para recortar · una tarjeta por alumno</span></div>
+
+<h1>Carnés de delegado</h1>
+<p class="entradilla" style="margin-bottom:2mm">Diez tarjetas por hoja. Imprime tres copias para una clase de hasta 30 y recorta por la línea de puntos. El primer día, cada niño copia su <b>alias</b> y el <b>número de ordenador</b> que le enseña la pantalla «Tu carné». El número de lista lo apuntas tú después, a mano.</p>
+<div class="rejilla">
+<div class="carne corte">
+<div class="tit"><span>Mi carné</span><span class="mm">Matemópolis</span></div>
+<div class="cuerpoc">
+<div class="campos">
+<div class="campo"><span class="eti">Alias</span><span class="lin"></span></div>
+<div class="campo"><span class="eti">Ordenador n.º</span><span class="lin corta"></span></div>
+<div class="nota">Copia las dos cosas tal como salen en la pantalla.<br>Esta tarjeta se queda en clase.</div>
+</div>
+<div class="fig"><span>Mi figurita<br>(dibújala)</span></div>
+</div>
+<div class="lista">N.º de lista: <span class="lin corta"></span> <i>(lo escribe a mano quien da la clase)</i></div>
+</div>
+<div class="carne corte">
+<div class="tit"><span>Mi carné</span><span class="mm">Matemópolis</span></div>
+<div class="cuerpoc">
+<div class="campos">
+<div class="campo"><span class="eti">Alias</span><span class="lin"></span></div>
+<div class="campo"><span class="eti">Ordenador n.º</span><span class="lin corta"></span></div>
+<div class="nota">Copia las dos cosas tal como salen en la pantalla.<br>Esta tarjeta se queda en clase.</div>
+</div>
+<div class="fig"><span>Mi figurita<br>(dibújala)</span></div>
+</div>
+<div class="lista">N.º de lista: <span class="lin corta"></span> <i>(lo escribe a mano quien da la clase)</i></div>
+</div>
+<div class="carne corte">
+<div class="tit"><span>Mi carné</span><span class="mm">Matemópolis</span></div>
+<div class="cuerpoc">
+<div class="campos">
+<div class="campo"><span class="eti">Alias</span><span class="lin"></span></div>
+<div class="campo"><span class="eti">Ordenador n.º</span><span class="lin corta"></span></div>
+<div class="nota">Copia las dos cosas tal como salen en la pantalla.<br>Esta tarjeta se queda en clase.</div>
+</div>
+<div class="fig"><span>Mi figurita<br>(dibújala)</span></div>
+</div>
+<div class="lista">N.º de lista: <span class="lin corta"></span> <i>(lo escribe a mano quien da la clase)</i></div>
+</div>
+<div class="carne corte">
+<div class="tit"><span>Mi carné</span><span class="mm">Matemópolis</span></div>
+<div class="cuerpoc">
+<div class="campos">
+<div class="campo"><span class="eti">Alias</span><span class="lin"></span></div>
+<div class="campo"><span class="eti">Ordenador n.º</span><span class="lin corta"></span></div>
+<div class="nota">Copia las dos cosas tal como salen en la pantalla.<br>Esta tarjeta se queda en clase.</div>
+</div>
+<div class="fig"><span>Mi figurita<br>(dibújala)</span></div>
+</div>
+<div class="lista">N.º de lista: <span class="lin corta"></span> <i>(lo escribe a mano quien da la clase)</i></div>
+</div>
+<div class="carne corte">
+<div class="tit"><span>Mi carné</span><span class="mm">Matemópolis</span></div>
+<div class="cuerpoc">
+<div class="campos">
+<div class="campo"><span class="eti">Alias</span><span class="lin"></span></div>
+<div class="campo"><span class="eti">Ordenador n.º</span><span class="lin corta"></span></div>
+<div class="nota">Copia las dos cosas tal como salen en la pantalla.<br>Esta tarjeta se queda en clase.</div>
+</div>
+<div class="fig"><span>Mi figurita<br>(dibújala)</span></div>
+</div>
+<div class="lista">N.º de lista: <span class="lin corta"></span> <i>(lo escribe a mano quien da la clase)</i></div>
+</div>
+<div class="carne corte">
+<div class="tit"><span>Mi carné</span><span class="mm">Matemópolis</span></div>
+<div class="cuerpoc">
+<div class="campos">
+<div class="campo"><span class="eti">Alias</span><span class="lin"></span></div>
+<div class="campo"><span class="eti">Ordenador n.º</span><span class="lin corta"></span></div>
+<div class="nota">Copia las dos cosas tal como salen en la pantalla.<br>Esta tarjeta se queda en clase.</div>
+</div>
+<div class="fig"><span>Mi figurita<br>(dibújala)</span></div>
+</div>
+<div class="lista">N.º de lista: <span class="lin corta"></span> <i>(lo escribe a mano quien da la clase)</i></div>
+</div>
+<div class="carne corte">
+<div class="tit"><span>Mi carné</span><span class="mm">Matemópolis</span></div>
+<div class="cuerpoc">
+<div class="campos">
+<div class="campo"><span class="eti">Alias</span><span class="lin"></span></div>
+<div class="campo"><span class="eti">Ordenador n.º</span><span class="lin corta"></span></div>
+<div class="nota">Copia las dos cosas tal como salen en la pantalla.<br>Esta tarjeta se queda en clase.</div>
+</div>
+<div class="fig"><span>Mi figurita<br>(dibújala)</span></div>
+</div>
+<div class="lista">N.º de lista: <span class="lin corta"></span> <i>(lo escribe a mano quien da la clase)</i></div>
+</div>
+<div class="carne corte">
+<div class="tit"><span>Mi carné</span><span class="mm">Matemópolis</span></div>
+<div class="cuerpoc">
+<div class="campos">
+<div class="campo"><span class="eti">Alias</span><span class="lin"></span></div>
+<div class="campo"><span class="eti">Ordenador n.º</span><span class="lin corta"></span></div>
+<div class="nota">Copia las dos cosas tal como salen en la pantalla.<br>Esta tarjeta se queda en clase.</div>
+</div>
+<div class="fig"><span>Mi figurita<br>(dibújala)</span></div>
+</div>
+<div class="lista">N.º de lista: <span class="lin corta"></span> <i>(lo escribe a mano quien da la clase)</i></div>
+</div>
+<div class="carne corte">
+<div class="tit"><span>Mi carné</span><span class="mm">Matemópolis</span></div>
+<div class="cuerpoc">
+<div class="campos">
+<div class="campo"><span class="eti">Alias</span><span class="lin"></span></div>
+<div class="campo"><span class="eti">Ordenador n.º</span><span class="lin corta"></span></div>
+<div class="nota">Copia las dos cosas tal como salen en la pantalla.<br>Esta tarjeta se queda en clase.</div>
+</div>
+<div class="fig"><span>Mi figurita<br>(dibújala)</span></div>
+</div>
+<div class="lista">N.º de lista: <span class="lin corta"></span> <i>(lo escribe a mano quien da la clase)</i></div>
+</div>
+<div class="carne corte">
+<div class="tit"><span>Mi carné</span><span class="mm">Matemópolis</span></div>
+<div class="cuerpoc">
+<div class="campos">
+<div class="campo"><span class="eti">Alias</span><span class="lin"></span></div>
+<div class="campo"><span class="eti">Ordenador n.º</span><span class="lin corta"></span></div>
+<div class="nota">Copia las dos cosas tal como salen en la pantalla.<br>Esta tarjeta se queda en clase.</div>
+</div>
+<div class="fig"><span>Mi figurita<br>(dibújala)</span></div>
+</div>
+<div class="lista">N.º de lista: <span class="lin corta"></span> <i>(lo escribe a mano quien da la clase)</i></div>
+</div></div>
+</div>
+<div class="pie"><span>Carnés de delegado · el nombre de verdad no se escribe en la tarjeta ni en ningún ordenador</span><span>Hoja 1 de 2</span></div>
+</section>
+<section class="hoja">
+<div class="cuerpo">
+<div class="cabecera"><span class="juego">Matemópolis: el cole y su barrio</span><span class="para">Hoja para el maestro · se rellena a mano y se queda en papel</span></div>
+
+<h1>Lista de carnés de la clase</h1>
+<p class="entradilla">Es el <b>único sitio</b> donde se junta el número de lista con el alias. Se rellena a mano y se guarda en tu mesa o en el armario de la clase.</p>
+<div class="caja gris" style="margin-bottom:3mm">
+<ul style="margin:0">
+<li>No se pasa a ningún ordenador, ni al juego ni a una hoja de cálculo, y no se le hace foto.</li>
+<li>No lleva nombres: con el número de lista de tu grupo basta para saber quién es quién.</li>
+<li>Se rompe al acabar el curso, el mismo día en que se borran las partidas de los ordenadores.</li>
+</ul>
+</div>
+<table class="lis">
+<tr><th style="width:18mm">N.º de lista</th><th style="width:52mm">Alias (como sale en su carné)</th><th style="width:26mm">Ordenador n.º</th><th>Apuntes tuyos (por ejemplo: «cambió de ordenador el 14 de enero»)</th></tr>
+<tr><td class="c">1</td><td></td><td></td><td></td></tr><tr><td class="c">2</td><td></td><td></td><td></td></tr><tr><td class="c">3</td><td></td><td></td><td></td></tr><tr><td class="c">4</td><td></td><td></td><td></td></tr><tr><td class="c">5</td><td></td><td></td><td></td></tr><tr><td class="c">6</td><td></td><td></td><td></td></tr><tr><td class="c">7</td><td></td><td></td><td></td></tr><tr><td class="c">8</td><td></td><td></td><td></td></tr><tr><td class="c">9</td><td></td><td></td><td></td></tr><tr><td class="c">10</td><td></td><td></td><td></td></tr><tr><td class="c">11</td><td></td><td></td><td></td></tr><tr><td class="c">12</td><td></td><td></td><td></td></tr><tr><td class="c">13</td><td></td><td></td><td></td></tr><tr><td class="c">14</td><td></td><td></td><td></td></tr><tr><td class="c">15</td><td></td><td></td><td></td></tr><tr><td class="c">16</td><td></td><td></td><td></td></tr><tr><td class="c">17</td><td></td><td></td><td></td></tr><tr><td class="c">18</td><td></td><td></td><td></td></tr><tr><td class="c">19</td><td></td><td></td><td></td></tr><tr><td class="c">20</td><td></td><td></td><td></td></tr><tr><td class="c">21</td><td></td><td></td><td></td></tr><tr><td class="c">22</td><td></td><td></td><td></td></tr><tr><td class="c">23</td><td></td><td></td><td></td></tr><tr><td class="c">24</td><td></td><td></td><td></td></tr><tr><td class="c">25</td><td></td><td></td><td></td></tr><tr><td class="c">26</td><td></td><td></td><td></td></tr><tr><td class="c">27</td><td></td><td></td><td></td></tr><tr><td class="c">28</td><td></td><td></td><td></td></tr><tr><td class="c">29</td><td></td><td></td><td></td></tr><tr><td class="c">30</td><td></td><td></td><td></td></tr>
+</table>
+</div>
+<div class="pie"><span>Lista de carnés · solo en papel · se destruye a fin de curso</span><span>Hoja 2 de 2</span></div>
+</section>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1366">
+<title>Maqueta 06 · Ronda de obra · Matemópolis</title>
+<link rel="stylesheet" href="estilos.css">
+<script src="estados.js"></script>
+</head>
+<body>
+
+<!-- Jornada de Vera, minuto 17:10. «Échale una mano a Reme»: cinco cuentas rápidas para el Aula. -->
+<main class="pantalla tarea">
+
+  <header class="franja">
+    <div class="obra">
+      <span class="ilus fig" title="La grúa de la obra"></span>
+      <span class="titulo">Obra en curso: el Aula</span>
+      <span class="titulo" data-estados="1">Quedan 4 min</span>
+      <span class="titulo" data-estados="2">Obra terminada</span>
+      <div class="barra-obra" data-estados="1"><i style="width:83%"></i></div>
+      <div class="barra-obra salto" data-estados="2"><i style="width:100%"></i></div>
+    </div>
+    <div class="pila turno">
+      <span class="rotulo" data-estados="1">Ronda de obra · cuenta 2 de 5</span>
+      <span class="rotulo" data-estados="2">Ronda de obra · hecha</span>
+      <div class="cola" data-estados="1" role="img" aria-label="Cuenta 2 de 5"><span class="punto hecho">1</span><span class="punto ahora">2</span><span class="punto">3</span><span class="punto">4</span><span class="punto">5</span></div>
+      <div class="cola" data-estados="2" role="img" aria-label="Cuatro a la primera y una corregida"><span class="punto hecho">1</span><span class="punto hecho">2</span><span class="punto corregido">3</span><span class="punto hecho">4</span><span class="punto hecho">5</span></div>
+    </div>
+    <a class="boton" href="08-timbre.html">Tocar el<br>timbre ya</a>
+  </header>
+
+  <section class="trabajo dos">
+    <!-- Izquierda: Reme y la pared. Cada acierto coloca una hilera de azulejos. -->
+    <div class="pila">
+      <div class="fila">
+        <span class="ilus fig" title="Reme, la conserje"></span>
+        <p class="bocadillo crece" data-estados="1"><span class="quien">Reme</span>A quien echa una mano, la obra le cunde.</p>
+        <p class="bocadillo crece" data-estados="2"><span class="quien">Reme</span>Ronda hecha. Al Aula le quedan 0 minutos.</p>
+      </div>
+      <div class="caja blanca pila crece">
+        <p class="rotulo">La pared del Aula: una hilera por acierto</p>
+        <div class="pared" data-estados="1" role="img" aria-label="Una hilera de azulejos colocada de cinco">
+          <div class="hilera"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="hilera"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="hilera"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="hilera"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="hilera puesta"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="pared" data-estados="2" role="img" aria-label="Cuatro hileras de azulejos colocadas de cinco">
+          <div class="hilera"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="hilera puesta"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="hilera puesta"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="hilera puesta"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="hilera puesta"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <p class="texto" data-estados="1">1 chispa por acierto: 1 minuto menos de obra.</p>
+        <p class="texto" data-estados="2">4 a la primera: 4 chispas. La corregida no da chispa y no quita nada.</p>
+      </div>
+    </div>
+
+    <!-- Derecha, estado 1: la cuenta, desnuda, y la casilla -->
+    <div class="caja blanca fila entre respuesta" data-estados="1">
+      <div class="pila">
+        <p class="rotulo">Cuenta 2 de 5</p>
+        <p class="grande">¿Cuánto le falta a 63 para llegar a 100?</p>
+        <div class="fila"><span class="casilla activa">37</span></div>
+        <p class="texto suave">Escribe el número y pulsa Intro</p>
+        <a class="boton principal" href="?estado=2">Comprobar <kbd>Intro</kbd></a>
+      </div>
+      <div class="teclado" aria-label="Teclado de números">
+        <button class="boton">7</button><button class="boton">8</button><button class="boton">9</button>
+        <button class="boton">4</button><button class="boton">5</button><button class="boton">6</button>
+        <button class="boton">1</button><button class="boton">2</button><button class="boton">3</button>
+        <button class="boton">0</button><button class="boton doble">Borrar</button>
+      </div>
+    </div>
+
+    <!-- Derecha, estado 2: la ronda ha terminado y el Aula también -->
+    <div class="caja blanca pila fin" data-estados="2">
+      <p class="grande">El Aula ha terminado.</p>
+      <p class="enunciado">Te espera la cinta.</p>
+      <div class="ilus crece"><span>el Aula, todavía en gris, con la cinta puesta</span></div>
+      <div class="fila entre">
+        <a class="boton" href="02-mapa.html">Volver al mapa <kbd>Esc</kbd></a>
+        <a class="boton principal" href="07-inauguracion.html">Inaugurar el Aula <kbd>Intro</kbd></a>
+      </div>
+    </div>
+  </section>
+
+  <aside class="ayudas">
+    <a class="boton" href="?estado=1" data-estados="1">Ayuda <kbd>A</kbd></a>
+    <a class="boton" href="?estado=1" data-estados="1">Enséñame uno <kbd>E</kbd></a>
+    <a class="boton abajo" href="02-mapa.html" data-estados="1">Pausa <kbd>Esc</kbd></a>
+  </aside>
+</main>
+
+<nav class="tira-maqueta" aria-label="Tira de la maqueta: no es parte del juego">
+  <p>Maqueta 06 · Ronda de obra. Esta tira no es parte del juego.</p>
+  <a href="index.html">Todas las maquetas</a>
+  <a href="05-pedido-tablon.html">← Anterior</a>
+  <a href="07-inauguracion.html">Siguiente →</a>
+  <a data-e="1" href="?estado=1">Estado 1 · Cuenta 2 de 5</a>
+  <a data-e="2" href="?estado=2">Estado 2 · Ronda hecha</a>
+  <a data-letra="normal" href="?">Letra normal</a>
+  <a data-letra="grande" href="?letra=grande">Letra grande</a>
+</nav>
+
+</body>
+</html>

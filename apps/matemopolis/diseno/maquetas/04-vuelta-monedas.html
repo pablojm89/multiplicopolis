@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1366">
+<title>Maqueta 04 · La vuelta con monedas · Matemópolis</title>
+<link rel="stylesheet" href="estilos.css">
+<script src="estados.js"></script>
+</head>
+<body>
+
+<!-- Estado 1: Panadería, cliente 2 (doña Angustias). Estado 2: Papelería, cliente 5, tras un fallo. -->
+<main class="pantalla tarea">
+
+  <header class="franja">
+    <div class="obra" data-estados="1">
+      <span class="ilus fig" title="La grúa de la obra"></span>
+      <span class="titulo">Obra en curso: el Huerto</span>
+      <span class="titulo">Quedan 19 min</span>
+      <div class="barra-obra"><i style="width:21%"></i></div>
+    </div>
+    <div class="obra" data-estados="2">
+      <span class="ilus fig" title="La grúa de la obra"></span>
+      <span class="titulo">Obra en curso: el Aula</span>
+      <span class="titulo">Quedan 9 min</span>
+      <div class="barra-obra"><i style="width:62%"></i></div>
+    </div>
+    <div class="pila turno" data-estados="1">
+      <span class="rotulo">Panadería · cliente 2 de 5</span>
+      <div class="cola" role="img" aria-label="Cliente 2 de 5"><span class="punto hecho">1</span><span class="punto ahora">2</span><span class="punto">3</span><span class="punto">4</span><span class="punto">5</span></div>
+    </div>
+    <div class="pila turno" data-estados="2">
+      <span class="rotulo">Papelería · cliente 5 de 5</span>
+      <div class="cola" role="img" aria-label="Cliente 5 de 5"><span class="punto hecho">1</span><span class="punto hecho">2</span><span class="punto hecho">3</span><span class="punto hecho">4</span><span class="punto ahora">5</span></div>
+    </div>
+    <a class="boton" href="08-timbre.html">Tocar el<br>timbre ya</a>
+  </header>
+
+  <section class="trabajo dos">
+
+    <!-- Izquierda: quién paga, cuánto debe y con qué paga -->
+    <div class="pila">
+      <div class="ilus crece mostrador" data-estados="1"><span>Doña Angustias, que paga siempre con el billete más grande</span></div>
+      <div class="ilus crece mostrador" data-estados="2"><span>Un cliente (mostrador de la Papelería)</span></div>
+
+      <div class="papel pila" data-estados="1">
+        <p class="enunciado">Debe <b>1 € 60 cts</b></p>
+        <div class="fila"><span class="enunciado">y paga con</span><span class="billete" role="img" aria-label="Un billete de 5 euros">5 €</span></div>
+      </div>
+      <div class="papel pila" data-estados="2">
+        <p class="enunciado">Debe <b>70 cts</b></p>
+        <div class="fila"><span class="enunciado">y paga con</span><span class="moneda euro puesta" role="img" aria-label="Una moneda de 2 euros">2 €</span></div>
+      </div>
+
+      <div class="fila">
+        <span class="ilus fig" title="El tendero"></span>
+        <p class="bocadillo crece" data-estados="1"><span class="quien">Rafa</span>¿Me echas una mano?</p>
+        <p class="bocadillo crece" data-estados="2"><span class="quien">Yoli</span>Cuenta desde 70 cts hasta 2 €.</p>
+      </div>
+    </div>
+
+    <!-- Derecha: el cajón y la vuelta -->
+    <div class="pila">
+
+      <!-- Solo tras el fallo: el error se ve y se convierte en un problema más pequeño -->
+      <div class="caja blanca pila" data-estados="2">
+        <div class="fila">
+          <span class="texto">Antes has dado</span>
+          <span class="moneda euro puesta antes">1 €</span><span class="moneda puesta antes">20 cts</span>
+        </div>
+        <p class="rotulo">Se abre el cajón: cuenta hacia delante</p>
+        <div class="recta" role="img" aria-label="De 70 céntimos a 1 euro y de 1 euro a 2 euros">
+          <span class="parada">70 cts</span>
+          <span class="salto">¿cuánto falta?</span>
+          <span class="parada">1 €</span>
+          <span class="salto">¿y de aquí?</span>
+          <span class="parada">2 €</span>
+        </div>
+      </div>
+
+      <div class="caja blanca pila crece">
+        <p class="rotulo">Pon la vuelta, moneda a moneda</p>
+        <div class="fila envuelve vuelta" data-estados="1" role="img" aria-label="Has puesto una moneda de 2 euros, una de 1 euro y una de 20 céntimos">
+          <span class="moneda euro puesta">2 €</span><span class="moneda euro puesta">1 €</span><span class="moneda puesta">20 cts</span>
+        </div>
+        <div class="fila envuelve vuelta" data-estados="2" role="img" aria-label="Todavía no has puesto ninguna moneda">
+          <span class="texto suave">Aquí van cayendo las monedas que pulses.</span>
+        </div>
+      </div>
+
+      <div class="caja blanca pila">
+        <p class="rotulo">El cajón (clic en una moneda o su tecla)</p>
+        <div class="fila cajon">
+          <button class="moneda euro">2 €<kbd>1</kbd></button>
+          <button class="moneda euro">1 €<kbd>2</kbd></button>
+          <button class="moneda">50 cts<kbd>3</kbd></button>
+          <button class="moneda">20 cts<kbd>4</kbd></button>
+          <button class="moneda">10 cts<kbd>5</kbd></button>
+          <button class="moneda">5 cts<kbd>6</kbd></button>
+        </div>
+      </div>
+
+      <div class="fila entre">
+        <a class="boton" href="?estado=1">Quitar la última <kbd>Retroceso</kbd></a>
+        <a class="boton principal" href="?estado=2">Dar la vuelta <kbd>Intro</kbd></a>
+      </div>
+    </div>
+  </section>
+
+  <aside class="ayudas">
+    <a class="boton" href="?estado=2">Ayuda <kbd>A</kbd></a>
+    <a class="boton" href="?estado=2">Enséñame uno <kbd>E</kbd></a>
+    <a class="boton" href="?estado=1">Esto aún no lo hemos dado <kbd>N</kbd></a>
+    <a class="boton abajo" href="02-mapa.html">Pausa <kbd>Esc</kbd></a>
+  </aside>
+</main>
+
+<nav class="tira-maqueta" aria-label="Tira de la maqueta: no es parte del juego">
+  <p>Maqueta 04 · La vuelta con monedas. Esta tira no es parte del juego.</p>
+  <a href="index.html">Todas las maquetas</a>
+  <a href="03-turno-bandejas.html">← Anterior</a>
+  <a href="05-pedido-tablon.html">Siguiente →</a>
+  <a data-e="1" href="?estado=1">Estado 1 · Poniendo monedas</a>
+  <a data-e="2" href="?estado=2">Estado 2 · Un fallo abre el cajón</a>
+  <a data-letra="normal" href="?">Letra normal</a>
+  <a data-letra="grande" href="?letra=grande">Letra grande</a>
+</nav>
+
+</body>
+</html>

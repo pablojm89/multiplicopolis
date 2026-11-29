@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1366">
+<title>Maqueta 09 · Talleres de tarde: elegir qué practicar · Matemópolis</title>
+<link rel="stylesheet" href="estilos.css">
+<script src="estados.js"></script>
+</head>
+<body>
+
+<!-- El modo Entrenamiento. Abierto siempre: dentro de la jornada, fuera y con el barrio dormido. -->
+<main class="pantalla libro">
+  <header class="barra">
+    <div class="yo"><span class="ilus fig" title="Figurita del delegado"></span><span class="titulo">Lince 7</span></div>
+    <h1 class="crece">Talleres de tarde</h1>
+    <a class="boton" href="11-libreta.html">Mi libreta <kbd>L</kbd></a>
+    <a class="boton" href="02-mapa.html">Volver al mapa <kbd>Esc</kbd></a>
+  </header>
+
+  <section class="hoja con-lado">
+    <!-- Izquierda: el edificio, lo que da y lo que no da -->
+    <div class="pila">
+      <div class="ilus edificio">
+        <span>el edificio de los talleres</span>
+        <div class="ventanas" role="img" aria-label="Cinco ventanas encendidas de doce">
+          <i class="encendida"></i><i class="encendida"></i><i class="encendida"></i><i class="encendida"></i>
+          <i class="encendida"></i><i></i><i></i><i></i>
+          <i></i><i></i><i></i><i></i>
+        </div>
+        <span>5 ventanas encendidas: una por tanda terminada</span>
+      </div>
+      <div class="caja blanca pila">
+        <p class="texto"><b>Aquí se practica.</b> No da ladrillos ni chispas.</p>
+        <p class="texto">Da medallas de bronce y de plata, y prepara la llegada de un vecino.</p>
+      </div>
+      <div class="caja pila">
+        <p class="rotulo">Solo para ti</p>
+        <p class="texto">Tu mejor tanda: 9 de 10</p>
+      </div>
+    </div>
+
+    <!-- Derecha, estado 1: las cinco puertas -->
+    <div class="pila" data-estados="1">
+      <h2>¿Qué quieres practicar?</h2>
+      <div class="puertas crece">
+        <a class="boton puerta" href="?estado=2"><span><b>Una destreza concreta</b><small>La tabla del 4, dar la vuelta, las restas…</small></span><kbd>1</kbd></a>
+        <a class="boton puerta" href="10-tanda.html"><span><b>Lo de un lugar</b><small>Lo de la Panadería, lo de la Papelería…</small></span><kbd>2</kbd></a>
+        <a class="boton puerta" href="10-tanda.html"><span><b>Mis huesos</b><small>Las tres cosas que peor llevas ahora</small></span><kbd>3</kbd></a>
+        <a class="boton puerta" href="10-tanda.html"><span><b>Repaso mezclado</b><small>De todo lo que ya te sale</small></span><kbd>4</kbd></a>
+        <a class="boton puerta cartel-puerta" href="10-tanda.html"><span><span class="chip">CARTEL DE LA PUERTA</span><b>Esta semana: la tabla del 4</b><small>Lo recomienda tu clase. No es obligatorio.</small></span><kbd>5</kbd></a>
+      </div>
+    </div>
+
+    <!-- Derecha, estado 2: una destreza concreta. Lo que aún no toca se ve como «todavía no». -->
+    <div class="pila" data-estados="2">
+      <div class="fila entre">
+        <h2>Una destreza concreta</h2>
+        <a class="boton" href="?estado=1">Volver a las cinco puertas <kbd>Esc</kbd></a>
+      </div>
+      <div class="lista crece">
+        <a class="boton fila-destreza" href="10-tanda.html"><span class="medalla plata"><span>P</span></span><span class="que">Las tablas del 2, del 5 y del 10<small>Plata</small></span><span class="chip lleno">PRACTICAR</span></a>
+        <div class="fila-destreza abierta">
+          <span class="medalla"><span>B</span></span><span class="que">Las tablas del 3, del 4 y del 6<small>Bronce · ¿todas o una sola?</small></span>
+          <span class="fila">
+            <a class="boton" href="10-tanda.html">Todas</a>
+            <a class="boton" href="10-tanda.html">Del 3</a>
+            <a class="boton elegida" href="10-tanda.html">Del 4</a>
+            <a class="boton" href="10-tanda.html">Del 6</a>
+          </span>
+        </div>
+        <a class="boton fila-destreza" href="10-tanda.html"><span class="medalla"><span>B</span></span><span class="que">Dar la vuelta<small>Bronce</small></span><span class="chip lleno">PRACTICAR</span></a>
+        <a class="boton fila-destreza" href="10-tanda.html"><span class="medalla plata"><span>P</span></span><span class="que">Sumar y restar de cabeza hasta 100<small>Plata</small></span><span class="chip lleno">PRACTICAR</span></a>
+        <a class="boton fila-destreza" href="10-tanda.html"><span class="medalla"><span>B</span></span><span class="que">Problemas: ¿qué operación es?<small>Bronce · se decide sin calcular</small></span><span class="chip lleno">PRACTICAR</span></a>
+        <span class="boton fila-destreza no-se-puede" aria-disabled="true"><span class="medalla sin-brillo"><span>–</span></span><span class="que">Repartir en cajas y bolsas, con lo que sobra<small>Antes van las tablas del 3, del 4 y del 6</small></span><span class="chip raya">TODAVÍA NO</span></span>
+        <span class="boton fila-destreza no-se-puede" aria-disabled="true"><span class="medalla sin-brillo"><span>–</span></span><span class="que">Las tablas del 7, del 8 y del 9<small>Antes van las tablas del 3, del 4 y del 6</small></span><span class="chip raya">TODAVÍA NO</span></span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav class="tira-maqueta" aria-label="Tira de la maqueta: no es parte del juego">
+  <p>Maqueta 09 · Talleres de tarde: elegir qué practicar. Esta tira no es parte del juego.</p>
+  <a href="index.html">Todas las maquetas</a>
+  <a href="08-timbre.html">← Anterior</a>
+  <a href="10-tanda.html">Siguiente →</a>
+  <a data-e="1" href="?estado=1">Estado 1 · Las cinco puertas</a>
+  <a data-e="2" href="?estado=2">Estado 2 · Una destreza concreta</a>
+  <a data-letra="normal" href="?">Letra normal</a>
+  <a data-letra="grande" href="?letra=grande">Letra grande</a>
+</nav>
+
+</body>
+</html>

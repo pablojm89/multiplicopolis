@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Borrador de nota a las familias · Matemópolis</title>
+<style>
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { font-family: Arial, Helvetica, "Liberation Sans", sans-serif; font-size: 10.5pt; line-height: 1.32; color: #111; }
+.hoja { width: 210mm; height: 297mm; padding: 12mm 14mm 14mm; position: relative; overflow: hidden; page-break-after: always; break-after: page; }
+.hoja:last-of-type { page-break-after: auto; break-after: auto; }
+.cabecera { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 0.6mm solid #111; padding-bottom: 1.2mm; margin-bottom: 3mm; }
+.cabecera .juego { font-size: 8.5pt; letter-spacing: 0.04em; text-transform: uppercase; color: #333; }
+.cabecera .para { font-size: 8.5pt; color: #333; }
+h1 { font-size: 17pt; line-height: 1.15; margin: 0 0 1.5mm; }
+h2 { font-size: 12pt; margin: 3.5mm 0 1.2mm; }
+h3 { font-size: 10.5pt; margin: 2mm 0 0.8mm; }
+p { margin: 0 0 1.6mm; }
+ul, ol { margin: 0 0 1.6mm; padding-left: 5mm; }
+li { margin-bottom: 0.7mm; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 0.3mm solid #333; padding: 1.2mm 1.6mm; vertical-align: top; text-align: left; }
+th { background: #e6e6e6; font-size: 9.5pt; }
+.entradilla { font-size: 10.5pt; color: #222; margin-bottom: 2.5mm; }
+.caja { border: 0.4mm solid #333; border-radius: 1.5mm; padding: 2mm 2.6mm; }
+.caja.gris { background: #efefef; }
+.caja h3 { margin-top: 0; }
+.dos { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
+.tres { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 3mm; }
+.pie { position: absolute; left: 14mm; right: 14mm; bottom: 6mm; font-size: 7.5pt; color: #444; display: flex; justify-content: space-between; border-top: 0.2mm solid #999; padding-top: 1mm; }
+.sol { color: #333; font-weight: bold; }
+.peq { font-size: 8.5pt; color: #333; }
+.raya { display: inline-block; border-bottom: 0.3mm solid #111; min-width: 20mm; height: 1em; vertical-align: baseline; }
+.corte { border: 0.3mm dashed #555; }
+.tit-borrador { display: flex; justify-content: space-between; align-items: center; }
+.borrador { border: 0.5mm solid #111; padding: 0.6mm 2.5mm; font-size: 9pt; font-weight: bold; letter-spacing: 0.08em; }
+.hueco { background: #e6e6e6; padding: 0 1mm; border-radius: 0.6mm; }
+@media screen {
+  body { background: #d9d9d9; }
+  .hoja { background: #fff; margin: 6mm auto; box-shadow: 0 0 3mm rgba(0,0,0,0.3); }
+  .aviso-pantalla { max-width: 210mm; margin: 4mm auto 0; padding: 2mm 3mm; background: #fffbe0; border: 0.3mm solid #b9a400; font-size: 10pt; }
+}
+@media print { .aviso-pantalla { display: none; } }
+/* Estilos propios de esta hoja */
+.carta{border:.4mm solid #333;padding:4mm 5mm 3mm;font-size:10.4pt}.carta li{margin-bottom:.9mm}
+</style>
+</head>
+<body>
+<p class="aviso-pantalla">Hoja para imprimir en A4, en vertical y a tamaño real (sin «ajustar a la página»). Este aviso no se imprime.</p>
+<section class="hoja">
+<div class="cuerpo">
+<div class="cabecera"><span class="juego">Matemópolis: el cole y su barrio</span><span class="para">Borrador · lo valida el centro</span></div>
+
+<div class="tit-borrador"><h1>Nota informativa a las familias</h1><span class="borrador">BORRADOR</span></div>
+<p class="peq">Texto para adaptar. Lo que va entre corchetes se cambia o se quita. Antes de repartirla tiene que verla la dirección del centro: quien responde de los datos es el centro, no quien da la clase. Es una nota informativa, no una autorización que haya que firmar.</p>
+<div class="carta">
+<p><span class="hueco">[Nombre del centro]</span> · <span class="hueco">[Localidad]</span>, <span class="hueco">[fecha]</span></p>
+<p><b>A las familias de <span class="hueco">[3.º o 4.º]</span> <span class="hueco">[grupo]</span></b></p>
+<p>En clase de Matemáticas vamos a usar un juego hecho para el aula: <b>«Matemópolis: el cole y su barrio»</b>. Cada niño recibe las llaves de un colegio y de su barrio, que están dormidos y en gris, y los va despertando. Las cuentas de las tiendas (dar la vuelta, llenar bandejas, repartir en bolsas) y los problemas del tablón son la manera rápida de avanzar. Jugaremos en clase <span class="hueco">[una sesión de unos 25 minutos por semana]</span>, con cuaderno y lápiz al lado.</p>
+<p><b>Lo que conviene que sepan:</b></p>
+<ul>
+<li><b>No pide nombre, correo ni contraseña.</b> Cada alumno elige un alias de una lista (por ejemplo, «Lince 7»). El juego no tiene ningún sitio donde escribir un nombre.</li>
+<li><b>No tiene publicidad, compras, chat ni clasificaciones,</b> y no usa cámara ni micrófono.</li>
+<li><b>Lo que se juega se guarda solo en el ordenador donde se juega.</b> No se envía a ningún servidor.</li>
+<li>Quién es cada alias lo sabe solo <span class="hueco">[el tutor o la tutora]</span>, que lo apunta en papel y lo guarda en el centro. Ese papel se destruye al acabar el curso, y ese mismo día se borran las partidas de los ordenadores del centro.</li>
+<li>Al terminar cada sesión, cada niño copia en una tira de papel la cuenta que más le ha costado. Sirve para ayudarle a tiempo. <span class="hueco">[No es una nota: la evaluación la hace el tutor o la tutora con todo lo que ve en clase.]</span></li>
+<li>La página del juego está alojada en GitHub, que, como cualquier sitio web, registra la dirección de internet (IP) desde la que se visita. El juego no envía nada más.</li>
+</ul>
+<p><b>En casa es voluntario.</b> Si quieren, pueden abrirlo en <span class="hueco">[dirección de la página]</span>. Tengan en cuenta tres cosas:</p>
+<ul>
+<li>La partida de casa <b>es otra partida</b>: no se junta con la de clase y no cuenta para nada. No es un deber y no lo vamos a pedir ni a mirar.</li>
+<li>El juego se limita solo: como mucho <b>una jornada al día y tres por semana</b>. Si prefieren menos, pueden bajarlo en la portada, en «Para la familia». Fuera de la jornada quedan los talleres de tarde, que son práctica sin premios.</li>
+<li>Para borrar lo guardado en casa: en la portada, «Para la familia» y «Borrar la partida de este ordenador».</li>
+</ul>
+<p>Si prefieren que su hijo o hija no use el juego, o tienen cualquier duda sobre los datos, pueden decirlo en tutoría o en dirección. <span class="hueco">[Quien no lo use hará el mismo trabajo en papel, sin ninguna desventaja.]</span></p>
+<p style="margin-top:4mm">Un saludo,</p>
+<p><span class="hueco">[Nombre del tutor o de la tutora]</span> · Tutoría de <span class="hueco">[curso y grupo]</span></p>
+</div>
+<div class="caja gris" style="margin-top:3mm">
+<h3>Antes de repartirla, comprueba</h3>
+<ul style="margin-bottom:0">
+<li>Que la dirección ha visto el aviso (hay un borrador aparte) y ha dicho si quiere añadir o quitar algo.</li>
+<li>Que la frase sobre la nota dice lo que de verdad vas a hacer. Si los resultados del juego van a contar para evaluar, hay que decirlo aquí.</li>
+<li>Que el botón «Para la familia» existe en la versión instalada. Si todavía no existe, quita esas dos frases.</li>
+</ul>
+</div>
+</div>
+<div class="pie"><span>Borrador de nota a las familias · escrito a partir del documento de privacidad del proyecto, que no es un dictamen jurídico</span><span></span></div>
+</section>
+</body>
+</html>

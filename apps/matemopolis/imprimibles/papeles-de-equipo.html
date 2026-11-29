@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Papeles de equipo para el problema del día · Matemópolis</title>
+<style>
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { font-family: Arial, Helvetica, "Liberation Sans", sans-serif; font-size: 10.5pt; line-height: 1.32; color: #111; }
+.hoja { width: 210mm; height: 297mm; padding: 12mm 14mm 14mm; position: relative; overflow: hidden; page-break-after: always; break-after: page; }
+.hoja:last-of-type { page-break-after: auto; break-after: auto; }
+.cabecera { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 0.6mm solid #111; padding-bottom: 1.2mm; margin-bottom: 3mm; }
+.cabecera .juego { font-size: 8.5pt; letter-spacing: 0.04em; text-transform: uppercase; color: #333; }
+.cabecera .para { font-size: 8.5pt; color: #333; }
+h1 { font-size: 17pt; line-height: 1.15; margin: 0 0 1.5mm; }
+h2 { font-size: 12pt; margin: 3.5mm 0 1.2mm; }
+h3 { font-size: 10.5pt; margin: 2mm 0 0.8mm; }
+p { margin: 0 0 1.6mm; }
+ul, ol { margin: 0 0 1.6mm; padding-left: 5mm; }
+li { margin-bottom: 0.7mm; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 0.3mm solid #333; padding: 1.2mm 1.6mm; vertical-align: top; text-align: left; }
+th { background: #e6e6e6; font-size: 9.5pt; }
+.entradilla { font-size: 10.5pt; color: #222; margin-bottom: 2.5mm; }
+.caja { border: 0.4mm solid #333; border-radius: 1.5mm; padding: 2mm 2.6mm; }
+.caja.gris { background: #efefef; }
+.caja h3 { margin-top: 0; }
+.dos { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
+.tres { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 3mm; }
+.pie { position: absolute; left: 14mm; right: 14mm; bottom: 6mm; font-size: 7.5pt; color: #444; display: flex; justify-content: space-between; border-top: 0.2mm solid #999; padding-top: 1mm; }
+.sol { color: #333; font-weight: bold; }
+.peq { font-size: 8.5pt; color: #333; }
+.raya { display: inline-block; border-bottom: 0.3mm solid #111; min-width: 20mm; height: 1em; vertical-align: baseline; }
+.corte { border: 0.3mm dashed #555; }
+.tit-borrador { display: flex; justify-content: space-between; align-items: center; }
+.borrador { border: 0.5mm solid #111; padding: 0.6mm 2.5mm; font-size: 9pt; font-weight: bold; letter-spacing: 0.08em; }
+.hueco { background: #e6e6e6; padding: 0 1mm; border-radius: 0.6mm; }
+@media screen {
+  body { background: #d9d9d9; }
+  .hoja { background: #fff; margin: 6mm auto; box-shadow: 0 0 3mm rgba(0,0,0,0.3); }
+  .aviso-pantalla { max-width: 210mm; margin: 4mm auto 0; padding: 2mm 3mm; background: #fffbe0; border: 0.3mm solid #b9a400; font-size: 10pt; }
+}
+@media print { .aviso-pantalla { display: none; } }
+/* Estilos propios de esta hoja */
+.rej{display:grid;grid-template-columns:1fr 1fr}.papel{height:120mm;padding:4mm 5mm;margin:-.15mm;position:relative}.papel .pn{font-size:8pt;color:#444;text-transform:uppercase;letter-spacing:.06em}.papel .nom{font-size:23pt;font-weight:bold;line-height:1.1;border-bottom:.6mm solid #111;padding-bottom:1.2mm;margin-bottom:2mm}.papel .nom span{display:block;font-size:11pt;font-weight:normal;line-height:1.3}.papel h3{font-size:9pt;text-transform:uppercase;letter-spacing:.05em;color:#333;margin:2.5mm 0 1mm}.papel .hace{font-size:12.5pt;line-height:1.3}.papel ul{font-size:12pt;padding-left:5mm}.papel .rub{border:.4mm solid #111;background:#eee;padding:2mm 2.5mm;font-size:11pt;margin-top:3mm}.papel .tod{position:absolute;left:5mm;right:5mm;bottom:3mm;font-size:8.6pt;color:#333;font-style:italic}
+.obs td{height:13mm}.obs td.c{text-align:center;vertical-align:middle}.obs th{font-size:9pt}.mini td{border:none;border-bottom:.15mm dotted #888;padding:.7mm 1mm;font-size:9.4pt}.mini td:first-child{width:25mm}
+</style>
+</head>
+<body>
+<p class="aviso-pantalla">Hoja para imprimir en A4, en vertical y a tamaño real (sin «ajustar a la página»). Este aviso no se imprime.</p>
+<section class="hoja">
+<div class="cuerpo">
+<div class="cabecera"><span class="juego">Matemópolis: el cole y su barrio</span><span class="para">Para recortar · una hoja por equipo de cuatro</span></div>
+
+<h1>Papeles de equipo para el problema del día</h1>
+<p class="entradilla" style="margin-bottom:2mm">Una hoja por equipo de cuatro: recorta las cuatro tarjetas. Los papeles <b>rotan cada semana</b>, de modo que en cuatro semanas cada uno ha hecho los cuatro. No hay puntos ni equipo ganador.</p>
+<div class="rej">
+<div class="papel corte">
+<div class="pn">Papel 1 de 4</div>
+<div class="nom">Lector<span>o lectora</span></div>
+<h3>Tu trabajo</h3>
+<p class="hace">Lees el problema en voz alta, despacio y dos veces. Después dices con tus palabras qué nos preguntan.</p>
+<h3>Frases que te ayudan</h3>
+<ul><li>«Lo leo otra vez.»</li><li>«Lo que sabemos es…»</li><li>«Nos preguntan…»</li></ul>
+<div class="rub"><b>Lo has hecho si…</b><br>Todo el equipo sabe decir qué se pregunta sin mirar el papel.</div>
+<div class="tod">Los cuatro pensáis el problema. El papel dice de qué te encargas tú.</div>
+</div>
+<div class="papel corte">
+<div class="pn">Papel 2 de 4</div>
+<div class="nom">Calculista<span>&nbsp;</span></div>
+<h3>Tu trabajo</h3>
+<p class="hace">Haces la cuenta en el cuaderno y vas diciendo en voz alta lo que haces, para que el equipo te siga.</p>
+<h3>Frases que te ayudan</h3>
+<ul><li>«Primero hago…»</li><li>«¿Estáis de acuerdo?»</li><li>«Me sale…»</li></ul>
+<div class="rub"><b>Lo has hecho si…</b><br>La cuenta está escrita y cualquiera del equipo puede seguirla.</div>
+<div class="tod">Los cuatro pensáis el problema. El papel dice de qué te encargas tú.</div>
+</div>
+<div class="papel corte">
+<div class="pn">Papel 3 de 4</div>
+<div class="nom">Comprobador<span>o comprobadora</span></div>
+<h3>Tu trabajo</h3>
+<p class="hace">Compruebas por otro camino: con las barras, con la cuenta al revés o viendo si el número puede ser.</p>
+<h3>Frases que te ayudan</h3>
+<ul><li>«Lo pruebo al revés.»</li><li>«¿Tiene sentido?»</li><li>«A mí me sale igual / distinto.»</li></ul>
+<div class="rub"><b>Lo has hecho si…</b><br>Hay una comprobación escrita que no es repetir la misma cuenta.</div>
+<div class="tod">Los cuatro pensáis el problema. El papel dice de qué te encargas tú.</div>
+</div>
+<div class="papel corte">
+<div class="pn">Papel 4 de 4</div>
+<div class="nom">Portavoz<span>&nbsp;</span></div>
+<h3>Tu trabajo</h3>
+<p class="hace">Cuentas a la clase lo que ha hecho el equipo y por qué. Dices la respuesta con su unidad.</p>
+<h3>Frases que te ayudan</h3>
+<ul><li>«Hemos pensado que…»</li><li>«Lo hemos comprobado así…»</li><li>«La respuesta es… (¿de qué?)»</li></ul>
+<div class="rub"><b>Lo has hecho si…</b><br>Dice la respuesta con su unidad y explica un paso sin leerlo.</div>
+<div class="tod">Los cuatro pensáis el problema. El papel dice de qué te encargas tú.</div>
+</div></div>
+</div>
+<div class="pie"><span>Papeles de equipo · lector, calculista, comprobador y portavoz · rotan cada semana</span><span>Hoja 1 de 2</span></div>
+</section>
+<section class="hoja">
+<div class="cuerpo">
+<div class="cabecera"><span class="juego">Matemópolis: el cole y su barrio</span><span class="para">Hoja para el maestro</span></div>
+
+<h1>Hoja de observación: el problema del día por equipos</h1>
+<p class="entradilla">Para ti. Una hoja por sesión de equipos. No lleva nombres: en cada casilla va el número de lista de quien tuvo ese papel y una de las tres marcas.</p>
+<div class="caja gris">
+<h3>La rúbrica, en una línea</h3>
+<p style="margin:0;font-size:11.5pt"><b>¿Ha hecho su papel y ha dejado hacer el suyo a los demás?</b> &nbsp; <b>T</b> = todavía no &nbsp;·&nbsp; <b>A</b> = con ayuda (tuya o del equipo) &nbsp;·&nbsp; <b>S</b> = sí, por su cuenta</p>
+</div>
+<table class="obs" style="margin-top:3mm">
+<tr><th style="width:15mm">Equipo</th><th>Lector o lectora</th><th>Calculista</th><th>Comprobador o comprobadora</th><th>Portavoz</th><th style="width:44mm">Lo que he visto (una frase)</th></tr>
+<tr><td class="c"><b>1</b></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td class="c"><b>2</b></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td class="c"><b>3</b></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td class="c"><b>4</b></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td class="c"><b>5</b></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td class="c"><b>6</b></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td class="c"><b>7</b></td><td></td><td></td><td></td><td></td><td></td></tr>
+</table>
+<p class="peq" style="margin-top:1.5mm">Fecha: <span class="raya" style="min-width:30mm"></span> &nbsp; Problema del día n.º: <span class="raya" style="min-width:14mm"></span> &nbsp; Con siete equipos de cuatro caben 28 alumnos<span data-cuenta="7*4=28"></span>.</p>
+<div class="dos" style="margin-top:3mm">
+<div class="caja">
+<h3>Lo que cada papel deja ver</h3>
+<table class="mini">
+<tr><td><b>Lector</b></td><td>Todo el equipo sabe decir qué se pregunta.</td></tr>
+<tr><td><b>Calculista</b></td><td>La cuenta está escrita y se puede seguir.</td></tr>
+<tr><td><b>Comprobador</b></td><td>Hay una comprobación por otro camino.</td></tr>
+<tr><td><b>Portavoz</b></td><td>Respuesta con su unidad y un paso explicado.</td></tr>
+</table>
+</div>
+<div class="caja">
+<h3>Para qué criterios sirve</h3>
+<p class="peq" style="margin-bottom:1mm"><b class="codigo">8.1</b> Participar y colaborar con respeto en el trabajo en equipo. <b class="codigo">8.2</b> Decidir y asumir el reparto de tareas y escuchar. Además da ocasión para el <b class="codigo">6.2</b> (explicar los pasos: el portavoz) y, en 4.º, para el <b class="codigo">2.3</b> (comprobar la solución: el comprobador).</p>
+<p class="peq" style="margin:0">El juego no puntúa ninguno de estos criterios: lo que vale es lo que apuntes aquí. El texto literal de cada criterio, para 3.º y para 4.º, está en el documento de diseño <i>06-maestro-y-aula.md</i>.</p>
+</div>
+</div>
+<div class="caja" style="margin-top:3mm">
+<h3>Cómo se organiza (cinco minutos más que el problema del día normal)</h3>
+<ol style="margin-bottom:0">
+<li>Equipos de cuatro, los mismos durante cuatro semanas. Si sobra alguien, un equipo de cinco con dos comprobadores; si faltan, uno de tres en el que el portavoz también lee.</li>
+<li>Repartes las tarjetas. Cada semana, cada uno pasa su tarjeta al compañero de su derecha.</li>
+<li>El lector lee; todos piensan dos minutos en silencio; después hablan. El calculista escribe, el comprobador comprueba y el portavoz lo cuenta a la clase.</li>
+<li>Tú paseas con esta hoja. No hace falta rellenar todas las casillas cada día: con dos o tres equipos por sesión, en un mes los has visto a todos.</li>
+</ol>
+</div>
+</div>
+<div class="pie"><span>Hoja de observación de equipos · sin nombres: solo números de lista · se queda en papel</span><span>Hoja 2 de 2</span></div>
+</section>
+</body>
+</html>
