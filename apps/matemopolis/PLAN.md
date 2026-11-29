@@ -85,7 +85,7 @@ El prototipo contesta siete preguntas antes de encargar un solo dibujo. Cada una
 |---|---|---|
 | Ya | **Comprobar los ordenadores:** dos visitas de cinco minutos con una semana entre ellas, entrando con un usuario de alumno, y probar ese mismo usuario en otro ordenador | <https://pablojm89.github.io/Matem-polis/prueba-ordenadores/> (publicada y comprobada el 29-11). Con el cuaderno común ya no decide si hay juego: se hace si pilla a mano |
 | Hecho | Lote 0 de arte: entregado por GPT e integrado. **Estilo elegido: cartulina. Tono: B** (provisional, lo puso Claude) | `arte/lote-0/` en `Matem-polis` |
-| Ya | **Decirle a GPT que tiene tarea:** cuatro retoques del lote 1 (ojos de la figurita 6, cuarto bancal del Huerto, chimenea de la Frutería y la mano de Yoli con la etiqueta) | Comentario en el issue n.º 2 de `pablojm89/Matem-polis`. Las otras 20 imágenes están aprobadas (decidido el 29-11: `arte/lote-1/REVISION.md`) |
+| Ya | **Dar el visto bueno a la mano de Yoli** (tercer intento, el último): si no vale, se busca otro gesto. Lo demás del lote 1 está decidido: 21 aprobadas y las 7 en espera del piloto | `arte/lote-1/REVISION.md` en `Matem-polis` |
 | Con el prototipo | Una sesión de sala con diez alumnos | `diseno/09-entrega-0-prototipo.md`, apartado 9 |
 | Cuando pueda | Repasar los errores típicos de las 24 destrezas (media hora) y la tabla de criterios | `diseno/03-…` y `diseno/06-…` |
 
@@ -170,7 +170,7 @@ Cuatro probadores (jugar como un niño, las reglas del concepto, las matemática
 
 ## 6 quater. El prototipo tras la tercera ronda de pruebas (29-11)
 
-Cuatro probadores más (los mismos papeles) dejaron 46 hallazgos, 2 bloqueantes; varios se repetían entre ellos. La ronda de arreglos se cortó a medias (ver `RELEVO.md`) y se terminó después: cada hallazgo se reprodujo antes de darlo por arreglado o por no aplicable. Lo decidido (lo puede cambiar Pablo):
+Cuatro probadores más (los mismos papeles) dejaron 46 hallazgos, 2 bloqueantes; varios se repetían entre ellos. La ronda de arreglos se cortó a medias (un relevo de sesión) y se terminó después: cada hallazgo se reprodujo antes de darlo por arreglado o por no aplicable. Lo decidido (lo puede cambiar Pablo):
 
 - **«Quieto teniendo algo que hacer» ya no sale mal por construcción** (fila 6). Un trozo quieto solo cuenta como «con algo que hacer» si lo ofrecido llevaba veinte segundos o más sin tocar; el rato de reaccionar a una luz recién salida se apunta aparte. Jugado en Chromium sin cuentas, pulsando cada cosa al salir: 0 s (antes, 41 a 60 s).
 - **La pantalla del maestro solo se abre con `#datos`, también en un ordenador sin partida** (solo con las dos marcas). La entrada y la lámina de la vuelta tras un corte ya no tienen botón ni tecla D: dicen «avisa a tu maestro». Cambiar una marca pide teclear CAMBIAR, y en un ordenador marcado «no descarga» la tecla D y el botón preguntan antes (DESCARGAR).
