@@ -584,7 +584,8 @@ export function crearCuaderno(opciones = {}) {
     guardarSesion();
     vigilar();
     avisar();
-    programar(cargas[0] ? 1000 : undefined);
+    if (cargas[0]) prisa = true;   // había cosas suyas sin subir en este dispositivo: no esperan el ritmo
+    programar(1000);
     return { ok: true, sesion: laSesion() };
   }
   function limpiarDestrezas(lista) {
@@ -1056,10 +1057,11 @@ export function crearCuaderno(opciones = {}) {
     cuerpo[p.conPase ? "pase" : "resguardo"] = p.permiso;
     const c = conexion();
     if (c.credencial) cuerpo.credencial = c.credencial;
-    const salio = e.ahora();
     const r = await pedir(cuerpo);
     if (!r) return { fallo: "red" };
-    ultimoEnvio = salio;   // el ritmo se cuenta desde el último envío que la hoja ha atendido
+    // El ritmo se cuenta desde que llega la respuesta del último envío atendido: así, para la hoja, nunca han
+    // pasado menos segundos de los que ella exige entre dos envíos del mismo usuario.
+    ultimoEnvio = e.ahora();
     if (r.ok) {
       prisa = p.crudos.length > items.length;   // no ha cabido todo: lo que falta no espera el ritmo
       asentar(p, items, r);

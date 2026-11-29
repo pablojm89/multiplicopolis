@@ -1,0 +1,573 @@
+// La biblioteca de los juegos en ordenadores compartidos: salir, la sesión que se cierra sola, el resguardo que
+// sube lo que un alumno dejó pendiente, lo que queda (y lo que no queda) en el dispositivo, y la zona del maestro.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { conMundo, memoriaDeMentira } from "./navegador-de-mentira.js";
+
+async function dentro(mundo, d, n = 1, opciones = {}) {
+  const t = await d.conectada(opciones), tarjeta = mundo.tarjeta(n);
+  const r = await t.cuaderno.entrar({ usuario: tarjeta.usuario, clave: tarjeta.clave });
+  assert.equal(r.ok, true, JSON.stringify(r));
+  t.sesion = r.sesion; t.usuario = tarjeta.usuario;
+  return t;
+}
+// Una ronda de juego: cambia la partida y apunta un resultado y una nota.
+function jugar(t, puntos, idDeNota) {
+  t.juego.estado = { puntos, niveles: Array.from({ length: puntos / 10 }, (_, i) => i + 1) };
+  t.cuaderno.apuntarResultado({ actividad: "ronda", minutos: 5, destrezas: [{ destreza: "tilde-agudas", aciertos: 4, intentos: 5 }] });
+  if (idDeNota) t.cuaderno.apuntarNota({ id: idDeNota, criterio: "5.1", aciertos: 8, intentos: 10, clase: "caso" });
+  t.cuaderno.partidaCambiada({ avance: puntos / 10 });
+}
+
+/* ── Salir ────────────────────────────────────────────────────── */
+test("«Salir» envía lo pendiente y borra el pase; en un dispositivo del aula no queda la partida de nadie", async () => {
+  await conMundo(async mundo => {
+    const d = mundo.dispositivo(), t = await dentro(mundo, d);
+    const salidas = [];
+    t.cuaderno.alSalir(x => salidas.push(x));
+    jugar(t, 30, "r-0001");
+    const r = await t.cuaderno.salir();
+    assert.deepEqual(r, { ok: true, pendientes: 0 });
+    assert.equal(t.cuaderno.quien(), null);
+    assert.equal(t.memoriaDePestana.getItem("cuaderno-sesion"), null, "el pase se ha borrado");
+    assert.deepEqual(salidas, [{ motivo: "salir", usuario: t.usuario }]);
+    assert.equal(mundo.hoja("Notas").length, 1);
+    assert.equal(mundo.partidaEnHoja(t.usuario).avance, 3);
+    assert.deepEqual(t.juego.olvidados, [t.usuario], "el juego borra lo que guardaba de ese alumno");
+    const queda = d.leer("cuaderno-pendientes")[t.usuario];
+    assert.deepEqual(queda.items, []);
+    assert.equal(queda.resguardo, undefined, "sin nada por subir, el resguardo se borra");
+    assert.ok(!d.memoria.todo().includes('"puntos"'), "en la memoria del navegador no queda la partida");
+    assert.equal(t.cuaderno.estado().texto, "");
+    // Ya fuera, lo que el juego intente apuntar no va a ningún sitio.
+    assert.equal(t.cuaderno.apuntarNota({ id: "r-0002", aciertos: 1, intentos: 1 }).motivo, "sin-cuaderno");
+    // Al volver a entrar, en ese dispositivo o en otro, la partida vuelve de la hoja.
+    const otra = await dentro(mundo, mundo.dispositivo());
+    assert.deepEqual(otra.sesion.partida(), { puntos: 30, niveles: [1, 2, 3] });
+    assert.deepEqual(otra.sesion.detalleDePartida(), { avance: 3, origen: "hoja" });
+    assert.match(otra.sesion.ultimaPartida.texto, /^hoy a las? \d{1,2}:\d{2}$/);
+    assert.deepEqual(otra.cuaderno.destrezas().map(x => [x.juego, x.destreza, x.aciertos, x.intentos]), [["lalupa", "tilde-agudas", 4, 5]]);
+  });
+});
+
+test("en un dispositivo de casa la partida se queda: no hay un «siguiente alumno»", async () => {
+  await conMundo(async mundo => {
+    const d = mundo.dispositivo(), t = await dentro(mundo, d, 1, { enCasa: true });
+    jugar(t, 20);
+    await t.cuaderno.salir();
+    assert.deepEqual(t.juego.olvidados, []);
+    assert.equal(d.leer("cuaderno-pendientes")[t.usuario], undefined, "y no queda ni el resguardo");
+    assert.equal(mundo.partidaEnHoja(t.usuario).avance, 2);
+    assert.match(String(mundo.hoja("Partidas")[0].actualizado), /^\d{4}-\d{2}-\d{2}$/);
+    const otraVez = await dentro(mundo, d, 1, { enCasa: true });
+    assert.equal(otraVez.sesion.ultimaPartida.texto, "hoy", "de casa no se sabe la hora");
+  });
+});
+
+/* ── El resguardo ─────────────────────────────────────────────── */
+test("lo que un alumno dejó pendiente sube solo con su resguardo en cuanto alguien abre un juego en ese dispositivo", async () => {
+  await conMundo(async mundo => {
+    const d = mundo.dispositivo(), t = await dentro(mundo, d, 1);
+    d.red.cortada = true;                 // suena el timbre sin red
+    jugar(t, 40, "r-0001");
+    const r = await t.cuaderno.salir();
+    assert.equal(r.pendientes, 4);
+    assert.equal(t.cuaderno.quien(), null, "el pase se borra aunque no se haya podido enviar");
+    assert.deepEqual(t.juego.olvidados, [], "todavía no se borra lo suyo: no está confirmado");
+    const suyo = d.leer("cuaderno-pendientes")[t.usuario];
+    assert.ok(suyo.resguardo);
+    assert.deepEqual(suyo.items.find(x => x.tipo === "partida").copia, { avance: 4, datos: { puntos: 40, niveles: [1, 2, 3, 4] } });
+    assert.ok(!d.memoria.todo().includes(mundo.tarjeta(1).clave));
+
+    // Al día siguiente, con red, otra alumna abre otro juego en esa tableta. No entra todavía.
+    mundo.apagado(20 * 3600000);
+    d.red.cortada = false;
+    const otra = d.pestana({ juego: "verbopolis" });
+    otra.juego.estado = { puntos: 999, niveles: [99] };   // lo que haya en ese juego no tiene nada que ver
+    assert.equal(otra.cuaderno.estado().deOtros, 4);
+    await mundo.pasar(5000);
+    assert.equal(mundo.hoja("Notas").length, 1);
+    assert.equal(mundo.hoja("Notas")[0].usuario, t.usuario, "sube a nombre de quien lo dejó");
+    assert.equal(mundo.hoja("Notas")[0].donde, "aula");
+    assert.deepEqual(mundo.partidaEnHoja(t.usuario).datos, { puntos: 40, niveles: [1, 2, 3, 4] }, "y sube su partida, no la del juego que está abierto");
+    assert.equal(otra.juego.preguntas, 0, "al juego abierto no se le ha preguntado por la partida de otro");
+    const guardado = d.red.guardados().at(-1).cuerpo;
+    assert.ok(guardado.resguardo && !guardado.pase, "con el resguardo, que solo sirve para subir");
+    assert.equal(guardado.juego, "lalupa");
+    assert.equal(d.leer("cuaderno-pendientes")[t.usuario].resguardo, undefined, "y el resguardo se borra al quedar la lista vacía");
+    assert.ok(!d.memoria.todo().includes('"puntos"'));
+    // Cuando se abre el juego donde estaba su partida, ese juego borra lo que guardaba de él.
+    const laLupa = d.pestana({ juego: "lalupa" });
+    assert.deepEqual(laLupa.juego.olvidados, [t.usuario]);
+    assert.deepEqual(d.pestana({ juego: "lalupa" }).juego.olvidados, [], "una sola vez");
+  });
+});
+
+test("cerrar la pestaña sin pulsar «Salir» tampoco pierde nada", async () => {
+  await conMundo(async mundo => {
+    const d = mundo.dispositivo(), t = await dentro(mundo, d, 1);
+    d.red.cortada = true;
+    jugar(t, 20, "r-0001");
+    t.ventana.emitir("pagehide");          // baja la tapa: la página desaparece con el pase dentro
+    mundo.apagado(1000);
+    d.red.cortada = false;
+    const nueva = d.pestana();               // otra pestaña, otra memoria de pestaña
+    assert.equal(nueva.cuaderno.sesionPorConfirmar(), null);
+    await mundo.pasar(5000);
+    assert.equal(mundo.hoja("Notas").length, 1);
+    assert.deepEqual(mundo.partidaEnHoja(t.usuario).datos, { puntos: 20, niveles: [1, 2] });
+    assert.deepEqual(d.leer("cuaderno-pendientes")[t.usuario].items, []);
+    // Mientras su pase podría seguir vivo en la otra pestaña no se borra lo suyo; pasadas las dos horas, sí.
+    assert.deepEqual(nueva.juego.olvidados, []);
+    await mundo.pasar(2 * 3600000 + 60000);
+    assert.deepEqual(d.pestana().juego.olvidados, [t.usuario]);
+  });
+});
+
+test("un resguardo que ya no vale no borra lo pendiente: espera a que el alumno vuelva a entrar", async () => {
+  await conMundo(async mundo => {
+    const d = mundo.dispositivo(), t = await dentro(mundo, d, 1);
+    d.red.cortada = true;
+    jugar(t, 20, "r-0001");
+    await t.cuaderno.salir();
+    d.red.cortada = false;
+    mundo.servidor.maestro("cerrarSesiones", {});   // el maestro anula todos los permisos repartidos
+    const otra = d.pestana();
+    await mundo.pasar(10 * 60000);
+    assert.equal(mundo.hoja("Notas").length, 0);
+    assert.equal(d.red.guardados().length, 2, "lo intenta una vez y no insiste");
+    const res = otra.cuaderno.resumen();
+    assert.deepEqual(res.pendientes, [{ usuario: t.usuario, nombre: t.sesion.nombre, cuantos: 4, conResguardo: false, esperaAlAlumno: true }]);
+    // El alumno vuelve a esa tableta y entra: lo suyo sube con el pase nuevo.
+    const vuelve = d.pestana();
+    const r = await vuelve.cuaderno.entrar({ usuario: t.usuario, clave: mundo.tarjeta(1).clave });
+    assert.deepEqual(r.sesion.partida(), { puntos: 20, niveles: [1, 2] }, "y sigue con la partida que tenía en el dispositivo");
+    assert.equal(r.sesion.detalleDePartida().origen, "dispositivo");
+    await mundo.pasar(5000);
+    assert.equal(mundo.hoja("Notas").length, 1);
+    assert.equal(mundo.partidaEnHoja(t.usuario).avance, 2);
+    assert.equal(vuelve.cuaderno.estado().texto, "Guardado ✔");
+  });
+});
+
+test("al volver a un dispositivo con partida sin subir, se junta con la que hay en la hoja sin preguntar al alumno", async () => {
+  await conMundo(async mundo => {
+    const tableta = mundo.dispositivo(), ordenador = mundo.dispositivo();
+    const t = await dentro(mundo, tableta, 1);
+    tableta.red.cortada = true;
+    jugar(t, 20);                             // llega al nivel 2 en la tableta, sin red
+    await t.cuaderno.salir();
+    const o = await dentro(mundo, ordenador, 1);
+    jugar(o, 50);                             // al día siguiente llega al nivel 5 en el ordenador
+    await o.cuaderno.salir();
+    assert.equal(mundo.partidaEnHoja(t.usuario).avance, 5);
+    // La tableta recupera la red: su partida vieja choca con la de la hoja y, con resguardo, se aplaza.
+    tableta.red.cortada = false;
+    const abierta = tableta.pestana();
+    await mundo.pasar(60000);
+    assert.equal(mundo.partidaEnHoja(t.usuario).avance, 5, "la partida vieja no pisa la nueva");
+    const marca = tableta.leer("cuaderno-pendientes")[t.usuario].items.find(x => x.tipo === "partida");
+    assert.equal(marca.espera, "entrada");
+    const intentos = tableta.red.guardados().length;
+    await mundo.pasar(10 * 60000);
+    assert.equal(tableta.red.guardados().length, intentos, "y no se reintenta en bucle");
+    // El alumno entra en la tableta: gana la de mayor avance, que es la de la hoja.
+    const r = await abierta.cuaderno.entrar({ usuario: t.usuario, clave: mundo.tarjeta(1).clave });
+    assert.deepEqual(r.sesion.partida(), { puntos: 50, niveles: [1, 2, 3, 4, 5] });
+    assert.equal(r.sesion.detalleDePartida().origen, "hoja");
+    assert.equal(abierta.cuaderno.estado().texto, "Guardado ✔");
+    assert.equal(mundo.hoja("Avisos").filter(a => a.tipo === "rechazo").length, 0);
+  });
+});
+
+test("si lo de la hoja es justo lo que este dispositivo envió, la partida del dispositivo sigue sin conflicto", async () => {
+  await conMundo(async mundo => {
+    const d = mundo.dispositivo(), t = await dentro(mundo, d, 1);
+    jugar(t, 20);
+    d.red.perder = true;                     // la hoja guarda, pero la respuesta no llega
+    await t.cuaderno.salir();
+    d.red.perder = false;
+    assert.equal(mundo.partidaEnHoja(t.usuario).avance, 2);
+    assert.equal(d.leer("cuaderno-pendientes")[t.usuario].items.length, 3);
+    const vuelve = d.pestana();
+    const r = await vuelve.cuaderno.entrar({ usuario: t.usuario, clave: mundo.tarjeta(1).clave });
+    assert.deepEqual(r.sesion.partida(), { puntos: 20, niveles: [1, 2] });
+    await mundo.pasar(25000);
+    assert.equal(vuelve.cuaderno.estado().texto, "Guardado ✔");
+    assert.equal(mundo.hoja("Partidas").length, 1);
+    assert.equal(mundo.hoja("Sesiones").length, 1);
+    assert.equal(vuelve.juego.recibidas.length, 0);
+  });
+});
+
+/* ── Al abrir con un pase vivo ────────────────────────────────── */
+test("al recargar con la sesión viva se pregunta «¿Eres Lince 27?»; «Sí, sigo» continúa con lo último", async () => {
+  await conMundo(async mundo => {
+    const d = mundo.dispositivo(), t = await dentro(mundo, d, 1);
+    jugar(t, 20);
+    await t.cuaderno.enviarAhora();
+    jugar(t, 30);                            // esto todavía no ha subido
+    t.ventana.emitir("pagehide");            // recarga la página
+    mundo.apagado(1000);
+    const recargada = d.pestana({ memoriaDePestana: t.memoriaDePestana });
+    const c = recargada.cuaderno;
+    assert.deepEqual(c.sesionPorConfirmar(), { usuario: t.usuario, nombre: t.sesion.nombre });
+    assert.equal(c.quien(), null, "hasta que conteste, no hay nadie dentro");
+    assert.equal(c.apuntarNota({ id: "r-0001", aciertos: 1, intentos: 1 }).apuntada, false);
+    const s = c.seguir();
+    assert.equal(s.usuario, t.usuario);
+    assert.deepEqual(s.partida(), { puntos: 30, niveles: [1, 2, 3] }, "sigue con lo último, también lo que no había subido");
+    assert.equal(c.sesionPorConfirmar(), null);
+    recargada.juego.cargar(s.partida());
+    // Los contadores de la sesión del día siguen sumando en la misma fila.
+    recargada.cuaderno.apuntarResultado({ actividad: "ronda", minutos: 5 });
+    await mundo.pasar(25000);
+    await c.salir();
+    assert.equal(mundo.hoja("Sesiones").length, 1);
+    assert.deepEqual([mundo.hoja("Sesiones")[0].minutos, mundo.hoja("Sesiones")[0].actividades], [15, 3]);
+    assert.equal(mundo.partidaEnHoja(t.usuario).avance, 3);
+  });
+});
+
+test("«No soy yo» cierra la sesión del anterior sin tocar su partida, y lo suyo sube con su resguardo", async () => {
+  await conMundo(async mundo => {
+    const d = mundo.dispositivo(), t = await dentro(mundo, d, 1);
+    d.red.cortada = true;
+    jugar(t, 30, "r-0001");
+    t.ventana.emitir("pagehide");
+    mundo.apagado(1000);
+    d.red.cortada = false;
+    // El siguiente alumno se sienta, y el juego (recién cargado, vacío) le pregunta.
+    const siguiente = d.pestana({ memoriaDePestana: t.memoriaDePestana });
+    assert.equal(siguiente.cuaderno.sesionPorConfirmar().usuario, t.usuario);
+    const salidas = [];
+    siguiente.cuaderno.alSalir(x => salidas.push(x.motivo));
+    await siguiente.cuaderno.noSoyYo();
+    assert.deepEqual(salidas, ["no-soy-yo"]);
+    assert.equal(siguiente.cuaderno.sesionPorConfirmar(), null);
+    assert.equal(t.memoriaDePestana.getItem("cuaderno-sesion"), null);
+    await mundo.pasar(5000);
+    assert.equal(siguiente.juego.preguntas, 0, "al juego recién abierto no se le pide la partida de nadie");
+    assert.deepEqual(mundo.partidaEnHoja(t.usuario).datos, { puntos: 30, niveles: [1, 2, 3] }, "sube la del alumno anterior, intacta");
+    assert.equal(mundo.hoja("Notas").length, 1);
+    assert.ok(d.red.guardados().at(-1).cuerpo.resguardo);
+    assert.deepEqual(siguiente.juego.olvidados, [t.usuario]);
+    // Y entra con su propia contraseña.
+    const r = await siguiente.cuaderno.entrar({ usuario: mundo.tarjeta(2).usuario, clave: mundo.tarjeta(2).clave });
+    assert.equal(r.ok, true);
+    assert.equal(r.sesion.partida(), null);
+  });
+});
+
+test("entrar otro alumno con un pase ajeno sin contestar también cierra la sesión del anterior", async () => {
+  await conMundo(async mundo => {
+    const d = mundo.dispositivo(), t = await dentro(mundo, d, 1);
+    jugar(t, 30);
+    t.ventana.emitir("pagehide");
+    mundo.apagado(1000);
+    const siguiente = d.pestana({ memoriaDePestana: t.memoriaDePestana });
+    const r = await siguiente.cuaderno.entrar({ usuario: mundo.tarjeta(2).usuario, clave: mundo.tarjeta(2).clave });
+    assert.equal(r.ok, true);
+    assert.equal(siguiente.cuaderno.quien().usuario, mundo.tarjeta(2).usuario);
+    assert.equal(JSON.parse(t.memoriaDePestana.getItem("cuaderno-sesion")).usuario, mundo.tarjeta(2).usuario);
+    assert.equal(d.leer("cuaderno-pendientes")[t.usuario].dentro, 0);
+  });
+});
+
+test("al pasar a otro juego en la misma pestaña se propone el mismo usuario, pero hay que escribir la contraseña", async () => {
+  await conMundo(async mundo => {
+    const d = mundo.dispositivo(), t = await dentro(mundo, d, 1);
+    const otroJuego = d.pestana({ juego: "verbopolis", memoriaDePestana: t.memoriaDePestana });
+    assert.equal(otroJuego.cuaderno.sesionPorConfirmar(), null);
+    assert.deepEqual(otroJuego.cuaderno.usuarioSugerido(), { usuario: t.usuario, nombre: t.sesion.nombre });
+    assert.equal(otroJuego.cuaderno.quien(), null);
+    assert.equal(otroJuego.cuaderno.seguir(), null);
+  });
+});
+
+/* ── La sesión que se cierra sola ─────────────────────────────── */
+test("en el aula la sesión se cierra sola a los diez minutos sin tocar nada, después de enviar lo pendiente", async () => {
+  await conMundo(async mundo => {
+    const d = mundo.dispositivo(), t = await dentro(mundo, d, 1);
+    const salidas = [];
+    t.cuaderno.alSalir(x => salidas.push(x.motivo));
+    jugar(t, 20, "r-0001");
+    await mundo.pasar(1000);
+    jugar(t, 30);
+    await mundo.pasarJugando(t, 9 * 60000);
+    assert.equal(t.cuaderno.quien().usuario, t.usuario, "mientras toca, sigue dentro");
+    t.cuaderno.actividad();
+    await mundo.pasar(9 * 60000 + 30000);
+    assert.equal(t.cuaderno.quien().usuario, t.usuario, "nueve minutos y medio sin tocar: todavía dentro");
+    await mundo.pasar(60000);
+    assert.equal(t.cuaderno.quien(), null);
+    assert.deepEqual(salidas, ["inactividad"]);
+    assert.equal(t.memoriaDePestana.getItem("cuaderno-sesion"), null);
+    assert.equal(mundo.partidaEnHoja(t.usuario).avance, 3, "lo último se ha enviado antes de cerrar");
+    assert.deepEqual(t.juego.olvidados, [t.usuario]);
+  });
+});
+
+test("la pizarra de la clase y los dispositivos de casa no se cierran por estar un rato sin tocar", async () => {
+  await conMundo(async mundo => {
+    const pizarra = await mundo.dispositivo().conectada({ juego: "pabellon" });
+    await pizarra.cuaderno.entrar({ usuario: mundo.clase.pantalla.usuario, clave: mundo.clase.pantalla.clave });
+    const casa = await dentro(mundo, mundo.dispositivo(), 1, { enCasa: true });
+    await mundo.pasar(45 * 60000);
+    assert.equal(pizarra.cuaderno.quien().esPantalla, true);
+    assert.equal(casa.cuaderno.quien().usuario, casa.usuario);
+  });
+});
+
+test("a las dos horas el pase caduca: hay que entrar otra vez, y lo pendiente sigue en su lista", async () => {
+  await conMundo(async mundo => {
+    const d = mundo.dispositivo(), t = await dentro(mundo, d, 1, { enCasa: true });
+    const salidas = [];
+    t.cuaderno.alSalir(x => salidas.push(x.motivo));
+    d.red.cortada = true;
+    jugar(t, 20);
+    await mundo.pasar(2 * 3600000 + 60000);
+    assert.equal(t.cuaderno.quien(), null);
+    assert.deepEqual(salidas, ["caducada"]);
+    assert.equal(d.leer("cuaderno-pendientes")[t.usuario].items.length, 3);
+    d.red.cortada = false;
+    t.ventana.emitir("online");
+    await mundo.pasar(10000);
+    assert.equal(mundo.partidaEnHoja(t.usuario).avance, 2, "sube con el resguardo");
+    assert.ok(d.red.guardados().at(-1).cuerpo.resguardo);
+  });
+});
+
+test("si la hoja deja de admitir el pase (contraseña nueva), la sesión se cierra y nada se pierde", async () => {
+  await conMundo(async mundo => {
+    const d = mundo.dispositivo(), t = await dentro(mundo, d, 1);
+    const salidas = [];
+    t.cuaderno.alSalir(x => salidas.push(x.motivo));
+    const nueva = mundo.servidor.maestro("nuevaClave", { usuario: t.usuario });
+    jugar(t, 20, "r-0001");
+    await mundo.pasar(1000);
+    assert.equal(t.cuaderno.quien(), null, "quien estaba dentro con la contraseña antigua queda fuera");
+    assert.deepEqual(salidas, ["caducada"]);
+    await mundo.pasar(60000);
+    assert.equal(mundo.hoja("Notas").length, 0);
+    assert.equal(d.leer("cuaderno-pendientes")[t.usuario].items.length, 4);
+    assert.equal(d.leer("cuaderno-pendientes")[t.usuario].resguardo, undefined, "el resguardo antiguo tampoco vale y se borra");
+    const r = await t.cuaderno.entrar({ usuario: t.usuario, clave: nueva.clave });
+    assert.equal(r.ok, true);
+    await mundo.pasar(5000);
+    assert.equal(mundo.hoja("Notas").length, 1);
+    assert.equal(t.cuaderno.estado().texto, "Guardado ✔");
+  });
+});
+
+/* ── Lo que queda en el dispositivo ───────────────────────────── */
+test("si un usuario ya no está en la lista de la clase, se borra del dispositivo lo que quedara de él", async () => {
+  await conMundo(async mundo => {
+    const d = mundo.dispositivo(), t = await dentro(mundo, d, 1);
+    await t.cuaderno.lista();
+    d.red.cortada = true;
+    jugar(t, 20, "r-0001");
+    await t.cuaderno.salir();
+    d.red.cortada = false;
+    mundo.servidor.maestro("borrarAlumno", { usuario: t.usuario });
+    const otra = d.pestana();
+    const l = await otra.cuaderno.lista();
+    assert.ok(!l.usuarios.some(u => u.usuario === t.usuario));
+    assert.equal(d.leer("cuaderno-pendientes")[t.usuario], undefined);
+    assert.deepEqual(otra.juego.olvidados, [t.usuario]);
+    assert.ok(!d.memoria.todo().includes(t.usuario), "no queda ni su usuario");
+  });
+});
+
+test("si la puerta es de otro libro, lo viejo se aparta y no se sube nunca al libro nuevo", async () => {
+  await conMundo(async mundo => {
+    const d = mundo.dispositivo(), t = await dentro(mundo, d, 1);
+    d.red.cortada = true;
+    jugar(t, 20, "r-0001");
+    await t.cuaderno.salir();
+    d.red.cortada = false;
+    // Septiembre: la misma tableta, pero la puerta dice ahora otro libro.
+    d.red.alResponder = r => { if (r.libro) r.libro = "b-nuevocurso"; return r; };
+    const otra = d.pestana();
+    const saludo = await otra.cuaderno.probarConexion();
+    assert.equal(saludo.libro, "b-nuevocurso");
+    await mundo.pasar(10 * 60000);
+    assert.equal(d.red.guardados().length, 1, "no se sube nada de lo viejo");
+    assert.equal(mundo.hoja("Notas").length, 0);
+    assert.deepEqual(d.leer("cuaderno-pendientes") || {}, {});
+    const res = otra.cuaderno.resumen();
+    assert.equal(res.apartados.length, 1);
+    assert.equal(res.apartados[0].elementos, 4);
+    assert.equal(res.avisos.at(-1).tipo, "libro");
+    const apartado = otra.cuaderno.apartados()[0];
+    assert.equal(apartado.pendientes[t.usuario].items.length, 4, "queda para descargarlo o borrarlo en la zona del maestro");
+    assert.equal(apartado.pendientes[t.usuario].resguardo, undefined);
+    assert.deepEqual(otra.juego.olvidados, []);
+    otra.cuaderno.borrarApartados();
+    assert.deepEqual(otra.cuaderno.apartados(), []);
+  });
+});
+
+test("pasado el fin de curso, o si la puerta dice «cerrado», se borra del dispositivo todo lo del cuaderno", async () => {
+  await conMundo(async mundo => {
+    const d = mundo.dispositivo(), t = await dentro(mundo, d, 1);
+    await t.cuaderno.lista();
+    d.memoria.setItem("lalupa-progreso", "lo del juego");
+    jugar(t, 20);
+    // El maestro cierra el curso en la hoja.
+    mundo.servidor.maestro("cerrarCurso", {});
+    const salidas = [];
+    t.cuaderno.alSalir(x => salidas.push(x.motivo));
+    await mundo.pasar(1000);
+    assert.deepEqual(salidas, ["cerrado"]);
+    assert.equal(t.cuaderno.conectado(), false);
+    assert.deepEqual(d.memoria.claves(), ["lalupa-progreso"], "queda solo lo del juego, que sigue funcionando sin cuaderno");
+    assert.equal(t.memoriaDePestana.length, 0);
+    assert.ok(t.juego.olvidados.includes(t.usuario));
+  });
+  await conMundo(async mundo => {
+    const d = mundo.dispositivo(), t = await dentro(mundo, d, 1);
+    d.red.cortada = true;
+    jugar(t, 20);
+    const fin = d.leer("cuaderno-conexion").fin;
+    assert.match(fin, /^\d{4}-09-30$/);
+    // La tableta se queda en un armario hasta octubre.
+    mundo.apagado(Date.parse(fin + "T23:00:00Z") - mundo.reloj.ahora() + 2 * 86400000);
+    const enOctubre = d.pestana({ memoriaDePestana: memoriaDeMentira() });
+    assert.equal(enOctubre.cuaderno.conectado(), false);
+    assert.deepEqual(d.memoria.claves(), []);
+    assert.equal(d.red.guardados().length, d.red.guardados().filter(p => p.cuando < Date.parse(fin)).length, "no se intenta subir nada después");
+  });
+});
+
+test("si la memoria del navegador se llena, la marca lo dice y nada se pierde mientras la página siga abierta", async () => {
+  await conMundo(async mundo => {
+    const d = mundo.dispositivo(), t = await dentro(mundo, d, 1);
+    d.memoria.tope = d.memoria.todo().length + 60;     // ya no cabe casi nada más
+    jugar(t, 20, "r-0001");
+    const e = t.cuaderno.estado();
+    assert.equal(e.lleno, true);
+    assert.equal(e.clase, "lleno");
+    assert.match(e.texto, /No queda sitio/);
+    assert.equal(e.aviso.tipo, "memoria");
+    assert.equal(e.pendientes, 4, "lo apuntado se conserva aunque no quepa en la memoria");
+    await t.cuaderno.enviarAhora();
+    assert.equal(mundo.hoja("Notas").length, 1, "y sube igual");
+    assert.equal(mundo.partidaEnHoja(t.usuario).avance, 2);
+    assert.equal(t.cuaderno.estado().lleno, false, "al vaciarse la lista vuelve a caber");
+    assert.equal(t.cuaderno.estado().texto, "Guardado ✔");
+  });
+});
+
+test("con la memoria llena se hace sitio borrando lo ya confirmado de quien lleva semanas sin entrar, nunca lo pendiente", async () => {
+  await conMundo(async mundo => {
+    const d = mundo.dispositivo(), antiguo = await dentro(mundo, d, 1, { enCasa: true });
+    jugar(antiguo, 20);
+    await antiguo.cuaderno.salir();
+    const conPendiente = await dentro(mundo, d, 2, { enCasa: true });
+    d.red.cortada = true;
+    jugar(conPendiente, 30);
+    await conPendiente.cuaderno.salir();
+    d.red.cortada = false;
+    mundo.apagado(30 * 86400000);                      // un mes después
+    d.red.cortada = true;
+    const t = d.pestana({ enCasa: true });
+    d.red.cortada = false;
+    const r = await t.cuaderno.entrar({ usuario: mundo.tarjeta(3).usuario, clave: mundo.tarjeta(3).clave });
+    assert.equal(r.ok, true);
+    d.memoria.tope = d.memoria.todo().length + 10;
+    t.cuaderno.apuntarResultado({ actividad: "ronda", minutos: 5 });
+    assert.deepEqual(t.juego.olvidados, [mundo.tarjeta(1).usuario], "se le pide al juego que borre lo del que lleva un mes sin venir");
+    assert.equal(d.leer("cuaderno-pendientes")[mundo.tarjeta(2).usuario].items.length, 3, "lo pendiente de la otra alumna no se toca");
+  });
+});
+
+/* ── La zona del maestro ──────────────────────────────────────── */
+test("«Borrar este dispositivo» intenta enviar antes; si queda algo, no borra: dice cuánto se perdería y da una copia", async () => {
+  await conMundo(async mundo => {
+    const d = mundo.dispositivo(), t = await dentro(mundo, d, 1, { prefijos: ["ejemplo-"] });
+    await t.cuaderno.lista();
+    ["lalupa-progreso", "multiplicopolis-students", "verbopolis-jugadores", "pabellon-registro", "matemopolis-partida", "ejemplo-local"].forEach(k => d.memoria.setItem(k, "perfiles antiguos con nombre"));
+    d.memoria.setItem("otra-web-ajustes", "no es de los juegos");
+    d.red.cortada = true;
+    jugar(t, 20, "r-0001");
+    const r = await t.cuaderno.borrarDispositivo();
+    assert.equal(r.borrado, false);
+    assert.equal(r.sePerderian, 4);
+    assert.equal(r.copia.pendientes[t.usuario].items.length, 4);
+    assert.ok(!JSON.stringify(r.copia).includes("resguardo"), "la copia para descargar no lleva permisos");
+    assert.ok(d.memoria.getItem("cuaderno-pendientes"), "no se ha borrado nada");
+    assert.equal(t.cuaderno.quien().usuario, t.usuario);
+    // Con red, lo pendiente sube y entonces sí borra.
+    d.red.cortada = false;
+    await mundo.pasar(21000);
+    const r2 = await t.cuaderno.borrarDispositivo();
+    assert.equal(r2.borrado, true);
+    assert.equal(r2.sePerdieron, 0);
+    assert.equal(mundo.hoja("Notas").length, 1);
+    assert.deepEqual(d.memoria.claves(), ["otra-web-ajustes"], "no queda ninguna clave del cuaderno ni de los juegos");
+    assert.equal(t.memoriaDePestana.length, 0);
+    assert.equal(t.cuaderno.conectado(), false);
+    assert.equal(t.cuaderno.quien(), null);
+    await mundo.pasar(10 * 60000);
+    assert.deepEqual(d.memoria.claves(), ["otra-web-ajustes"], "y no vuelve a aparecer ninguna");
+  });
+});
+
+test("«Borrar este dispositivo» borra aunque se pierda algo solo si el maestro lo dice", async () => {
+  await conMundo(async mundo => {
+    const d = mundo.dispositivo(), t = await dentro(mundo, d, 1);
+    d.red.cortada = true;
+    jugar(t, 20, "r-0001");
+    const r = await t.cuaderno.borrarDispositivo({ aunqueSePierda: true });
+    assert.deepEqual(r, { borrado: true, claves: r.claves, sePerdieron: 4 });
+    assert.deepEqual(d.memoria.claves(), []);
+  });
+});
+
+test("la zona del maestro ve la conexión, lo pendiente de cada usuario y puede desconectar para cambiar de puerta", async () => {
+  await conMundo(async mundo => {
+    const d = mundo.dispositivo(), t = await dentro(mundo, d, 1);
+    d.red.cortada = true;
+    jugar(t, 20, "r-0001");
+    const res = t.cuaderno.resumen();
+    assert.equal(res.conectado, true);
+    assert.equal(res.puerta, "…" + mundo.servidor.puerta.replace(/\/exec$/, "").slice(-3));
+    assert.equal(res.delAula, true);
+    assert.deepEqual(res.clases.map(c => c.grupo), ["5B"]);
+    assert.deepEqual(res.pendientes.map(p => [p.usuario, p.cuantos, p.conResguardo]), [[t.usuario, 4, true]]);
+    assert.ok(!JSON.stringify(res).includes(mundo.servidor.credencial()), "el resumen no enseña la credencial");
+    const r = await t.cuaderno.enviarAhora();
+    assert.equal(r.ok, false);
+    assert.match(r.mensaje, /No hay conexión/);
+    t.cuaderno.desconectar();
+    assert.equal(t.cuaderno.conectado(), false);
+    assert.equal(t.cuaderno.quien(), null);
+    assert.equal(d.leer("cuaderno-pendientes")[t.usuario].items.length, 4, "desconectar no borra lo pendiente");
+    // Ahora sí se puede conectar con otra puerta.
+    const nueva = d.pestana({ enlace: mundo.enlaceDe(mundo.clase.aula, true, "https://otra.example/macros/s/abc123/exec") });
+    assert.equal(nueva.cuaderno.enlacePendiente().tipo, "nueva");
+  });
+});
+
+test("un perfil antiguo lo propone el niño y lo acepta el maestro; cada perfil, a un solo usuario", async () => {
+  await conMundo(async mundo => {
+    const d = mundo.dispositivo(), t = await dentro(mundo, d, 1);
+    assert.deepEqual(t.cuaderno.enlaces.pedir("perfil-3"), { ok: true });
+    assert.deepEqual(t.cuaderno.enlaces.pedidos(), [{ perfil: "perfil-3", usuario: t.usuario, nombre: t.sesion.nombre, estado: "pedido" }]);
+    assert.equal(t.cuaderno.enlaces.de(t.usuario), null, "pedirlo no es tenerlo");
+    assert.deepEqual(t.cuaderno.enlaces.pedir("perfil-5"), { ok: true });
+    assert.deepEqual(t.cuaderno.enlaces.pedidos().map(x => x.perfil), ["perfil-5"], "puede cambiar de idea mientras nadie lo haya aceptado");
+    const t2 = await dentro(mundo, d, 2);
+    assert.deepEqual(t2.cuaderno.enlaces.pedir("perfil-5"), { ok: false, motivo: "ocupado" });
+    assert.deepEqual(t2.cuaderno.enlaces.aceptar("perfil-5"), { ok: true, usuario: t.usuario });
+    assert.equal(t2.cuaderno.enlaces.de(t.usuario), "perfil-5");
+    assert.ok(!d.memoria.getItem("cuaderno-enlaces").match(/[A-ZÁÉÍÓÚ][a-z]+ [A-Z]/), "solo identificadores, nunca nombres");
+    // Un resultado de ese perfil sube marcado «antes», con la fecha de hoy.
+    t.cuaderno.apuntarNota({ id: "r-viejo-1", criterio: "5.1", aciertos: 6, intentos: 10, antes: true });
+    await t.cuaderno.enviarAhora();
+    assert.equal(mundo.hoja("Notas")[0].donde, "antes");
+    assert.deepEqual(t.cuaderno.enlaces.rechazar("perfil-5"), { ok: true });
+    assert.deepEqual(t.cuaderno.enlaces.pedidos(), []);
+  });
+});

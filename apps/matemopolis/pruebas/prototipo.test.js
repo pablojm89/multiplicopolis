@@ -1087,12 +1087,14 @@ describe('1. El hilo de la jornada, acción por acción', () => {
       const m = hastaElRatoFinal(4);
       m.si({ tipo: 'recoger-caja' });
       m.si({ tipo: 'comprar', obra: 'fuente' });
-      m.pasar(S.luz_del_farol_cada_seg * 3);
-      assert.equal(m.sesion.partida.chispas_farol, 3);
-      assert.equal(m.sesion.partida.obras[0].restante_seg, 5 * MIN - 3 * S.luz_del_farol_cada_seg, 'las luces no han ido solas a la obra');
+      // Dos luces, y no tres: con el ritmo que dejó la tarea 15 (una luz cada 45 segundos), tres
+      // luces y sus tres minutos ya terminarían la fuente, que dura cinco.
+      m.pasar(S.luz_del_farol_cada_seg * 2);
+      assert.equal(m.sesion.partida.chispas_farol, 2);
+      assert.equal(m.sesion.partida.obras[0].restante_seg, 5 * MIN - 2 * S.luz_del_farol_cada_seg, 'las luces no han ido solas a la obra');
       m.si({ tipo: 'usar-farol', obra: 'fuente' });
       assert.equal(m.sesion.partida.chispas_farol, 0);
-      assert.equal(m.sesion.partida.obras[0].restante_seg, 5 * MIN - 3 * S.luz_del_farol_cada_seg - 3 * MIN);
+      assert.equal(m.sesion.partida.obras[0].restante_seg, 5 * MIN - 2 * S.luz_del_farol_cada_seg - 2 * MIN);
       m.pasar(S.luz_del_farol_cada_seg * 20);
       assert.equal(m.sesion.partida.chispas_farol, ECO.farol.capacidad, 'el farol no pasa de su tope');
       assert.equal(m.resumen().rato_final.acciones, 3, 'recoger la caja, comprar y gastar el farol');

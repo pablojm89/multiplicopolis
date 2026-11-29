@@ -64,7 +64,8 @@ function montar(m) {
     hoja.replaceChildren(crear('h1', 'grande centrado', t(v.puertas.frase)), fila);
     raiz.setAttribute('data-pantalla', 'puertas');
     m.pantalla('puertas');
-    fila.querySelector('button').focus();
+    // Ninguna puerta empieza con el foco: el recuadro del foco haría distinta a la primera.
+    if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
     dentro = {
       tecla(ev) {
         if (/^[1-3]$/.test(ev.key)) { entrar(v.puertas.orden[Number(ev.key) - 1], Number(ev.key)); return true; }

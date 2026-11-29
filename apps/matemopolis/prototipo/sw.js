@@ -11,7 +11,7 @@
 //     se abre el juego. Nunca se mezclan archivos de dos versiones.
 'use strict';
 
-const VERSION = 'p0.2-686427';
+const VERSION = 'p0.4-5ac8b6';
 const PREFIJO = 'matemopolis-p0-copia-';
 const COPIA = PREFIJO + VERSION;
 const PORTADA = 'index.html';
@@ -40,10 +40,10 @@ const ARCHIVOS = [
   ["medida/enunciados.js", 'c584aee777b13dec83d163d8b3e97fb420ee282abe0c1a06336394e50d49d36f', 'text/javascript; charset=utf-8'],
   ["medida/medida.css", 'd0e7c879d467359d68f1a425930ba02a2ae02767c8ff77f0ac1447d7d1caeb6a', 'text/css; charset=utf-8'],
   ["medida/monedas-del-piloto.js", '687cd496992f8e1aee56727b9ba2135998f6bc26e79ee6f807d15a83a1e545de', 'text/javascript; charset=utf-8'],
-  ["medida/monedas.js", '2302deb1f2b574740e77d31e4204fac839ff795cbbef490860eb73d3a35477f4', 'text/javascript; charset=utf-8'],
-  ["medida/operaciones.js", '2bcb0b518cd990111fe13002d5254cda38b44cda5c037db661f50b9eef8b7a43', 'text/javascript; charset=utf-8'],
-  ["medida/puertas.js", '1412780994e632a1373e1be12fa304929d062f22db651f7cd99e0ae04d42d527', 'text/javascript; charset=utf-8'],
-  ["medida/sesion.js", '2b1c81f5d9bcf90063e3eeb808f055dd28f0b638c6b41195d48d1b8bb6bc6e3a', 'text/javascript; charset=utf-8'],
+  ["medida/monedas.js", '3e9a7bf6a0bf51bfa37f5fb50531d44d48be21fb99607d176d63bd4acd1eac2d', 'text/javascript; charset=utf-8'],
+  ["medida/operaciones.js", '3930689d8b00d9da0e98b701ea67a661b3b8e5d393a5c98c8f237e081ac6e985', 'text/javascript; charset=utf-8'],
+  ["medida/puertas.js", 'e7208a8c4d6f7e0093ccce2403bb486ca5bb0e9b73d522b1ba988465ff2d9b62', 'text/javascript; charset=utf-8'],
+  ["medida/sesion.js", '7ca35fd96df0ac5b091d2db6732c30f1c91bf19086f24836a2b9fa08441c4f66', 'text/javascript; charset=utf-8'],
   ["medida/textos.js", '99588cf42b1df8bd713cafba8454df434075fc4846196937ea7afa6ef5c18176', 'text/javascript; charset=utf-8'],
   ["monedas.html", '6a357f7e66a6508eb773ea9822a1466b1e41e095fede07137ea7c25d41700d41', 'text/html; charset=utf-8'],
   ["puertas.html", 'e354324fb4b72f1fc3de004d25568c1eb61215dc114349d2219a19a32d96da00', 'text/html; charset=utf-8'],
@@ -58,7 +58,7 @@ const ARCHIVOS = [
   ["ui/pantalla-tarea.js", 'cb0eac0982a6e0636aedf05c9e4199f6d31b43bcfe5e108946e1e6857ed3da39', 'text/javascript; charset=utf-8'],
   ["ui/piezas.js", '841f834bdac674805b0f3a8e6d9e40f15ff832df64f8b7730e1bf371275023a4', 'text/javascript; charset=utf-8'],
   ["ui/textos.js", '57e40171c3bdb39c4ec8205de1f775372cf6e3d86e9160fdd70a1e3c636f0d8b', 'text/javascript; charset=utf-8'],
-  ["ui/version.js", 'a57035c064a094d0e1ce59410d282970f7fa934f7f19aeb39730a6f14d012449', 'text/javascript; charset=utf-8'],
+  ["ui/version.js", '4b0b75cbfe31937a64e7b44f8c943a20933327fc17ec70bf62bf59aaf0d91cc3', 'text/javascript; charset=utf-8'],
   ["../sim/economia.js", '19254dc58748497c501d5dae994007ab9f64c9d4da44ba7a5facdca017bcbac4', 'text/javascript; charset=utf-8'],
   ["../sim/jornada.js", 'ececaaaa34f53f1f0eec2159b37e1ab88c9faa15fcf3362a4c189ca8778977be', 'text/javascript; charset=utf-8'],
 ];

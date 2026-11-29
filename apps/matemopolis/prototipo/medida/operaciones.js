@@ -27,6 +27,11 @@ export function botonesDeOperacion({ alPulsar = null, apagados = false, marcada 
       alPulsar: alPulsar ? () => alPulsar(o.id) : null,
     });
     b.prepend(con(crear('span', 'signo', o.signo), { 'aria-hidden': 'true' }));
+    if (apagados) {
+      // Ya no eligen nada: tampoco se llevan el foco, para que el Intro de después sea de «Seguir».
+      b.tabIndex = -1;
+      b.addEventListener('mousedown', (ev) => ev.preventDefault());
+    }
     fila.append(b);
   });
   return fila;

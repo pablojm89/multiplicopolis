@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Cuaderno · comprobar la puerta</title>
+<!--
+  PÁGINA DE COMPROBACIÓN DE LA PUERTA DEL CUADERNO (diseño, apartado 10.1).
+
+  Un solo archivo, sin dependencias: se puede abrir publicado en GitHub (que es como abrirán los juegos), desde
+  una tableta o haciendo doble clic sobre el archivo. Hace a la puerta lo mismo que hará un juego: un envío de
+  texto plano, sin cabeceras propias, y LEE la respuesta. Dice una de tres cosas: «Respuesta leída», «Enviado,
+  pero no puedo leer la respuesta» o «No llega».
+
+  No guarda nada en el navegador y solo habla con la dirección que se le escribe. Todo lo que contesta la puerta
+  se pinta como texto.
+-->
+<style>
+  :root { --tinta: #1c2430; --suave: #556070; --raya: #d5dae1; --marca: #1f5f8b; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f5f6f8; color: var(--tinta); font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 16px 16px 40px; }
+  h1 { font-size: 1.3rem; margin: 0 0 4px; }
+  h2 { font-size: 1.1rem; margin: 0 0 8px; }
+  p { margin: 0 0 10px; }
+  .suave { color: var(--suave); font-size: .92rem; }
+  section { background: #fff; border: 1px solid var(--raya); border-radius: 10px; padding: 14px 16px; margin-top: 14px; }
+  label { display: block; font-weight: 600; margin: 8px 0 3px; }
+  input, select, button { font: inherit; color: inherit; }
+  input, select { width: 100%; border: 1px solid #9aa5b3; border-radius: 8px; padding: 9px 10px; min-height: 42px; background: #fff; }
+  button { border: 1px solid var(--marca); background: var(--marca); color: #fff; font-weight: 600; border-radius: 8px; padding: 9px 16px; min-height: 42px; cursor: pointer; margin-top: 10px; }
+  button:disabled { opacity: .55; cursor: default; }
+  :focus-visible { outline: 3px solid #f0a500; outline-offset: 2px; }
+  .resultado { border-radius: 8px; padding: 10px 12px; margin-top: 12px; border: 1px solid transparent; }
+  .resultado b { display: block; font-size: 1.15rem; }
+  .resultado ul { margin: 6px 0 0; padding-left: 20px; }
+  .bien { background: #e4f3ea; border-color: #a9d6bb; color: #124a2d; }
+  .ojo { background: #fff4d6; border-color: #e6c873; color: #5c3d00; }
+  .mal { background: #fdeceb; border-color: #e7aaa5; color: #6f1711; }
+  .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+  @media (max-width: 520px) { .dos { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Cuaderno · comprobar la puerta</h1>
+  <p class="suave">Sirve para saber si este dispositivo, con esta red, puede hablar con tu libro de Google igual que lo harán los juegos. No guarda nada.</p>
+
+  <section>
+    <h2>1. ¿Llega la respuesta?</h2>
+    <label for="puerta">Dirección de la puerta (termina en /exec), o un enlace de clase entero</label>
+    <input id="puerta" type="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec">
+    <button id="probar" type="button">Probar</button>
+    <div id="resultado-puerta" role="status" aria-live="polite"></div>
+  </section>
+
+  <section>
+    <h2>2. ¿Funciona una tarjeta? (opcional)</h2>
+    <p class="suave">Hazlo con una tarjeta de la clase PRUEBA. Cinco contraseñas equivocadas seguidas bloquean ese usuario un rato, como a cualquier alumno.</p>
+    <label for="aula">Código de la clase, como está en la pestaña «Clases» (por ejemplo, PRUEBA-h2d6)</label>
+    <input id="aula" type="text" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button id="ver-lista" type="button">Ver los usuarios de la clase</button>
+    <div id="resultado-lista" role="status" aria-live="polite"></div>
+    <div class="dos">
+      <div><label for="usuario">Usuario</label><select id="usuario" disabled><option value="">Primero pide la lista</option></select></div>
+      <div><label for="clave">Contraseña de su tarjeta</label><input id="clave" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+    </div>
+    <button id="entrar" type="button" disabled>Entrar con esa tarjeta</button>
+    <div id="resultado-entrar" role="status" aria-live="polite"></div>
+  </section>
+</main>
+<script>
+(function () {
+  "use strict";
+  var el = function (id) { return document.getElementById(id); };
+  var credencial = "";   // solo si se pegó el enlace del aula: no se enseña ni se guarda
+
+  // Pinta un resultado: una frase gorda y, debajo, unas líneas. Siempre como texto.
+  function decir(donde, clase, titulo, lineas) {
+    var caja = el(donde);
+    caja.textContent = "";
+    if (!titulo) return;
+    var div = document.createElement("div"), b = document.createElement("b");
+    div.className = "resultado " + clase;
+    b.textContent = titulo;
+    div.appendChild(b);
+    if (lineas && lineas.length) {
+      var ul = document.createElement("ul");
+      lineas.forEach(function (l) { var li = document.createElement("li"); li.textContent = l; ul.appendChild(li); });
+      div.appendChild(ul);
+    }
+    caja.appendChild(div);
+  }
+
+  // Si se pega un enlace de clase entero (el del aula o el de familias), se saca de él la puerta y la clase.
+  function repartirEnlace(texto) {
+    var almohadilla = String(texto).indexOf("#cuaderno=");
+    if (almohadilla < 0) return false;
+    var partes = new URLSearchParams(String(texto).slice(almohadilla + 1));
+    if (partes.get("puerta")) el("puerta").value = partes.get("puerta");
+    if (partes.get("aula")) el("aula").value = partes.get("aula");
+    credencial = partes.get("credencial") || "";
+    return true;
+  }
+  function direccion() {
+    repartirEnlace(el("puerta").value);
+    var d = el("puerta").value.trim();
+    if (!/^https?:\/\/\S+$/.test(d)) return "";
+    return d;
+  }
+
+  // Un envío como los de los juegos: texto plano, sin cabeceras propias, y se lee la respuesta.
+  function pedir(puerta, cuerpo) {
+    var corte = typeof AbortController === "function" ? new AbortController() : null;
+    var reloj = setTimeout(function () { if (corte) corte.abort(); }, 45000);
+    var empieza = Date.now();
+    return fetch(puerta, { method: "POST", body: JSON.stringify(cuerpo), headers: { "Content-Type": "text/plain;charset=utf-8" }, redirect: "follow", signal: corte ? corte.signal : undefined })
+      .then(function (r) { return r.text(); })
+      .then(function (texto) {
+        clearTimeout(reloj);
+        var objeto = null;
+        try { objeto = JSON.parse(texto); } catch (x) { objeto = null; }
+        if (!objeto || typeof objeto !== "object" || typeof objeto.ok !== "boolean") return { leida: false, pagina: true, ms: Date.now() - empieza };
+        return { leida: true, respuesta: objeto, ms: Date.now() - empieza };
+      }, function () {
+        clearTimeout(reloj);
+        // No se ha podido leer. ¿Ha llegado al menos el envío? Se repite a ciegas, sin leer la respuesta.
+        return fetch(puerta, { method: "POST", body: JSON.stringify(cuerpo), mode: "no-cors" })
+          .then(function () { return { leida: false, enviado: true, ms: Date.now() - empieza }; }, function () { return { leida: false, enviado: false, ms: Date.now() - empieza }; });
+      });
+  }
+  function noLeida(donde, r) {
+    if (r.pagina) {
+      decir(donde, "mal", "La dirección contesta, pero no es el cuaderno", ["Ha contestado una página, no el texto del programa.", "Comprueba que la dirección es la de la aplicación web y que termina en /exec.",
+        "Si es la buena: en Apps Script, Implementar → Gestionar implementaciones, y mira que «Quién tiene acceso» sea «Cualquier usuario»."]);
+    } else if (r.enviado) {
+      decir(donde, "ojo", "Enviado, pero no puedo leer la respuesta", ["El envío sale, pero este navegador o esta red no dejan leer lo que contesta Google.", "Así los juegos no sabrían si se ha guardado. Apunta en qué dispositivo y en qué red ha pasado."]);
+    } else {
+      decir(donde, "mal", "No llega", ["No hay conexión con esa dirección desde este dispositivo.", "Comprueba que hay internet y que la dirección está bien copiada. Si en casa funciona y en el colegio no, es el filtro de la red del centro."]);
+    }
+  }
+  function trabajando(boton, si) { el(boton).disabled = si; }
+
+  el("probar").addEventListener("click", function () {
+    var puerta = direccion();
+    if (!puerta) return decir("resultado-puerta", "mal", "Pega la dirección de la puerta", ["Empieza por https:// y termina en /exec."]);
+    if (/\/dev$/.test(puerta)) return decir("resultado-puerta", "mal", "Esa es la dirección de pruebas del editor", ["Termina en /dev y solo te funciona a ti. Pega la que termina en /exec."]);
+    trabajando("probar", true);
+    decir("resultado-puerta", "ojo", "Probando…", []);
+    pedir(puerta, { v: 3, accion: "hola" }).then(function (r) {
+      trabajando("probar", false);
+      if (!r.leida) return noLeida("resultado-puerta", r);
+      var a = r.respuesta;
+      if (!a.ok) return decir("resultado-puerta", "ojo", "Respuesta leída, pero la puerta dice que no", [String(a.mensaje || a.error || ""), "Ha tardado " + r.ms + " milisegundos."]);
+      decir("resultado-puerta", "bien", "Respuesta leída", [
+        "Libro " + String(a.libro || "sin preparar") + " · " + (a.abierto ? "curso abierto" : "curso cerrado") + (a.fin ? " · se borra el " + String(a.fin) : ""),
+        "Hora de Google: " + String(a.hora || ""),
+        "Ha tardado " + r.ms + " milisegundos.",
+      ]);
+    });
+  });
+
+  el("ver-lista").addEventListener("click", function () {
+    var puerta = direccion(), aula = el("aula").value.trim();
+    if (!puerta) return decir("resultado-lista", "mal", "Falta la dirección de la puerta", ["Escríbela arriba, en el paso 1."]);
+    if (!/^[A-Z0-9]{1,8}-[a-z0-9]{4}$/.test(aula)) return decir("resultado-lista", "mal", "Ese código de clase no tiene la forma esperada", ["Es el grupo, un guion y cuatro letras o cifras, como PRUEBA-h2d6. Cópialo de la pestaña «Clases»."]);
+    trabajando("ver-lista", true);
+    pedir(puerta, { v: 3, accion: "lista", aula: aula }).then(function (r) {
+      trabajando("ver-lista", false);
+      if (!r.leida) return noLeida("resultado-lista", r);
+      var a = r.respuesta, selector = el("usuario");
+      if (!a.ok || !Array.isArray(a.usuarios)) return decir("resultado-lista", "mal", "La puerta no da la lista de esa clase", [String(a.mensaje || a.error || "")]);
+      var usuarios = a.usuarios.map(function (u) { return u && String(u.usuario); }).filter(function (u) { return /^[a-z]{3,10}-[a-z0-9]{1,9}$/.test(u); }).sort();
+      selector.textContent = "";
+      usuarios.forEach(function (u) { var o = document.createElement("option"); o.value = u; o.textContent = u; selector.appendChild(o); });
+      selector.disabled = !usuarios.length;
+      el("entrar").disabled = !usuarios.length;
+      decir("resultado-lista", "bien", "La clase tiene " + usuarios.length + " usuarios", ["Curso " + String(a.curso || "") + ". Ha tardado " + r.ms + " milisegundos."]);
+    });
+  });
+
+  el("entrar").addEventListener("click", function () {
+    var puerta = direccion(), aula = el("aula").value.trim(), usuario = el("usuario").value, clave = el("clave").value;
+    if (!puerta || !usuario || !clave) return decir("resultado-entrar", "mal", "Faltan datos", ["Elige un usuario y escribe la contraseña de su tarjeta."]);
+    var cuerpo = { v: 3, accion: "entrar", juego: "lalupa", aula: aula, usuario: usuario, clave: clave };
+    if (credencial) cuerpo.credencial = credencial;
+    trabajando("entrar", true);
+    pedir(puerta, cuerpo).then(function (r) {
+      trabajando("entrar", false);
+      el("clave").value = "";
+      if (!r.leida) return noLeida("resultado-entrar", r);
+      var a = r.respuesta;
+      if (!a.ok) return decir("resultado-entrar", a.error === "clave" ? "ojo" : "mal", a.error === "clave" ? "La puerta funciona, pero esa contraseña no es la de ese usuario" : "No ha podido entrar", [String(a.mensaje || a.error || "")]);
+      decir("resultado-entrar", "bien", "Tarjeta correcta: " + String(a.usuario) + " ha entrado", [
+        a.donde === "aula" ? "Cuenta como «en el aula»: has pegado el enlace del aula, que lleva la credencial." : "Cuenta como «en casa»: sin el enlace del aula, es lo normal.",
+        "Ha tardado " + r.ms + " milisegundos.",
+      ]);
+    });
+  });
+
+  // Si la página se abre con un enlace de clase detrás (…comprobar-puerta.html#cuaderno=3&puerta=…), se rellena sola.
+  if (repartirEnlace(location.href)) { try { history.replaceState(null, "", location.pathname); } catch (x) { /* da igual */ } }
+})();
+</script>
+</body>
+</html>

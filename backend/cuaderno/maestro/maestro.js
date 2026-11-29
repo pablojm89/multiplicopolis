@@ -546,7 +546,7 @@ function pestanaFin() {
   const estado = E.libro.estado, cerrado = !!estado.cerrado;
   const confirma = h("input", { type: "text", id: "confirmar-cierre", size: 10, value: E.cierre, autocomplete: "off", placeholder: "CERRAR" });
   const botonCerrar = boton("Cerrar el curso", function () {
-    ordenar("cerrarSesiones", {}, function () { E.cierre = ""; decir("bien", "Curso cerrado. Ahora sigue los pasos de abajo, del 3 en adelante, para borrarlo."); });
+    ordenar("cerrarCurso", {}, function () { E.cierre = ""; decir("bien", "Curso cerrado. Ahora sigue los pasos de abajo, del 3 en adelante, para borrarlo."); });
   }, "peligro principal", { id: "cerrar-curso", disabled: E.ocupada || E.cierre.trim().toUpperCase() !== "CERRAR" });
   confirma.addEventListener("input", function (ev) { E.cierre = ev.target.value; botonCerrar.disabled = E.ocupada || E.cierre.trim().toUpperCase() !== "CERRAR"; });
   return h("div", {}, [

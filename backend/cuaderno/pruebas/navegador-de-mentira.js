@@ -59,10 +59,21 @@ export async function mundoDePruebas(opciones = {}) {
     cancelar(id) { temporizadores.delete(id); },
     pendientes: () => [...temporizadores.values()].map(t => Math.round((t.cuando - ahora()) / 1000)).sort((a, b) => a - b),
   };
-  const respiro = () => new Promise(hecho => setTimeout(hecho, 3));
+  const respiro = () => new Promise(hecho => setImmediate(hecho));
   // Espera a que no quede ningún envío en marcha en ninguna pestaña.
   async function calma() {
-    for (let i = 0; i < 6; i++) { await Promise.all(cuadernos.map(c => c.cuandoTermine())); await respiro(); }
+    for (let i = 0; i < 200; i++) {
+      await Promise.all(cuadernos.map(c => c.cuandoTermine()));
+      await respiro(); await respiro();
+      if (!cuadernos.some(c => c.estado().enviando)) return;
+    }
+  }
+  // El dispositivo pasa un tiempo apagado (una noche, unas vacaciones): el reloj salta y las páginas que
+  // estaban abiertas desaparecen con sus temporizadores.
+  function apagado(ms) {
+    temporizadores.clear();
+    adelantado += ms;
+    servidor.avanzarReloj(ms);
   }
   // Deja pasar el tiempo: salta el reloj y dispara, por orden, los temporizadores que tocaban.
   async function pasar(ms) {
@@ -170,7 +181,7 @@ export async function mundoDePruebas(opciones = {}) {
     "cuaderno=3&puerta=" + encodeURIComponent(puerta) + "&aula=" + encodeURIComponent(aula) + (delAula ? "&credencial=" + encodeURIComponent(servidor.credencial()) : "");
 
   return {
-    servidor, clase, reloj, pasar, calma, dispositivo, enlaceDe,
+    servidor, clase, reloj, pasar, apagado, calma, dispositivo, enlaceDe,
     // Deja pasar el tiempo con el alumno tocando la pantalla, para que la sesión no se cierre por inactividad.
     async pasarJugando(pestana, ms) {
       for (let resto = ms; resto > 0; resto -= 60000) { pestana.cuaderno.actividad(); await pasar(Math.min(60000, resto)); }

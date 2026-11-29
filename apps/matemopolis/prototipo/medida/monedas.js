@@ -128,6 +128,7 @@ function montar(m) {
       pintarPlatillo();
       if (lleno) decir('med.mon.lleno');
       else if (aviso && aviso !== 'lleno') decir(aviso);
+      else if (dicho === 'med.mon.aun_no' || dicho === 'med.mon.lleno') decir(conClic ? 'med.mon.como_clic' : 'med.mon.como_arrastre');
     }
     const poner = (id) => {
       const nuevo = cajon.poner(platillo, id);

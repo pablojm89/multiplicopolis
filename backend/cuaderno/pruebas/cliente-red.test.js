@@ -15,6 +15,11 @@ async function dentro(mundo, d, n = 1, opciones = {}) {
   return t;
 }
 const segundosEntre = lista => lista.slice(1).map((p, i) => Math.round((p.cuando - lista[i].cuando) / 100) / 10);
+// Las esperas son las esperadas, con medio segundo de margen (el reloj de la prueba corre sobre el de verdad).
+function esperas(lista, esperadas, mensaje) {
+  const reales = segundosEntre(lista).slice(0, esperadas.length);
+  assert.ok(reales.length === esperadas.length && reales.every((s, i) => s >= esperadas[i] && s <= esperadas[i] + 0.5), (mensaje || "esperas") + ": " + reales + " (esperadas: " + esperadas + ")");
+}
 
 /* ── Red cortada ──────────────────────────────────────────────── */
 test("con la red cortada nada se pierde: reintenta a los 15 segundos, 30, un minuto… hasta cinco, y sube una sola vez al volver", async () => {
@@ -28,7 +33,7 @@ test("con la red cortada nada se pierde: reintenta a los 15 segundos, 30, un min
     await mundo.pasarJugando(t, 40 * 60000);
     const intentos = d.red.guardados();
     // Con el azar de la prueba en la mitad, cada espera lleva un 10 % de más: 16,5 s; 33 s; 66 s; 132 s; 264 s; 300 s…
-    assert.deepEqual(segundosEntre(intentos).slice(0, 7), [16.5, 33, 66, 132, 264, 300, 300]);
+    esperas(intentos, [16.5, 33, 66, 132, 264, 300, 300]);
     assert.equal(t.cuaderno.estado().texto, "Pendiente de guardar (4)");
     assert.equal(t.cuaderno.estado().clase, "pendiente");
     assert.equal(mundo.hoja("Notas").length, 0);
@@ -97,14 +102,14 @@ test("respuesta perdida y el alumno sigue jugando: el guardado siguiente dice en
     for (let vuelta = 2; vuelta <= 4; vuelta++) {   // tres partidas distintas guardadas sin que el juego lo sepa
       t.juego.estado = { puntos: vuelta * 10, niveles: [1, vuelta] };
       t.cuaderno.partidaCambiada({ avance: vuelta });
-      await mundo.pasarJugando(t, 200000);
+      await mundo.pasarJugando(t, 11 * 60000);     // las esperas entre reintentos van creciendo hasta cinco minutos
       assert.equal(mundo.partidaEnHoja(t.usuario).avance, vuelta, "la hoja lo guarda aunque el juego no lo sepa");
       assert.equal(t.cuaderno.estado().pendientes, 1);
     }
     d.red.perder = false;
     t.juego.estado = { puntos: 50, niveles: [1, 5] };
     t.cuaderno.partidaCambiada({ avance: 5 });
-    await mundo.pasarJugando(t, 400000);
+    await mundo.pasarJugando(t, 11 * 60000);
     assert.equal(t.cuaderno.estado().texto, "Guardado ✔");
     assert.deepEqual(mundo.partidaEnHoja(t.usuario).datos, { puntos: 50, niveles: [1, 5] });
     const ultimo = d.red.guardados().at(-1).cuerpo.items[0];
@@ -179,7 +184,7 @@ test("durante el juego se guarda al ritmo que dicta la hoja: como mucho un enví
     const t2 = await dentro(mundo, d, 2);
     for (let minuto = 0; minuto < 11; minuto++) { t2.cuaderno.actividad(); t2.cuaderno.apuntarResultado({ actividad: "ronda", minutos: 1 }); await mundo.pasar(60000); }
     const deT2 = d.red.guardados().filter(p => p.cuerpo.pase && p.cuando > envios.at(-1).cuando).slice(1);
-    assert.deepEqual(segundosEntre(deT2), [300, 300]);
+    assert.ok(segundosEntre(deT2).length === 2 && segundosEntre(deT2).every(s => s >= 300 && s < 302), "ahora cada cinco minutos: " + segundosEntre(deT2));
   });
 });
 
@@ -190,7 +195,7 @@ test("si la hoja está ocupada, reintenta sola: entre 5 y 15 segundos la primera
     t.cuaderno.apuntarNota({ id: "r-0001", aciertos: 7, intentos: 10 });
     mundo.servidor.entorno.cerrojo.coger("escribir", 0);   // otra petición tiene cogido el turno de escritura
     await mundo.pasar(100000);
-    assert.deepEqual(segundosEntre(d.red.guardados()).slice(0, 3), [10, 20, 40], "con el azar de la prueba en la mitad: 10, 20 y 40 segundos");
+    esperas(d.red.guardados(), [10, 20, 40], "con el azar de la prueba en la mitad: 10, 20 y 40 segundos");
     assert.equal(t.cuaderno.estado().pendientes, 1);
     assert.equal(t.cuaderno.resumen().parado, null, "ocupado no es un error que pare los envíos");
     mundo.servidor.entorno.cerrojo.soltar("escribir");
@@ -236,7 +241,7 @@ test("más de cuarenta elementos se reparten en paquetes de cuarenta, uno cada v
     for (let i = 0; i < 55; i++) t.cuaderno.apuntarNota({ id: "r-00" + (10 + i), aciertos: 7, intentos: 10 });
     await mundo.pasar(60000);
     assert.deepEqual(d.red.guardados().map(p => p.cuerpo.items.length), [40, 15]);
-    assert.deepEqual(segundosEntre(d.red.guardados()), [20]);
+    esperas(d.red.guardados(), [20]);
     assert.equal(mundo.hoja("Notas").length, 55);
   });
 });
