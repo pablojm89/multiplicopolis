@@ -85,6 +85,7 @@ El prototipo contesta siete preguntas antes de encargar un solo dibujo. Cada una
 |---|---|---|
 | Ya | **Comprobar los ordenadores:** dos visitas de cinco minutos con una semana entre ellas, entrando con un usuario de alumno, y probar ese mismo usuario en otro ordenador | <https://pablojm89.github.io/Matem-polis/prueba-ordenadores/> (publicada y comprobada el 29-11). Con el cuaderno común ya no decide si hay juego: se hace si pilla a mano |
 | Hecho | Lote 0 de arte: entregado por GPT e integrado. **Estilo elegido: cartulina. Tono: B** (provisional, lo puso Claude) | `arte/lote-0/` en `Matem-polis` |
+| Ya | **Probar el prototipo tú solo** (sin alumnos, de momento): dos vueltas, puesto impar y par, una con solo teclado, apuntando dónde te atascas. Y contestar las 13 decisiones de antes del piloto (cada una trae propuesta) | <https://pablojm89.github.io/Matem-polis/prototipo/> (versión p0.17) y la página «Prueba del prototipo» (<https://claude.ai/artifact/Tz9K7BMevhf7HY9cjT6yav>) |
 | Hecho | Lote 1 de arte: las 24 imágenes pedidas, aprobadas (29-11). Las 7 en espera se piden después del piloto | `arte/lote-1/REVISION.md` en `Matem-polis` |
 | Con el prototipo | Una sesión de sala con diez alumnos | `diseno/09-entrega-0-prototipo.md`, apartado 9 |
 | Cuando pueda | Repasar los errores típicos de las 24 destrezas (media hora) y la tabla de criterios | `diseno/03-…` y `diseno/06-…` |
