@@ -1,5 +1,5 @@
 {
-  "_nota": "Catálogo de arte de Matemópolis: la única lista válida de imágenes. Las claves que empiezan por «_» son comunes; las demás son una imagen cada una y su clave es el nombre del archivo (entrega: <id>.png; en el juego: arte/<id>.webp; las muestras del lote 0: arte/lote-0/<id>.webp). «encargo» es el texto completo para ChatGPT: lo monta herramientas/encargo_arte.py con las piezas comunes y la «descripcion», y no se escribe a mano. «estado» dice por dónde va cada imagen (ver _estados). «inventario» es la fila de la tabla del apartado 12.3 del concepto a la que pertenece: una prueba automática compara las dos listas. Todo lo exacto (monedas, relojes, balanzas, cuadrículas, gráficos, bandejas, iconos, textos) NO está aquí: lo dibuja el juego por programa.",
+  "_nota": "Catálogo de arte de Matemópolis: la única lista válida de imágenes. Las claves que empiezan por «_» son comunes; las demás son una imagen cada una y su clave es el nombre del archivo (entrega: <id>.png; en el juego: arte/<id>.webp; las muestras del lote 0: arte/lote-0/<id>.webp). «encargo» es el texto completo para ChatGPT: lo monta herramientas/encargo_arte.py con las piezas comunes y la «descripcion», y no se escribe a mano. «estado» dice por dónde va cada imagen (ver _estados). «inventario» es la fila de la tabla del apartado 12.3 del concepto a la que pertenece: una prueba automática compara las dos listas. Todo lo exacto (monedas, relojes, balanzas, cuadrículas, gráficos, bandejas, iconos, textos) NO está aquí: lo dibuja el juego por programa. «_estilo_elegido» y «_tono_elegido» los fija Pablo al revisar el lote 0 (herramientas/encargo_arte.py --elegir-estilo y --elegir-tono); el tono elegido entra en el texto de los personajes y las figuritas que se dibujan con el estilo elegido.",
   "_juego": {
     "nombre": "Matemópolis: el cole y su barrio",
     "en_una_linea": "Matemópolis: el cole y su barrio, un juego educativo de matemáticas para niñas y niños de 8 a 10 años (3.º y 4.º de Primaria, Andalucía).",
@@ -93,6 +93,7 @@
       "texto": "«Más actual y con más tensión». Formas más angulosas y postura dinámica y decidida (el peso en una pierna, los hombros hacia delante), una ceja levantada, media sonrisa y mirada directa al espectador; contraste más fuerte entre luces y sombras. Tiene que parecer protagonista de una serie de aventuras actual, no un personaje de cuento. Sin enfado, sin amenaza y sin nada que dé miedo."
     }
   },
+  "_tono_elegido": null,
   "_base": {
     "comentario": "Medidas de la base de todo edificio en una imagen de 1024 × 1024. La plantilla arte/referencias/plantilla-base.png se dibuja con ellas (herramientas/encargo_arte.py --plantilla).",
     "lienzo": [
@@ -1964,7 +1965,8 @@
     "inventario": "Céntimo (una hoja con tres posturas)",
     "estado": "pendiente-del-estilo",
     "vista": "hoja-figuritas",
-    "descripcion": "El mismo gato tres veces, en una sola fila: un gato callejero de pelo color cobre, como una moneda de céntimo, con una oreja doblada y la cola en gancho; cara de pocos amigos que no engaña a nadie.",
+    "sin_tono": true,
+    "descripcion": "El mismo gato tres veces, en una sola fila: un gato callejero de pelo color cobre brillante, con una oreja doblada y la cola en gancho; cara de pocos amigos que no engaña a nadie.",
     "celdas": [
       "Hecho un rosco, dormido.",
       "A medio colarse: se le ve medio cuerpo, como si atravesara un hueco que no se dibuja.",

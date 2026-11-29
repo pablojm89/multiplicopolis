@@ -2,7 +2,7 @@
 
 **Resumen.** Las **24 destrezas** de la primera calle quedan detalladas una a una: qué ve el niño, cómo responde, qué números salen en cada escalón, los dos errores que se reconocen con su pista, cómo se ve el error en el barrio y en qué problema más pequeño se convierte. Después van los cinco juegos de lugar, la ronda de obra, las cuentas de gestión, el tablón y los «¿cuela?». Los problemas escritos salen de **40 plantillas** (el concepto pedía doce): la herramienta que las vigila ha fabricado 26 400 casos sin encontrar un error y detecta los 33 estropicios que se le han hecho a propósito. **Nada de esto lo ha probado un niño:** los rangos, las pistas y los errores elegidos son supuestos hasta el piloto. Han salido **once puntos del concepto que no encajan** (apartado 11); el que más pesa es que, en la calle, los problemas con lenguaje que engaña y los de repartir solo sirven para decidir la operación, no para calcular.
 
-Escrito el 29-11-2026. Los archivos de esta sección son tres:
+Escrito el 29-11-2026 y revisado el mismo día con un recuento nuevo de todas las reglas de números (apartado 9): se han completado reglas en seis fichas, corregido recuentos en cinco y ampliado la ficha de las tablas del 3, del 4 y del 6. Los archivos de esta sección son tres:
 
 - Este documento.
 - `apps/matemopolis/datos/problemas-tablon.json`: las plantillas de problemas del tablón y los tres pedidos abiertos. Es la fuente de verdad de los problemas; se edita a mano.
@@ -233,7 +233,7 @@ Principal, con medalla · Papelería (turno) · se responde apilando cajas en el
 |---|---|---|---|---|
 | 1 | Cuatro cifras, todas del 1 al 6, que entre las cuatro no sumen más de 15 (para que servir no pase de 15 clics) | Ceros; dos cifras vecinas iguales | 516 | 2 cajas de 1 000, 3 paquetes de 100, 4 de 10 y 5 folios sueltos: 2 345 |
 | 2 | Cuatro cifras con uno o dos ceros detrás del millar; las demás, del 1 al 6 | Dos cifras vecinas iguales | 546 | 3 cajas de 1 000 y 4 paquetes de 10: 3 040 |
-| 3 | Descomponer de otra manera, sin dibujo: (a) un número acabado en dos ceros, solo con paquetes de 100; (b) uno de tres cifras acabado en cero, solo con paquetes de 10; (c) con algunas cajas de 1 000 ya contadas y el resto en paquetes de 100 | Números redondos (3 000), que no obligan a pensar | 486 | Yoli necesita 3 400 folios y solo quedan paquetes de 100: pide 34 |
+| 3 | Descomponer de otra manera, sin dibujo: (a) un número de cuatro cifras acabado en dos ceros (de 1 100 a 9 900), solo con paquetes de 100 (81 números); (b) uno de tres cifras acabado en cero (de 110 a 990), solo con paquetes de 10 (81); (c) uno de los de (a) con algunas cajas de 1 000 ya contadas, menos de las que hacen falta, y el resto en paquetes de 100 (324) | Números redondos (3 000 o 400), que no obligan a pensar | 486 | Yoli necesita 3 400 folios y solo quedan paquetes de 100: pide 34 |
 
 - **Segundo camino.** El número se monta de dos maneras: sumando lo que vale cada tipo de bulto (2 × 1 000 + 3 × 100 + 4 × 10 + 5) y escribiendo las cuatro cifras una detrás de otra. En el escalón 3, los paquetes por lo que trae cada uno tienen que dar el número pedido.
 - **Errores que se reconocen.**
@@ -283,9 +283,9 @@ Principal, con medalla · ronda de obra y Aula; en las tiendas la trae Nora, la 
 
 | Escalón | Números y reglas | Qué se evita | Cuentas posibles | Ejemplo |
 |---|---|---|---|---|
-| 1 | Dos cifras y una cifra, sin pasar de decena | Ceros | 576 | 56 + 3 = 59 |
-| 2 | Dos cifras y una cifra (del 2 al 9), pasando de decena. La suma no pasa de 98 | Llegar justo a la decena (38 + 2), que es otra destreza; restas en las que las unidades se llevan 5 | 544 | 38 + 7 = 45 |
-| 3 | Dos números de dos cifras sin ceros. La suma no pasa de 100. En la resta quedan 11 o más | Unidades que suman justo 10; restas con las mismas unidades; restas en las que las unidades se llevan 5 | 3 984 | 82 − 35 = 47 |
+| 1 | Uno de dos cifras, del 11 al 89, y otro de una cifra (del 1 al 9), sin pasar de decena | Ceros, en los datos y en el resultado | 576 | 56 + 3 = 59 |
+| 2 | Uno de dos cifras, del 11 al 89, y otro de una cifra (del 2 al 9), pasando de decena. La suma no pasa de 98 | Llegar justo a la decena (38 + 2), que es otra destreza; restas en las que las unidades de abajo llevan 5 más que las de arriba (61 − 6) | 544 | 38 + 7 = 45 |
+| 3 | Dos números de dos cifras sin ceros; el primero no pasa de 89. La suma no pasa de 100. En la resta quedan 11 o más | Unidades que suman justo 10; restas con las mismas unidades; restas que pasan de decena en las que las unidades de abajo llevan 5 más que las de arriba (61 − 26) | 3 984 | 82 − 35 = 47 |
 
 En el escalón 3, tres de cada cuatro cuentas piden pasar de decena (supuesto). De las 3 984 posibles, 1 008 son sumas pasando de decena y 672 son restas pasando de decena.
 
@@ -367,11 +367,11 @@ Principal, con medalla · Aula; en las tiendas la trae don Fermín, el tesorero 
 
 | Escalón | Números y reglas | Qué se evita | Cuentas posibles | Ejemplo |
 |---|---|---|---|---|
-| 1 | Dos números de tres cifras con una sola llevada | Ceros | 100 480 | 472 − 138 = 334 |
+| 1 | Dos números de tres cifras con una sola llevada, en las unidades o en las decenas | Ceros en los dos números (el resultado sí puede tenerlos) | 103 680 | 472 − 138 = 334 |
 | 2 | Llevada en las unidades y en las decenas | Ceros | 56 448 | 523 − 248 = 275 |
-| 3 | Con ceros en el número de arriba: cero en las decenas y llevada que lo atraviesa (503 − 248); cero en las unidades (530 − 248); o centena completa (400 − 137) | Ceros en el número de abajo | 40 952 | 503 − 248 = 255 |
+| 3 | Con ceros en el número de arriba: cero en las decenas y llevada que lo atraviesa (503 − 248); cero en las unidades (530 − 248); o centena completa (400 − 137) | Ceros en el número de abajo | 41 472 | 503 − 248 = 255 |
 
-En los tres escalones se descartan las restas en las que los dos errores de abajo darían el mismo número: son el 11 %, el 3 % y el 5 % de las que cumplen el resto de reglas (comprobado). Las cuentas del mapa (472 − 138, 523 − 248 y 503 − 248) siguen dentro.
+En los tres escalones se descartan las restas en las que los dos errores de abajo darían el mismo número: son el 11 %, el 3 % y el 5 % de las que cumplen el resto de reglas (comprobado: 12 960 de 116 640, 1 872 de 58 320 y 2 268 de 43 740). Las cuentas del mapa (472 − 138, 523 − 248 y 503 − 248) siguen dentro.
 
 - **Segundo camino.** La prueba de la resta: R + b tiene que dar a. Es la que pide el currículo y la que hace don Fermín en su libreta.
 - **Errores que se reconocen.**
@@ -396,7 +396,7 @@ De práctica · el botón «¿me llega para las dos?» (gestión) y la Papelerí
 | Escalón | Números y reglas | Qué se evita | Ejemplo |
 |---|---|---|---|
 | 1 | Una compra. Lo que tiene y lo que cuesta acaban en 0 o en 5 y van de 20 a 200 | Que llegue justo | Tienes 65 y la fuente cuesta 40: sí; sobran 25 |
-| 2 | Dos compras de 20 a 200 acabadas en cero; lo que tiene va de 40 a 300; sobran o faltan de 5 a 40 | Que llegue justo; que quitando una sola compra salga el mismo número que la respuesta o que el total (4 198 cuentas posibles) | Tienes 135; 100 y 40: no; faltan 5 |
+| 2 | Dos compras de 20 a 200 acabadas en cero; lo que tiene va de 40 a 300, de 5 en 5; sobran o faltan de 5 a 40 | Que llegue justo; que quitando una sola compra salga el mismo número que la respuesta o que el total (4 395 cuentas posibles) | Tienes 135; 100 y 40: no; faltan 5 |
 | 3 | Un presupuesto de tres líneas de 30 a 400, acabadas en cero, que sumen 950 como mucho; sobran o faltan de 10 a 90 | Lo mismo | 260 + 130 + 90 = 480 y tienes 500: sí; sobran 20 |
 
 La mitad de las veces llega y la mitad no, al azar.
@@ -475,11 +475,30 @@ Los dos errores dan el mismo número en 2 × 4 (2 + 4 = 6 = 2 × 3) y, al revés
 Principal, con medalla · Panadería y Papelería (turno, con don Evaristo), ronda de obra y Aula · se responde tecleando un número.
 
 - **Qué ve.** Lo mismo que en la ficha anterior. Don Evaristo la trae en docenas: «Una docena de magdalenas. En bandejas de 4, por favor.» En pantalla siempre está escrito que una docena son 12.
-- **Escalones.** Los mismos tres, con las tablas del 3, del 4 y del 6: 12 hechos con las bandejas a la vista, 27 sin dibujo y 27 al revés. Ejemplos del mapa: 3 bandejas de 6 molletes, 18; 4 estantes con 8 cuadernos, 32; 24 molletes en bandejas de 6, 4 bandejas. Con don Evaristo los totales son 12, 24, 36 y 48 (hasta cuatro docenas).
-- **Hechos que se sacan más veces** (supuesto; el documento de ciencia del aprendizaje los da como los más difíciles sin verificarlo): 6 × 7, 6 × 8, 6 × 9, 4 × 7 y 4 × 8.
-- **Segundo camino y errores.** Los mismos que en la ficha anterior, con las mismas fórmulas y pistas. Aquí los dos errores dan el mismo número en 3 × 3 (3 + 3 = 6 = 3 × 2) y en 4 × 2 (4 + 2 = 6 = 3 × 2); al revés, con 6 en grupos de 3 (6 − 3 = 3 = 2 + 1).
-- **El error se ve, problema más pequeño y cliente gemelo.** Como en la ficha anterior.
-- **Ejemplo resuelto: 4 estantes con 8 cuadernos.** *Tradicional:* por la tabla del 4, 4 × 8 = 32. *ABN:* el doble de 8 es 16 y el doble de 16 es 32. Al revés, 24 molletes en bandejas de 6: 4 bandejas, porque 4 × 6 = 24.
+- **Escalones.**
+
+| Escalón | Números y reglas | Qué se ve | Hechos posibles | Ejemplo |
+|---|---|---|---|---|
+| 1 | Una de las tres tablas (3, 4 o 6), con 2 a 5 bandejas | Todas las bandejas, con sus molletes: se pueden contar | 12 | 3 bandejas de 6 molletes: 18 |
+| 2 | Una de las tres tablas por un número del 2 al 10, en los dos órdenes. En la ronda y en el Aula entran también × 0 y × 1 | Una bandeja y un cartel («4 estantes»), o nada | 27 | 4 estantes con 8 cuadernos: 32 |
+| 3 | Al revés: se da el total y lo que cabe en cada una. En la ronda, con hueco («☐ × 6 = 42») | Nada que se pueda contar | 27 | 24 molletes en bandejas de 6: 4 bandejas |
+
+Con don Evaristo los totales son siempre docenas: 12, 24, 36 o 48 (hasta cuatro docenas), en bandejas de 3, 4 o 6. **Hechos que se sacan más veces** en los escalones 2 y 3 (supuesto; el documento de ciencia del aprendizaje los da como los más difíciles sin verificarlo): 6 × 7, 6 × 8, 6 × 9, 4 × 7 y 4 × 8.
+
+- **Segundo camino.** La suma repetida (el 8 sumado cuatro veces) y el producto con los factores cambiados de sitio. Al revés: la respuesta por lo que cabe en cada bandeja tiene que dar el total.
+- **Errores que se reconocen.**
+
+| Error | Fórmula | Pista |
+|---|---|---|
+| Junta los dos números (`MUL_SUMA`). Al revés: quita una sola vez | x = a + b (4 y 8 → 12). Al revés: x = total − lo de cada una (24 y 6 → 18) | «No son 4 cuadernos y 8 más: son 4 estantes, y en cada uno hay 8.» Al revés: «No se quitan 6 una sola vez: se van llenando bandejas de 6 hasta que no quede ninguno.» |
+| El de al lado en la tabla (`MUL_VECINA`) | x = a × (b + 1), a × (b − 1), (a + 1) × b o (a − 1) × b (6 × 8 → 54, 42, 56 o 40). Al revés: x = R + 1 o R − 1 (24 en bandejas de 6 → 5 o 3) | «Casi. Cuenta de 6 en 6, una bandeja cada vez.» Al revés: «Compruébalo: ¿5 bandejas de 6 son 24?» |
+
+Los dos errores dan el mismo número en 3 × 3 (3 + 3 = 6 = 3 × 2) y en 4 × 2 (4 + 2 = 6 = 3 × 2); al revés, con 6 en grupos de 3 (6 − 3 = 3 = 2 + 1). En esos tres manda la primera pista. Con don Evaristo, «una docena en bandejas de 6» da 2, y quitar una vez (12 − 6 = 6) no choca con nada.
+
+- **El error se ve.** Rafa (o Yoli, con los estantes) pone las bandejas con sus filas y dice «cuéntalos por filas». Al revés, los molletes se meten en bandejas con el número que ha dicho el niño: con 3 bandejas de 6 solo caben 18 y quedan 6 en la mesa; con 5, la última bandeja se queda vacía.
+- **Problema más pequeño.** Partir el hecho en dos que ya sabe: «6 × 8: primero 5 bandejas de 8 (40). Ahora, 1 bandeja más.» Con la tabla del 4: «El doble de 8. Ahora, el doble de eso.»
+- **Cliente gemelo.** La misma tabla y el mismo sentido, con otro número que no sea el vecino del fallado (si falló 6 × 8, no sale 6 × 7 ni 6 × 9).
+- **Ejemplo resuelto: 4 estantes con 8 cuadernos.** *Tradicional:* por la tabla del 4: 4, 8, 12, 16, 20, 24, 28, 32; 4 × 8 = 32. *ABN:* el doble de 8 es 16 y el doble de 16 es 32. Al revés, 24 molletes en bandejas de 6: *tradicional,* se busca en la tabla del 6 el que da 24: 4 × 6 = 24, así que 4 bandejas; *ABN,* con 12 se llenan 2 bandejas y con los otros 12, otras 2: 2 + 2 = 4.
 
 ### 3.15 Repartir en cajas y bolsas, con lo que sobra (`repartir-en-cajas-con-resto`)
 
@@ -544,9 +563,9 @@ Principal, con medalla · Panadería y Papelería (turno, con doña Angustias) �
 
 | Escalón | Números y reglas | Qué se evita | Cuentas posibles | Ejemplo |
 |---|---|---|---|---|
-| 1 | La vuelta no llega a un euro: debe 10, 20… 90 cts y paga con 1 €; o debe de 1 € 10 cts a 1 € 90 cts y paga con 2 € | Que la vuelta sea igual que lo que debe | 16 | Debe 70 cts y paga con 1 €: 30 cts |
-| 2 | Debe una cantidad de 10 en 10 céntimos, nunca euros justos, y paga con 2 € o con 5 €. Casi siempre la vuelta pasa de un euro | Lo mismo | 58 | Debe 1 € 60 cts y paga con 5 €: 3 € 40 cts |
-| 3 | Debe una cantidad acabada en 5 céntimos, de 1 € 05 cts en adelante, y paga con 10 €; o debe más de 10 € y paga con 20 € | Céntimos redondos | 170 | Debe 3 € 85 cts y paga con 10 €: 6 € 15 cts |
+| 1 | La vuelta no llega a un euro: debe 10, 20… 90 cts y paga con 1 €; o debe de 1 € 10 cts a 1 € 90 cts y paga con 2 € | Que la vuelta y lo que debe lleven los mismos céntimos (debe 50 cts y paga con 1 €; debe 1 € 50 cts y paga con 2 €) | 16 | Debe 70 cts y paga con 1 €: 30 cts |
+| 2 | Debe una cantidad de 10 en 10 céntimos, nunca euros justos, y paga con 2 € (debe hasta 1 € 90 cts) o con 5 € (debe hasta 4 € 90 cts). En 40 de las 56 la vuelta pasa de un euro | Lo mismo (las que acaban en 50 cts) | 56 | Debe 1 € 60 cts y paga con 5 €: 3 € 40 cts |
+| 3 | Debe una cantidad acabada en 5 céntimos y paga con 10 € (debe de 1 € 05 cts a 9 € 95 cts) o con 20 € (debe de 10 € 05 cts a 19 € 95 cts) | Céntimos redondos | 190 | Debe 3 € 85 cts y paga con 10 €: 6 € 15 cts |
 
 En el cajón hay monedas de 50, 20 y 10 cts en el escalón 1; las seis de la maqueta 04 (2 €, 1 €, 50, 20, 10 y 5 cts) en el 2; y se añade el billete de 5 € en el 3 (siete piezas).
 
@@ -660,7 +679,7 @@ De práctica · Conserjería (turno) y el botón «el timbre de la obra» (gesti
 |---|---|---|---|---|
 | 1 | Una hora «y cuarto» o «menos cuarto» | Las 3 y cuarto y las 10 menos cuarto: con las agujas cambiadas sale lo mismo | 22 | Las 4 y cuarto |
 | 2 | Del reloj de cifras al de agujas, de cinco en cinco minutos (y 5, y 10, y 20, y 25, y 35, y 40, y 50 e y 55) | Las horas en las que las dos agujas señalan el mismo número (la 1:05, las 2:10…) | 88 | Las 10:40 |
-| 3 | Una duración que pasa de hora: empieza entre las 8:20 y las 11:55 y dura de 15 a 50 minutos, de cinco en cinco. Dos variantes: poner la hora de fin, o teclear cuánto dura dados el principio y el final | Que acabe justo en punto; horas de tarde; en «cuánto dura», la media hora justa | 172 y 152 | De las 10:40, 35 minutos después: las 11:15 |
+| 3 | Una duración que pasa de hora: empieza entre las 8:20 y las 11:55 y dura de 15 a 50 minutos, de cinco en cinco. Dos variantes: poner la hora de fin, o teclear cuánto dura dados el principio y el final | Que acabe justo en punto; horas de tarde; en «cuánto dura», la media hora justa | 175 y 155 | De las 10:40, 35 minutos después: las 11:15 |
 
 En el escalón 3 el reloj empieza en las 12 en punto, no en la hora de salida: si empezara en las 10:40 bastaría con contar siete clics.
 
@@ -686,11 +705,11 @@ De práctica · el botón «la valla» del Huerto (gestión) · se responde marc
 
 | Escalón | Números y reglas | Cómo se responde | Cuentas posibles | Ejemplo |
 |---|---|---|---|---|
-| 1 | Un bancal de 3 a 6 cuadros de largo y de 2 a 4 de ancho | Un clic en cada lado del bancal coloca su valla, con un poste por cada lado de cuadro. Después se teclea cuántos lados de cuadro son | 8 | 3 de largo y 2 de ancho: 10 lados de cuadro |
+| 1 | Un bancal de 3 a 6 cuadros de largo y de 2 a 4 de ancho, siempre más largo que ancho | Un clic en cada lado del bancal coloca su valla, con un poste por cada lado de cuadro. Después se teclea cuántos lados de cuadro son | 8 | 3 de largo y 2 de ancho: 10 lados de cuadro |
 | 2 | Sin cuadrícula y con las medidas escritas solo en dos lados: de 3 a 12 m de largo y de 2 a 9 m de ancho | Se teclea, con la unidad | 51 (hasta 42 m) | 6 m por 4 m: 20 m |
-| 3 | Dos preguntas seguidas: los metros y, después, los rollos de 5, 8 o 10 m que hacen falta. Casi siempre hay que redondear hacia arriba | Se teclea | 50 (11 justas) | 20 m en rollos de 8 m: 3 rollos |
+| 3 | Dos preguntas seguidas: los metros y, después, los rollos de 5, 8 o 10 m que hacen falta. Nunca basta con un solo rollo. Casi siempre hay que redondear hacia arriba | Se teclea | 50 parejas de metros y rollo (11 justas) | 20 m en rollos de 8 m: 3 rollos |
 
-En los tres escalones se evita el bancal de 6 por 3, que es el único en el que el borde y los cuadros de dentro dan el mismo número (18), y los bancales cuadrados.
+En los tres escalones se evita el bancal de 6 por 3, que es el único en el que el borde y los cuadros de dentro dan el mismo número (18), y los bancales cuadrados; el largo es siempre mayor que el ancho. En el escalón 1, con 2 cuadros de ancho, contar los cuadros del borde (x = R − 4) da lo mismo que contar los cuadros de dentro (x = largo × ancho): son cuatro bancales y no importa, porque los dos van en la misma fila de errores y disparan la misma pista.
 
 - **Segundo camino.** El borde se calcula sumando los cuatro lados, doblando la suma de largo y ancho y, en la cuadrícula, contando uno a uno los lados de cuadro que dan fuera. Tienen que coincidir.
 - **Errores que se reconocen.**
@@ -717,21 +736,23 @@ De práctica · ronda de obra y Aula · se responde tecleando un número.
 | Escalón | Números y reglas | Qué se evita | Cuentas posibles | Ejemplo |
 |---|---|---|---|---|
 | 1 | Una suma con el hueco al final y resultado hasta 50; el primer número va de 6 a 40 y el hueco, de 3 a 30 | Que el hueco sea igual que el primer número | 750 | 25 + 15 = 40 |
-| 2 | Lo mismo con resultados de 60 a 200; el hueco vale 12 o más | Lo mismo | 12 442 | 64 + 56 = 120 |
-| 3 | El hueco al otro lado del igual: (a) «a + b = ☐ + c»; (b) «a + b = ☐ × c», con c igual a 2, 3, 4, 5, 6 o 10 | Que el hueco coincida con uno de los números escritos | 21 168 y 1 322 | 12 + 6 = 6 × 3 |
+| 2 | Lo mismo con resultados de 60 a 200; el primer número va de 25 a 150 y el hueco vale 12 o más | Lo mismo | 12 442 | 64 + 56 = 120 |
+| 3 | El hueco al otro lado del igual: (a) «a + b = ☐ + c», con a, b y c del 6 al 40, a + b hasta 60 y el hueco de 3 en adelante; (b) «a + b = ☐ × c», con a y b del 3 al 30, c igual a 2, 3, 4, 5, 6 o 10 y el hueco del 3 al 10 | Que el hueco coincida con uno de los números escritos | 27 576 y 540 | 12 + 9 = 7 × 3 |
 
 - **Segundo camino.** Se pone la respuesta en el hueco y se calcula cada lado por separado: los dos tienen que valer lo mismo.
 - **Errores que se reconocen.**
 
 | Error | Fórmula | Pista |
 |---|---|---|
-| El igual como «pon el resultado» (`IGUAL_OPERADOR`) | Escalón 3: x es lo que vale el lado izquierdo (12 + 6 = ☐ × 3 → 18). Escalones 1 y 2: x es la suma de los dos números que se ven (64 + ☐ = 120 → 184) | «El igual no dice “pon el resultado”: dice que los dos lados valen lo mismo. ¿Cuánto vale el lado que está entero?» |
-| Lo junta todo, o se va una decena | Escalón 3: x es el lado izquierdo más (o por) el número del lado derecho (12 + 6 = ☐ × 3 → 54). Escalones 1 y 2: x = R + 10 o R − 10 | «Ya sabes que el lado izquierdo vale 18. Ahora: ¿qué número por 3 da 18?» |
+| El igual como «pon el resultado» (`IGUAL_OPERADOR`) | Escalón 3: x es lo que vale el lado izquierdo (12 + 9 = ☐ × 3 → 21). Escalones 1 y 2: x es la suma de los dos números que se ven (64 + ☐ = 120 → 184) | «El igual no dice “pon el resultado”: dice que los dos lados valen lo mismo. ¿Cuánto vale el lado que está entero?» |
+| Lo junta todo, o se va una decena | Escalón 3: x es el lado izquierdo más (o por) el número del lado derecho (12 + 9 = ☐ × 3 → 63 o 24). Escalones 1 y 2: x = R + 10 o R − 10 | «Ya sabes que el lado izquierdo vale 21. Ahora: ¿qué número por 3 da 21?» |
 
 - **El error se ve.** Reme pone las dos hileras con el número del niño: una queda más larga que la otra.
-- **Problema más pequeño.** «¿Cuánto vale 12 + 6?» (18) y «Ahora: ☐ × 3 = 18.»
+- **Problema más pequeño.** «¿Cuánto vale 12 + 9?» (21) y «Ahora: ☐ × 3 = 21.»
 - **Cuenta gemela.** La misma forma de igualdad con otros números.
-- **Ejemplo resuelto: 64 + ☐ = 120.** *Tradicional:* 120 − 64 en columna: de 4 a 10 van 6, y me llevo una; 6 y 1 son 7, y de 7 a 12 van 5. Son 56. *ABN (escalera hacia arriba):* de 64 a 70 van 6; de 70 a 100, 30; de 100 a 120, 20; 6 + 30 + 20 = 56. En el escalón 3: 12 + 6 = 18, y 18 es 6 × 3: el hueco vale 6.
+- **Ejemplo resuelto: 64 + ☐ = 120.** *Tradicional:* 120 − 64 en columna: de 4 a 10 van 6, y me llevo una; 6 y 1 son 7, y de 7 a 12 van 5. Son 56. *ABN (escalera hacia arriba):* de 64 a 70 van 6; de 70 a 100, 30; de 100 a 120, 20; 6 + 30 + 20 = 56. En el escalón 3, 12 + 9 = ☐ × 3: 12 + 9 = 21, y 21 es 7 × 3; el hueco vale 7.
+
+**Aviso sobre el ejemplo del mapa.** El mapa pone como ejemplo del escalón 3 «12 + 6 = ☐ × 3», cuya respuesta (6) ya está escrita en la igualdad: un niño que copie el número que ve acierta sin entender el signo igual. La regla de esta ficha lo descarta; por eso aquí se usa 12 + 9 = ☐ × 3. Conviene cambiar el ejemplo del mapa (documento 02), que no es de esta sección.
 
 ### 3.24 Leer un gráfico de barras (`leer-un-grafico-de-barras`)
 
@@ -744,7 +765,7 @@ De práctica · el botón «la hornada de hoy» de la Panadería y la votación 
 |---|---|---|---|
 | 1 | Tres barras. La escala va de 2 en 2 o de 5 en 5 y todos los valores caen en una raya con número | Lo que marca una barra, o cuál es la más alta | Lunes 12, martes 18 y miércoles 24: el martes, 18 molletes |
 | 2 | Cuatro barras. Hay rayas de 5 en 5, pero números solo de 10 en 10: algún valor cae en una raya sin número | Cuántos más hay en una barra que en otra | Del lunes al miércoles: 24 − 12 = 12 molletes más |
-| 3 | Tres barras con valores pares de 8 a 30 que suman 80 como mucho, y bandejas de 6 o de 8. Hay 436 gráficos posibles; en 130 las bandejas salen justas | Cuántas bandejas hay que hornear para servirlo todo | 12 + 18 + 24 = 54; en bandejas de 6: 9 bandejas |
+| 3 | Tres barras con valores pares y distintos de 8 a 30 que suman 80 como mucho, y bandejas de 6 o de 8. Hay 436 combinaciones de tres valores y bandeja, sin contar el orden de las barras; en 130 las bandejas salen justas | Cuántas bandejas hay que hornear para servirlo todo | 12 + 18 + 24 = 54; en bandejas de 6: 9 bandejas |
 
 - **Segundo camino.** El valor de cada barra se lee de la tabla con la que se dibujó y, aparte, de la altura dibujada y la escala; tienen que coincidir. En el escalón 3, la prueba de la división.
 - **Errores que se reconocen.**
@@ -1215,15 +1236,16 @@ node apps/matemopolis/herramientas/comprobar-problemas.js --autoprueba
 | Con otra semilla y 500 casos por plantilla | También sin errores |
 | **Autoprueba:** las plantillas estropeadas a propósito de 33 maneras | Detectadas las 33 |
 
-**Con un segundo programa, de usar y tirar** (en Python; no está en el repositorio):
+**Con un segundo programa, de usar y tirar** (en Python; no está en el repositorio). Se pasó dos veces: al escribir el documento y, otra vez y escrito de nuevo desde cero, en la revisión del 29-11-2026, leyendo cada regla tal como está escrita en su ficha.
 
-- Se han recorrido **todas** las cuentas posibles de los escalones de las fichas 3.1, 3.2, 3.5, 3.7, 3.10, 3.12, 3.15, 3.17, 3.21, 3.22 y 3.23; de los escalones 1 y 2 de la 3.4; de los escalones altos de las fichas 3.3, 3.8, 3.9, 3.13, 3.14 y 3.16; del escalón 2 de la 3.11 y del 3 de la 3.24. De ahí salen los números de «cuentas posibles». Los recuentos pequeños de los demás escalones (de 6 a 22 cuentas) están hechos a mano.
+- Se han recorrido **todas** las cuentas posibles de los escalones de las fichas 3.1, 3.2, 3.3, 3.5, 3.7, 3.8, 3.10, 3.12, 3.13, 3.14, 3.15, 3.16, 3.17, 3.21, 3.22 y 3.23; de los escalones 1 y 2 de la 3.4; del escalón 1 y del 2 de la 3.9; del escalón 2 de la 3.11 y del 3 de la 3.24. De ahí salen los números de «cuentas posibles».
+- **Lo que cambió la revisión.** El segundo recuento no coincidió con el primero en nueve fichas. En seis era la regla la que no estaba escrita entera, y se ha completado sin cambiar el número (el primer número de la ficha 3.7 no pasa de 89; el bancal de la 3.22 es más largo que ancho y nunca basta un rollo; el primer número del escalón 2 de la 3.23 va de 25 a 150; las barras de la 3.24 llevan valores distintos; la 3.5 dice ya de dónde salen sus 486; la 3.17 aclara que se evitan los mismos céntimos). En los demás se ha corregido el número: la resta con llevadas (103 680 y 41 472 cuentas en los escalones 1 y 3, en lugar de 100 480 y 40 952), «¿me llega?» (4 395, con lo que tiene de 5 en 5), la vuelta (56 y 190) y las duraciones (175 y 155). En el escalón 3 de la 3.23 los rangos no estaban escritos: se han escrito y contado (27 576 y 540), y el ejemplo del mapa se ha cambiado aquí porque su propia regla lo descartaba (aviso al final de esa ficha).
 - En todas, ninguno de los dos errores de la ficha da la respuesta correcta (salvo en 2 × 2, donde juntar y multiplicar no se distinguen), y los dos errores no dan el mismo número, salvo en los cinco casos de tablas, el dibujo de 4 filas de 2 y los cuatro bancales de 2 de ancho que las fichas señalan.
-- Sin la regla de descarte de la ficha 3.10, los dos errores de la resta chocarían en 12 560, 1 872 y 2 176 cuentas de sus tres escalones; con ella, en ninguna.
+- Sin la regla de descarte de la ficha 3.10, los dos errores de la resta chocarían en 12 960, 1 872 y 2 268 cuentas de sus tres escalones; con ella, en ninguna.
 - El menor número de monedas calculado «cogiendo siempre la mayor» coincide con el calculado probando todas las combinaciones, de 5 cts a 9 € 95 cts.
 - Cada paso de cada ejemplo resuelto de las 24 fichas (los tradicionales y los ABN) se ha recalculado.
 
-**Con un tercer programa,** todas las igualdades escritas en este documento («a + b = c») se han vuelto a calcular.
+**Con un tercer programa,** todas las igualdades escritas en este documento («a + b = c») se han vuelto a calcular: 93 en la revisión, todas bien salvo las que están mal a propósito (el tique de 35 + 20 + 15 = 80 que no cuela).
 
 La herramienta deja además cinco **notas**, que no son errores: dos plantillas con pocos números distintos en algún tamaño (`paquetes-de-folios` y `tizas-y-vuelta`) y las doce que no tienen gemela de otro escenario.
 
@@ -1231,7 +1253,8 @@ La herramienta deja además cinco **notas**, que no son errores: dos plantillas 
 
 - Que las pistas se entiendan, que los errores elegidos sean los que de verdad comete un grupo de 3.º y que los escalones estén bien graduados. Solo se sabrá con alumnado.
 - Los formatos ABN de los ejemplos.
-- Las reglas de las fichas que no se han recorrido (3.6, 3.18 a 3.20, los escalones 1 y 3 de la 3.11, los escalones 1 y 2 de la 3.24 y el escalón 3 de la 3.9). Están escritas; no contadas.
+- Las reglas de las fichas que no se han recorrido (3.6, 3.18 a 3.20, los escalones 1 y 3 de la 3.11, los escalones 1 y 2 de la 3.24, el escalón 3 de la 3.4 y el escalón 3 de la 3.9). Están escritas; no contadas.
+- El recuento de las fichas sigue fuera del repositorio. Cuando existan los generadores, cada uno tiene que traer el suyo como prueba automática (apartado 13).
 - Que los generadores, cuando se programen, hagan lo que dice este documento. Las comprobaciones del segundo programa tienen que pasar a ser pruebas automáticas de cada generador.
 - Todo lo que se dice de pantallas. No hay ninguna programada.
 

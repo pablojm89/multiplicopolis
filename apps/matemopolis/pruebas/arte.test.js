@@ -2,20 +2,22 @@
 //
 // Uso:  node --test apps/matemopolis/pruebas/arte.test.js      (o, desde apps/matemopolis/:  node --test)
 //
-// Cuatro grupos:
+// Cinco grupos:
 //   1. El inventario del apartado 12.3 del concepto y el catálogo dicen lo mismo, fila a fila.
 //   2. El lote 0 trae lo que el apartado 10 del concepto pide que decida el lote de prueba.
 //   3. Los textos de encargo se pueden copiar tal cual y no piden nada de lo que el juego dibuja por programa.
 //   4. Lo generado (encargo, issue, plantilla) está al día con el catálogo.
+//   5. Lo que pasa después del lote 0 (elegir estilo y tono, pedir correcciones), sobre una copia temporal.
 //
 // No comprueba lo que solo se ve mirando: que un estilo guste, que un personaje caiga bien o que
 // una imagen entregada no lleve letras. Eso es la hoja arte/lote-0/REVISION.md.
 
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, cpSync, mkdtempSync, rmSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -283,8 +285,13 @@ describe('4 · Lo generado está al día', () => {
   it('el encargo del lote 0 trae las 16 imágenes con su texto completo, copiable', () => {
     const encargo = leer('arte', 'lote-0', 'ENCARGO.md');
     for (const [id, e] of lote0) {
-      if (!['lista-para-encargar', 'encargada', 'editar', 'repetir'].includes(e.estado)) continue;
-      assert.ok(encargo.includes('```text\n' + e.encargo + '\n```'), `el texto de ${id} no está tal cual en ENCARGO.md`);
+      if (['lista-para-encargar', 'encargada'].includes(e.estado)) {
+        assert.ok(encargo.includes('```text\n' + e.encargo + '\n```'), `el texto de ${id} no está tal cual en ENCARGO.md`);
+      } else if (e.estado === 'repetir') {
+        assert.ok(encargo.includes('```text\n' + e.encargo + '\n\nCORRECCIÓN'), `${id}: falta su recuadro de repetición`);
+      } else if (e.estado === 'editar') {
+        assert.ok(encargo.includes(`EDICIÓN de la imagen adjunta, \`arte/referencias/para-editar/${id}.png\``), `${id}: falta su recuadro de edición`);
+      }
     }
   });
 
@@ -319,5 +326,72 @@ describe('4 · Lo generado está al día', () => {
     assert.ok(guia.includes(arte._nunca), 'la guía no trae las prohibiciones tal cual');
     for (const c of arte._paleta) assert.ok(guia.includes(c.hex), `la guía no trae ${c.hex}`);
     for (const dato of ['900', '450', '(512, 962)', '0,94']) assert.ok(guia.includes(dato), `la guía no trae la medida ${dato}`);
+  });
+});
+
+describe('5 · Después del lote 0, sobre una copia temporal del juego', () => {
+  // Copia lo que usan las herramientas (catálogo, zona de arte y programas) y las ejecuta allí.
+  function copia() {
+    const dir = mkdtempSync(path.join(tmpdir(), 'matemopolis-arte-'));
+    for (const carpeta of ['datos', 'arte', 'herramientas']) cpSync(path.join(raiz, carpeta), path.join(dir, carpeta), { recursive: true });
+    return dir;
+  }
+  const encargoArte = (dir, ...args) => spawnSync('python3', [path.join(dir, 'herramientas', 'encargo_arte.py'), '--raiz', dir, ...args], { encoding: 'utf8' });
+  const catalogo = (dir) => JSON.parse(readFileSync(path.join(dir, 'datos', 'arte.json'), 'utf8'));
+
+  it('elegir tono y estilo monta los 47 textos de la calle, con el tono solo donde hay caras', () => {
+    const dir = copia();
+    try {
+      let r = encargoArte(dir, '--elegir-tono', 'b');
+      assert.equal(r.status, 0, r.stdout + r.stderr);
+      r = encargoArte(dir, '--elegir-estilo', 'plana');
+      assert.equal(r.status, 0, r.stdout + r.stderr);
+      const despues = catalogo(dir);
+      const tonoB = 'TONO: ' + despues._tonos.b.texto;
+      const deLaCalle = Object.entries(despues).filter(([id, e]) => !id.startsWith('_') && e.lote !== 0);
+      assert.equal(deLaCalle.length, 47);
+      for (const [id, e] of deLaCalle) {
+        assert.equal(e.estado, 'lista-para-encargar', id);
+        assert.ok(e.encargo.includes(despues._estilos.plana.texto), `${id}: no lleva el estilo elegido`);
+        const conCara = (e.tipo === 'personaje' || e.vista === 'hoja-figuritas') && !e.sin_tono;
+        assert.equal(e.encargo.includes(tonoB), conCara, `${id}: ${conCara ? 'le falta' : 'no debe llevar'} el tono elegido`);
+      }
+      // Las muestras del lote 0 no cambian: siguen con su estilo y su tono.
+      for (const [id, e] of lote0) assert.equal(despues[id].encargo, e.encargo, `${id} ha cambiado al elegir`);
+      assert.equal(encargoArte(dir, '--comprobar').status, 0);
+      for (const n of [1, 2]) {
+        assert.ok(existsSync(path.join(dir, 'arte', `lote-${n}`, 'ENCARGO.md')), `falta el encargo del lote ${n}`);
+        assert.match(readFileSync(path.join(dir, 'arte', `lote-${n}`, 'ISSUE.md'), 'utf8'), /Todavía no se puede lanzar/);
+      }
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('lo que Pablo manda editar o repetir sale en el encargo con un recuadro propio, listo para pegar', () => {
+    const dir = copia();
+    try {
+      const antes = catalogo(dir);
+      Object.assign(antes['l0-reme-lapiz'], { estado: 'editar', ronda: 2, nota_revision: 'Que el lápiz se vea entero.' });
+      Object.assign(antes['l0-tachon'], { estado: 'repetir', ronda: 2, nota_revision: 'La pluma, más gorda.' });
+      for (const [id, e] of Object.entries(antes)) if (!id.startsWith('_') && e.lote === 0 && !['l0-reme-lapiz', 'l0-tachon'].includes(id)) e.estado = 'entregada';
+      writeFileSync(path.join(dir, 'datos', 'arte.json'), JSON.stringify(antes, null, 2) + '\n');
+      const r = encargoArte(dir, '0');
+      assert.equal(r.status, 0, r.stdout + r.stderr);
+      const encargo = readFileSync(path.join(dir, 'arte', 'lote-0', 'ENCARGO.md'), 'utf8');
+      const issue = readFileSync(path.join(dir, 'arte', 'lote-0', 'ISSUE.md'), 'utf8');
+      assert.match(issue, /Lote 0: prueba de estilo \(2 imágenes\)/);
+      const recuadros = [...encargo.matchAll(/```text\n([\s\S]*?)\n```/g)].map((m) => m[1]);
+      assert.equal(recuadros.length, 2);
+      const [editar, repetir] = recuadros;
+      assert.match(editar, /^ARCHIVO: `l0-reme-lapiz\.png`\. Es una EDICIÓN de la imagen adjunta, `arte\/referencias\/para-editar\/l0-reme-lapiz\.png`/);
+      assert.match(editar, /CAMBIA SOLO ESTO: Que el lápiz se vea entero\./);
+      assert.ok(editar.includes('NUNCA: ' + antes._nunca));
+      assert.ok(repetir.startsWith(antes['l0-tachon'].encargo + '\n\nCORRECCIÓN (ronda 2)'));
+      assert.ok(repetir.endsWith('La pluma, más gorda.'));
+      assert.match(encargo, /- `arte\/referencias\/para-editar\/l0-reme-lapiz\.png`/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

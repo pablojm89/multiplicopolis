@@ -405,6 +405,31 @@ describe('2. Las reglas', () => {
     assert.equal(retomada.partida.jornadas_jugadas, t.partida.jornadas_jugadas, 'retomar no es otra jornada');
   });
 
+  it('si ya hay algo que inaugurar al abrir la jornada, Reme no hace regalo (la jornada ya empieza con una inauguración)', () => {
+    // La fuente termina con las chispas de un turno cobrado después del timbre: queda por inaugurar.
+    let p = abrir(partidaDeLaSemana3());
+    p = eco.recogerCajaDeLaNoche(p, datos).partida;
+    p = eco.comprar(p, datos, 'fuente', 3).partida;
+    p = eco.tocarElTimbre(p).partida;
+    p = eco.darChispas(p, datos, 6).partida;
+    assert.ok(p.por_inaugurar.includes('fuente'));
+    const r = eco.abrirJornada(p, datos, { semana: 4 });
+    assert.ok(!r.eventos.some((e) => e.tipo === 'regalo-de-reme'));
+    assert.equal(r.partida.regalos_de_reme, p.regalos_de_reme);
+  });
+
+  it('el tercer tamaño de turno (dos clientes) está apagado en los datos y solo lo enciende una variante', () => {
+    assert.equal(datos.turnos.muy_corto_desde_seg_por_cuenta, null);
+    assert.equal(eco.clientesDelTurno(datos, 200), 3, 'apagado: a 200 segundos sigue siendo de tres');
+    const d = sim.variante(datos, 'turno-de-dos');
+    assert.equal(eco.clientesDelTurno(d, 60), 3);
+    assert.equal(eco.clientesDelTurno(d, 80), 2);
+    assert.equal(eco.clientesDelTurno(d, 30), 5);
+    assert.equal(eco.chispasPorAcierto(d, 'turno', 2), 4);
+    const caja = eco.cajaDelTurno(eco.crearPartida(d), d, { lugar: 'panaderia', resultados: ['primera', 'primera'] });
+    assert.equal(caja.ladrillos, 30, 'misma caja de puesto que el turno de cinco');
+  });
+
   it('una jornada cortada se retoma donde quedó: conserva los minutos y no da otra caja de la noche', () => {
     let p = abrir(partidaDeLaSemana3(), 3, { hoy: '2027-01-25' });
     p = eco.recogerCajaDeLaNoche(p, datos).partida;
@@ -600,7 +625,7 @@ describe('3. La comprobación que importa y las seis cotas del concepto', () => 
 
   // ---------------------------------------------------------------------------------------
   describe('Cota 5: en la jornada 12 queda algo que comprar y algo que inaugurar; con tres jornadas por semana la calle no se agota antes de la semana 4', () => {
-    it('al robot medio y al lento les queda algo que comprar al empezar la jornada 12, en todas las tiradas', () => {
+    it('al robot medio y al lento les queda algo abierto (con la llave puesta) que comprar al empezar la jornada 12, en todas las tiradas', () => {
       for (const e of unaPorSemana()) {
         for (const robot of ['lento', 'medio']) {
           assert.equal(e.robots[robot].parte_con_algo_que_comprar_en_la_12, 1, `${robot}, ${nombre(e)}`);
@@ -622,6 +647,12 @@ describe('3. La comprobación que importa y las seis cotas del concepto', () => 
           const primera = e.robots[robot].primera_jornada_calle_terminada;
           assert.ok(primera === null || primera >= 10, `${robot}, ${nombre(e)}: jornada ${primera}`);
         }
+      }
+    });
+
+    it('con dos y tres jornadas por semana también queda algo abierto que comprar en la jornada 12', { todo: 'No: la jornada 12 cae en la semana 6 (dos por semana) o en la 4 (tres por semana), y para entonces el robot medio ya ha hecho todo lo que la llave ha abierto. Con tres por semana tampoco hay nada que inaugurar. Hasta el 28-11 la simulación contaba como «algo que comprar» lo que aún no tenía llave y daba por buena esta cota. Ver el apartado 9.' }, () => {
+      for (const e of R.escenarios.filter((x) => x.escenario.jornadas_por_semana > 1)) {
+        assert.equal(e.robots.medio.parte_con_algo_que_comprar_en_la_12, 1, nombre(e));
       }
     });
 

@@ -1,12 +1,14 @@
 # Matemópolis · 01 · Economía y reloj de la primera calle
 
-**Resumen.** Las reglas de la economía y del reloj ya son un programa, con todos los números de la primera calle en un archivo, y se han jugado con alumnos robot durante 12 semanas. La promesa se cumple: el Huerto que mirando no termina, echando una mano se inaugura hacia el minuto 9 (robot medio) o el 13 (robot lento). Con una jornada semanal, tres de las seis cotas del concepto se cumplen sin reservas, dos se cumplen salvo para el alumno rápido de una clase rápida, y una («tres momentos con dos compras posibles en cada jornada») no cabe en una calle de 20 obras. Ha habido que alargar las obras de la segunda mitad de la calle más de lo que decía el concepto. Con dos o tres jornadas por semana, entre un tercio y la mitad de las jornadas no tienen nada que comprar.
+**Resumen.** Las reglas de la economía y del reloj ya son un programa, con todos los números de la primera calle en un archivo, y se han jugado con alumnos robot durante 12 semanas. La promesa se cumple: el Huerto que mirando no termina, echando una mano se inaugura hacia el minuto 9 (robot medio) o el 13 (robot lento). Con una jornada semanal, que es lo que Pablo dice que tendrá, tres de las seis cotas del concepto se cumplen sin reservas, dos se cumplen salvo para el alumno rápido de una clase rápida, y una («tres momentos con dos compras posibles en cada jornada») no cabe en una calle de 20 obras. Ha habido que alargar las obras de la segunda mitad de la calle más de lo que decía el concepto. Con dos o tres jornadas por semana la calle no funciona con las llaves por semanas: entre un tercio y la mitad de las jornadas empiezan sin nada abierto que comprar, y la cota 5 tampoco se cumple (la revisión del 29-11 lo ha destapado: antes se daba por buena por un error de medida).
+
+**Qué cambió en la revisión del 29-11-2026** (todo vuelto a ejecutar ese día): se corrigió cómo se mide la cota 5 (apartado 9); Reme ya no hace regalo si la jornada empieza con algo que inaugurar (2.3); se midió la lectura suelta de la cota 3 (6); y se probaron tres cosas que el concepto o las otras secciones dejaban abiertas, sin cambiar ningún número: el turno de dos clientes para quien va muy despacio (7), los umbrales de turno corto que usa el motor de dominio, que no coinciden con los de aquí (8.6), y las obras cortas del concepto con muchos más arreglos (8.7). Ninguna de las tres mejora el conjunto lo bastante como para tocar `economia.json`.
 
 ---
 
 ## 1. Cómo leer este documento
 
-**«Comprobado»** quiere decir que la cuenta se ha ejecutado en esta sesión (28-11-2026) con los programas de esta carpeta y que cualquiera puede repetirla con las órdenes del apartado 12. **«(supuesto)»** quiere decir decisión de diseño sin medir con niños. Todo lo que sale de la simulación está comprobado como cuenta y es supuesto como predicción: los robots tardan y aciertan lo que se les ha dicho que tarden y acierten, no lo que hará una clase.
+**«Comprobado»** quiere decir que la cuenta se ha ejecutado (el 28-11-2026 y otra vez, entera, el 29-11-2026) con los programas de esta carpeta y que cualquiera puede repetirla con las órdenes del apartado 12. **«(supuesto)»** quiere decir decisión de diseño sin medir con niños. Todo lo que sale de la simulación está comprobado como cuenta y es supuesto como predicción: los robots tardan y aciertan lo que se les ha dicho que tarden y acierten, no lo que hará una clase.
 
 Qué hay en cada archivo:
 
@@ -15,7 +17,7 @@ Qué hay en cada archivo:
 | `datos/economia.json` | Todos los números, con un comentario por bloque que dice cuáles vienen del concepto y cuáles son nuevos |
 | `sim/economia.js` | Las reglas, como funciones que el juego reutilizará. No tienen pantalla ni reloj propio |
 | `herramientas/simular-economia.js` | Los alumnos robot y las tablas |
-| `pruebas/economia.test.js` | 61 pruebas automáticas: los datos, las reglas, «la comprobación que importa» y las seis cotas |
+| `pruebas/economia.test.js` | 64 pruebas automáticas: los datos, las reglas, «la comprobación que importa» y las seis cotas |
 | Este documento | Las reglas en lenguaje llano y lo que ha salido |
 
 Palabras que se usan aquí además de las del concepto. **Obra:** cualquier cosa que se compra y tarda (abrir un lugar, una mejora, un arreglo, la pieza del solar o subir el cole de nivel). **Momento de compra:** cada vez que el niño está en el mapa con una cuadrilla libre. **Robot:** un alumno inventado que tarda unos segundos fijos por cuenta y acierta con una probabilidad fija.
@@ -50,7 +52,7 @@ Todas las cantidades de ladrillos acaban en 0 o en 5, y todos los precios en 0 (
 Al abrir una jornada nueva pasan tres cosas, siempre las mismas *(concepto)*:
 
 1. **El adelanto de Reme:** 15 minutos menos a cada obra que quedó en marcha, una sola vez. La que tenía 15 minutos o menos aparece terminada y espera a que el niño corte la cinta.
-2. Si con eso no se inaugura nada, **Reme regala un arreglo pequeño** (un banco, una farola o un naranjo, por turno). No cuesta ladrillos.
+2. Si con eso no se inaugura nada, y no quedaba nada por inaugurar de la vez anterior, **Reme regala un arreglo pequeño** (un banco, una farola o un naranjo, por turno). No cuesta ladrillos. Lo que queda por inaugurar de la vez anterior sale cuando un turno abierto al sonar el timbre se termina y sus chispas acaban una obra *(la excepción es nueva del 29-11: el concepto pide el regalo solo cuando la jornada no empieza con una inauguración)*.
 3. **La caja de la noche:** 30 de los vecinos, 10 por cada tienda abierta y 5 por cada mejora. La Conserjería no cuenta como tienda *(nuevo; sale del ejemplo del concepto, donde dos tiendas dan 50)*. La primera jornada no tiene caja: se empieza con 80 ladrillos.
 
 Una jornada cortada no es una jornada nueva: al volver se retoma con los minutos que le quedaban, sin otro adelanto y sin otra caja (comprobado por una prueba). El hueco entre el corte y la vuelta no cuenta. Topes: una jornada al día y tres por semana *(concepto)*, que el maestro o la familia pueden cambiar.
@@ -87,7 +89,8 @@ Si no hay ninguna obra en marcha, las chispas encienden luces del farol. La reva
 - **Ronda de obra:** solo chispas *(concepto)*.
 - **Cuenta de gestión:** 2 chispas, o 10 ladrillos menos cuando es la de elegir entre tres presupuestos *(la cifra es nueva)*.
 - **Tope de paga completa:** cuatro turnos y dos pedidos por jornada; después, la caja es la mitad y las chispas siguen igual *(concepto)*.
-- **Tamaño del turno y del pedido** *(los umbrales son nuevos)*: el motor mira la mediana propia de segundos por cliente. Por debajo de 40 segundos, turno de cinco; desde 40, turno corto. Por debajo de 36, pedido de tres problemas; de 36 a 48, de dos; desde 48, uno solo y dibujado. El maestro puede marcarlo a mano en la ficha.
+- **Tamaño del turno y del pedido** *(los umbrales son nuevos)*: el motor mira la mediana propia de segundos por cliente. Por debajo de 40 segundos, turno de cinco; desde 40, turno corto. Por debajo de 36, pedido de tres problemas; de 36 a 48, de dos; desde 48, uno solo y dibujado. El maestro puede marcarlo a mano en la ficha. **Aviso:** el motor de dominio (`04-motor-de-dominio.md`) usa otros umbrales (turno corto desde 45 segundos y vuelta al normal con 30; pedido según los segundos por problema, 100 y 150) y dice que el tamaño lo decide él. Los dos juegos de umbrales cumplen las mismas cotas (apartado 8.6), así que no es un problema de economía, pero el juego tiene que leer uno solo.
+- **Un tercer tamaño, apagado.** `economia.json` trae un turno de dos clientes para quien tarde mucho (`muy_corto_desde_seg_por_cuenta`), con el valor `null`: no se usa. Está para poder medir la palanca que nombra el concepto si Dani se queda atrás (apartado 7).
 
 ### 2.7 Estrellas y niveles del cole
 
@@ -209,9 +212,9 @@ Tercera jornada, las dos tiendas abiertas, 230 ladrillos guardados y 50 de la ca
 |---|---|---|---|
 | 1 | Un turno adelanta la obra al menos el doble que esperar, también a 60 segundos por cuenta y 65 % de aciertos | **Sí** | A ese ritmo, 2,7 veces. Deja de cumplirse hacia los 100 segundos por cuenta (1,9 veces a 120) |
 | 2 | En la semana 8, el lento tiene al menos el 85 % de los edificios del medio | **Sí, justo** | 88-91 % con una jornada semanal; 95-100 % con dos o tres. En ladrillos la distancia es mayor: gana el 70-76 % |
-| 3 | En cada jornada, tres momentos con dos o más compras posibles, y siempre algo asequible | **No** la primera parte; **sí** la segunda | Tres momentos así, como mucho en 1 jornada de cada 12. Al menos un momento así, en 5-9 de cada 12. Algo que se puede pagar, en las 12 |
+| 3 | En cada jornada, tres momentos con dos o más compras posibles, y siempre algo asequible | **No** la primera parte; **sí** la segunda | Tres momentos con dos obras que se pueden pagar, como mucho en 1 jornada de cada 12. Al menos un momento así, en 5-9 de cada 12. Leyendo «compras posibles» de forma más suelta (dos obras con la llave puesta y al menos una que se puede pagar): tres momentos así, en 1 jornada de 12 como mucho; uno, en 7-10 de 12. Algo que se puede pagar, en las 12 |
 | 4 | La compra más cara no pide más de dos jornadas de ahorro | **Sí** | 300 ladrillos son 1,7 jornadas del robot lento en la clase más lenta y 1,0-1,3 del medio |
-| 5 | En la jornada 12 queda algo que comprar y que inaugurar; con tres jornadas por semana la calle no se agota antes de la semana 4 | **Sí** para el lento y el medio; **no** para el rápido de la clase más rápida | Lento y medio: en todas las partidas. El rápido con 30 respuestas termina la calle en la jornada 10 u 11. Con tres por semana nadie la termina antes de la jornada 28 |
+| 5 | En la jornada 12 queda algo que comprar y que inaugurar; con tres jornadas por semana la calle no se agota antes de la semana 4 | Con una jornada por semana, **sí** para el lento y el medio y **no** para el rápido de la clase más rápida. Con dos o tres por semana, **no** la primera parte | Una por semana: lento y medio, en todas las partidas; el rápido con 30 respuestas termina la calle en la jornada 10 u 11. Con dos o tres por semana, la jornada 12 cae en la semana 6 o en la 4 y casi nunca queda nada abierto que comprar (0-3 % de las partidas); con tres, tampoco nada que inaugurar (0 %). La segunda parte sí: con tres por semana nadie termina la calle antes de la jornada 28 (apartado 9) |
 | 6 | El farol no pasa lleno más de un tercio de la jornada | **Sí** para el lento y el medio con una jornada semanal; **no** con dos o tres | Lento, 20-24 %; medio, 24-29 %; rápido, 27-30 % y 39 % con 30 respuestas. Con dos por semana, 32-67 %; con tres, 58-82 % |
 
 ### Cota 1, con detalle (comprobado, 4 000 turnos por fila)
@@ -248,7 +251,8 @@ Tres números seguidos son siempre lento · medio · rápido.
 | **Cota 3:** jornadas de 12 con tres momentos de dos obras asequibles | 0,1 · 0,2 · 0,5 | 0 · 0,1 · 0,9 | 0 · 0,6 · 1 |
 | Jornadas de 12 con al menos un momento así | 6,5 · 8,5 · 8,9 | 5,3 · 7,4 · 8,8 | 6,6 · 8,7 · 7,0 |
 | Jornadas de 12 con algo asequible | 12 · 12 · 12 | 12 · 12 · 12 | 12 · 12 · 12 |
-| **Cota 5:** partidas con algo que comprar al empezar la jornada 12 | 100 % · 100 % · 100 % | 100 % · 100 % · 100 % | 100 % · 100 % · 0 % |
+| Cota 3, lectura suelta: jornadas de 12 con tres momentos / con uno de dos obras con llave y una asequible | 0,3 / 9,1 · 0,8 / 9,9 · 0,8 / 10,2 | 0,7 / 9 · 0,6 / 9,7 · 1 / 9,1 | 0,9 / 9,2 · 0,9 / 10,1 · 1 / 7 |
+| **Cota 5:** partidas con algo abierto que comprar al empezar la jornada 12 | 100 % · 100 % · 100 % | 100 % · 100 % · 100 % | 100 % · 100 % · 0 % |
 | **Cota 6:** parte de la jornada con el farol lleno | 20 % · 24 % · 30 % | 22 % · 29 % · 27 % | 24 % · 27 % · 39 % |
 | Parte de la jornada con una obra en marcha | 62 % · 62 % · 57 % | 58 % · 57 % · 60 % | 61 % · 59 % · 53 % |
 
@@ -283,7 +287,12 @@ Se ha montado la tercera jornada como en el concepto y se ha jugado 200 veces co
 3. **Dani va casi dos obras por detrás en la semana 8, no «un arreglo»:** 13,1 frente a 14,9. Está dentro de la cota del 85 %.
 4. **Las estrellas salen más altas** porque el robot acierta casi siempre su hueso del día anterior; el concepto no contaba esa estrella en la jornada de Vera.
 
-El concepto dice que, si la diferencia entre Dani y Vera sale mayor de lo previsto, «se corrige el tamaño de los turnos cortos antes que ninguna otra cosa». Se ha probado (comprobado): con **turnos cortos de dos clientes y 4 chispas por cliente**, el robot lento pasa de 214 a 254 ladrillos por jornada en la clase de 30 respuestas (del 74 % al 88 % de lo que gana el medio) y de 13,1 a 14,0 obras en la semana 8. Pero en la clase de 15 respuestas también el robot medio tendría turnos de dos, y la distancia entre los dos crece (del 89 % al 84 % de las obras). No se ha cambiado: el tamaño de tres clientes es del concepto y hace falta el dato real de segundos por cuenta antes de tocarlo.
+El concepto dice que, si la diferencia entre Dani y Vera sale mayor de lo previsto, «se corrige el tamaño de los turnos cortos antes que ninguna otra cosa». Se ha probado de dos maneras (comprobado):
+
+- **Todos los turnos cortos de dos clientes** (28-11; sin variante guardada, contado a mano en el programa): el robot lento pasa de 214 a 254 ladrillos por jornada en la clase de 30 respuestas (del 74 % al 88 % de lo que gana el medio). Pero en la clase de 15 respuestas también el robot medio, a 52 segundos por cliente, tendría turnos de dos, y la distancia en obras crece (del 89 % al 84 %).
+- **Un tercer tamaño solo para quien va muy despacio** (29-11; variante `turno-de-dos`: dos clientes, 4 chispas cada uno y la misma caja, desde 75 segundos por cliente). No toca al robot medio en ninguna clase. Al lento le sube la paga en las clases de 15 y 20 respuestas (de 175 a 180 y de 181 a 197 ladrillos por jornada) y casi nada las obras (89 % y 93 % de las del medio en la semana 8, frente a 89 % y 91 %). Pero no llega al Dani del concepto, que tarda unos 60 segundos: con el umbral en 75 su jornada es idéntica. Con el umbral en 55 sí le llega: pasa de 185 a 199 ladrillos y de 2,1 a 2,3 turnos, y el Huerto termina en el minuto 11,8 en vez del 12,7 (200 tiradas). Sigue lejos de los 220 del concepto.
+
+**Conclusión:** el tamaño del turno corto no es lo que separa a Dani de Vera. Lo que le quita tiempo es que corregir y la revancha le llevan medio minuto más por cliente, y que los ratos fuera de tarea (entrar, recoger, inaugurar, comprar, los tres minutos del final) son los mismos para los dos y a él le dejan menos minutos de tarea. Por eso el tercer tamaño se deja apagado. Lo que hay que mirar en el piloto es cuánto tarda de verdad el cuarto más lento y cuánto se le va en correcciones.
 
 ---
 
@@ -335,6 +344,32 @@ En la jornada 12 el robot lento ha mandado a la hucha entre 390 y 470 ladrillos;
 
 ---
 
+### 8.6 Los umbrales de turno corto del motor y los de aquí no coinciden
+
+El motor de dominio (`04-motor-de-dominio.md`, apartado del tamaño de turno) pasa a turnos de tres clientes cuando la mediana es de 45 segundos por cliente, con al menos ocho medidas, y vuelve a los de cinco si baja a 30. Los pedidos los decide por los segundos por problema (tres problemas hasta 100 segundos, dos hasta 150 y uno después). Este documento y el prototipo (`09-entrega-0-prototipo.md`) usan 40 segundos por cliente para todo. Se ha pasado la simulación con los umbrales del motor (variante `umbrales-del-motor`; los robots tardan 2,5 veces más en un problema que en un cliente, así que 100 y 150 segundos por problema son unos 40 y 60 por cliente). Con una jornada semanal, comprobado:
+
+| Lento · medio · rápido | 15 respuestas | 20 respuestas | 30 respuestas |
+|---|---|---|---|
+| Cota 2 (obras del lento frente al medio, semana 8), umbrales de aquí | 89 % | 91 % | 88 % |
+| Lo mismo, umbrales del motor | 89 % | 94 % | 87 % |
+| Cota 6 (farol lleno), umbrales de aquí | 20 · 24 · 30 % | 22 · 29 · 27 % | 24 · 27 · 39 % |
+| Lo mismo, umbrales del motor | 20 · 28 · 30 % | 22 · 31 · 27 % | 26 · 27 · 39 % |
+| Ladrillos por jornada del medio, umbrales de aquí y del motor | 251 y 237 | 237 y 222 | 288 y 288 |
+
+Las cotas salen igual con los dos. El robot medio de las clases de 15 y 20 respuestas gana algo menos con los del motor, porque le tocan pedidos de tres problemas en vez de dos. **Salida tomada:** no se cambian los números de aquí. El juego no puede tener dos reglas: la del motor (con su vuelta a los 30 segundos, que evita cambiar de tamaño a cada turno) es la que debe mandar, y la economía solo necesita saber el tamaño. Queda apuntado para quien junte las secciones.
+
+### 8.7 Las obras cortas del concepto con muchos más arreglos
+
+Si el problema de la tabla de duraciones del concepto (apartado 8.1) es que no hay obra en marcha, la otra salida es tener muchas más obras cortas, sin alargar ninguna. Se ha probado (variante `concepto-con-mas-arreglos`: las obras de la tabla del concepto y 27 arreglos más de 10 minutos y 50 ladrillos, tres por semana de la 2 a la 10; 47 obras y 671 minutos). Con una jornada semanal, comprobado:
+
+| Lento · medio · rápido | 15 respuestas | 20 respuestas | 30 respuestas |
+|---|---|---|---|
+| Cota 3 estricta: jornadas de 12 con tres momentos de dos obras asequibles | 5,6 · 7,5 · 7,5 | 8,2 · 7,8 · 5,8 | 8,1 · 6,2 · 5,1 |
+| Cota 2: obras del lento frente al medio en la semana 8 | 79 % | 85 % | 90 % |
+| Cota 6: farol lleno | 20 · 29 · 35 % | 18 · 31 · 42 % | 20 · 40 · 45 % |
+
+Es la única configuración probada en la que la cota 3 estricta se acerca a cumplirse (de 5 a 8 jornadas de 12), pero rompe la cota 2 en la clase más lenta y la cota 6 para el medio y el rápido de la clase más rápida. Los arreglos de 10 minutos se acaban con un solo turno de chispas, la cuadrilla queda libre y, si no hay ladrillos para el siguiente, el farol se llena mientras se ahorra. Además serían 27 dibujos y nombres más. No se adopta.
+
 ## 9. Dos y tres jornadas por semana
 
 Las llaves van por semanas. Quien juega dos o tres jornadas por semana gana el doble o el triple y encuentra las mismas obras abiertas (comprobado):
@@ -345,8 +380,10 @@ Las llaves van por semanas. Quien juega dos o tres jornadas por semana gana el d
 | Farol lleno (lento · medio · rápido) | 20-24 % · 24-29 % · 27-39 % | 32-42 % · 50-57 % · 54-67 % | 58-66 % · 70-75 % · 74-82 % |
 | Jornada en que se termina la calle (medio) | Después de la 12 | 19 (semana 10) | 28 (semana 10) |
 | Obras del lento frente al medio en la semana 8 | 88-91 % | 95-100 % | 100 % |
+| Partidas con algo abierto que comprar al empezar la jornada 12 (lento · medio · rápido) | 100 · 100 · 100 % (0 % el rápido con 30 respuestas) | 0-3 · 0 · 0 % | 0 · 0 · 0 % |
+| Partidas con algo que inaugurar en la jornada 12 | 100 % | 98-100 % | 0 % |
 
-La cota del concepto («con tres jornadas por semana la calle no se agota antes de la semana 4») se cumple, pero por una razón que no es buena: nadie puede terminar la calle antes de la semana 10 porque el calendario no ha abierto lo que falta. Lo que pasa de verdad es que, con tres jornadas por semana, la mitad de las jornadas son de turnos y hucha, sin nada que construir.
+La segunda parte de la cota 5 («con tres jornadas por semana la calle no se agota antes de la semana 4») se cumple, pero por una razón que no es buena: nadie puede terminar la calle antes de la semana 10 porque el calendario no ha abierto lo que falta. Lo que pasa de verdad es que, con tres jornadas por semana, la mitad de las jornadas son de turnos y hucha, sin nada que construir. Y la primera parte («en la jornada 12 queda algo que comprar y algo que inaugurar») **no se cumple** con dos ni con tres jornadas por semana: la jornada 12 cae en la semana 6 o en la 4, y para entonces el robot ya ha hecho todo lo que la llave ha abierto. Hasta el 28-11 la simulación contaba como «algo que comprar» también lo que aún no tenía llave, y daba esta cota por buena; desde el 29-11 solo cuenta lo que tiene la llave puesta (comprobado, y vigilado por una prueba pendiente).
 
 **Propuesta** *(nueva; ya está programada y apagada)*: un ajuste de montaje, «pasos del calendario por semana», que el maestro pone igual a las jornadas semanales de su clase. Con él, el calendario avanza un paso cada media semana o cada tercio, sigue siendo de la clase (quien falta tiene las mismas llaves) y las doce primeras jornadas salen iguales que con una jornada semanal (comprobado, opción `--pasos`: mismas cifras de farol, compras y cotas). Las primeras partidas que terminan la calle lo hacen entonces en la jornada 13-16 (medio), 17-21 (lento) o 10-15 (rápido): con tres jornadas por semana, entre las semanas 4 y 7, nunca antes de la 4. Pasada la jornada 12 la distancia entre el lento y el medio se abre algo (83-90 % de las obras en la jornada 16). El capítulo siguiente tendría que existir para entonces. Pablo ha dicho que lo normal es una sesión por semana, así que el ajuste se queda en 1.
 
@@ -371,6 +408,9 @@ Ninguna salida cambia una decisión del concepto; donde había dos lecturas se h
 | 11 | Las llaves van por semanas (3.4) y «con tres jornadas por semana la calle no se agota antes de la semana 4» (7) | Con llaves por semanas no puede agotarse antes de la 10, pero la mitad de las jornadas no tienen nada que comprar | Calendario por semanas, como dice el concepto, y un ajuste de «pasos por semana» apagado (apartado 9) |
 | 12 | «Se paga el turno, no la velocidad» (3.2) | Con solo dos tamaños de turno hay un escalón: quien tarda 38 segundos cobra menos que quien tarda 42 | Umbral en 40 segundos, que es donde el escalón es más pequeño |
 | 13 | «Cinco lugares en dos aspectos» (12.3) y «cada mejora trae un cliente con manía nuevo» (3.3) | Son cinco mejoras y el guion solo tiene dos vecinos nuevos | Las cinco mejoras tienen precio. Qué vecino trae cada una es cosa del guion |
+| 14 | «Si la diferencia [con Dani] es mayor, se corrige el tamaño de los turnos cortos antes que ninguna otra cosa» (2.2) | La diferencia sale mayor (185 ladrillos frente a 225; casi dos obras por detrás en la semana 8), pero acortar el turno apenas la cierra: de 185 a 199 como mucho | Turnos de tres, como en el concepto. El turno de dos queda programado y apagado, para volver a medir con los segundos del piloto (apartado 7) |
+| 15 | Las cotas se piden «con una, dos y tres jornadas semanales» (7) | Con las llaves por semanas, la cota 5 y la 6 no pueden cumplirse con dos o tres jornadas: la calle no tiene nada abierto la mitad de las jornadas | Se mantienen las llaves por semanas (concepto, 3.4). El ajuste «pasos por semana», apagado, arregla las cotas 5 y 6 si el maestro lo enciende, a cambio de que la cota 2 baje al 83 % con dos jornadas por semana y 15 respuestas: la semana 8 es entonces la jornada 16, cuando el calendario ya se ha acabado (apartado 9; comprobado) |
+| 16 | El tamaño del turno lo decide el motor (04) y la economía solo paga (concepto, 3.2) | Hay dos umbrales escritos: 45 s con vuelta a 30 en el motor y 40 s aquí y en el prototipo | No se cambia ninguno: los dos cumplen las cotas (apartado 8.6). Debe mandar el del motor |
 
 ---
 
@@ -383,7 +423,7 @@ La opción recomendada va en negrita; si no hay respuesta, se sigue con ella.
 | 1 | La primera calle tiene 20 cosas que construir. ¿Se queda así o se le añaden obras pequeñas? | **A) 20 obras, con las últimas largas (lo que hay). Se decide después del piloto.** B) Unas 40 obras: más compras y más inauguraciones por jornada, a cambio de unos 20 arreglos más que nombrar y dibujar, y de un mapa más lleno |
 | 2 | ¿Te parece bien que el horno nuevo, las estanterías o el solar no se terminen en una sola sesión, aunque el niño eche una mano todo el rato? | **Sí: se dejan casi hechas y se inauguran al empezar la siguiente.** Si prefieres que todo se inaugure el mismo día, hacen falta más obras pequeñas (pregunta 1) |
 | 3 | ¿Valen los cuatro arreglos provisionales (albero del patio, naranjos del patio, reloj de la fachada y persianas) y los tres nombres de mejora (pizarra nueva, riego y taller de Reme)? | **Sí, hasta que el guion o el arte digan otra cosa** |
-| 4 | Si alguna vez una clase juega dos o tres jornadas por semana, ¿las llaves siguen llegando una vez por semana? | **A) Sí, como está: con una sesión semanal no cambia nada.** B) Que el calendario avance con las jornadas de la clase: la calle dura lo mismo en jornadas y se acaba en cinco o seis semanas |
+| 4 | Si alguna vez una clase juega dos o tres jornadas por semana, ¿las llaves siguen llegando una vez por semana? | **A) Sí, como está: con una sesión semanal no cambia nada.** Con dos o tres por semana, la mitad de las jornadas no tendrían nada que construir. B) Que el calendario avance con las jornadas de la clase: la calle dura lo mismo en jornadas, se acaba en cinco o seis semanas y las cotas se cumplen igual que con una semanal |
 | 5 | ¿Turnos todavía más cortos, de dos clientes, para quien tarda más de un minuto por cuenta? | **Esperar al piloto y decidir con los segundos reales.** En la simulación acerca al lento al 88 % de la paga del medio, pero no en todas las clases |
 | 6 | ¿La chocolatada el mismo día para toda la clase (semana 12), aunque alguno tenga la hucha llena desde antes? | **Sí** |
 
@@ -400,16 +440,21 @@ node apps/matemopolis/herramientas/simular-economia.js --vera                 la
 node apps/matemopolis/herramientas/simular-economia.js --detalle=lento --respuestas=20      un robot, jornada a jornada
 node apps/matemopolis/herramientas/simular-economia.js --cotas --variante=tabla-del-concepto
 node apps/matemopolis/herramientas/simular-economia.js --cotas --variante=mas-arreglos
+node apps/matemopolis/herramientas/simular-economia.js --cotas --variante=concepto-con-mas-arreglos
+node apps/matemopolis/herramientas/simular-economia.js --cotas --variante=turno-de-dos
+node apps/matemopolis/herramientas/simular-economia.js --cotas --variante=umbrales-del-motor
+node apps/matemopolis/herramientas/simular-economia.js --cotas --variante=umbrales-del-motor,turno-de-dos   (las variantes se juntan con comas)
 node apps/matemopolis/herramientas/simular-economia.js --cotas --pasos
 ```
 
-De las 61 pruebas, 56 pasan y 5 están marcadas como pendientes: son las cotas que hoy no se cumplen (la forma estricta de la cota 3, el rápido de la clase rápida en las cotas 5 y 6, el farol con dos y tres jornadas por semana y el turno a 120 segundos por cuenta). Se ejecutan y enseñan su número cada vez, sin dar la tanda por fallada.
+De las 64 pruebas, 58 pasan y 6 están marcadas como pendientes: son las cotas que hoy no se cumplen (la forma estricta de la cota 3; el rápido de la clase rápida en las cotas 5 y 6; la cota 5 y el farol con dos y tres jornadas por semana; y el turno a 120 segundos por cuenta). Se ejecutan y enseñan su número cada vez, sin dar la tanda por fallada. Con todas las pruebas de la carpeta (`node --test apps/matemopolis/pruebas/*.test.js`) son 207: 201 pasan y 6 pendientes (comprobado el 29-11).
 
 Cómo se usa `sim/economia.js` desde el juego:
 
 - **La partida** es un objeto sencillo que se puede guardar tal cual. Ninguna función la cambia: todas devuelven una partida nueva y una lista de eventos para la pantalla (obra terminada, luz del farol, estrella, timbre…).
 - **`ponerAlDia(partida, datos, ahoraMs)`** es la única puerta del tiempo real. La pantalla la llama cada segundo con `Date.now()`, también mientras hay una cuenta delante. Al abrir el juego o volver de un corte se llama antes a `pararElReloj`, para que el hueco no cuente.
-- **`abrirJornada`** hace el adelanto de Reme, el regalo y la caja de la noche; **`tocarElTimbre`** cierra.
+- **`abrirJornada`** hace el adelanto de Reme, el regalo (solo si no hay nada que inaugurar) y la caja de la noche; **`tocarElTimbre`** cierra.
+- **`clientesDelTurno`** y **`problemasDelPedido`** traen los umbrales de este documento. Si el juego usa los del motor de dominio (apartado 8.6), la economía no necesita estas dos funciones: le basta con el tamaño que le pase el motor a `cobrarTurno`, `cobrarPedido` y `anotarAcierto`.
 - **`anotarAcierto`** da las chispas de un acierto en el acto; **`cobrarTurno`** y **`cobrarPedido`** pagan al final, aplican el tope y dan las estrellas de mostrador y de tablón; **`ganarEstrella`** es para la de mejora y la de oro, que decide el motor de dominio.
 - **`estadoDeObra`**, **`obrasDisponibles`** y **`puedeComprar`** dicen qué pintar en cada solar y por qué algo está cerrado (falta la llave, el nivel, estrellas o arreglos, ladrillos o cuadrilla).
 - La semana del calendario se le pasa siempre desde fuera (`semanaDeClase` la calcula a partir de dos fechas). El guardado, el motor de dominio y qué cuenta le toca a cada niño no están aquí.

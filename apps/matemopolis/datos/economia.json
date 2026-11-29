@@ -1,9 +1,9 @@
 {
   "que_es": "Todos los números de la economía y del reloj de la primera calle de Matemópolis (capítulo 1, «La calle del Colegio»). Lo leen sim/economia.js (las reglas), herramientas/simular-economia.js (los alumnos robot) y pruebas/economia.test.js (las cotas). Las reglas en lenguaje llano y los resultados de la simulación están en diseno/01-economia-y-reloj.md.",
   "version": 1,
-  "fecha": "2026-11-28",
+  "fecha": "2026-11-29",
   "capitulo": 1,
-  "aviso": "Todo son supuestos de diseño sin probar con alumnado. Los números que vienen del concepto llevan «(concepto)» en su comentario; los demás se han ajustado con la simulación del 28-11-2026. Regla general que ha salido de ajustar: cada minuto de obra viene a costar unos 5 ladrillos; con obras más cortas las chispas sobran y con obras más largas quien va despacio se queda atrás. Si se toca un número, hay que volver a pasar: node --test apps/matemopolis/pruebas/economia.test.js",
+  "aviso": "Todo son supuestos de diseño sin probar con alumnado. Los números que vienen del concepto llevan «(concepto)» en su comentario; los demás se han ajustado con la simulación del 28-11-2026 y se han vuelto a pasar el 29-11-2026. Regla general que ha salido de ajustar: cada minuto de obra viene a costar unos 5 ladrillos; con obras más cortas las chispas sobran y con obras más largas quien va despacio se queda atrás. Si se toca un número, hay que volver a pasar: node --test apps/matemopolis/pruebas/economia.test.js",
   "jornada": {
     "comentario": "Una jornada dura 25 minutos reales (concepto) y un capítulo, 12 jornadas (concepto). El tope de una jornada al día y tres por semana es del concepto. El aviso tranquilo sale dos minutos antes del timbre (concepto). «salto_maximo_seg» es nuevo: si entre dos lecturas del reloj pasan más segundos que esos (el ordenador se durmió o se cerró la tapa), lo que sobra no cuenta ni para la campana ni para las obras.",
     "minutos": 25,
@@ -47,14 +47,16 @@
     "ladrillos_de_hucha_por_chispa_que_rebosa": 5
   },
   "turnos": {
-    "comentario": "Un turno normal tiene 5 clientes y uno corto, 3 (concepto). La caja es de 30 ladrillos en un puesto provisional y de 50 en un lugar abierto (concepto), y es la misma para el turno normal y para el corto. Cada cliente a la primera cobra su parte entera y cada cliente corregido, la mitad (concepto); el total se redondea al múltiplo de 5 más cercano para que los ladrillos siempre acaben en 0 o en 5. El turno cuenta como «bien atendido» para la estrella si al menos la mitad de los clientes salen a la primera, contando la revancha (concepto). «corto_desde_seg_por_cuenta» es nuevo: el motor pasa a turnos cortos cuando la mediana propia del niño en los turnos llega a 40 segundos por cliente (con 45 quedaba un bache: quien tardaba 38-42 segundos cobraba menos que quien tardaba 46); el maestro también puede marcarlo en la ficha.",
+    "comentario": "Un turno normal tiene 5 clientes y uno corto, 3 (concepto). La caja es de 30 ladrillos en un puesto provisional y de 50 en un lugar abierto (concepto), y es la misma para el turno normal y para el corto. Cada cliente a la primera cobra su parte entera y cada cliente corregido, la mitad (concepto); el total se redondea al múltiplo de 5 más cercano para que los ladrillos siempre acaben en 0 o en 5. El turno cuenta como «bien atendido» para la estrella si al menos la mitad de los clientes salen a la primera, contando la revancha (concepto). «corto_desde_seg_por_cuenta» es nuevo: el motor pasa a turnos cortos cuando la mediana propia del niño en los turnos llega a 40 segundos por cliente (con 45 quedaba un bache: quien tardaba 38-42 segundos cobraba menos que quien tardaba 46); el maestro también puede marcarlo en la ficha. Ojo: el motor de dominio (diseno/04-motor-de-dominio.md) usa otro umbral, 45 segundos con vuelta a los 30, y dice que el tamaño lo decide él; la simulación da por buenos los dos (variante «umbrales-del-motor» en diseno/01, apartado 8.6), pero el juego tiene que leer uno solo. «muy_corto_desde_seg_por_cuenta» y «clientes_muy_corto» son un tercer tamaño, de dos clientes, que está apagado (null): el concepto dice que, si Dani se queda atrás, lo primero que se toca es el tamaño del turno corto, y la simulación lo ha medido (variante «turno-de-dos»: acerca poco al lento; ver el apartado 7 de diseno/01). Si se enciende, hace falta también chispas.turno[\"2\"].",
     "clientes_normal": 5,
     "clientes_corto": 3,
     "caja_puesto": 30,
     "caja_tienda": 50,
     "parte_del_corregido": 0.5,
     "redondeo": 5,
-    "corto_desde_seg_por_cuenta": 40
+    "corto_desde_seg_por_cuenta": 40,
+    "muy_corto_desde_seg_por_cuenta": null,
+    "clientes_muy_corto": 2
   },
   "pedidos": {
     "comentario": "Un pedido del tablón paga 60 ladrillos repartidos entre sus problemas: 3 de 20 (concepto), 2 de 30 o 1 de 60. El problema corregido cobra la mitad (concepto). El tamaño lo decide el motor por el ritmo del niño en los turnos: tres problemas si va por debajo de 36 segundos por cliente, dos entre 36 y 48, y uno solo y dibujado a partir de 48 (los dos umbrales son nuevos). Cuenta para la estrella del tablón el pedido terminado con al menos la mitad de sus problemas a la primera; en el pedido de un solo problema vale también si sale después de la primera corrección (supuesto nuevo: sin esa regla, quien va despacio ganaría la estrella un tercio menos de veces). Los pedidos de la fiesta llegan al tablón en la semana 10 del calendario, tenga el cole el nivel que tenga; mientras la hucha no está llena, su caja va entera a la hucha.",

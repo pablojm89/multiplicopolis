@@ -9,7 +9,8 @@ Uso (desde apps/matemopolis/; necesita Pillow):
 
   python3 herramientas/integrar_arte.py --veredicto <id> <aprobada|editar|repetir|descartada> ["nota"] [--referencia]
       Apunta lo que ha decidido Pablo sobre una imagen. «editar» y «repetir» piden una nota (qué cambiar y qué
-      conservar) y la imagen vuelve a salir en el encargo del lote. Con --referencia, una imagen aprobada se
+      conservar) y la imagen vuelve a salir en el encargo del lote, con su propio texto listo para pegar; con
+      «editar», la imagen entregada se deja en PNG en arte/referencias/para-editar/ para adjuntarla. Con --referencia, una imagen aprobada se
       copia en PNG a arte/referencias/aprobadas/ para adjuntarla en los encargos siguientes.
 
 Con --raiz <carpeta> trabaja sobre otra copia del juego (para pruebas).
@@ -302,6 +303,10 @@ def integrar(raiz, borrar=False):
         medida["peso_kb"] = round(destino.stat().st_size / 1024)
         if e["estado"] in ("editar", "repetir"):
             e.pop("nota_revision", None)
+            para_editar = raiz / ea.ruta_para_editar(id_)
+            if para_editar.exists():
+                para_editar.unlink()                              # la corrección ya ha llegado: no hace falta
+
         e.update(estado="entregada", ronda=e.get("ronda", 1), medida=medida, avisos=avisos)
         preparadas[id_] = img
         lotes.add(e["lote"])
@@ -373,6 +378,12 @@ def veredicto(raiz, id_, estado, nota, referencia):
             print(f"{id_} ya lleva dos rondas de corrección: a la tercera se cambia el texto del encargo o se simplifica la imagen")
             return 1
         webp = destino_de(arte, raiz, id_, e)
+        if estado == "editar" and webp.exists():
+            # La imagen que hay que editar se adjunta al encargo: en PNG y entera, porque ChatGPT no admite .webp.
+            para_editar = raiz / ea.ruta_para_editar(id_)
+            para_editar.parent.mkdir(parents=True, exist_ok=True)
+            Image.open(webp).save(para_editar, "PNG")
+            print(f"Imagen para editar: {ea.ruta_para_editar(id_)}")
         if estado == "repetir" and webp.exists():
             carpeta = raiz / "arte" / "referencias" / "rechazadas"
             carpeta.mkdir(parents=True, exist_ok=True)

@@ -183,6 +183,8 @@ El lote 0 dibuja al mismo Rafa en dos tonos. Son los dos tonos de texto de `dise
 
 > **Tono B.** «Más actual y con más tensión». Formas más angulosas y postura dinámica y decidida (el peso en una pierna, los hombros hacia delante), una ceja levantada, media sonrisa y mirada directa al espectador; contraste más fuerte entre luces y sombras. Tiene que parecer protagonista de una serie de aventuras actual, no un personaje de cuento. Sin enfado, sin amenaza y sin nada que dé miedo.
 
+Cuando Pablo elija, el tono ganador entra solo (`python3 herramientas/encargo_arte.py --elegir-tono a` o `b`) en el texto de todo lo que tiene cara en la calle: los 18 personajes y las hojas de delegados, de vecinos con manía y de población. No entra en los edificios, las láminas, las piezas ni Céntimo, que es un gato con cara de pocos amigos y no debe sonreír por obligación.
+
 ---
 
 ## 8. Lo que no debe aparecer nunca

@@ -9,6 +9,8 @@ Uso (desde apps/matemopolis/):
   python3 herramientas/encargo_arte.py --recomponer  vuelve a montar el texto completo («encargo») de cada imagen
   python3 herramientas/encargo_arte.py --elegir-estilo cartulina
                                                      fija el estilo y monta el texto de las imágenes «pendiente-del-estilo»
+  python3 herramientas/encargo_arte.py --elegir-tono a
+                                                     fija el tono (a o b) de los personajes y figuritas de la calle
   python3 herramientas/encargo_arte.py --lanzado 0 23
                                                      apunta que el lote 0 se ha lanzado en el issue n.º 23
   python3 herramientas/encargo_arte.py --plantilla   dibuja arte/referencias/plantilla-base.png (necesita Pillow)
@@ -22,6 +24,9 @@ Cómo está pensado (igual que en La Lupa, con un encargo por lote):
   tono + vista + qué se ve + imágenes de entrada + formato + lo que nunca debe aparecer.
   Nadie lo escribe a mano: si se cambia un trozo, se ejecuta --recomponer.
 - El encargo solo lista lo que falta: lo entregado, aprobado o descartado no aparece.
+- Lo que Pablo manda corregir sale en el encargo con su propio recuadro, también listo para pegar:
+  «editar» pide cambiar solo lo de la nota sobre la imagen entregada (arte/referencias/para-editar/<id>.png);
+  «repetir» es el texto de siempre con la corrección añadida al final.
 """
 import json
 import re
@@ -67,6 +72,22 @@ def estilo_de(arte, e):
     return e.get("estilo") or arte.get("_estilo_elegido")
 
 
+LLEVAN_TONO = ("personaje", "hoja-figuritas")   # lo que tiene cara: los personajes y las hojas de figuritas
+                                                # (salvo lo marcado «sin_tono»: Céntimo, que es un gato)
+
+
+def tono_de(arte, e):
+    """Clave del tono de esta imagen: el suyo (las muestras del lote 0) o, para lo que tiene cara y se dibuja
+    con el estilo elegido (la calle), el tono que Pablo eligió en el lote 0. None si no lleva tono."""
+    if e.get("tono"):
+        return e["tono"]
+    if e.get("estilo") or e.get("sin_tono"):  # las muestras del lote 0 no heredan nada; el gato, tampoco
+        return None
+    if (e.get("vista") or e.get("tipo")) in LLEVAN_TONO:
+        return arte.get("_tono_elegido")
+    return None
+
+
 def texto_formato(arte, e):
     ancho, alto = e["tamano"]
     forma = "cuadrada" if ancho == alto else ("apaisada" if ancho > alto else "vertical")
@@ -105,8 +126,9 @@ def componer(arte, id_, e):
         partes.append(f"ARCHIVO: `{id_}.png`. Juego: {arte['_juego']['en_una_linea']}")
         partes.append("ESTILO: " + estilo)
         partes.append("MUNDO: " + arte["_estilo"])
-        if e.get("tono"):
-            partes.append("TONO: " + arte["_tonos"][e["tono"]]["texto"])
+        tono = tono_de(arte, e)
+        if tono:
+            partes.append("TONO: " + arte["_tonos"][tono]["texto"])
         partes.append("VISTA: " + arte["_vistas"][e.get("vista") or e["tipo"]])
         que = e["descripcion"]
         if e.get("celdas"):
@@ -118,6 +140,39 @@ def componer(arte, id_, e):
     partes.append("FORMATO: " + texto_formato(arte, e))
     partes.append("NUNCA: " + arte["_nunca"])
     return "\n\n".join(partes)
+
+
+def ruta_para_editar(id_):
+    """Dónde deja el integrador, en PNG, la imagen entregada que Pablo ha mandado editar."""
+    return f"arte/referencias/para-editar/{id_}.png"
+
+
+def texto_a_pegar(arte, id_, e):
+    """El texto del recuadro de una imagen en el encargo. Casi siempre es su «encargo»; si Pablo ha pedido una
+    corrección, es un texto completo distinto, también listo para pegar:
+    - «editar»: una edición de la imagen entregada que cambia solo lo de la nota y conserva lo demás;
+    - «repetir»: el texto de siempre, desde cero, con la corrección añadida al final.
+    """
+    nota = e.get("nota_revision", "")
+    ronda = e.get("ronda", 2)
+    if e["estado"] == "repetir":
+        return (e["encargo"] + f"\n\nCORRECCIÓN (ronda {ronda}): la versión anterior no valió. Dibújala de nuevo desde "
+                f"cero con todo lo anterior y, además, esto: {nota}")
+    if e["estado"] == "editar":
+        estilo = arte["_estilos"][estilo_de(arte, e)]["texto"]
+        return "\n\n".join([
+            f"ARCHIVO: `{id_}.png`. Es una EDICIÓN de la imagen adjunta, `{ruta_para_editar(id_)}`, que es la que "
+            f"entregaste antes (corrección, ronda {ronda}): no la dibujes de nuevo desde cero. "
+            f"Juego: {arte['_juego']['en_una_linea']}",
+            "CAMBIA SOLO ESTO: " + nota,
+            "CONSERVA EXACTAMENTE: todo lo demás. La misma composición, la misma cámara, la misma luz, los mismos "
+            "colores, el mismo tamaño y la misma posición en la imagen; en los edificios, la base de rombo en su "
+            "sitio; en los personajes, la misma cara, el mismo pelo y la misma ropa.",
+            "ESTILO (el mismo de la imagen adjunta): " + estilo,
+            "FORMATO: " + texto_formato(arte, e),
+            "NUNCA: " + arte["_nunca"],
+        ])
+    return e["encargo"]
 
 
 def recomponer(arte):
@@ -142,6 +197,9 @@ def problemas(arte):
     elegido = arte.get("_estilo_elegido")
     if elegido is not None and elegido not in arte["_estilos"]:
         fallos.append(f"_estilo_elegido «{elegido}» no es uno de los estilos")
+    tono = arte.get("_tono_elegido")
+    if tono is not None and tono not in arte["_tonos"]:
+        fallos.append(f"_tono_elegido «{tono}» no es uno de los tonos")
     ordenes = {}
     for id_, e in imagenes(arte):
         if not ID_VALIDO.match(id_):
@@ -221,10 +279,11 @@ def encargo_md(arte, lote):
         lin += ["## Tres cosas a cuidar en este lote", ""] + [f"- {c}" for c in datos["cuidar"]] + [""]
     lin += ["## Reglas de siempre", ""] + [f"{k}. {r}" for k, r in enumerate(arte["_reglas"], 1)] + [""]
     refs = []
-    for _, e in pedidas:
-        for r in e.get("referencias") or []:
-            if r["archivo"] not in refs:
-                refs.append(r["archivo"])
+    for i, e in pedidas:
+        archivos = [ruta_para_editar(i)] if e["estado"] == "editar" else [r["archivo"] for r in e.get("referencias") or []]
+        for archivo in archivos:
+            if archivo not in refs:
+                refs.append(archivo)
     if refs:
         lin += [
             "## Imágenes de entrada",
@@ -250,7 +309,7 @@ def encargo_md(arte, lote):
             lin += [f"*Para qué sirve en este lote:* {e['prueba']}", ""]
         if e["estado"] in ("editar", "repetir"):
             lin += [f"*Corrección pedida:* {e.get('nota_revision', '')}", ""]
-        lin += ["```text", e["encargo"], "```", ""]
+        lin += ["```text", texto_a_pegar(arte, i, e), "```", ""]
     lin += [
         "## Entrega",
         "",
@@ -279,6 +338,11 @@ def encargo_md(arte, lote):
     return "\n".join(lin)
 
 
+def sin_escribir(datos):
+    """True si los textos del lote para ChatGPT (saludo, presentación, orden) son todavía el hueco «(Se escribe…)»."""
+    return any(str(datos.get(c, "")).startswith("(") for c in ("saludo", "presentacion", "orden"))
+
+
 def issue_md(arte, lote):
     datos = arte["_lotes"][str(lote)]
     pedidas = lo_que_se_pide(arte, lote)
@@ -297,7 +361,7 @@ def issue_md(arte, lote):
     for g in sorted(grupos):
         titulo = datos.get("grupos", {}).get(g, {}).get("titulo", "Imágenes")
         nota = datos.get("grupos", {}).get(g, {}).get("nota")
-        cuerpo += [f"### {g} · {titulo} ({len(grupos[g])})", ""]
+        cuerpo += [f"### {g + ' · ' if g else ''}{titulo} ({len(grupos[g])})", ""]
         if nota:
             cuerpo += [nota, ""]
         cuerpo += ["| Archivo | Qué es | Tamaño y fondo |", "|---|---|---|"]
@@ -315,6 +379,10 @@ def issue_md(arte, lote):
         "",
         "¡Gracias!",
     ]
+    aviso = []
+    if sin_escribir(datos):
+        aviso = ["> **Todavía no se puede lanzar:** faltan el saludo, la presentación y el orden de este lote "
+                 f"(`_lotes.{lote}` en `datos/arte.json`). Se escriben al cerrar el lote 0, con el estilo ya elegido.", ""]
     return "\n".join([
         f"# Texto del issue · Lote {lote}",
         "",
@@ -322,6 +390,7 @@ def issue_md(arte, lote):
         "mismo formato que los de La Lupa. **El issue no está creado.** Antes de crearlo hay que cambiar `RAMA` y "
         "`COMMIT` por la rama y el commit donde esté subido el encargo.",
         "",
+        *aviso,
         "## Título",
         "",
         "```text",
@@ -426,6 +495,18 @@ def principal(args):
                 datos["estado"] = "listo para lanzar"
         escribir(arte, raiz)
         print(f"Estilo elegido: {arte['_estilos'][clave]['nombre']}. Imágenes que pasan a «lista-para-encargar»: {n}")
+        if not arte.get("_tono_elegido"):
+            print("AVISO: todavía no hay tono elegido. Fíjalo con --elegir-tono antes de lanzar la calle, "
+                  "o los personajes se encargarán sin tono.")
+    elif "--elegir-tono" in args:
+        clave = args[args.index("--elegir-tono") + 1]
+        if clave not in arte["_tonos"]:
+            print(f"«{clave}» no es un tono. Los que hay: {', '.join(arte['_tonos'])}")
+            return 1
+        arte["_tono_elegido"] = clave
+        cambian = recomponer(arte)
+        escribir(arte, raiz)
+        print(f"Tono elegido: {arte['_tonos'][clave]['nombre']}. Textos de encargo que cambian: {cambian}")
     elif "--lanzado" in args:
         k = args.index("--lanzado")
         lote, issue = int(args[k + 1]), int(args[k + 2])
@@ -450,6 +531,8 @@ def principal(args):
                 fallos += [f"{d} no está al día con arte.json (vuelve a generar el encargo)" for d in distintos]
             else:
                 print(f"Lote {lote}: arte/lote-{lote}/ENCARGO.md e ISSUE.md generados · {n} imágenes por entregar")
+                if n and sin_escribir(arte["_lotes"][str(lote)]):
+                    print(f"   AVISO: el lote {lote} no se puede lanzar todavía: escribe su saludo, presentación y orden en _lotes")
     if fallos:
         print("El catálogo de arte está descuadrado:")
         for f in fallos:

@@ -324,9 +324,17 @@ export function jugarJornada(datos, robot, escenario, estado, azar, forzar = {})
   };
   const hayObraParaRonda = () => estado.partida.obras.some((o) => o.restante_seg >= 180);
 
+  // Obras que la llave de la clase ya ha abierto y que aún no están hechas ni en marcha (puede que
+  // falten ladrillos, estrellas o cuadrilla, pero la llave está). Es lo que «queda por comprar».
+  const abiertasSinHacer = () => eco.catalogo(datos).lista.filter((o) => {
+    const e = eco.estadoDeObra(estado.partida, datos, o.id, semana);
+    return e.estado === 'disponible' || (e.estado === 'cerrada' && e.falta !== 'llave');
+  }).length;
+
   // --- La jornada ---
   recibir(eco.abrirJornada(estado.partida, datos, { semana, minutos: escenario.minutos ?? null }));
   m.numero = estado.partida.jornada.numero;
+  m.sin_hacer_al_empezar = abiertasSinHacer();
   estado.hueso_probado = false;
   pasar(mapa.entrar);
   if (m.numero === 1 && !forzar.sin_guion) {
@@ -492,8 +500,17 @@ export function resumir(datos, tiradas, escenario) {
     jornadas_con_3_momentos_de_dos_obras: mediaDe((t) => doce(t).filter((j) => j.momentos_con_dos_obras >= 3).length),
     jornadas_con_1_momento_de_dos_obras: mediaDe((t) => doce(t).filter((j) => j.momentos_con_dos_obras >= 1).length),
     jornadas_con_algo_asequible: mediaDe((t) => doce(t).filter((j) => j.momentos_con_algo >= 1 || j.compras.length >= 1).length),
-    por_comprar_al_empezar_la_12: mediaDe((t) => en(t, 11).pendientes),
-    parte_con_algo_que_comprar_en_la_12: parteDe((t) => en(t, 11).pendientes >= 1),
+    // Lectura más suelta de la cota 3: «dos o más compras posibles» como dos o más obras con la
+    // llave puesta y sin hacer, y al menos una que se puede pagar ya.
+    jornadas_con_3_momentos_para_elegir: mediaDe((t) => doce(t).filter((j) => j.momentos_para_elegir >= 3).length),
+    jornadas_con_1_momento_para_elegir: mediaDe((t) => doce(t).filter((j) => j.momentos_para_elegir >= 1).length),
+    momentos_de_compra_por_jornada: mediaDe((t) => media(doce(t).map((j) => j.momentos))),
+    por_comprar_al_empezar_la_12: mediaDe((t) => en(t, 12).sin_hacer_al_empezar),
+    // «Queda algo que comprar» en la jornada 12: alguna obra con la llave puesta y sin hacer al
+    // empezarla. (Hasta el 28-11 se contaban también las que aún no tenían llave, y con dos o tres
+    // jornadas por semana eso daba por buena una jornada 12 sin nada abierto.)
+    parte_con_algo_que_comprar_en_la_12: parteDe((t) => en(t, 12).sin_hacer_al_empezar >= 1),
+    jornadas_sin_nada_abierto_al_empezar: mediaDe((t) => t.jornadas.filter((j) => j.sin_hacer_al_empezar === 0 && j.pendientes + j.en_marcha > 0).length),
     parte_con_algo_que_inaugurar_en_la_12: parteDe((t) => en(t, 12).inauguraciones >= 1 || en(t, 12).terminadas.length >= 1 || en(t, 12).fiesta),
     por_comprar_tras_la_12: mediaDe((t) => en(t, 12).pendientes),
     jornadas_sin_nada_que_comprar: mediaDe((t) => t.jornadas.filter((j) => j.compras.length === 0 && j.abiertas_sin_comprar === 0 && j.pendientes > 0).length),
@@ -509,11 +526,42 @@ export function resumir(datos, tiradas, escenario) {
 export const VARIANTES = {
   'tabla-del-concepto': 'Mismos precios, con las obras tan cortas como en la tabla del apartado 7 del concepto: arreglos de 5 a 10 minutos, lugares y mejoras de 15 a 25, niveles del cole de 40 y 60.',
   'mas-arreglos': 'La calle de economia.json con 23 arreglos pequeños más (uno o dos por semana, de 60 a 120 ladrillos y 15 minutos): 43 obras en vez de 20.',
+  'concepto-con-mas-arreglos': 'Las obras de la tabla del concepto (como «tabla-del-concepto») y, para que haya obra en marcha, 27 arreglos pequeños más: tres por semana de la 2 a la 10, de 10 minutos y 50 ladrillos cada uno. 47 obras.',
+  'turno-de-dos': 'Un tercer tamaño de turno: quien tarda 75 segundos o más por cliente tiene turnos de dos clientes, con 4 chispas por cliente y la misma caja. Es la palanca que nombra el concepto (2.2) si Dani se queda atrás.',
+  'umbrales-del-motor': 'Los umbrales de turno y pedido que usa el motor de dominio (diseno/04): turno corto desde 45 segundos por cliente; pedido de dos problemas desde 100 segundos por problema y de uno desde 150 (unos 40 y 60 segundos por cliente con los robots, que tardan 2,5 veces más en un problema).',
 };
 
-/** Devuelve una copia de los datos con una variante aplicada. */
+/**
+ * Devuelve una copia de los datos con una variante aplicada. Se pueden juntar varias con comas
+ * («turno-de-dos,umbrales-del-motor»); se aplican en ese orden.
+ */
 export function variante(datos, nombre) {
+  if (nombre.includes(',')) return nombre.split(',').reduce((d, n) => variante(d, n.trim()), datos);
   const d = JSON.parse(JSON.stringify(datos));
+  if (nombre === 'concepto-con-mas-arreglos') {
+    const c = variante(d, 'tabla-del-concepto');
+    for (const semana of c.calendario.semanas) {
+      if (semana.semana < 2 || semana.semana > 10) continue;
+      for (let i = 1; i <= 3; i += 1) {
+        const id = `arreglo-pequeno-${semana.semana}-${i}`;
+        c.arreglos.lista.push({ id, nombre: `Arreglo pequeño ${semana.semana}.${i} (sin nombre)`, precio: 50, obra_min: 10 });
+        semana.abre.push(id);
+      }
+    }
+    return c;
+  }
+  if (nombre === 'turno-de-dos') {
+    d.turnos.muy_corto_desde_seg_por_cuenta = 75;
+    d.turnos.clientes_muy_corto = 2;
+    d.chispas.turno['2'] = 4;
+    return d;
+  }
+  if (nombre === 'umbrales-del-motor') {
+    d.turnos.corto_desde_seg_por_cuenta = 45;
+    d.pedidos.dos_desde_seg_por_cuenta = 40;
+    d.pedidos.uno_desde_seg_por_cuenta = 60;
+    return d;
+  }
   if (nombre === 'tabla-del-concepto') {
     for (const l of d.lugares.lista) if (l.id === 'panaderia' || l.id === 'papeleria') l.obra_min = 15;
     for (const a of d.arreglos.lista) a.obra_min = Math.min(a.obra_min, 10);
@@ -710,17 +758,19 @@ export function textoDeLasCotas(R) {
       `${n1(lento.obras_semana_8)} de ${n1(medio.obras_semana_8)}: ${pc(lento.obras_semana_8 / medio.obras_semana_8)}`,
       tres((r) => n1(r.jornadas_con_3_momentos_de_dos_obras)),
       tres((r) => n1(r.jornadas_con_1_momento_de_dos_obras)),
+      tres((r) => `${n1(r.jornadas_con_3_momentos_para_elegir)} / ${n1(r.jornadas_con_1_momento_para_elegir)}`),
       tres((r) => n1(r.jornadas_con_algo_asequible)),
       tres((r) => n0(r.ladrillos_por_jornada)),
       tres((r) => pc(r.parte_con_algo_que_comprar_en_la_12)),
+      tres((r) => `${n1(r.jornadas_sin_nada_abierto_al_empezar)} de ${r.jornadas_totales}`),
       tres((r) => pc(r.parte_con_algo_que_inaugurar_en_la_12)),
       tres((r) => n0(r.primera_jornada_calle_terminada)),
       tres((r) => pc(r.farol_lleno_media)),
     ];
   });
   lineas.push(tabla(['Escenario', 'Cota 2: obras del lento y del medio al acabar la semana 8', 'Cota 3: jornadas de 12 con tres momentos de dos obras asequibles',
-    'Cota 3 cedida: jornadas de 12 con al menos un momento así', 'Cota 3: jornadas de 12 con algo asequible', 'Cota 4: ladrillos ganados por jornada',
-    'Cota 5: tiradas con algo que comprar al empezar la jornada 12', 'Cota 5: tiradas con algo que inaugurar en la jornada 12', 'Cota 5: primera jornada en que alguna tirada termina la calle',
+    'Cota 3 cedida: jornadas de 12 con al menos un momento así', 'Cota 3, lectura suelta (dos obras con llave y una asequible): jornadas de 12 con tres momentos / con uno', 'Cota 3: jornadas de 12 con algo asequible', 'Cota 4: ladrillos ganados por jornada',
+    'Cota 5: tiradas con algo abierto que comprar al empezar la jornada 12', 'Jornadas que empiezan sin nada abierto que comprar', 'Cota 5: tiradas con algo que inaugurar en la jornada 12', 'Cota 5: primera jornada en que alguna tirada termina la calle',
     'Cota 6: parte de la jornada con el farol lleno'], filas));
   const c = R.catalogo;
   lineas.push(`\nLa calle tiene ${c.obras} obras; la más cara es «${c.mas_cara.nombre}» (${c.mas_cara.precio} ladrillos). Suma de precios: ${c.precio_total} ladrillos; suma de minutos de obra: ${c.minutos_total}; ladrillos por minuto de obra: ${n1(c.precio_total / c.minutos_total)}.`);
@@ -774,7 +824,8 @@ function principal() {
   }
 
   console.log('# Simulación de la economía de Matemópolis (capítulo 1)\n');
-  console.log(`Datos: ${path.relative(process.cwd(), ruta)}${opciones.variante ? ` · variante «${opciones.variante}»: ${VARIANTES[opciones.variante]}` : ''}`);
+  const explicacion = opciones.variante ? String(opciones.variante).split(',').map((n) => `«${n}»: ${VARIANTES[n.trim()]}`).join(' ') : '';
+  console.log(`Datos: ${path.relative(process.cwd(), ruta)}${opciones.variante ? ` · variante ${explicacion}` : ''}`);
   console.log(`${semillas} semillas por robot y escenario · ${semanas} semanas de calendario${opciones.pasos ? ' · el calendario avanza un paso por jornada de clase' : ''}.`);
   console.log('Cada número es la media de las semillas en las 12 primeras jornadas; las jornadas de «nivel» y de «calle terminada» son la mediana («nunca» si no llega la mitad de las tiradas).\n');
   const R = medirCotas(datos, { semillas, pasos_como_jornadas: Boolean(opciones.pasos) });

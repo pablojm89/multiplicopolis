@@ -106,6 +106,11 @@ export const PARAMETROS = Object.freeze({
   // --- Parones largos (el verano) ---
   diasDeParonLargo: 45,
   jornadasDeRepasoTrasElParon: 2,
+
+  // --- Reto con tiempo (respuesta de Pablo: sí, voluntario, privado y sobre lo ya sabido) ---
+  retoSegundos: 60, // lo que dura; la pantalla lleva el reloj, el motor no
+  retoCuentas: 30, // cuentas preparadas: más de las que caben en un minuto
+  retoAciertosRecientes: 9, // de las últimas 10 en el escalón alto, si aún no tiene oro
 });
 
 // ---------------------------------------------------------------------------
@@ -154,7 +159,12 @@ export function pasoDeAjuste(n, P = PARAMETROS) {
 //                   'tablon' (pedidos), 'aula' y 'mapa' (botones «Lo calculo yo»)
 //   prerrequisitos  lista de id
 //   escalones       lista de escalones, del más fácil al que marca el currículo. Cada uno
-//                   puede traer su dificultad `d`; si no, se reparten de −1,5 a 1,5
+//                   puede traer su dificultad `d`; si no, se reparten de −1,5 a 1,5. Un
+//                   escalón bajo puede traer `equivale: 'id'` si es, en realidad, el escalón
+//                   alto de una destreza anterior: lo hecho ahí cuenta también para ella
+//                   (apartado 8 del concepto: «lo hecho en un escalón más bajo cuenta para
+//                   la destreza anterior, que tiene su propia medalla»)
+//   nombreCorto     (opcional) para el resguardo y el informe
 //   variantes       (opcional) variantes del escalón alto que hay que acertar al menos una
 //                   vez para el oro: ['con-resto', 'sin-resto'], ['directa', 'inversa']…
 //   fluidez         (opcional) true en tablas y cálculo mental: el oro pide respuesta ágil
@@ -179,11 +189,14 @@ export function prepararMapa(destrezas, parametros = {}) {
       const reparto = n === base.length ? base[i]
         : n === 1 ? base[base.length - 1]
           : base[0] + (i * (base[base.length - 1] - base[0])) / (n - 1);
-      escalones.push({ n: i + 1, d: typeof dado?.d === 'number' ? dado.d : reparto });
+      const escalon = { n: i + 1, d: typeof dado?.d === 'number' ? dado.d : reparto };
+      if (dado?.equivale && i < n - 1) escalon.equivale = dado.equivale; // el alto nunca equivale a otra
+      escalones.push(escalon);
     }
     const d = {
       id: origen.id,
       nombre: origen.nombre ?? origen.id,
+      nombreCorto: origen.nombreCorto ?? origen.nombre ?? origen.id,
       tipo: origen.tipo,
       ciclo: origen.ciclo ?? 2,
       plan: origen.plan ?? null,
@@ -207,6 +220,12 @@ export function prepararMapa(destrezas, parametros = {}) {
     }
     d.prerrequisitos = validos;
     if (!d.lugares.length) avisos.push(`«${d.id}» no sale en ningún lugar.`);
+    for (const e of d.escalones) {
+      if (e.equivale && (!porId[e.equivale] || e.equivale === d.id)) {
+        avisos.push(`«${d.id}»: su escalón ${e.n} equivale a «${e.equivale}», que no está en el mapa.`);
+        delete e.equivale;
+      }
+    }
   }
   for (const d of lista) {
     const vistos = new Set();
@@ -254,6 +273,8 @@ function encaja(d, lugar, paraRepaso = false) {
  *   modoTranquilo                sin exigencia de respuesta ágil: más días
  *   apoyosLargos                 los apoyos tardan más en retirarse
  *   abiertas                     destrezas que el maestro abre antes de que toquen por el plan
+ *   tallerRecomendado            id de una destreza: cartel en su puerta de los talleres, sin
+ *                                fecha y sin marca de «pendiente» ni de «hecho» (Pablo, pregunta 14)
  */
 export function crearPerfil(ajustes = {}) {
   return {
@@ -266,8 +287,11 @@ export function crearPerfil(ajustes = {}) {
       modoTranquilo: false,
       apoyosLargos: false,
       abiertas: [],
+      tallerRecomendado: null,
       ...ajustes,
     },
+    reto: { mejor: 0, veces: 0 }, // el reto con tiempo: solo la marca propia, privada
+    temasElegidos: {}, // destreza → veces que el niño la eligió en un cartel del Aula
     destrezas: {},
     enAprendizaje: [], // las del motor: como mucho tres
     jornada: null, // la jornada abierta, si la hay
@@ -317,12 +341,23 @@ function nuevaDestreza(d, P) {
     tema: false, // el niño la eligió en un cartel del Aula
     errores: {}, // recuento por tipo de error diagnosticado
     mejorTanda: 0,
+    // Recuentos para el informe del maestro (documento 06): dónde se ha respondido y cómo se
+    // ha pedido ayuda. No intervienen en ninguna regla.
+    dondeRespondio: { normal: 0, taller: 0, pareja: 0, equivalente: 0 },
+    ayudas: { sinIntentar: 0, trasIntentar: 0 },
   };
+}
+
+/** Las fichas guardadas con una versión anterior del motor reciben los campos nuevos. */
+function completarFicha(p) {
+  p.dondeRespondio ??= { normal: 0, taller: 0, pareja: 0, equivalente: 0 };
+  p.ayudas ??= { sinIntentar: 0, trasIntentar: 0 };
+  return p;
 }
 
 function asegurar(perfil, d, mapa) {
   perfil.destrezas[d.id] ??= nuevaDestreza(d, mapa.parametros);
-  return perfil.destrezas[d.id];
+  return completarFicha(perfil.destrezas[d.id]);
 }
 
 const aciertoBuscado = (perfil, P) => (perfil.ajustes.aciertoAlto ? P.aciertoBuscadoAlto : P.aciertoBuscado);
@@ -387,6 +422,9 @@ function prerrequisitosCumplidos(d, perfil, mapa, optimista = true) {
  *   resultado: 'primera' | 'corregida' | 'fallo',  acertó a la primera; acertó después de ver la
  *                                                  consecuencia; o no llegó a acertar
  *   conAyuda: boolean,     pidió «Ayuda» o «Enséñame uno» antes de responder
+ *   ayudaTrasIntentar: boolean, pidió ayuda después de un primer intento fallido (para el
+ *                          informe: «pide ayuda después de intentarlo»; no cambia nada más)
+ *   enPareja: boolean,     se respondió en el modo de parejas (para el informe)
  *   ms: número,            milisegundos hasta la primera respuesta
  *   opciones: número,      si eligió entre opciones, cuántas había (0 = respuesta construida)
  *   conNumero: boolean,    una pregunta de sí o no que además pide su número
@@ -395,11 +433,22 @@ function prerrequisitosCumplidos(d, perfil, mapa, optimista = true) {
  *   hoy: número de día
  * }
  *
- * Devuelve { cuenta, paga, limpio, precipitada, eventos }. «eventos» lleva las medallas,
- * los repasos superados o fallados y lo que tenga que saber el resto del juego.
+ * Devuelve { cuenta, paga, chispas, limpio, precipitada, eventos }. «paga» es 'entera',
+ * 'media' (corregida) o 'nada'; «chispas» solo es true con un acierto a la primera y sin
+ * ayuda (concepto, apartado 3: las chispas salen solo de aciertos a la primera; la revancha
+ * las recupera). «eventos» lleva las medallas, los repasos superados o fallados y lo que
+ * tenga que saber el resto del juego.
+ *
+ * Las cuentas del reto con tiempo (modo 'reto') no se apuntan: el perfil no cambia.
  */
 export function registrarRespuesta(perfil, mapa, respuesta) {
+  if (respuesta.modo === 'reto') {
+    // El reto mete prisa: lo que se responda ahí no dice nada fiable de lo que se sabe.
+    const limpio = respuesta.resultado === 'primera' && !respuesta.conAyuda;
+    return { cuenta: false, paga: 'nada', chispas: false, limpio, precipitada: false, reto: true, eventos: [] };
+  }
   const salida = apuntar(perfil, mapa, respuesta);
+  salida.chispas = salida.limpio;
   // Las medallas del día se guardan para el resumen del timbre («ya te salen las bandejas»).
   const j = perfil.jornada;
   if (j && !j.cerrada) {
@@ -410,7 +459,7 @@ export function registrarRespuesta(perfil, mapa, respuesta) {
   return salida;
 }
 
-function apuntar(perfil, mapa, respuesta) {
+function apuntar(perfil, mapa, respuesta, secundaria = false) {
   const P = mapa.parametros;
   const d = mapa.porId[respuesta.destreza];
   if (!d) throw new Error(`Destreza desconocida: ${respuesta.destreza}`);
@@ -431,15 +480,22 @@ function apuntar(perfil, mapa, respuesta) {
     if (perfil.precipitadasSeguidas >= 3) salida.eventos.push({ tipo: 'precipitadas-seguidas' });
     return salida;
   }
-  perfil.precipitadasSeguidas = 0;
+  if (!secundaria) perfil.precipitadasSeguidas = 0;
 
   const limpio = acierto && !respuesta.conAyuda;
   salida.cuenta = true;
   salida.limpio = limpio;
   salida.paga = acierto ? 'entera' : respuesta.resultado === 'corregida' ? 'media' : 'nada';
 
-  // 5.2 Contadores de la jornada y del ritmo.
-  const j = perfil.jornada;
+  // Recuentos para el informe del maestro: dónde se respondió y cómo se pidió ayuda.
+  const donde = secundaria ? 'equivalente' : enTaller ? 'taller' : respuesta.enPareja ? 'pareja' : 'normal';
+  p.dondeRespondio[donde] += 1;
+  if (!secundaria && respuesta.conAyuda) p.ayudas.sinIntentar += 1;
+  if (!secundaria && respuesta.ayudaTrasIntentar) p.ayudas.trasIntentar += 1;
+
+  // 5.2 Contadores de la jornada y del ritmo (una respuesta que cuenta por equivalencia ya
+  // se ha contado en su destreza).
+  const j = secundaria ? null : perfil.jornada;
   const esRepaso = respuesta.papel === 'repaso' || respuesta.papel === 'confirmacion';
   if (j && !enTaller) {
     j.respuestas += 1;
@@ -450,7 +506,7 @@ function apuntar(perfil, mapa, respuesta) {
     hoyD.n += 1;
     if (limpio) hoyD.limpias += 1;
   }
-  if (typeof respuesta.ms === 'number' && !enTaller) {
+  if (typeof respuesta.ms === 'number' && !enTaller && !secundaria) {
     // El ritmo se mide con los clientes de los turnos (sin contar tablas ni cálculo mental, que
     // son rápidos por naturaleza) y, aparte, con los problemas del tablón.
     const seg = Math.min(respuesta.ms / 1000, P.topeDeSegundosPorCuenta * 4);
@@ -530,7 +586,7 @@ function apuntar(perfil, mapa, respuesta) {
 
   // 5.8 Bronce y plata: con las cuentas de aprendizaje y con las del taller. Las de relleno
   // (a nivel cómodo) y las de situar no dan medalla.
-  const daMedalla = ['aprendizaje', 'tema', 'taller', 'calentamiento', 'revancha'].includes(respuesta.papel ?? 'aprendizaje');
+  const daMedalla = ['aprendizaje', 'tema', 'taller', 'calentamiento', 'revancha', 'equivalente'].includes(respuesta.papel ?? 'aprendizaje');
   if (daMedalla && p.medalla < BRONCE && p.limpios >= P.bronceAciertos) {
     p.medalla = BRONCE;
     if (llevaMedalla(d)) salida.eventos.push({ tipo: 'medalla', destreza: d.id, medalla: 'bronce', enTaller });
@@ -573,7 +629,30 @@ function apuntar(perfil, mapa, respuesta) {
       }
     }
   }
+
+  // 5.11 Un escalón bajo que es, en realidad, el escalón alto de una destreza anterior.
+  const equivale = !secundaria && d.escalones[escalon - 1].equivale;
+  if (equivale) apuntarEquivalente(perfil, mapa, respuesta, equivale, salida);
   return salida;
+}
+
+/**
+ * Lo hecho en un escalón bajo cuenta también para la destreza anterior a la que equivale,
+ * como si fuera su escalón alto. Solo en una ficha que ya existe y está en marcha: no se crea
+ * ninguna, porque crearla quitaría a esa destreza la suposición de «sabida de antes» en la
+ * que se apoyan otras. No hace repasos ni confirmaciones: esos tienen su propia cuenta.
+ */
+function apuntarEquivalente(perfil, mapa, respuesta, id, salida) {
+  const otra = mapa.porId[id];
+  const po = perfil.destrezas[id];
+  if (!otra || !po || !['aprendiendo', 'situada'].includes(po.fase)) return;
+  if (estaApartada(po, respuesta.hoy) || estaAtascada(po, respuesta.hoy)) return;
+  const alto = escalonAlto(otra);
+  const variante = otra.variantes.includes(respuesta.variante) ? respuesta.variante : elegirVariante(po, otra, alto);
+  const otraSalida = apuntar(perfil, mapa, {
+    ...respuesta, destreza: id, escalon: alto, variante, papel: 'equivalente', error: null,
+  }, true);
+  for (const e of otraSalida.eventos) salida.eventos.push({ ...e, porEquivalencia: true });
 }
 
 function ajustarEscalon(p, d, limpio, perfil, P) {
@@ -724,6 +803,7 @@ export function abrirJornada(perfil, mapa, { hoy, nuevoCurso = false }) {
     porDestreza: {},
     usosDeApartar: 0,
     apartadas: [],
+    temasElegidos: [],
     medallas: [],
     hueso: perfil.hueso?.id ?? null,
     huesoSuperado: false,
@@ -896,11 +976,13 @@ export function cerrarJornada(perfil, mapa, { hoy }) {
     huesoSuperado: j.huesoSuperado,
     apartadas: [...j.apartadas],
     atascadas,
+    temasElegidos: [...new Set(j.temasElegidos ?? [])],
     // Las dos líneas del resguardo de salida.
     resguardo: {
-      miHuesoDeHoy: hueso ? mapa.porId[hueso].nombre : null,
-      pideAyudaCon: atascadas.map((id) => mapa.porId[id].nombre),
-      heApartado: j.apartadas.map((id) => mapa.porId[id].nombre),
+      miHuesoDeHoy: hueso ? mapa.porId[hueso].nombreCorto : null,
+      pideAyudaCon: atascadas.map((id) => mapa.porId[id].nombreCorto),
+      heApartado: j.apartadas.map((id) => mapa.porId[id].nombreCorto),
+      hoyNoHeHechoCuentas: j.respuestas === 0, // la línea «Hoy no he hecho cuentas» (documento 06)
     },
   };
   perfil.jornada = null;
@@ -1016,6 +1098,12 @@ function componer(perfil, mapa, { lugar, tamano, modo, hoy, cartel = null }) {
   const cuentas = [];
   const usadas = new Map(); // destreza → cuántas cuentas lleva en esta actividad
   const anotar = (c) => { cuentas.push(c); usadas.set(c.destreza, (usadas.get(c.destreza) ?? 0) + 1); };
+  if (cartel && mapa.porId[cartel]) {
+    // El juego anota si el niño eligió el tema (concepto, apartado 9); el maestro lo ve en el informe.
+    perfil.temasElegidos ??= {};
+    perfil.temasElegidos[cartel] = (perfil.temasElegidos[cartel] ?? 0) + 1;
+    (j.temasElegidos ??= []).push(cartel);
+  }
 
   // 8.1 Repasos vencidos que caben aquí. La confirmación del oro va la primera.
   let hueco = huecoParaRepasos(perfil, P, tamano);
@@ -1454,9 +1542,14 @@ export function ponerseAlDia(perfil, mapa, { hoy }) {
  * Qué talleres están abiertos: las destrezas cuyos pasos previos el niño ya tiene. Las
  * demás se ven como «todavía no», salvo que el maestro las abra.
  */
-export function talleresAbiertos(perfil, mapa) {
+export function talleresAbiertos(perfil, mapa, { recomendadoALaClase = null } = {}) {
   return mapa.lista.map((d) => {
-    const abiertaPorMaestro = perfil.ajustes.abiertas.includes(d.id);
+    // Un taller recomendado (a la clase en el montaje, o a este niño en su ficha) se abre
+    // aunque falten pasos previos: lo ha abierto el maestro. Es un cartel en la puerta y nada
+    // más: no lleva fecha ni marca de «pendiente» o «hecho».
+    const recomendado = d.id === recomendadoALaClase ? 'a-la-clase'
+      : d.id === perfil.ajustes.tallerRecomendado ? 'a-ti' : null;
+    const abiertaPorMaestro = perfil.ajustes.abiertas.includes(d.id) || Boolean(recomendado);
     const abierta = abiertaPorMaestro || prerrequisitosCumplidos(d, perfil, mapa);
     return {
       id: d.id,
@@ -1465,6 +1558,7 @@ export function talleresAbiertos(perfil, mapa) {
       motivo: abierta ? null : 'todavia-no',
       faltan: abierta ? [] : d.prerrequisitos.filter((id) => !conocida(perfil.destrezas[id])),
       nueva: !perfil.destrezas[d.id] || perfil.destrezas[d.id].n === 0,
+      recomendado,
     };
   });
 }
@@ -1602,6 +1696,60 @@ export function cerrarTanda(perfil, mapa, { eleccion, aciertos }) {
     mejor = p.mejorTanda;
   }
   return { ventanasEncendidas: perfil.tandas, mejorTanda: mejor, esMarca, ladrillos: 0, chispas: 0 };
+}
+
+// ---------------------------------------------------------------------------
+// 11 bis. El reto con tiempo (Pablo, pregunta 16: sí, voluntario, privado y solo sobre lo
+// que ya se sabe). Es una puerta más de los talleres, la única con reloj.
+// ---------------------------------------------------------------------------
+//
+// Reglas (ciencia del aprendizaje, apartado 5): solo hechos que ya salen con exactitud (tablas
+// y cálculo mental con oro, o con 9 de las últimas 10 en el escalón alto); nunca en «modo
+// tranquilo»; solo se compara con la marca propia; no da ladrillos, chispas ni estrellas; y lo
+// que se responde con prisa no se apunta en el perfil (registrarRespuesta lo ignora).
+
+function entraEnElReto(d, p, P) {
+  if (!d.fluidez || !p || !llevaMedalla(d)) return false;
+  if (p.medalla >= ORO) return p.brillo;
+  return p.medalla >= PLATA && p.ult10.length >= P.oroVentana && suma(p.ult10) >= P.retoAciertosRecientes;
+}
+
+/** Las destrezas que pueden entrar en el reto. Vacía en modo tranquilo o si aún no sabe ninguna. */
+export function destrezasDelReto(perfil, mapa) {
+  if (perfil.ajustes.modoTranquilo) return [];
+  return mapa.lista.filter((d) => entraEnElReto(d, perfil.destrezas[d.id], mapa.parametros)).map((d) => d.id);
+}
+
+/**
+ * Compone un reto: una lista de cuentas mezcladas de lo que ya sabe, en su escalón alto y sin
+ * apoyos. La pantalla las va sacando hasta que se acaba el minuto.
+ */
+export function componerReto(perfil, mapa) {
+  const P = mapa.parametros;
+  const ids = destrezasDelReto(perfil, mapa);
+  if (!ids.length) {
+    return { modo: 'reto', cuentas: [], vacio: true, motivo: perfil.ajustes.modoTranquilo ? 'modo-tranquilo' : 'aun-no-hay-nada-sabido' };
+  }
+  const cuentas = [];
+  for (let i = 0; i < P.retoCuentas; i++) {
+    const d = mapa.porId[ids[i % ids.length]];
+    const p = perfil.destrezas[d.id];
+    const alto = escalonAlto(d);
+    cuentas.push({
+      ...cuenta(d, p, { escalon: alto, variante: d.variantes[Math.floor(i / ids.length) % d.variantes.length], papel: 'reto', sinContar: true }),
+      modo: 'reto', lugar: 'talleres',
+    });
+  }
+  return { modo: 'reto', segundos: P.retoSegundos, cuentas: alternar(cuentas), destrezas: ids, mejor: perfil.reto?.mejor ?? 0 };
+}
+
+/** Cierra el reto: solo guarda la marca propia («tu mejor reto: 14»), privada. */
+export function cerrarReto(perfil, { correctas }) {
+  perfil.reto ??= { mejor: 0, veces: 0 };
+  const esMarca = correctas > perfil.reto.mejor && perfil.reto.veces > 0;
+  perfil.reto.mejor = Math.max(perfil.reto.mejor, correctas);
+  perfil.reto.veces += 1;
+  return { mejor: perfil.reto.mejor, esMarca, ladrillos: 0, chispas: 0, estrellas: 0 };
 }
 
 // ---------------------------------------------------------------------------

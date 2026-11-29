@@ -525,7 +525,10 @@ export function abrirJornada(partida, datos, { semana, hoy = null, minutos = nul
     const adelanto = datos.adelanto_de_la_noche.minutos * SEG_POR_MIN;
     const antes = p.hechas.length;
     for (const obra of [...p.obras]) quitarTiempo(p, datos, obra.id, adelanto, eventos);
-    if (p.hechas.length === antes) {
+    // Si ya hay algo que inaugurar (lo terminado con las chispas de un turno acabado después del
+    // timbre, o por el adelanto de esta noche), no hace falta el regalo: la jornada ya empieza con
+    // una inauguración (concepto, 2.3).
+    if (p.hechas.length === antes && p.por_inaugurar.length === 0) {
       const regalos = datos.adelanto_de_la_noche.regalos_de_reme;
       const regalo = regalos[p.regalos_de_reme % regalos.length];
       p.regalos_de_reme += 1;
@@ -587,7 +590,12 @@ export function tocarElTimbre(partida) {
 export function clientesDelTurno(datos, segPorCuenta, marcadoCortoPorElMaestro = false) {
   const t = datos.turnos;
   const corto = marcadoCortoPorElMaestro || (segPorCuenta !== null && segPorCuenta >= t.corto_desde_seg_por_cuenta);
-  return corto ? t.clientes_corto : t.clientes_normal;
+  if (!corto) return t.clientes_normal;
+  // Tercer tamaño, apagado por defecto (muy_corto_desde_seg_por_cuenta: null): solo lo usa la
+  // variante «turno-de-dos» de la simulación, para medir la palanca que nombra el concepto (2.2).
+  const muyCorto = t.muy_corto_desde_seg_por_cuenta ?? null;
+  if (muyCorto !== null && segPorCuenta !== null && segPorCuenta >= muyCorto) return t.clientes_muy_corto;
+  return t.clientes_corto;
 }
 
 /** Problemas del pedido (3, 2 o 1) según el mismo ritmo. */

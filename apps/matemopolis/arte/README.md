@@ -23,8 +23,8 @@ Se encargan los edificios, las láminas, los personajes, las figuritas, los fond
 | 5. Entrega | ChatGPT (o Pablo, a mano) | Deja los PNG con su nombre exacto y un `MANIFIESTO.json` | `arte/entrega/`, en la rama `gpt/matemopolis-lote-<n>` |
 | 6. Integración | Claude | Saca los PNG de esa rama sin fusionarla, los copia a `arte/entrega/` y ejecuta `python3 herramientas/integrar_arte.py --borrar`. El programa comprueba, convierte a `.webp` y apunta los avisos | `arte/<id>.webp` (las muestras del lote 0, en `arte/lote-0/`) |
 | 7. Revisión | Pablo, desde el móvil | Mira las imágenes en `arte/revision.html` o en las capturas que le enseña Claude, y decide una a una. En el lote 0, además, con tres o cuatro alumnos y la hoja `arte/lote-0/REVISION.md` | Sus veredictos, en el issue o dictados a Claude |
-| 8. Correcciones | Claude y ChatGPT | Claude apunta cada veredicto con `integrar_arte.py --veredicto …`. Lo que hay que editar o repetir vuelve a salir solo en el encargo, con la nota de Pablo; ChatGPT lo rehace y se vuelve al paso 5 | `datos/arte.json` y `ENCARGO.md` |
-| 9. Cierre | Claude | Cuando todo está aprobado o descartado, el lote queda «cerrado». Las imágenes que fijan el estilo se guardan en PNG como referencia | `arte/referencias/aprobadas/` |
+| 8. Correcciones | Claude y ChatGPT | Claude apunta cada veredicto con `integrar_arte.py --veredicto …`. Lo que hay que editar o repetir vuelve a salir solo en el encargo, con un recuadro propio que ya lleva la nota de Pablo; ChatGPT lo rehace y se vuelve al paso 5 | `datos/arte.json`, `ENCARGO.md` y, para editar, `arte/referencias/para-editar/` |
+| 9. Cierre | Claude | Cuando todo está aprobado o descartado, el lote queda «cerrado». Las imágenes que fijan el estilo se guardan en PNG como referencia. Al cerrar el lote 0, además, se fijan el estilo y el tono de todo el juego (`--elegir-estilo` y `--elegir-tono`) | `arte/referencias/aprobadas/` |
 
 Hay dos maneras de hacer los pasos 4 y 5, y el encargo vale para las dos:
 
@@ -62,6 +62,7 @@ apps/matemopolis/
 │   ├── referencias/             Lo que se adjunta a los encargos, siempre en PNG
 │   │   ├── plantilla-base.png   La base de los edificios, dibujada por programa
 │   │   ├── aprobadas/           Imágenes aprobadas que fijan el estilo (aparece con la primera)
+│   │   ├── para-editar/         Las entregas que Pablo manda editar, en PNG, para adjuntarlas (se vacía sola)
 │   │   └── rechazadas/          Ejemplos de «así no» (aparece con la primera)
 │   └── <id>.webp                Las imágenes del juego, integradas
 ├── herramientas/
@@ -150,7 +151,9 @@ Pablo dice una de estas cuatro cosas de cada imagen, y Claude la apunta:
 Reglas:
 
 1. «Editar» y «repetir» **piden siempre una nota** con qué cambiar y qué conservar. Sin nota, el programa no lo acepta.
-2. La imagen vuelve a salir en el encargo de su lote, en una tabla de «Correcciones pedidas por Pablo», con su nota y su ronda.
+2. La imagen vuelve a salir en el encargo de su lote, en una tabla de «Correcciones pedidas por Pablo», con su nota y su ronda, y con **su propio recuadro, listo para pegar** como los demás:
+   - para **editar**, un texto de edición («cambia solo esto: …; conserva exactamente todo lo demás») que pide adjuntar la imagen entregada. El programa la deja en PNG en `arte/referencias/para-editar/<id>.png` y la borra cuando llega la corrección;
+   - para **repetir**, el texto de siempre con la corrección añadida al final, porque se dibuja desde cero.
 3. **Dos rondas de corrección como mucho.** A la tercera, el programa se niega: toca cambiar el texto del encargo en el catálogo o simplificar la imagen.
 4. Lo que es de recorte, margen o fondo lo arregla Claude sin molestar a ChatGPT. **Nunca se le pide al modelo «quita el tablero» o «arregla el borde»:** es otra generación y cambia detalles.
 5. Una imagen que se manda repetir se guarda en `arte/referencias/rechazadas/`, para poder enseñarla como ejemplo de «así no».
@@ -180,7 +183,13 @@ Reglas:
 | 1 | La calle del Colegio: lo que se ve la primera jornada | 31 | Pendiente del estilo |
 | 2 | La calle del Colegio: lo que llega después | 16 | Pendiente del estilo |
 
-Los lotes 1 y 2 suman las 47 imágenes del apartado 12.3 del concepto. Su reparto en dos es provisional, y se lanzan después del piloto, como dice el concepto. Cuando Pablo elija estilo: `python3 herramientas/encargo_arte.py --elegir-estilo cartulina` (o `juguete`, o `plana`) monta el texto de las 47 y las deja listas para encargar.
+Los lotes 1 y 2 suman las 47 imágenes del apartado 12.3 del concepto. Su reparto en dos es provisional, y se lanzan después del piloto, como dice el concepto. Cuando Pablo elija tono y estilo:
+
+1. `python3 herramientas/encargo_arte.py --elegir-tono a` (o `b`) fija el tono. Entra en el texto de los 18 personajes y de las tres hojas de figuritas de personas; no en los edificios, las láminas ni Céntimo.
+2. `python3 herramientas/encargo_arte.py --elegir-estilo cartulina` (o `juguete`, o `plana`) monta el texto de las 47 y las deja listas para encargar. Si todavía no hay tono, avisa.
+3. Antes de lanzar los lotes 1 y 2 hay que escribir en el catálogo (`_lotes`) su saludo, su presentación, sus grupos y su orden, como los del lote 0. Mientras falten, el `ISSUE.md` de esos lotes dice «Todavía no se puede lanzar».
+
+El orden de los dos primeros pasos da igual. Si gana el estilo 2 o el 3, antes va el lote 0 bis que pide la hoja de revisión.
 
 ---
 
@@ -195,18 +204,19 @@ Desde `apps/matemopolis/`. Las dos herramientas son de Python 3; la segunda nece
 | `python3 herramientas/encargo_arte.py --recomponer` | Vuelve a montar los textos de encargo después de cambiar una pieza común |
 | `python3 herramientas/encargo_arte.py --lanzado 0 <n.º>` | Apunta que el lote 0 se ha lanzado en ese issue |
 | `python3 herramientas/encargo_arte.py --elegir-estilo <clave>` | Fija el estilo y prepara la primera calle |
+| `python3 herramientas/encargo_arte.py --elegir-tono <a\|b>` | Fija el tono de los personajes y las figuritas de la calle |
 | `python3 herramientas/encargo_arte.py --plantilla` | Vuelve a dibujar la plantilla de la base |
 | `python3 herramientas/integrar_arte.py --borrar` | Integra lo que haya en `arte/entrega/` |
 | `python3 herramientas/integrar_arte.py --veredicto <id> <veredicto> ["nota"]` | Apunta lo que ha decidido Pablo |
 | `node --test pruebas/arte.test.js` | Las pruebas automáticas del catálogo |
 
-El texto de cada encargo **no se escribe a mano**: lo monta el programa con el estilo, el mundo común, el tono, la vista, la descripción, las imágenes de entrada, el formato y las prohibiciones. Para cambiar lo que pide una imagen se cambia su `descripcion` en el catálogo y se ejecuta `--recomponer`.
+El texto de cada encargo **no se escribe a mano**: lo monta el programa con el estilo, el mundo común, el tono (el de la muestra en el lote 0; el elegido, en los personajes de la calle), la vista, la descripción, las imágenes de entrada, el formato y las prohibiciones. Para cambiar lo que pide una imagen se cambia su `descripcion` en el catálogo y se ejecuta `--recomponer`.
 
 ---
 
 ## 11. Qué está comprobado y qué es supuesto
 
-**Comprobado en esta sesión:**
+**Comprobado en la sesión en que se escribió esta página:**
 
 - El encargo del lote 0 se genera desde el catálogo y trae las 16 imágenes, cada una con su texto completo.
 - El catálogo tiene 63 imágenes: las 16 del lote 0 y las 47 de la primera calle, y la prueba automática las compara fila a fila con la tabla del apartado 12.3 del concepto.
@@ -215,6 +225,15 @@ El texto de cada encargo **no se escribe a mano**: lo monta el programa con el e
 - La elección de estilo sobre esa copia montó el texto de las 47 imágenes y generó los encargos de los lotes 1 y 2.
 - El recorte de hojas: tres y cuatro elementos recortados bien; cinco donde el catálogo decía seis, aviso y sin recortar.
 - La página de revisión, abierta con un navegador manejado por programa a 1366 × 768 y en un móvil simulado: sin errores, sin desbordar a lo ancho, con el gris, la ola, el fundido y el giro de los toldos funcionando.
+
+**Comprobado al repasar la zona (segunda sesión, el mismo día),** de nuevo sobre copias del juego y con entregas de mentira:
+
+- La entrega de las 16 imágenes del lote 0: integradas las 16, sin avisos, con la base de los edificios medida en su sitio (punta delantera en 0,5 y 0,94; ancho, el 88 %) y las bases de la Papelería y del nivel 2 iguales a la de la Panadería.
+- Los veredictos: aprobar con referencia, editar (deja la imagen en `para-editar/` y la borra al llegar la corrección), repetir (guarda la anterior en `rechazadas/`), negarse sin nota y negarse a una tercera ronda.
+- El encargo con dos correcciones: cada una sale con su recuadro propio, listo para pegar, y el issue cuenta «2 imágenes».
+- Elegir tono y estilo: el tono entra en los 21 textos con caras de la calle (18 personajes y tres hojas) y en ninguno más; las 16 muestras del lote 0 no cambian; los lotes 1 y 2 salen con su encargo y con el aviso de que todavía no se pueden lanzar.
+- Las pruebas automáticas (`node --test pruebas/arte.test.js`): 33 de 33. Las dos últimas repiten lo de elegir y lo de corregir en cada ejecución.
+- `revision.html?lote=0`, abierta con un navegador manejado por programa sobre la copia con esa entrega: carga las 55 miniaturas sin ninguna rota, no desborda a lo ancho a 1366 × 768 ni a 390 de ancho, y enseña el estado de cada imagen. No se ha vuelto a medir la ola: esa medida es de la primera sesión.
 
 **Supuesto, sin probar:**
 
