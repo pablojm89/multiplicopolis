@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dibujo-bandejas" data-modo="llenar" viewBox="0 0 602 369" width="602" height="369" style="width:37.6rem;height:auto;max-width:100%" role="img" aria-label="No queda nada por colocar. 8 de 12 bolsas con molletes. La última no se llena." font-family="system-ui, 'Segoe UI', Roboto, Ubuntu, 'Noto Sans', 'Liberation Sans', Arial, sans-serif">
+<g class="bj-monton">
+</g>
+<g class="bj-bandeja bj-llena" data-bandeja="0">
+<rect x="2" y="78" width="192" height="64" rx="8" fill="#f3f3f3" stroke="#1a1a1a" stroke-width="3"/>
+<circle class="bj-cosa" cx="32" cy="110" r="17.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+<circle class="bj-cosa" cx="76" cy="110" r="17.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+<circle class="bj-cosa" cx="120" cy="110" r="17.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+<circle class="bj-cosa" cx="164" cy="110" r="17.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+</g>
+<g class="bj-bandeja bj-llena" data-bandeja="1">
+<rect x="205" y="78" width="192" height="64" rx="8" fill="#f3f3f3" stroke="#1a1a1a" stroke-width="3"/>
+<circle class="bj-cosa" cx="235" cy="110" r="17.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+<circle class="bj-cosa" cx="279" cy="110" r="17.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+<circle class="bj-cosa" cx="323" cy="110" r="17.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+<circle class="bj-cosa" cx="367" cy="110" r="17.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+</g>
+<g class="bj-bandeja bj-llena" data-bandeja="2">
+<rect x="408" y="78" width="192" height="64" rx="8" fill="#f3f3f3" stroke="#1a1a1a" stroke-width="3"/>
+<circle class="bj-cosa" cx="438" cy="110" r="17.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+<circle class="bj-cosa" cx="482" cy="110" r="17.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+<circle class="bj-cosa" cx="526" cy="110" r="17.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+<circle class="bj-cosa" cx="570" cy="110" r="17.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+</g>
+<g class="bj-bandeja bj-llena" data-bandeja="3">
+<rect x="2" y="153" width="192" height="64" rx="8" fill="#f3f3f3" stroke="#1a1a1a" stroke-width="3"/>
+<circle class="bj-cosa" cx="32" cy="185" r="17.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+<circle class="bj-cosa" cx="76" cy="185" r="17.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+<circle class="bj-cosa" cx="120" cy="185" r="17.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+<circle class="bj-cosa" cx="164" cy="185" r="17.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+</g>
+<g class="bj-bandeja bj-llena" data-bandeja="4">
+<rect x="205" y="153" width="192" height="64" rx="8" fill="#f3f3f3" stroke="#1a1a1a" stroke-width="3"/>
+<circle class="bj-cosa" cx="235" cy="185" r="17.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+<circle class="bj-cosa" cx="279" cy="185" r="17.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+<circle class="bj-cosa" cx="323" cy="185" r="17.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+<circle class="bj-cosa" cx="367" cy="185" r="17.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+</g>
+<g class="bj-bandeja bj-llena" data-bandeja="5">
+<rect x="408" y="153" width="192" height="64" rx="8" fill="#f3f3f3" stroke="#1a1a1a" stroke-width="3"/>
+<circle class="bj-cosa" cx="438" cy="185" r="17.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+<circle class="bj-cosa" cx="482" cy="185" r="17.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+<circle class="bj-cosa" cx="526" cy="185" r="17.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+<circle class="bj-cosa" cx="570" cy="185" r="17.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+</g>
+<g class="bj-bandeja bj-llena" data-bandeja="6">
+<rect x="2" y="228" width="192" height="64" rx="8" fill="#f3f3f3" stroke="#1a1a1a" stroke-width="3"/>
+<circle class="bj-cosa" cx="32" cy="260" r="17.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+<circle class="bj-cosa" cx="76" cy="260" r="17.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+<circle class="bj-cosa" cx="120" cy="260" r="17.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+<circle class="bj-cosa" cx="164" cy="260" r="17.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+</g>
+<g class="bj-bandeja bj-a-medias" data-bandeja="7">
+<rect x="205" y="228" width="192" height="64" rx="8" fill="#f3f3f3" stroke="#1a1a1a" stroke-width="3" stroke-dasharray="8 5"/>
+<circle class="bj-cosa" cx="235" cy="260" r="17.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+<circle class="bj-cosa" cx="279" cy="260" r="17.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+<circle class="bj-hueco" cx="323" cy="260" r="17.5" fill="none" stroke="#8a8a8a" stroke-width="1.9" stroke-dasharray="4 3"/>
+<circle class="bj-hueco" cx="367" cy="260" r="17.5" fill="none" stroke="#8a8a8a" stroke-width="1.9" stroke-dasharray="4 3"/>
+</g>
+<g class="bj-bandeja" data-bandeja="8">
+<rect x="408" y="228" width="192" height="64" rx="8" fill="#f3f3f3" stroke="#1a1a1a" stroke-width="3"/>
+<circle class="bj-hueco" cx="438" cy="260" r="17.5" fill="none" stroke="#8a8a8a" stroke-width="1.9" stroke-dasharray="4 3"/>
+<circle class="bj-hueco" cx="482" cy="260" r="17.5" fill="none" stroke="#8a8a8a" stroke-width="1.9" stroke-dasharray="4 3"/>
+<circle class="bj-hueco" cx="526" cy="260" r="17.5" fill="none" stroke="#8a8a8a" stroke-width="1.9" stroke-dasharray="4 3"/>
+<circle class="bj-hueco" cx="570" cy="260" r="17.5" fill="none" stroke="#8a8a8a" stroke-width="1.9" stroke-dasharray="4 3"/>
+</g>
+<g class="bj-bandeja" data-bandeja="9">
+<rect x="2" y="303" width="192" height="64" rx="8" fill="#f3f3f3" stroke="#1a1a1a" stroke-width="3"/>
+<circle class="bj-hueco" cx="32" cy="335" r="17.5" fill="none" stroke="#8a8a8a" stroke-width="1.9" stroke-dasharray="4 3"/>
+<circle class="bj-hueco" cx="76" cy="335" r="17.5" fill="none" stroke="#8a8a8a" stroke-width="1.9" stroke-dasharray="4 3"/>
+<circle class="bj-hueco" cx="120" cy="335" r="17.5" fill="none" stroke="#8a8a8a" stroke-width="1.9" stroke-dasharray="4 3"/>
+<circle class="bj-hueco" cx="164" cy="335" r="17.5" fill="none" stroke="#8a8a8a" stroke-width="1.9" stroke-dasharray="4 3"/>
+</g>
+<g class="bj-bandeja" data-bandeja="10">
+<rect x="205" y="303" width="192" height="64" rx="8" fill="#f3f3f3" stroke="#1a1a1a" stroke-width="3"/>
+<circle class="bj-hueco" cx="235" cy="335" r="17.5" fill="none" stroke="#8a8a8a" stroke-width="1.9" stroke-dasharray="4 3"/>
+<circle class="bj-hueco" cx="279" cy="335" r="17.5" fill="none" stroke="#8a8a8a" stroke-width="1.9" stroke-dasharray="4 3"/>
+<circle class="bj-hueco" cx="323" cy="335" r="17.5" fill="none" stroke="#8a8a8a" stroke-width="1.9" stroke-dasharray="4 3"/>
+<circle class="bj-hueco" cx="367" cy="335" r="17.5" fill="none" stroke="#8a8a8a" stroke-width="1.9" stroke-dasharray="4 3"/>
+</g>
+<g class="bj-bandeja" data-bandeja="11">
+<rect x="408" y="303" width="192" height="64" rx="8" fill="#f3f3f3" stroke="#1a1a1a" stroke-width="3"/>
+<circle class="bj-hueco" cx="438" cy="335" r="17.5" fill="none" stroke="#8a8a8a" stroke-width="1.9" stroke-dasharray="4 3"/>
+<circle class="bj-hueco" cx="482" cy="335" r="17.5" fill="none" stroke="#8a8a8a" stroke-width="1.9" stroke-dasharray="4 3"/>
+<circle class="bj-hueco" cx="526" cy="335" r="17.5" fill="none" stroke="#8a8a8a" stroke-width="1.9" stroke-dasharray="4 3"/>
+<circle class="bj-hueco" cx="570" cy="335" r="17.5" fill="none" stroke="#8a8a8a" stroke-width="1.9" stroke-dasharray="4 3"/>
+</g>
+</svg>

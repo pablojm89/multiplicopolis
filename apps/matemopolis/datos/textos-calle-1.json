@@ -6,9 +6,10 @@
     "El resto de bloques (personajes, calendario, papeles de Tachón, solar, resumen del timbre) no repiten textos: los citan por su clave.",
     "Las cuentas llevan una «expresion» que solo usa números enteros, +, -, * y paréntesis, para poder recalcularla con un programa.",
     "Documento que lo explica: diseno/05-mundo-y-guion.md. Ningún dato personal: todos los nombres son inventados.",
-    "Los campos destreza_id, destrezas_id y formas_id usan los identificadores de datos/mapa-destrezas.json tal como estaba al escribir este archivo."
+    "Los campos destreza_id, destrezas_id y formas_id usan los identificadores de datos/mapa-destrezas.json tal como estaba al escribir este archivo.",
+    "Versión 2 (29-11-2026): títulos de calle, cartel del taller recomendado y reto con tiempo (decisiones 11, 12 y 13 de Pablo), y el dire como avatar del maestro (decisión 8). Están en los bloques «titulos_por_calle» y «talleres_de_tarde»."
   ],
-  "version": 1,
+  "version": 2,
   "capitulo": 1,
   "calle": "La calle del Colegio",
   "tono_base": "Vecindario amable (muestra A). La muestra B, más actual y con más tensión, está en los grupos «tono_a» y «tono_b» para comparar la misma escena.",
@@ -108,6 +109,21 @@
       "palabras_max": null,
       "ejemplo": "el horno nuevo de Rafa",
       "que_es": "Lo que se estrenará la próxima vez."
+    },
+    "titulo": {
+      "palabras_max": 6,
+      "ejemplo": "Despertador de la calle del Colegio",
+      "que_es": "El último título de calle que ha ganado el niño (bloque «titulos_por_calle»)."
+    },
+    "taller": {
+      "palabras_max": null,
+      "ejemplo": "dar la vuelta",
+      "que_es": "El taller que recomienda el maestro, dicho para el niño: el nombre de una destreza. Sale del archivo de destrezas, no de este."
+    },
+    "marca": {
+      "palabras_max": 4,
+      "ejemplo": "1 min 12 s",
+      "que_es": "Un tiempo del reto con tiempo, en minutos y segundos enteros («1 min 12 s»; por debajo del minuto, «58 s»)."
     }
   },
   "quienes": {
@@ -151,7 +167,7 @@
     {
       "id": "dire",
       "nombre": "El dire",
-      "papel": "Por defecto, el avatar del maestro. Entrega las llaves, cuelga los pedidos del cole en el tablón y aparece en las inauguraciones. Su tratamiento se elige de una lista; nunca lleva nombre escrito.",
+      "papel": "Es el avatar del maestro de la clase: en la de Pablo, Pablo con su avatar (decisión 8, confirmada). Entrega las llaves, cuelga los pedidos del cole en el tablón, aparece en las inauguraciones, entrega el título de cada calle y firma los carteles de los talleres. Su tratamiento se elige de una lista; nunca lleva nombre escrito.",
       "aspecto": [
         "Maestro de treinta y tantos años, con chándal y zapatillas porque también da Educación Física; silbato al cuello y una carpeta bajo el brazo.",
         "Lleva el llavero del cole en la mano, a punto de entregarlo. Sonrisa franca; se agacha un poco para hablar de tú a tú."
@@ -161,11 +177,19 @@
         "con la cinta y las tijeras de inaugurar",
         "aplaudiendo"
       ],
-      "habla": "De igual a igual, corto y con vocabulario de equipo. Pregunta y da las gracias. Nunca habla de notas, de exámenes ni de portarse bien. Sus frases no llevan género, para que valgan con cualquier tratamiento.",
+      "habla": "De igual a igual, corto y con vocabulario de equipo. Pregunta y da las gracias. Nunca habla de notas, de exámenes ni de portarse bien. Recomienda, nunca manda: sus carteles dicen «No es obligatorio». Sus frases no llevan género, para que valgan con cualquier tratamiento.",
       "muestras": [
         "c1.min5.dire.cole_tuyo",
         "c1.comun.dire.orden",
         "c1.comun.dire.abrimos"
+      ],
+      "muestras_de_titulos": [
+        "c1.titulos.dire.calle1",
+        "c1.titulos.dire.calle2",
+        "c1.titulos.dire.calle3",
+        "c1.titulos.dire.calle4",
+        "c1.titulos.dire.calle5",
+        "c1.titulos.dire.calle6"
       ]
     },
     {
@@ -2790,6 +2814,328 @@
       "texto": "Bien visto. Tengo más papeles. Muchos más.",
       "tipo": "bocadillo",
       "grupo": "tono_b"
+    },
+    {
+      "clave": "c1.titulos.calle1",
+      "quien": "juego",
+      "texto": "Despertador de la calle del Colegio",
+      "tipo": "rotulo",
+      "grupo": "titulos"
+    },
+    {
+      "clave": "c1.titulos.calle2",
+      "quien": "juego",
+      "texto": "Balanza de la plaza del Mercado",
+      "tipo": "rotulo",
+      "grupo": "titulos"
+    },
+    {
+      "clave": "c1.titulos.calle3",
+      "quien": "juego",
+      "texto": "Escuadra del patio y los oficios",
+      "tipo": "rotulo",
+      "grupo": "titulos"
+    },
+    {
+      "clave": "c1.titulos.calle4",
+      "quien": "juego",
+      "texto": "Reloj de la calle Ancha",
+      "tipo": "rotulo",
+      "grupo": "titulos"
+    },
+    {
+      "clave": "c1.titulos.calle5",
+      "quien": "juego",
+      "texto": "Altavoz de la plaza del Ayuntamiento",
+      "tipo": "rotulo",
+      "grupo": "titulos"
+    },
+    {
+      "clave": "c1.titulos.calle6",
+      "quien": "juego",
+      "texto": "Luz de la Feria",
+      "tipo": "rotulo",
+      "grupo": "titulos"
+    },
+    {
+      "clave": "c1.titulos.dire.calle1",
+      "quien": "dire",
+      "texto": "Cinco lugares abiertos. En esta calle ya no queda persiana bajada.",
+      "tipo": "bocadillo",
+      "grupo": "titulos"
+    },
+    {
+      "clave": "c1.titulos.dire.calle2",
+      "quien": "dire",
+      "texto": "La plaza ya pesa, parte y ahorra. Y todo, bien medido.",
+      "tipo": "bocadillo",
+      "grupo": "titulos"
+    },
+    {
+      "clave": "c1.titulos.dire.calle3",
+      "quien": "dire",
+      "texto": "Pista, taller y biblioteca abiertos. Todo derecho, como a escuadra.",
+      "tipo": "bocadillo",
+      "grupo": "titulos"
+    },
+    {
+      "clave": "c1.titulos.dire.calle4",
+      "quien": "dire",
+      "texto": "Vuelve el autobús y llega a su hora. Cosa tuya.",
+      "tipo": "bocadillo",
+      "grupo": "titulos"
+    },
+    {
+      "clave": "c1.titulos.dire.calle5",
+      "quien": "dire",
+      "texto": "El barrio vota, mide la lluvia y se escucha. Gracias a ti.",
+      "tipo": "bocadillo",
+      "grupo": "titulos"
+    },
+    {
+      "clave": "c1.titulos.dire.calle6",
+      "quien": "dire",
+      "texto": "Todo el barrio encendido. La última luz la has puesto tú.",
+      "tipo": "bocadillo",
+      "grupo": "titulos"
+    },
+    {
+      "clave": "c1.titulos.reme",
+      "quien": "reme",
+      "texto": "Con título y todo. El llavero pesa más.",
+      "tipo": "bocadillo",
+      "grupo": "titulos"
+    },
+    {
+      "clave": "c1.titulos.rotulo.nuevo",
+      "quien": "juego",
+      "texto": "Título nuevo",
+      "tipo": "rotulo",
+      "grupo": "titulos"
+    },
+    {
+      "clave": "c1.titulos.rotulo.donde",
+      "quien": "juego",
+      "texto": "Se ve debajo de tu alias y en tu carné.",
+      "tipo": "rotulo",
+      "grupo": "titulos"
+    },
+    {
+      "clave": "c1.titulos.boton.seguir",
+      "quien": "juego",
+      "texto": "Seguir (Intro)",
+      "tipo": "boton",
+      "grupo": "titulos"
+    },
+    {
+      "clave": "c1.titulos.rotulo.carne",
+      "quien": "juego",
+      "texto": "Título: {titulo}",
+      "tipo": "rotulo",
+      "grupo": "titulos"
+    },
+    {
+      "clave": "c1.titulos.rotulo.album",
+      "quien": "juego",
+      "texto": "Tus títulos",
+      "tipo": "rotulo",
+      "grupo": "titulos"
+    },
+    {
+      "clave": "c1.talleres.aqui",
+      "quien": "juego",
+      "texto": "Aquí se practica. No da ladrillos ni chispas.",
+      "tipo": "rotulo",
+      "grupo": "talleres"
+    },
+    {
+      "clave": "c1.talleres.da",
+      "quien": "juego",
+      "texto": "Da medallas de bronce y de plata.",
+      "tipo": "rotulo",
+      "grupo": "talleres"
+    },
+    {
+      "clave": "c1.talleres.vecino",
+      "quien": "juego",
+      "texto": "Y prepara la llegada de un vecino.",
+      "tipo": "rotulo",
+      "grupo": "talleres"
+    },
+    {
+      "clave": "c1.talleres.cartel.ti.chip",
+      "quien": "juego",
+      "texto": "Para ti",
+      "tipo": "rotulo",
+      "grupo": "talleres"
+    },
+    {
+      "clave": "c1.talleres.cartel.ti.quien",
+      "quien": "juego",
+      "texto": "Te lo recomienda {dire}. No es obligatorio.",
+      "tipo": "rotulo",
+      "grupo": "talleres"
+    },
+    {
+      "clave": "c1.talleres.cartel.clase.chip",
+      "quien": "juego",
+      "texto": "Para toda la clase",
+      "tipo": "rotulo",
+      "grupo": "talleres"
+    },
+    {
+      "clave": "c1.talleres.cartel.clase.quien",
+      "quien": "juego",
+      "texto": "Lo recomienda {dire}. No es obligatorio.",
+      "tipo": "rotulo",
+      "grupo": "talleres"
+    },
+    {
+      "clave": "c1.reto.puerta",
+      "quien": "juego",
+      "texto": "Reto con tiempo",
+      "tipo": "boton",
+      "grupo": "reto"
+    },
+    {
+      "clave": "c1.reto.puerta_detalle",
+      "quien": "juego",
+      "texto": "Contra tu propia marca, con lo que ya te sale.",
+      "tipo": "rotulo",
+      "grupo": "reto"
+    },
+    {
+      "clave": "c1.reto.elige",
+      "quien": "juego",
+      "texto": "Elige algo que ya tengas en plata o más.",
+      "tipo": "rotulo",
+      "grupo": "reto"
+    },
+    {
+      "clave": "c1.reto.reloj_explica",
+      "quien": "juego",
+      "texto": "El reloj cuenta hacia arriba. Solo compites contigo.",
+      "tipo": "rotulo",
+      "grupo": "reto"
+    },
+    {
+      "clave": "c1.reto.no_cuenta",
+      "quien": "juego",
+      "texto": "No cuenta para medallas ni da ladrillos.",
+      "tipo": "rotulo",
+      "grupo": "reto"
+    },
+    {
+      "clave": "c1.reto.tu_marca",
+      "quien": "juego",
+      "texto": "Tu marca: {n} de 10 en {marca}",
+      "tipo": "rotulo",
+      "grupo": "reto"
+    },
+    {
+      "clave": "c1.reto.sin_marca",
+      "quien": "juego",
+      "texto": "Todavía sin marca",
+      "tipo": "rotulo",
+      "grupo": "reto"
+    },
+    {
+      "clave": "c1.reto.reloj",
+      "quien": "juego",
+      "texto": "Tu reloj: {marca}",
+      "tipo": "rotulo",
+      "grupo": "reto"
+    },
+    {
+      "clave": "c1.reto.marca_corta",
+      "quien": "juego",
+      "texto": "Tu marca: {marca}",
+      "tipo": "rotulo",
+      "grupo": "reto"
+    },
+    {
+      "clave": "c1.reto.pausa",
+      "quien": "juego",
+      "texto": "Con la pausa, el reloj se para.",
+      "tipo": "rotulo",
+      "grupo": "reto"
+    },
+    {
+      "clave": "c1.reto.boton.dejar",
+      "quien": "juego",
+      "texto": "Dejar el reto",
+      "tipo": "boton",
+      "grupo": "reto"
+    },
+    {
+      "clave": "c1.reto.dejar_explica",
+      "quien": "juego",
+      "texto": "Si lo dejas, tu marca sigue igual.",
+      "tipo": "rotulo",
+      "grupo": "reto"
+    },
+    {
+      "clave": "c1.reto.fin.titulo",
+      "quien": "juego",
+      "texto": "Reto terminado.",
+      "tipo": "resumen",
+      "grupo": "reto"
+    },
+    {
+      "clave": "c1.reto.fin.resultado",
+      "quien": "juego",
+      "texto": "{n} de 10 a la primera, en {marca}.",
+      "tipo": "resumen",
+      "grupo": "reto"
+    },
+    {
+      "clave": "c1.reto.fin.nueva",
+      "quien": "juego",
+      "texto": "Nueva marca. La anterior era {marca}.",
+      "tipo": "resumen",
+      "grupo": "reto"
+    },
+    {
+      "clave": "c1.reto.fin.primera",
+      "quien": "juego",
+      "texto": "Es tu primera marca en esto.",
+      "tipo": "resumen",
+      "grupo": "reto"
+    },
+    {
+      "clave": "c1.reto.fin.igual",
+      "quien": "juego",
+      "texto": "Tu marca sigue siendo {marca}.",
+      "tipo": "resumen",
+      "grupo": "reto"
+    },
+    {
+      "clave": "c1.reto.fin.sin_marca",
+      "quien": "juego",
+      "texto": "La marca pide 9 a la primera. Esta vez, {n}.",
+      "tipo": "resumen",
+      "grupo": "reto"
+    },
+    {
+      "clave": "c1.reto.fin.solo_tuyo",
+      "quien": "juego",
+      "texto": "Esto es solo tuyo: no sale en ningún otro sitio.",
+      "tipo": "resumen",
+      "grupo": "reto"
+    },
+    {
+      "clave": "c1.reto.boton.otro",
+      "quien": "juego",
+      "texto": "Otro reto (O)",
+      "tipo": "boton",
+      "grupo": "reto"
+    },
+    {
+      "clave": "c1.reto.boton.volver",
+      "quien": "juego",
+      "texto": "Volver a los talleres (Intro)",
+      "tipo": "boton",
+      "grupo": "reto"
     }
   ],
   "primeros_cinco_minutos": [
@@ -4330,5 +4676,131 @@
         "por_defecto": false
       }
     ]
+  },
+  "titulos_por_calle": {
+    "cuando": "Al abrir el último lugar de la calle: en la primera, cuando están abiertos los cinco (Conserjería, Aula, Huerto, Panadería y Papelería), aunque queden mejoras, arreglos o la fiesta. La escena va justo después de la inauguración de ese lugar, antes que la caja de la noche si es la apertura de la jornada.",
+    "escena_calle_1": [
+      "c1.titulos.dire.calle1",
+      "c1.titulos.reme",
+      "c1.titulos.rotulo.nuevo",
+      "c1.titulos.calle1",
+      "c1.titulos.rotulo.donde",
+      "c1.titulos.boton.seguir"
+    ],
+    "escena_otras_calles": "Igual que la de la calle 1, con el título y la frase del dire de esa calle.",
+    "donde_se_ve": [
+      "Debajo del alias, en la barra de arriba: solo el último ganado.",
+      "En el carné, con «c1.titulos.rotulo.carne».",
+      "En el álbum, todos los ganados, bajo «c1.titulos.rotulo.album»."
+    ],
+    "donde_no_se_ve": "Ni en el informe del maestro, ni en la nota, ni en el resumen del timbre, ni en el resguardo.",
+    "que_no_cambia": "No cambia la paga, ni el motor, ni la nota, y no dice nada de lo que el niño sabe: sale de lo construido, igual que la población.",
+    "genero": "Cada título es el nombre de una cosa (un despertador, una balanza, una escuadra, un reloj, un altavoz, una luz), que no cambia con quien lo lleva. Así no le pone género al jugador.",
+    "calles": [
+      {
+        "capitulo": 1,
+        "zona": "La calle del Colegio",
+        "titulo": "c1.titulos.calle1",
+        "frase_del_dire": "c1.titulos.dire.calle1",
+        "por_que": "La calle estaba dormida y con las persianas bajadas."
+      },
+      {
+        "capitulo": 2,
+        "zona": "La plaza del Mercado",
+        "titulo": "c1.titulos.calle2",
+        "frase_del_dire": "c1.titulos.dire.calle2",
+        "por_que": "La balanza de la frutería y el reparto justo del comedor."
+      },
+      {
+        "capitulo": 3,
+        "zona": "El patio y los oficios",
+        "titulo": "c1.titulos.calle3",
+        "frase_del_dire": "c1.titulos.dire.calle3",
+        "por_que": "Líneas de la pista, cortes de la carpintería y azulejos: todo a escuadra."
+      },
+      {
+        "capitulo": 4,
+        "zona": "La calle Ancha",
+        "titulo": "c1.titulos.calle4",
+        "frase_del_dire": "c1.titulos.dire.calle4",
+        "por_que": "Los horarios del autobús que Tachón quería trucar."
+      },
+      {
+        "capitulo": 5,
+        "zona": "La plaza del Ayuntamiento",
+        "titulo": "c1.titulos.calle5",
+        "frase_del_dire": "c1.titulos.dire.calle5",
+        "por_que": "La radio, las votaciones y el tiempo que se mide y se cuenta."
+      },
+      {
+        "capitulo": 6,
+        "zona": "La Feria",
+        "titulo": "c1.titulos.calle6",
+        "frase_del_dire": "c1.titulos.dire.calle6",
+        "por_que": "Con la feria, todo el barrio queda encendido."
+      }
+    ],
+    "supuestos": "Los títulos de las calles 2 a 6 son un supuesto, como el resto de esas calles. Que se vea solo el último, y no uno elegido por el niño, también."
+  },
+  "talleres_de_tarde": {
+    "siempre": [
+      "c1.talleres.aqui",
+      "c1.talleres.da",
+      "c1.talleres.vecino"
+    ],
+    "cartel": {
+      "de_este_nino": [
+        "c1.talleres.cartel.ti.chip",
+        "c1.talleres.cartel.ti.quien"
+      ],
+      "de_la_clase": [
+        "c1.talleres.cartel.clase.chip",
+        "c1.talleres.cartel.clase.quien"
+      ],
+      "donde_se_ve": "Solo en la pantalla de las puertas de los talleres de ese niño, arriba del todo, con la figurita del dire al lado. En ningún otro sitio: ni en el mapa, ni en «Lo siguiente», ni en el timbre, ni en el resguardo, ni en la portada.",
+      "que_no_lleva": "Ni fecha, ni «pendiente», ni «hecho», ni «nuevo», ni motivo («porque te cuesta»). No cambia después de entrar en el taller.",
+      "reglas_de_otras_secciones": "Uno por ficha; deja de verse cuando la destreza llega a plata o cuando el maestro lo quita, sin ningún mensaje; no se enseña en el modo de parejas; si falta un paso previo, abre esa destreza en los talleres (documentos 04 y 06).",
+      "si_coinciden": "Si el de la clase y el de este niño son la misma destreza, solo se ve el de la clase (supuesto: así no se distingue a nadie)."
+    },
+    "reto": {
+      "puerta": [
+        "c1.reto.puerta",
+        "c1.reto.puerta_detalle"
+      ],
+      "elegir": [
+        "c1.reto.elige",
+        "c1.reto.tu_marca",
+        "c1.reto.sin_marca",
+        "c1.reto.reloj_explica",
+        "c1.reto.no_cuenta"
+      ],
+      "en_marcha": [
+        "c1.reto.reloj",
+        "c1.reto.marca_corta"
+      ],
+      "pausa": [
+        "c1.reto.pausa",
+        "c1.reto.boton.dejar",
+        "c1.reto.dejar_explica"
+      ],
+      "al_terminar": {
+        "orden": [
+          "c1.reto.fin.titulo",
+          "c1.reto.fin.resultado",
+          "c1.reto.fin.solo_tuyo",
+          "c1.reto.no_cuenta",
+          "c1.reto.boton.otro",
+          "c1.reto.boton.volver"
+        ],
+        "detras_del_resultado_una_de_estas": {
+          "mejora_la_marca": "c1.reto.fin.nueva",
+          "primera_marca": "c1.reto.fin.primera",
+          "no_la_mejora": "c1.reto.fin.igual",
+          "menos_de_9_a_la_primera": "c1.reto.fin.sin_marca"
+        }
+      },
+      "cuando_se_ve_la_puerta": "Solo si el niño tiene alguna destreza en plata o más (sin contar las de problemas del tablón), no tiene marcado el modo tranquilo, no juega en pareja y el montaje no lo ha apagado. Si no, la puerta no existe: no sale apagada ni con «todavía no».",
+      "nunca": "El juego no lo ofrece por su cuenta (ni tras un fallo, ni en el timbre, ni en «Lo siguiente»). Ningún personaje habla del reto. La marca no sale en el álbum, en la libreta, en el carné, en el timbre ni en el informe. No enciende ventana, no da medalla, ni ladrillos, ni chispas, ni estrellas, ni vecinos."
+    }
   }
 }

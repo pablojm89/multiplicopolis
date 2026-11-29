@@ -1,8 +1,10 @@
 # Matemópolis · 05 · El mundo, los personajes y el guion de la primera calle
 
-**Resumen.** La primera calle se puede contar entera con 309 textos cortos, y aquí están todos: fichas de los personajes, guion literal de los cinco primeros minutos, calendario de las doce jornadas, papeles de Tachón, solar libre, chocolatada, vuelta y timbre. Ningún bocadillo pasa de doce palabras, ninguna frase de tarea anuncia la operación y todos los números caben en el 2.º ciclo (comprobado con un programa, apartado 15). Tachón tiene diez trampas y dos papeles que sí cuelan, y su plan se desmonta en la jornada 11 sin que nadie pueda perder. Al detallar han salido once cosas del concepto que no encajaban y en cada una se ha tomado la salida más conservadora (apartado 16); a Pablo le quedan el tono, el trato de Tachón y dos vecinos nuevos (apartado 17).
+**Resumen.** La primera calle se puede contar entera con 355 textos cortos, y aquí están todos: fichas de los personajes, guion literal de los cinco primeros minutos, calendario de las doce jornadas, papeles de Tachón, solar libre, chocolatada, vuelta y timbre y, desde el 29-11-2026, los **seis títulos de calle** con la frase con la que los entrega el dire, el **cartel del taller recomendado** y el **reto con tiempo** (apartados 18 a 20). Ningún bocadillo pasa de doce palabras, ninguna frase de tarea anuncia la operación y todos los números caben en el 2.º ciclo (comprobado con un programa, apartado 15). El dire es el avatar de Pablo y todas sus frases valen para él. Lo que más conviene que Pablo sepa: con la regla «título cuando están abiertos los cinco lugares», el título de la primera calle llega hacia la jornada 4 a 7, no al final de la calle (apartado 18.2).
 
-Todos los textos están también como datos en `datos/textos-calle-1.json`, con su clave, quién lo dice y el texto. Este documento y ese archivo salen de la misma fuente, así que dicen lo mismo palabra por palabra (comprobado). El archivo tiene un bloque «textos» con todas las frases y, alrededor, bloques que las ordenan citándolas por su clave: personajes, vecinos, calendario, papeles de Tachón, contrato, solar, chocolatada, volver, resumen del timbre, muestras de tono y listas.
+Todos los textos están también como datos en `datos/textos-calle-1.json` (versión 2), con su clave, quién lo dice y el texto. Este documento y ese archivo dicen lo mismo palabra por palabra (comprobado). El archivo tiene un bloque «textos» con todas las frases y, alrededor, bloques que las ordenan citándolas por su clave: personajes, vecinos, calendario, papeles de Tachón, contrato, solar, chocolatada, volver, resumen del timbre, muestras de tono, listas y, desde la versión 2, títulos por calle y talleres de tarde.
+
+**Los apartados 18 a 20 son del 29-11-2026** y aplican las decisiones 8, 11, 12 y 13 de Pablo (están en `BITACORA.md`). Van al final para no cambiar los números de apartado que ya citan otros documentos.
 
 ---
 
@@ -44,8 +46,11 @@ Las frases que vienen tal cual del concepto llevan la marca *(concepto)*. Las de
 | `{destreza}` | Nombre de una destreza dicho para el niño. Sale del archivo de destrezas, no de este. | «las bandejas de 6» | no se cuenta |
 | `{hueso}` | Nombre del hueso del día dicho para el niño. Sale del archivo de destrezas. | «la vuelta cuando hay que pasar de un euro» | no se cuenta |
 | `{estreno}` | Lo que se estrenará la próxima vez. | «el horno nuevo de Rafa» | no se cuenta |
+| `{titulo}` | El último título de calle que ha ganado el niño (apartado 18). | «Despertador de la calle del Colegio» | 6 |
+| `{marca}` | Un tiempo del reto con tiempo, en minutos y segundos enteros; por debajo del minuto, solo segundos («58 s»). | «1 min 12 s» | 4 |
+| `{taller}` | El taller que recomienda el maestro, dicho para el niño: el nombre de una destreza (apartado 19). Sale del archivo de destrezas. | «dar la vuelta» | no se cuenta |
 
-Los tres últimos no se cuentan porque sus nombres salen de otro archivo, el de las destrezas. Queda como encargo para ese archivo: cada destreza necesita un nombre dicho para el niño, de seis palabras como mucho, que suene bien detrás de «Ya te salen…» y de «Tu hueso de hoy:…».
+`{destreza}`, `{hueso}`, `{estreno}` y `{taller}` no se cuentan porque sus nombres salen de otro archivo, el de las destrezas. Queda como encargo para ese archivo: cada destreza necesita un nombre dicho para el niño, de seis palabras como mucho, que suene bien detrás de «Ya te salen…» y de «Tu hueso de hoy:…».
 
 ---
 
@@ -86,10 +91,10 @@ Cada ficha trae lo que necesita el dibujante (dos líneas de aspecto y tres gest
 
 ### El dire
 
-- **Papel.** Por defecto, el avatar del maestro. Entrega las llaves, cuelga los pedidos del cole en el tablón y aparece en las inauguraciones. Su tratamiento se elige de una lista; nunca lleva nombre escrito.
+- **Papel.** Es el avatar del maestro de la clase: en la de Pablo, **Pablo con su avatar** (decisión 8, confirmada). Entrega las llaves, cuelga los pedidos del cole en el tablón, aparece en las inauguraciones, entrega el título de cada calle (apartado 18) y firma los carteles de los talleres (apartado 19). Su tratamiento se elige de una lista; nunca lleva nombre escrito.
 - **Aspecto, para el dibujante.** Maestro de treinta y tantos años, con chándal y zapatillas porque también da Educación Física; silbato al cuello y una carpeta bajo el brazo. Lleva el llavero del cole en la mano, a punto de entregarlo. Sonrisa franca; se agacha un poco para hablar de tú a tú.
 - **Tres gestos.** Entregando el llavero; con la cinta y las tijeras de inaugurar; aplaudiendo.
-- **Cómo habla.** De igual a igual, corto y con vocabulario de equipo. Pregunta y da las gracias. Nunca habla de notas, de exámenes ni de portarse bien. Sus frases no llevan género, para que valgan con cualquier tratamiento.
+- **Cómo habla.** De igual a igual, corto y con vocabulario de equipo. Pregunta y da las gracias. Nunca habla de notas, de exámenes ni de portarse bien. Recomienda, nunca manda: sus carteles dicen «No es obligatorio». Sus frases no llevan género, para que valgan con cualquier tratamiento.
 - **Tres frases.** «Este cole es tuyo. Ponle nombre.» *(concepto)* · «Tú decides el orden. Yo traigo la cinta.» · «¿Abrimos? Tú cortas. Yo aplaudo.»
 
 ### La seño de apoyo
@@ -134,7 +139,7 @@ Cada ficha trae lo que necesita el dibujante (dos líneas de aspecto y tres gest
 
 **Notas a las fichas.**
 
-- **El dire.** El concepto dice que su figura y su tratamiento se eligen, pero el inventario de arte cuenta un solo dire en tres gestos. Aquí se describe esa figura única, que es la de Pablo: en La Lupa pidió salir como director, con ropa de deporte porque también da Educación Física (comprobado en el documento de lecciones). Que quiera lo mismo aquí es un supuesto y va en las preguntas. Una segunda figura serían tres imágenes más.
+- **El dire.** Pablo ha confirmado que el dire es él, con su avatar (decisión 8). El concepto dice que en otra clase su figura y su tratamiento se eligen, pero el inventario de arte cuenta un solo dire en tres gestos. Aquí se describe esa figura única, que es la de Pablo: en La Lupa pidió salir como director, con ropa de deporte porque también da Educación Física (comprobado en el documento de lecciones). Que su avatar aquí sea el mismo de La Lupa es un supuesto y va en las preguntas. Una segunda figura serían tres imágenes más. **Repaso hecho el 29-11-2026:** las 27 frases que dice el dire o que lo nombran (25 suyas y los dos carteles de los talleres) (listadas por un programa) valen dichas por el maestro de la clase: ninguna le pone nombre, ninguna habla de notas ni de portarse bien, y las únicas que hablan de él en primera persona («El Aula es cosa mía», «Encargo la placa hoy mismo») son las de un maestro que organiza su cole.
 - **La seño de apoyo.** Si el maestro elige «la seño» como tratamiento del dire, habría dos «seños» en pantalla. Por eso en los textos ella es siempre «la seño de apoyo», con las tres palabras.
 - **Tachón.** Tutea, igual que en la frase del concepto. No lleva nada que solo se distinga por el color: su pluma de tachar se reconoce por la forma.
 - **Céntimo.** No tiene bocadillos. La acotación de la jornada 11 es lo que se ve, no un texto en pantalla.
@@ -513,6 +518,8 @@ La escena entera está en el apartado 9.
 
 **Cuando la calle se acaba.** Después de la chocolatada, o cuando ya no queda nada que construir, Reme lo dice sin prometer fechas: «La calle está despierta. La plaza del Mercado todavía duerme.» *(concepto)*
 
+**El título de la calle no va por calendario.** Es de los estrenos que «dependen del niño»: llega cuando abre el último de los cinco lugares, sea la jornada que sea, y la escena está en el apartado 18. Tampoco son de calendario el cartel del taller recomendado (lo pone el maestro cuando quiere) ni la puerta del reto con tiempo (aparece con la primera plata): apartados 19 y 20.
+
 ---
 
 ## 7. Los papeles de Tachón en el capítulo 1
@@ -845,6 +852,8 @@ La próxima vez: el tablón de la plaza.
 
 El tercero dice lo que ha pasado y cómo se ganan las estrellas, sin adjetivos. Es el «cartel honesto» del concepto llevado al timbre.
 
+**Lo que el timbre nunca dice** (decisiones 11, 12 y 13): ni el título de calle, ni el cartel del taller recomendado, ni el reto con tiempo o su marca. La línea de los talleres es la de siempre y no nombra el reto: el concepto prohíbe ofrecerlo en el resumen del timbre.
+
 ---
 
 ## 12. Dos muestras de tono para elegir
@@ -936,26 +945,30 @@ Se propone (supuesto) que en cada partida salgan a votación cuatro de los ocho,
 
 Salvo la última fila, todo lo de esta lista se ha ejecutado con un programa sobre el archivo `datos/textos-calle-1.json` ya escrito, y el programa se ha probado antes con textos malos a propósito para ver que los detecta. El programa no forma parte de esta entrega: conviene convertirlo en prueba automática del juego.
 
+**Segunda pasada, 29-11-2026 (versión 2 del archivo, con los apartados 18 a 20).** Se ha escrito otro programa con las mismas reglas, se ha probado con un texto malo a propósito (detectó los nueve fallos que llevaba) y se ha pasado por el archivo entero, no solo por lo nuevo. Las filas marcadas *(29-11)* son de esta pasada; las marcadas *(28-11)* son de la primera versión y no se han vuelto a ejecutar.
+
 | Qué se ha comprobado | Resultado |
 |---|---|
-| Los dos archivos dicen lo mismo | Los 309 textos del archivo de datos aparecen palabra por palabra en este documento; ninguna clave está repetida |
-| Tope de doce palabras en bocadillos, rótulos y tareas | El bocadillo más largo tiene 12 palabras; el rótulo, 11; la tarea, 12. Ningún texto pasa de su tope |
-| Tope de treinta palabras y tres frases en cartas y pedidos | La carta más larga tiene 21 palabras; el pedido más largo, con su pregunta, 20. Ninguno pasa de tres frases (el tique y el pictograma son listas y se cuentan aparte) |
-| Ninguna frase de tarea anuncia la operación | 94 frases revisadas (tareas, preguntas, cartas, pedidos, pistas y frases de vecinos): ninguna tiene sumar, restar, multiplicar, dividir, «veces», un signo de operación ni «número por número» |
-| Sin reproche al volver ni en el timbre | 41 frases revisadas: ninguna tiene las palabras prohibidas |
-| Sin decimales, sin fracciones escritas y sin pasar de 9 999 | Ningún texto tiene una coma o un punto entre cifras ni una barra de fracción. El número más alto que aparece es 3 000 |
-| Sin moralejas, religión ni tópicos | Ninguna de las palabras de la lista de vigilancia aparece en ningún texto |
-| Género del jugador | La lista de palabras con género solo salta en «Campeonato», que no va por el jugador. Repasado además a mano |
-| Las cuentas | 58 cuentas recalculadas: las de los doce papeles, las tres del solar, las de los vecinos, las de los pedidos, las de los cinco primeros minutos y la primera ronda. Todas dan lo que dice el texto y ninguna pasa de 9 999 |
-| Las mismas cuentas, con otro programa | Las 58 expresiones se han vuelto a evaluar con Node y dan lo mismo |
-| Las trampas | 10 trampas y 2 papeles que cuelan. Hacían falta ocho trampas como mínimo |
-| Los saberes citados existen | Los 14 códigos que se citan en los papeles están en la lista oficial de 68 saberes del ciclo |
-| Las listas | 40 alias con 40 animales y 40 números distintos (del 7 al 94); 12 colegios, 8 plazas y 8 nombres por tienda, sin repetidos; 9 tratamientos |
-| Los marcadores | Cada marcador está declarado y su tamaño declarado no es menor que el nombre más largo de su lista |
-| Las fichas y el calendario | 13 fichas con dos líneas de aspecto y tres frases que existen; seis vecinos; doce jornadas del 1 al 12 |
-| El archivo se puede leer | Se abre sin error con Python y con Node |
-| Encaje con el archivo de destrezas | Los 14 identificadores de destreza y las 6 formas de responder que se citan existen en datos/mapa-destrezas.json y están marcados allí como de la primera calle, tal como estaba ese archivo al cerrar esta sección |
-| Nombres inventados | Tres búsquedas en la web con los doce nombres de colegio y con «Megagrís» no devuelven ningún centro ni empresa con ese nombre. Es una búsqueda general, no un registro oficial |
+| Los dos archivos dicen lo mismo | *(29-11)* Los 355 textos del archivo de datos (309 de antes y 46 nuevos) aparecen palabra por palabra en este documento; ninguna clave está repetida |
+| Tope de doce palabras en bocadillos, rótulos y tareas | *(29-11)* El bocadillo más largo tiene 12 palabras; el rótulo, 11; la tarea, 12; el resumen, 12. De lo nuevo, lo más largo es la frase del dire de la calle 5 (12) y el resultado del reto (11). Ningún texto pasa de su tope |
+| Tope de treinta palabras y tres frases en cartas y pedidos | *(29-11)* La carta más larga tiene 21 palabras; el pedido más largo, sin su pregunta, 13 (con ella, 20, contado el 28-11). Ninguno pasa de tres frases (el tique y el pictograma son listas y se cuentan aparte) |
+| Ninguna frase de tarea anuncia la operación | *(28-11)* 94 frases revisadas (tareas, preguntas, cartas, pedidos, pistas y frases de vecinos). *(29-11)* 138 frases revisadas: tareas, preguntas, cartas y pedidos, más todo lo de la vuelta, el timbre, los títulos, los talleres y el reto. Ninguna tiene sumar, restar, multiplicar, dividir, «veces», un signo de operación ni «número por número» |
+| Sin reproche al volver, en el timbre ni en los talleres | *(29-11)* 86 frases revisadas (vuelta, timbre, títulos, talleres y reto): ninguna tiene las palabras prohibidas |
+| El cartel no lleva fecha ni «pendiente»; el reto no compara | *(29-11)* Ningún texto de los talleres tiene «fecha», «pendiente», «hecho», «plazo», «hasta el», «porque» ni «nuevo». Ningún texto del reto tiene «clase», «compañero», «los demás», «otros», «clasificación», «puesto», «récord» ni «ganador» |
+| Sin decimales, sin fracciones escritas y sin pasar de 9 999 | *(29-11)* Ningún texto tiene una coma o un punto entre cifras ni una barra de fracción. El número más alto que aparece es 3 000. Los tiempos del reto van en minutos y segundos enteros |
+| Sin moralejas, religión ni tópicos | *(29-11)* «hay que», «debes», «tienes que» y «lo importante es» no aparecen en ningún texto. *(28-11)* El resto de la lista de vigilancia |
+| Género del jugador | *(28-11)* La lista de palabras con género solo salta en «Campeonato», que no va por el jugador. *(29-11)* En los títulos, los talleres y el reto no salta ninguna; los seis títulos son nombres de cosas. Repasado además a mano |
+| Las cuentas | *(28-11)* 58 cuentas recalculadas: las de los doce papeles, las tres del solar, las de los vecinos, las de los pedidos, las de los cinco primeros minutos y la primera ronda. *(29-11)* Las 53 «expresion» que guarda el archivo dan su «valor» con Python y con Node, y ninguna pasa de 9 999. Lo nuevo no tiene cuentas: la única es la del reto (1 min 5 s son 65 segundos, menos que 72), hecha a mano en el apartado 20.4 |
+| Las mismas cuentas, con otro programa | *(28-11)* Las 58 expresiones se han vuelto a evaluar con Node y dan lo mismo |
+| Las trampas | *(28-11)* 10 trampas y 2 papeles que cuelan. Hacían falta ocho trampas como mínimo |
+| Los saberes citados existen | *(28-11)* Los 14 códigos que se citan en los papeles están en la lista oficial de 68 saberes del ciclo |
+| Las listas | *(28-11)* 40 alias con 40 animales y 40 números distintos (del 7 al 94); 12 colegios, 8 plazas y 8 nombres por tienda, sin repetidos; 9 tratamientos. *(29-11)* Seis títulos, uno por calle, sin repetidos |
+| Los marcadores | *(29-11)* Cada marcador que sale en un texto está declarado (18, con los tres nuevos), y `{titulo}` (6 palabras) no es menor que el título más largo. Todas las claves que citan los bloques existen en «textos» |
+| Las fichas y el calendario | *(28-11)* 13 fichas con dos líneas de aspecto y tres frases que existen; seis vecinos; doce jornadas del 1 al 12 |
+| El archivo se puede leer | *(29-11)* Se abre sin error con Python y con Node, y las pruebas del juego, que lo leen, siguen pasando (`node --test pruebas/*.test.js`: 368 pasan, ninguna falla) |
+| El dire es el avatar del maestro | *(29-11)* Las 25 frases del dire y los dos carteles que lo nombran, listados con un programa y leídos uno a uno: ninguno le pone nombre ni habla de notas |
+| Encaje con el archivo de destrezas | *(28-11)* Los 14 identificadores de destreza y las 6 formas de responder que se citan existen en datos/mapa-destrezas.json y están marcados allí como de la primera calle, tal como estaba ese archivo al cerrar esta sección |
+| Nombres inventados | *(28-11)* Tres búsquedas en la web con los doce nombres de colegio y con «Megagrís» no devuelven ningún centro ni empresa con ese nombre. Es una búsqueda general, no un registro oficial |
 
 **Lo que el programa no puede decir:** que las frases hagan gracia, que el tono sea el bueno, que un niño de ocho años entienda «tasación», «papeleo» o «plazo» (son las tres palabras más difíciles de los papeles de Tachón; van siempre pegadas a un número), ni que los nombres propuestos no existan ya en algún sitio.
 
@@ -978,6 +991,11 @@ Ninguna de estas salidas cambia una decisión del concepto; todas eligen la lect
 | 9 | El tope de animaciones de la primera calle es la ola de color (10); en la portada «Céntimo cruza la calle» y la grúa «da un salto» (2.4). | Son dos movimientos más. | Céntimo cambia de postura y de sitio sin animación entre medias, y la grúa es parte de la franja, que se dibuja por código. |
 | 10 | El carné se llama «carné de delegado» (2.4) y el juego no sabe si quien juega es niño o niña. | El texto en pantalla le pondría género al jugador. | En pantalla se titula «Tu carné». El nombre interno no cambia. Ningún otro texto lleva género. |
 | 11 | Las dos primeras jornadas empiezan «por cuentas del curso anterior» (2.4) y la primera cuenta es «2 bandejas de 5 molletes». | El 1.er ciclo no tiene multiplicación ni tablas en su currículo. | Se mantiene la frase del concepto, con las dos bandejas dibujadas enteras para que se puedan contar. Las demás cuentas de los cinco minutos se resuelven contando o llenando en el dibujo, ordenando tarjetas, con euros enteros o con sumas y restas hasta 10. |
+| 12 | Un título «por calle terminada» (decisión 12) que llega «cuando están abiertos todos los lugares de una calle» (8). | Las llaves del Aula y del Huerto llegan en la jornada 3: el título puede llegar entonces (Vera lo tendría en su tercera jornada) y, según la simulación, llega hacia la 4 o 5 al alumno medio y hacia la 6 o 7 al lento. No es el final de la calle, que el concepto pone donde no queda nada que construir (6.2). | Se mantiene la regla de la decisión: el título al abrir el último lugar. La chocolatada sigue cerrando la calle. Si Pablo quiere que el título la cierre, se da al terminar la chocolatada (pregunta 11). |
+| 13 | El título de ejemplo es «Despertador de la calle del Colegio» (8). | «Despertador», leído como el que despierta, tiene femenino («despertadora»), y la regla 7 de este documento no deja ponerle género al jugador. | Se lee como el nombre de la cosa (un despertador), que no cambia con quien lo lleva, y los otros cinco títulos siguen la misma idea (una balanza, una escuadra, un reloj, un altavoz, una luz). El texto del concepto se queda tal cual. |
+| 14 | El cartel del taller recomendado va «sin tachón de "hecho"» (5); el documento 06 dice que deja de verse cuando la destreza llega a plata. | Que el cartel desaparezca al llegar a plata se puede leer como una marca de «hecho». | Se respeta lo del documento 06 (es su decisión), pero sin ningún mensaje ni tachón: el cartel simplemente ya no está, igual que la destreza ya no es un hueso. |
+| 15 | «Siempre a la vista: "Ayuda" y "Enséñame uno"» (7); el documento 04 hace el reto «sin apoyos». | Quitar la ayuda en una pantalla sería la única excepción del juego. | La pantalla del reto conserva los dos botones. Usarlos no da marca en esa cuenta («a la primera» ya no vale). «Sin apoyos» se entiende como el escalón y el dibujo de la cuenta, que es lo que decide el motor. |
+| 16 | «Cada tanda terminada enciende una ventana» de los talleres (5) y el reto «no cuenta para nada» (5). | No dice si el reto es una tanda. | El reto no enciende ventana: es la lectura que menos le da. |
 
 ---
 
@@ -988,7 +1006,7 @@ Con la opción recomendada en negrita. Si no hay respuesta, se sigue con la reco
 | N.º | Pregunta | Opciones |
 |---|---|---|
 | 1 | ¿Qué tono eliges, y lo eligen contigo tres o cuatro alumnos? | **Enseñar las dos muestras del apartado 12 junto con el dibujo de Tachón.** Mientras tanto, todo está escrito en A. |
-| 2 | ¿El dire sale con chándal y silbato, como tu director de La Lupa? | **Sí.** Si prefieres otra cosa, se cambia la ficha antes de encargar el dibujo. |
+| 2 | Ya has dicho que el dire eres tú, con tu avatar. ¿Tu avatar es el de La Lupa, con chándal y silbato? | **Sí.** Si prefieres otra cosa, se cambia la ficha antes de encargar el dibujo. |
 | 3 | ¿Valen Nora y don Fermín como vecinos nuevos, y que doña Paca espere al capítulo 2? | **Sí.** Los nombres se pueden cambiar sin tocar nada más. |
 | 4 | ¿Tachón tutea, como en la frase del concepto, o trata de usted? | **Tutea.** De usted sonaría más antiguo y más cómico; habría que reescribir sus doce papeles. |
 | 5 | ¿Te parece bien que dos papeles de Tachón digan la verdad? | **Sí.** Evita que se aprenda a contestar «no» sin contar. |
@@ -997,3 +1015,187 @@ Con la opción recomendada en negrita. Si no hay respuesta, se sigue con la reco
 | 8 | ¿Quitas o cambias algún nombre de las listas? ¿Alguno coincide con un colegio o una tienda de tu zona? | **Se quedan como están** hasta que digas. Es la única comprobación que solo puedes hacer tú. |
 | 9 | ¿El entrenador Quique en silla de ruedas, sin que nadie lo comente? | **Sí.** |
 | 10 | ¿Tachón acaba el juego montando un aparcabicis? | **Sí,** como final sin sermón. La alternativa es que se marche sin más. |
+| 11 | El título de la calle llega al abrir los cinco lugares, que es hacia la jornada 4 a 7 (apartado 18.2). ¿Lo quieres ahí o al terminar la chocolatada? | **Al abrir los cinco lugares,** que es lo que dijiste. La alternativa lo convierte en el cierre de la calle. |
+| 12 | ¿Te gustan los seis títulos (Despertador, Balanza, Escuadra, Reloj, Altavoz, Luz) y que sean nombres de cosas, para que valgan igual para niños y niñas? | **Sí.** Se cambian sin tocar nada más. |
+| 13 | El cartel que recomiendas a un alumno dice «Para ti» y «Te lo recomienda el dire. No es obligatorio.». ¿Te vale, o prefieres que sea idéntico al de la clase, para que el de al lado no note la diferencia? | **«Para ti»,** porque el niño sabe que has pensado en él y el cartel nunca dice por qué. |
+| 14 | Durante el reto con tiempo, ¿se ve la marca que hay que mejorar, o solo el reloj? | **Se ven las dos.** Si mete demasiada prisa, se quita la marca de la franja y se deja solo al final. |
+
+---
+
+## 18. Los títulos de calle (decisión 12 de Pablo)
+
+### 18.1 Qué es y cuándo llega
+
+Pablo quiere un título visible por calle terminada, que no cambie la paga. El concepto (apartado 8) fija la regla: **el título llega cuando están abiertos todos los lugares de una calle** (en la primera, los cinco: Conserjería, Aula, Huerto, Panadería y Papelería), aunque queden mejoras, arreglos o la fiesta. Sale de lo construido, igual que la población: no dice nada de lo que el niño sabe y no cambia la paga, ni el motor, ni la nota.
+
+**El momento exacto (decidido aquí, supuesto).** Justo después de la inauguración del último lugar, en la misma pantalla entera: el niño corta la cinta, ve la ola de color, pulsa «Seguir» y aparece el dire con el título. Si ese último lugar se inaugura al abrir la jornada (porque la obra terminó con el adelanto de la noche), el título va antes de la caja de la noche. Si se inaugura al acabar un turno o un pedido, va después de la inauguración, como todo lo que espera a que acabe una tarea. Nunca aparece con una cuenta delante.
+
+Como la Conserjería está abierta desde el minuto 0:10 de la primera jornada, en la práctica el título llega al abrir el último de los otros cuatro.
+
+### 18.2 Cuándo llega de verdad: antes de que la calle se acabe
+
+La regla de Pablo («todos los lugares abiertos») no coincide con «la calle se acaba», que el concepto usa para el momento en que no queda nada que construir (apartado 6.2). Con las cuentas a la vista:
+
+- Las llaves del Aula y del Huerto llegan en la jornada 3, así que **nadie puede tener el título antes de la jornada 3**. Vera, la alumna de ejemplo del concepto, abre los dos ese mismo día: lo tendría en su tercera jornada, a un cuarto del capítulo.
+- Con la simulación de la economía (`herramientas/simular-economia.js`, una jornada semanal, semilla 7919), el alumno robot medio compra el último lugar (el Huerto) en la jornada 4 y el lento en la 6 (comprobado: ejecutado en esta sesión). Con la obra y la noche de por medio, **el título llega hacia la jornada 4 o 5 al medio y hacia la 6 o 7 al lento**. El robot compra en un orden fijo, así que es un orden de magnitud, no una predicción.
+
+Consecuencias, sin cambiar la decisión: el título es un premio de mitad de capítulo, no de final; la cota del concepto «el alumno lento gana su título dentro de las 12 jornadas» se cumple con holgura; y la chocolatada sigue siendo el cierre de la calle. Si Pablo prefiere que el título cierre la calle, hay una salida sencilla: darlo al terminar la chocolatada. Va en las preguntas (apartado 17, n.º 11).
+
+### 18.3 Los seis títulos y la frase con la que los entrega el dire
+
+Cada título es **el nombre de una cosa de esa calle** y no un cargo: un despertador, una balanza, una escuadra, un reloj, un altavoz, una luz. Un nombre de cosa no cambia con quien lo lleva («Lucía es el despertador de la casa»), así que el título no le pone género al jugador, que es la regla 7 de este documento. Por eso no hay «despertadora», «guardiana» ni «campeón». El primero es el ejemplo del concepto, tal cual. Los de las calles 2 a 6 son un supuesto, como esas calles.
+
+| Calle | Título | Frase del dire al entregarlo | Por qué ese |
+|---|---|---|---|
+| 1 · La calle del Colegio | «Despertador de la calle del Colegio» *(concepto)* | «Cinco lugares abiertos. En esta calle ya no queda persiana bajada.» | La calle estaba dormida y con las persianas bajadas |
+| 2 · La plaza del Mercado | «Balanza de la plaza del Mercado» | «La plaza ya pesa, parte y ahorra. Y todo, bien medido.» | La balanza de la frutería y el reparto justo del comedor |
+| 3 · El patio y los oficios | «Escuadra del patio y los oficios» | «Pista, taller y biblioteca abiertos. Todo derecho, como a escuadra.» | Las líneas de la pista, los cortes de la carpintería y los azulejos |
+| 4 · La calle Ancha | «Reloj de la calle Ancha» | «Vuelve el autobús y llega a su hora. Cosa tuya.» | Los horarios del autobús que Tachón quería trucar |
+| 5 · La plaza del Ayuntamiento | «Altavoz de la plaza del Ayuntamiento» | «El barrio vota, mide la lluvia y se escucha. Gracias a ti.» | La radio, las votaciones y el tiempo que se mide |
+| 6 · La Feria | «Luz de la Feria» | «Todo el barrio encendido. La última luz la has puesto tú.» | Con la feria, todo el barrio queda encendido |
+
+Las seis frases del dire tienen entre 10 y 12 palabras y ninguna le pone género al niño: los adjetivos van con «lugares», «persiana», «todo» o «barrio» (comprobado con el programa del apartado 15 y repasado a mano). Ninguna habla de lo que el niño sabe: hablan de la calle.
+
+### 18.4 La escena de entrega, en orden
+
+Es la plantilla de la inauguración (pantalla entera), con el dire en su gesto de aplaudir. No pregunta nada y no tiene ninguna animación hecha a medida: el título aparece escrito.
+
+| Momento | Quién | Texto |
+|---|---|---|
+| Tras «Seguir» en la inauguración del último lugar | El dire | La frase de su calle (tabla de arriba). En la primera: «Cinco lugares abiertos. En esta calle ya no queda persiana bajada.» |
+| A continuación | Reme | «Con título y todo. El llavero pesa más.» |
+| Rótulo pequeño | Juego | «Título nuevo» |
+| En grande | Juego | El título: «Despertador de la calle del Colegio» |
+| Debajo | Juego | «Se ve debajo de tu alias y en tu carné.» |
+| Botón | Juego | «Seguir (Intro)» |
+
+Debajo del rótulo se enseña, además, cómo queda la figurita con el alias y el título debajo, igual que en la barra de arriba. La maqueta es la 07, estado 4 (documento 07).
+
+### 18.5 Dónde se ve y dónde no
+
+| Dónde | Qué |
+|---|---|
+| Barra de arriba | Debajo del alias, **solo el último título ganado**, en letra pequeña (supuesto: el niño no elige cuál; elegir sería otra pantalla) |
+| El carné | Una línea más: «Título: {titulo}». El carné se puede volver a abrir desde «Mi libreta». El título no hace falta en la tarjeta de papel |
+| El álbum | Todos los ganados, uno debajo de otro, bajo «Tus títulos». Sin huecos para los que faltan: no hay siluetas de «te falta» (concepto, apartado 6.4) |
+| En ningún otro sitio | Ni en el resumen del timbre, ni en el resguardo, ni en el informe del maestro, ni en la nota (documento 06: el título no llega al maestro, como los ladrillos) |
+
+**Partida de rescate (supuesto).** Si una partida de rescate empieza con los cinco lugares abiertos, porque el calendario de la clase ya los ha dado, el título llega en su primera jornada con la misma escena: sale de lo construido, y lo construido ya está.
+
+---
+
+## 19. El cartel del taller recomendado (decisión 11 de Pablo)
+
+### 19.1 Qué dice
+
+El maestro puede recomendar un taller a toda la clase (desde el montaje) o a un alumno concreto (desde la hoja de ajustes de su ficha). Los dos son carteles de la misma forma, con la figurita del dire al lado: es el maestro quien recomienda, y en la clase de Pablo esa figurita es su avatar.
+
+| Cartel | Rótulo de arriba | Lo que se recomienda | Debajo |
+|---|---|---|---|
+| Para este niño | «Para ti» | `{taller}`, por ejemplo «Dar la vuelta» | «Te lo recomienda {dire}. No es obligatorio.» |
+| Para la clase | «Para toda la clase» | `{taller}`, por ejemplo «La tabla del 4» | «Lo recomienda {dire}. No es obligatorio.» |
+
+`{taller}` es el nombre de la destreza dicho para el niño, el mismo que sale en la lista de los talleres.
+
+El cartel nunca dice por qué. No hay «porque te cuesta», ni «para mejorar», ni nada que el de al lado pueda leer como una nota. El cartel de la clase ya no dice «Esta semana», como decía la maqueta: no lleva fecha, así que tampoco una semana.
+
+### 19.2 Dónde se ve, y en ningún otro sitio
+
+- **Solo en la pantalla de las puertas de los talleres de ese niño,** arriba del todo y antes que las demás puertas (es el orden del motor, documento 04, apartado 4.2). Si hay dos carteles, van uno al lado del otro: primero el suyo y después el de la clase.
+- **En ningún otro sitio:** ni en el mapa (el edificio de los talleres no cambia), ni en «Lo siguiente», ni en un bocadillo, ni en el resumen del timbre, ni en el resguardo, ni en la portada. Ningún personaje habla de él. Así no hay «aviso que insista» (concepto, apartado 5).
+- **No cambia después de usarlo.** No se tacha, no pone «hecho», no pone «nuevo» y no cuenta cuántas veces se ha entrado.
+- **Las puertas se numeran en el orden en que se ven,** así que el cartel lleva la tecla 1 (y el segundo, la 2).
+
+Lo que deciden otras secciones y aquí se respeta (documentos 04 y 06): hay uno solo por ficha; deja de verse cuando esa destreza llega a plata o cuando el maestro lo quita, **sin ningún mensaje**; no se enseña en el modo de parejas, porque el compañero mira la misma pantalla (el de la clase sí); y si al niño le falta un paso previo de esa destreza, el cartel se la abre en los talleres.
+
+**Si los dos carteles recomiendan lo mismo** (supuesto): solo se ve el de la clase. Así nada distingue a ese niño de los demás.
+
+### 19.3 Lo que dice siempre la pantalla de los talleres
+
+Al lado de las puertas, dicho sin disfraz, como pide el concepto: «Aquí se practica. No da ladrillos ni chispas.», «Da medallas de bronce y de plata.» y «Y prepara la llegada de un vecino.». Las dos últimas eran una sola frase de catorce palabras en la maqueta; se han partido para cumplir el tope de doce.
+
+---
+
+## 20. El reto con tiempo (decisión 13 de Pablo)
+
+### 20.1 Cómo se ofrece
+
+Es **una puerta más de los talleres**, la última. Se ve solo si se cumplen las cuatro cosas: el niño tiene alguna destreza en plata o más (sin contar las de problemas del tablón, documento 04), no tiene marcado el «modo tranquilo», no está jugando en pareja y el montaje no lo ha apagado (documento 06). Si falta una, **la puerta no existe**: no sale apagada ni con «todavía no», para que no sea un hueco de «te falta».
+
+| Dónde | Texto |
+|---|---|
+| La puerta | «Reto con tiempo» y debajo «Contra tu propia marca, con lo que ya te sale.» |
+
+El juego nunca lo ofrece por su cuenta: ni tras un fallo, ni en el timbre, ni en «Lo siguiente», ni con un bocadillo. Ningún personaje habla del reto: es una puerta y nada más.
+
+### 20.2 Elegir con qué
+
+Al pulsar la puerta sale una lista con **solo** las destrezas que el niño tiene en plata o más, cada una con su medalla y su marca.
+
+| Dónde | Texto |
+|---|---|
+| Arriba | «Reto con tiempo» y «Elige algo que ya tengas en plata o más.» |
+| En cada destreza, si ya tiene marca | «Tu marca: {n} de 10 en {marca}», por ejemplo «Tu marca: 10 de 10 en 1 min 12 s» |
+| En cada destreza, si no la tiene | «Todavía sin marca» |
+| Al lado de la lista, siempre | «El reloj cuenta hacia arriba. Solo compites contigo.» y «No cuenta para medallas ni da ladrillos.» |
+
+### 20.3 Durante el reto
+
+Diez cuentas de esa destreza en la pantalla de la tanda, con dos cambios en la franja de arriba: un reloj que cuenta hacia arriba, «Tu reloj: {marca}» (por ejemplo «Tu reloj: 41 s»), y la marca que hay que mejorar, que es la suya: «Tu marca: {marca}». Nunca hay cuenta atrás, ni una marca de otro, ni un sonido de prisa.
+
+- **Si falla una cuenta,** pasa lo de siempre: se ve en el dibujo, sale una casilla nueva y la corrige. El reloj sigue. Esa cuenta no cuenta «a la primera» para la marca.
+- **«Ayuda» y «Enséñame uno» siguen a la vista,** como en todo el juego (concepto, apartado 7). Si se usan, esa cuenta tampoco cuenta «a la primera».
+- **La pausa para el reloj:** «Con la pausa, el reloj se para.» En la pausa hay un botón más, «Dejar el reto», con «Si lo dejas, tu marca sigue igual.» Dejarlo no guarda nada y no quita nada.
+
+### 20.4 Al terminar: la marca, sin comparar con nadie
+
+La pantalla final tiene siempre el mismo orden: el título, el resultado, una línea sobre la marca, que es privada, que no cuenta, y dos botones.
+
+| Línea | Cuándo | Texto |
+|---|---|---|
+| Título | Siempre | «Reto terminado.» |
+| Resultado | Siempre | «{n} de 10 a la primera, en {marca}.» |
+| La marca | Ha mejorado su marca | «Nueva marca. La anterior era {marca}.» |
+| La marca | Es la primera vez que llega a 9 | «Es tu primera marca en esto.» |
+| La marca | No la mejora | «Tu marca sigue siendo {marca}.» |
+| La marca | Menos de 9 a la primera | «La marca pide 9 a la primera. Esta vez, {n}.» |
+| Privada | Siempre | «Esto es solo tuyo: no sale en ningún otro sitio.» |
+| No cuenta | Siempre | «No cuenta para medallas ni da ladrillos.» |
+| Botones | Siempre | «Otro reto (O)» y «Volver a los talleres (Intro)» |
+
+La marca es **el mejor tiempo con al menos 9 de 10 a la primera** (concepto, apartado 5). La única comparación que se hace es con la marca anterior del propio niño en esa misma destreza. No hay clasificación, ni media de la clase, ni «más rápido que», ni marca de otro que batir.
+
+**Tres finales montados con las plantillas** (las cuentas de tiempo están hechas: 1 min 5 s son 65 segundos y 1 min 12 s son 72, así que 65 mejora la marca):
+
+```text
+Reto terminado.
+10 de 10 a la primera, en 1 min 5 s.
+Nueva marca. La anterior era 1 min 12 s.
+Esto es solo tuyo: no sale en ningún otro sitio.
+No cuenta para medallas ni da ladrillos.
+```
+
+```text
+Reto terminado.
+9 de 10 a la primera, en 1 min 20 s.
+Tu marca sigue siendo 1 min 12 s.
+Esto es solo tuyo: no sale en ningún otro sitio.
+No cuenta para medallas ni da ladrillos.
+```
+
+```text
+Reto terminado.
+8 de 10 a la primera, en 58 s.
+La marca pide 9 a la primera. Esta vez, 8.
+Esto es solo tuyo: no sale en ningún otro sitio.
+No cuenta para medallas ni da ladrillos.
+```
+
+El tercero es el que más importa: ir muy deprisa y fallar no da marca, y se dice sin reproche.
+
+### 20.5 Lo que el reto no tiene
+
+- **No escribe en el perfil de aprendizaje,** así que nunca sube ni baja una medalla ni la nota (documento 04, apartado 4.6).
+- **No da nada:** ni ladrillos, ni chispas, ni estrellas, ni vecinos. Tampoco enciende una ventana del edificio de los talleres, aunque las tandas sí la encienden (supuesto: el concepto dice que el reto «no cuenta para nada»).
+- **Su marca no sale en ningún otro sitio:** ni en el álbum, ni en «Mi libreta», ni en el carné, ni en el timbre, ni en el informe. El recuadro «Solo para ti · Tu mejor tanda: 9 de 10» de los talleres es de las tandas normales, no del reto.
+- **No tiene personaje.** Nadie celebra una marca ni anima a mejorarla.

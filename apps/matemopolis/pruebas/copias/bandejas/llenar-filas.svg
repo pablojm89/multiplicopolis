@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dibujo-bandejas" data-modo="llenar" viewBox="0 0 260 336" width="260" height="336" style="width:16.3rem;height:auto;max-width:100%" role="group" aria-label="Caben 4 molletes en cada una. 2 de 5 filas con molletes." font-family="system-ui, 'Segoe UI', Roboto, Ubuntu, 'Noto Sans', 'Liberation Sans', Arial, sans-serif">
+<g class="bj-tabla"><rect x="2" y="2" width="256" height="332" rx="10" fill="#f3f3f3" stroke="#1a1a1a" stroke-width="3"/>
+<g class="bj-bandeja bj-llena" data-bandeja="0" role="button" tabindex="0" aria-pressed="true" aria-label="Filas, 1 de 5: con 4 molletes">
+<rect x="8" y="8" width="244" height="64" fill="transparent" stroke="none"/>
+<rect x="8" y="11" width="244" height="58" rx="6" fill="#ffffff" stroke="#555555" stroke-width="1.5"/>
+<text x="25" y="41" font-size="18" font-weight="700" fill="#555555" text-anchor="middle" dominant-baseline="central">1</text>
+<circle class="bj-cosa" cx="64" cy="40" r="20.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+<circle class="bj-cosa" cx="115" cy="40" r="20.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+<circle class="bj-cosa" cx="166" cy="40" r="20.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+<circle class="bj-cosa" cx="217" cy="40" r="20.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+</g>
+<g class="bj-bandeja" data-bandeja="1" role="button" tabindex="0" aria-pressed="false" aria-label="Filas, 2 de 5: sin llenar">
+<rect x="8" y="72" width="244" height="64" fill="transparent" stroke="none"/>
+<rect x="8" y="75" width="244" height="58" rx="6" fill="#f3f3f3" stroke="#555555" stroke-width="1.5"/>
+<text x="25" y="105" font-size="18" font-weight="700" fill="#555555" text-anchor="middle" dominant-baseline="central">2</text>
+<circle class="bj-hueco" cx="64" cy="104" r="20.5" fill="none" stroke="#8a8a8a" stroke-width="1.9" stroke-dasharray="4 3"/>
+<circle class="bj-hueco" cx="115" cy="104" r="20.5" fill="none" stroke="#8a8a8a" stroke-width="1.9" stroke-dasharray="4 3"/>
+<circle class="bj-hueco" cx="166" cy="104" r="20.5" fill="none" stroke="#8a8a8a" stroke-width="1.9" stroke-dasharray="4 3"/>
+<circle class="bj-hueco" cx="217" cy="104" r="20.5" fill="none" stroke="#8a8a8a" stroke-width="1.9" stroke-dasharray="4 3"/>
+</g>
+<g class="bj-bandeja bj-llena" data-bandeja="2" role="button" tabindex="0" aria-pressed="true" aria-label="Filas, 3 de 5: con 4 molletes">
+<rect x="8" y="136" width="244" height="64" fill="transparent" stroke="none"/>
+<rect x="8" y="139" width="244" height="58" rx="6" fill="#ffffff" stroke="#555555" stroke-width="1.5"/>
+<text x="25" y="169" font-size="18" font-weight="700" fill="#555555" text-anchor="middle" dominant-baseline="central">3</text>
+<circle class="bj-cosa" cx="64" cy="168" r="20.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+<circle class="bj-cosa" cx="115" cy="168" r="20.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+<circle class="bj-cosa" cx="166" cy="168" r="20.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+<circle class="bj-cosa" cx="217" cy="168" r="20.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+</g>
+<g class="bj-bandeja" data-bandeja="3" role="button" tabindex="0" aria-pressed="false" aria-label="Filas, 4 de 5: sin llenar">
+<rect x="8" y="200" width="244" height="64" fill="transparent" stroke="none"/>
+<rect x="8" y="203" width="244" height="58" rx="6" fill="#f3f3f3" stroke="#555555" stroke-width="1.5"/>
+<text x="25" y="233" font-size="18" font-weight="700" fill="#555555" text-anchor="middle" dominant-baseline="central">4</text>
+<circle class="bj-hueco" cx="64" cy="232" r="20.5" fill="none" stroke="#8a8a8a" stroke-width="1.9" stroke-dasharray="4 3"/>
+<circle class="bj-hueco" cx="115" cy="232" r="20.5" fill="none" stroke="#8a8a8a" stroke-width="1.9" stroke-dasharray="4 3"/>
+<circle class="bj-hueco" cx="166" cy="232" r="20.5" fill="none" stroke="#8a8a8a" stroke-width="1.9" stroke-dasharray="4 3"/>
+<circle class="bj-hueco" cx="217" cy="232" r="20.5" fill="none" stroke="#8a8a8a" stroke-width="1.9" stroke-dasharray="4 3"/>
+</g>
+<g class="bj-bandeja" data-bandeja="4" role="button" tabindex="0" aria-pressed="false" aria-label="Filas, 5 de 5: sin llenar">
+<rect x="8" y="264" width="244" height="64" fill="transparent" stroke="none"/>
+<rect x="8" y="267" width="244" height="58" rx="6" fill="#f3f3f3" stroke="#555555" stroke-width="1.5"/>
+<text x="25" y="297" font-size="18" font-weight="700" fill="#555555" text-anchor="middle" dominant-baseline="central">5</text>
+<circle class="bj-hueco" cx="64" cy="296" r="20.5" fill="none" stroke="#8a8a8a" stroke-width="1.9" stroke-dasharray="4 3"/>
+<circle class="bj-hueco" cx="115" cy="296" r="20.5" fill="none" stroke="#8a8a8a" stroke-width="1.9" stroke-dasharray="4 3"/>
+<circle class="bj-hueco" cx="166" cy="296" r="20.5" fill="none" stroke="#8a8a8a" stroke-width="1.9" stroke-dasharray="4 3"/>
+<circle class="bj-hueco" cx="217" cy="296" r="20.5" fill="none" stroke="#8a8a8a" stroke-width="1.9" stroke-dasharray="4 3"/>
+</g>
+</g>
+</svg>

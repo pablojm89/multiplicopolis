@@ -17,6 +17,9 @@
 //                «contables: false», que es como lo escribe el generador del anexo A
 //   ofrecidas    cuántos recipientes vacíos se dibujan para llenar. Si no se dice, se calcula
 //
+// Las clases del dibujo llevan todas el prefijo «bj-», para que ninguna hoja de estilos de la
+// página las pise (la de las maquetas ya tiene «.bandeja», «.monton» y «.cartel»).
+//
 // LOS DOS MODOS (sección 03, apartado 4.1)
 //   De llenar  Un montón y recipientes vacíos. El estado dice cuáles ha llenado el niño.
 //              Con «tapadas», el montón es un saco cerrado con su cartel: no se ve cuánto queda.
@@ -46,7 +49,12 @@ const TOPES = Object.freeze({ cabe: 20, grupos: 12, ofrecidas: 16, hay: 400 });
 const EN_FILAS = Object.freeze(['filas', 'hileras', 'bancales', 'estantes']);
 const MASCULINOS = Object.freeze(['bancales', 'estantes', 'paquetes', 'lotes', 'sacos', 'botes', 'cajones', 'bancos', 'cestos', 'tarros']);
 const TAMANOS = Object.freeze([44, 38, 32, 27, 22, 18, 15, 12]);
-const SEPARACION = 11;
+const SEPARACION = 11; // entre dos recipientes: más de las 6,4 unidades que pide la sección 07
+const ENTRE_ZONAS = 16; // entre el montón (o el saco) y los recipientes
+const BORDE = 2; // alrededor de todo, para que no se corte el trazo
+/** El sitio que se da por bueno si nadie dice otro: el centro de la pantalla de trabajo. */
+export const ANCHO_DE_SIEMPRE = 640;
+export const ALTO_DE_SIEMPRE = 400;
 
 function entero(valor, nombre, desde, hasta) {
   if (!Number.isInteger(valor) || valor < desde || valor > hasta) {
@@ -101,12 +109,12 @@ export function prepararBandejas(datos) {
       ofrecidas = entero(datos.ofrecidas, 'ofrecidas', 1, TOPES.ofrecidas);
     } else {
       // Siempre dos más de las que hacen falta, para que el número de recipientes dibujados
-      // no dé la respuesta. Con «tapadas» se completa además hasta un múltiplo de cuatro:
-      // si no, bastaría contar los recipientes y quitar dos.
+      // no dé la respuesta. Con el saco cerrado se completa además hasta 8, 12 o 16: si no,
+      // bastaría contar los recipientes y quitar dos.
       const hacenFalta = hay !== null ? Math.ceil(hay / cabe) : grupos;
       if (hacenFalta === null) throw new RangeError('Bandejas: para llenar hace falta «hay», «grupos» u «ofrecidas»');
       ofrecidas = hacenFalta + 2;
-      if (tapadas) ofrecidas = 4 * Math.ceil(ofrecidas / 4);
+      if (tapadas && hay !== null) ofrecidas = Math.max(8, 4 * Math.ceil(ofrecidas / 4));
       if (ofrecidas > TOPES.ofrecidas) throw new RangeError(`Bandejas: harían falta ${ofrecidas} recipientes y el tope es ${TOPES.ofrecidas}`);
     }
   }
@@ -193,7 +201,7 @@ export function describirBandejas(datos, estado = {}) {
     return `${d.grupos} ${d.nombre} con ${conCosas(d.cabe, d.cosas)} cada ${d.masculino ? 'uno' : 'una'}.`;
   }
   const r = repartir(d, estado);
-  const marcadas = `${r.marcadas} de ${d.ofrecidas} ${d.nombre} con ${d.cosas ?? 'algo'}.`;
+  const marcadas = `${r.marcadas} de ${d.ofrecidas} ${d.nombre} con ${d.cosas ?? 'algo dentro'}.`;
   if (d.hay === null) return `Caben ${conCosas(d.cabe, d.cosas)} en cada ${d.masculino ? 'uno' : 'una'}. ${marcadas}`;
   if (d.tapadas && !destapado) return `Un saco cerrado con ${conCosas(d.hay, d.cosas)}. ${marcadas}`;
   const monton = r.quedan === 0 ? 'No queda nada por colocar.' : `Quedan ${conCosas(r.quedan, d.cosas)} por colocar.`;
@@ -212,46 +220,51 @@ function rejilla(cabe) {
   return { filas, columnas: Math.ceil(cabe / filas) };
 }
 
-/** Las medidas de todo el dibujo para un tamaño de cosa «t». */
+/**
+ * Las medidas de todo el dibujo para un tamaño de cosa «t», y dónde va cada parte.
+ * El montón va arriba y el saco cerrado a la izquierda; lo demás (los recipientes sueltos o
+ * la tabla de filas) ocupa el resto.
+ */
 function medir(d, t, anchoMax, opciones, destapado) {
   const hueco = Math.round(t * 0.16);
   const margen = Math.round(t * 0.3);
   const tapado = d.tapadas && !destapado;
-  const m = { t, hueco, margen, tapado, zonas: [] };
+  const pulsables = opciones.pulsables === true && d.modo === 'llenar';
+  const m = { t, hueco, margen, tapado };
+  let anchoResto = anchoMax - 2 * BORDE;
 
-  // El montón o el saco, arriba (solo al llenar y si hay montón).
   if (d.modo === 'llenar' && d.hay !== null) {
     if (tapado) {
       m.saco = { ancho: 150, alto: 104 };
-      m.zonas.push(m.saco);
+      anchoResto -= m.saco.ancho + ENTRE_ZONAS;
     } else {
       const p = Math.max(12, Math.min(30, Math.round(t * 0.7)));
       const sep = Math.round(p * 0.22);
       const entreCincos = Math.round(p * 0.7);
       const anchoCinco = 5 * p + 4 * sep;
-      const cincos = Math.max(1, Math.min(4, Math.floor((anchoMax + entreCincos) / (anchoCinco + entreCincos))));
+      const cincos = Math.max(1, Math.min(4, Math.floor((anchoResto + entreCincos) / (anchoCinco + entreCincos))));
       const porFila = 5 * cincos;
       const filas = Math.max(1, Math.ceil(d.hay / porFila));
       m.monton = { p, sep, entreCincos, porFila, filas, ancho: cincos * anchoCinco + (cincos - 1) * entreCincos, alto: filas * p + (filas - 1) * sep };
-      m.zonas.push(m.monton);
     }
   }
 
-  const pulsables = opciones.pulsables === true && d.modo === 'llenar';
+  let resto;
   if (d.disposicion === 'filas') {
     // Una sola bandeja (o un bancal) y cada grupo es una fila.
     const cuantas = d.modo === 'llenar' ? d.ofrecidas : tapado ? 4 : d.grupos;
     const altoFila = pulsables ? Math.max(PULSABLE, t + hueco) : t + hueco;
     const numero = 34; // el margen donde va el número de la fila
-    const anchoFila = numero + d.cabe * t + (d.cabe - 1) * hueco + margen;
-    m.tabla = { cuantas, altoFila, numero, anchoFila, ancho: Math.max(PULSABLE, anchoFila + 2 * margen), alto: cuantas * altoFila + 2 * margen };
-    m.zonas.push(m.tabla);
+    const dentro = 6; // lo que separa las filas del borde de la tabla
+    const anchoFila = Math.max(PULSABLE, numero + d.cabe * t + (d.cabe - 1) * hueco + margen);
+    m.tabla = { cuantas, altoFila, numero, dentro, anchoFila, ancho: anchoFila + 2 * dentro, alto: cuantas * altoFila + 2 * dentro };
+    resto = m.tabla;
   } else {
     const { filas, columnas } = rejilla(d.cabe);
     const ancho = Math.max(PULSABLE, columnas * t + (columnas - 1) * hueco + 2 * margen);
     const alto = Math.max(PULSABLE, filas * t + (filas - 1) * hueco + 2 * margen);
     const cuantas = d.modo === 'llenar' ? d.ofrecidas : tapado ? 1 : d.grupos;
-    let porFila = Math.max(1, Math.min(cuantas, Math.floor((anchoMax + SEPARACION) / (ancho + SEPARACION))));
+    let porFila = Math.max(1, Math.min(cuantas, Math.floor((anchoResto + SEPARACION) / (ancho + SEPARACION))));
     const filasDeRecipientes = Math.ceil(cuantas / porFila);
     porFila = Math.ceil(cuantas / filasDeRecipientes);
     m.recipiente = { filas, columnas, ancho, alto };
@@ -266,20 +279,41 @@ function medir(d, t, anchoMax, opciones, destapado) {
       m.rejilla.ancho = ancho + SEPARACION + m.pano.ancho;
       m.rejilla.alto = m.pano.alto;
     }
-    m.zonas.push(m.rejilla);
+    resto = m.rejilla;
   }
-  m.ancho = Math.max(...m.zonas.map((z) => z.ancho)) + 8;
-  m.alto = m.zonas.reduce((suma, z) => suma + z.alto, 0) + (m.zonas.length - 1) * 16 + 8;
+
+  if (m.saco) {
+    const alto = Math.max(m.saco.alto, resto.alto);
+    m.saco.x = BORDE;
+    m.saco.y = BORDE + (alto - m.saco.alto) / 2;
+    resto.x = BORDE + m.saco.ancho + ENTRE_ZONAS;
+    resto.y = BORDE + (alto - resto.alto) / 2;
+    m.ancho = resto.x + resto.ancho + BORDE;
+    m.alto = alto + 2 * BORDE;
+  } else if (m.monton) {
+    const ancho = Math.max(m.monton.ancho, resto.ancho);
+    m.monton.x = BORDE + (ancho - m.monton.ancho) / 2;
+    m.monton.y = BORDE;
+    resto.x = BORDE + (ancho - resto.ancho) / 2;
+    resto.y = BORDE + m.monton.alto + ENTRE_ZONAS;
+    m.ancho = ancho + 2 * BORDE;
+    m.alto = resto.y + resto.alto + BORDE;
+  } else {
+    resto.x = BORDE;
+    resto.y = BORDE;
+    m.ancho = resto.ancho + 2 * BORDE;
+    m.alto = resto.alto + 2 * BORDE;
+  }
   return m;
 }
 
 /** Elige el tamaño más grande con el que el dibujo cabe en el sitio que se le da. */
 function elegirMedidas(d, opciones, destapado) {
-  const anchoMax = opciones.anchoMax ?? 640;
-  const altoMax = opciones.altoMax ?? 400;
+  const anchoMax = opciones.anchoMax ?? ANCHO_DE_SIEMPRE;
+  const altoMax = opciones.altoMax ?? ALTO_DE_SIEMPRE;
   let ultima = null;
   for (const t of TAMANOS) {
-    ultima = medir(d, t, anchoMax - 8, opciones, destapado);
+    ultima = medir(d, t, anchoMax, opciones, destapado);
     if (ultima.ancho <= anchoMax && ultima.alto <= altoMax) return ultima;
   }
   return ultima; // no cabe ni con el más pequeño: la pantalla lo encogerá
@@ -294,15 +328,15 @@ export function medidasDeBandejas(datos, estado = {}, opciones = {}) {
 
 // ---------- Las piezas del dibujo ----------
 
-const cosa = (cx, cy, r) => `<circle class="cosa" cx="${r1(cx)}" cy="${r1(cy)}" r="${r1(r)}" fill="${GRIS_3}" stroke="${TINTA}" stroke-width="2.4"/>`;
-const huecoVacio = (cx, cy, r) => `<circle class="hueco" cx="${r1(cx)}" cy="${r1(cy)}" r="${r1(r)}" fill="none" stroke="${GRIS_4}" stroke-width="1.9" stroke-dasharray="4 3"/>`;
+const cosa = (cx, cy, r) => `<circle class="bj-cosa" cx="${r1(cx)}" cy="${r1(cy)}" r="${r1(r)}" fill="${GRIS_3}" stroke="${TINTA}" stroke-width="2.4"/>`;
+const huecoVacio = (cx, cy, r) => `<circle class="bj-hueco" cx="${r1(cx)}" cy="${r1(cy)}" r="${r1(r)}" fill="none" stroke="${GRIS_4}" stroke-width="1.9" stroke-dasharray="4 3"/>`;
 const letrero = (x, y, texto, tamano = 22, color = TINTA) => `<text x="${r1(x)}" y="${r1(y)}" font-size="${tamano}" font-weight="700" fill="${color}" text-anchor="middle" dominant-baseline="central">${limpio(texto)}</text>`;
 
 function cartel(cx, cy, texto, tamano = 22) {
   const ancho = Math.max(64, String(texto).length * tamano * 0.6 + 24);
   const alto = tamano + 18;
   return [
-    '<g class="cartel">',
+    '<g class="bj-cartel">',
     `<rect x="${r1(cx - ancho / 2)}" y="${r1(cy - alto / 2)}" width="${r1(ancho)}" height="${r1(alto)}" rx="5" fill="${BLANCO}" stroke="${TINTA}" stroke-width="2.4"/>`,
     letrero(cx, cy + 1, texto, tamano),
     '</g>',
@@ -316,7 +350,7 @@ function pano(x, y, ancho, alto, texto) {
     return `<path d="M ${r1(px)} ${r1(y + 8)} q 7 ${r1(alto / 4)} 0 ${r1(alto / 2 - 8)} q -7 ${r1(alto / 4)} 0 ${r1(alto / 2 - 8)}" fill="none" stroke="${GRIS_4}" stroke-width="2"/>`;
   });
   return [
-    '<g class="pano">',
+    '<g class="bj-pano">',
     `<rect x="${r1(x)}" y="${r1(y)}" width="${r1(ancho)}" height="${r1(alto)}" rx="10" fill="${GRIS_3}" stroke="${TINTA}" stroke-width="3" stroke-dasharray="10 6"/>`,
     ...pliegues,
     ...cartel(x + ancho / 2, y + alto / 2, texto),
@@ -331,7 +365,7 @@ function comoBoton(d, estado, indice, lleno) {
 
 function dibujarMonton(d, m, r, x0, y0) {
   const { p, sep, entreCincos, porFila } = m.monton;
-  const lineas = ['<g class="monton">'];
+  const lineas = ['<g class="bj-monton">'];
   for (let i = 0; i < r.quedan; i += 1) {
     const col = i % porFila;
     const fila = Math.floor(i / porFila);
@@ -347,7 +381,7 @@ function dibujarSaco(d, m, x0, y0) {
   const { ancho, alto } = m.saco;
   const cx = x0 + ancho / 2;
   return [
-    '<g class="saco">',
+    '<g class="bj-saco">',
     `<path d="M ${r1(x0 + 34)} ${r1(y0 + 20)} L ${r1(x0 + 26)} ${r1(y0 + 4)} L ${r1(x0 + ancho - 26)} ${r1(y0 + 4)} L ${r1(x0 + ancho - 34)} ${r1(y0 + 20)} Q ${r1(x0 + ancho + 6)} ${r1(y0 + alto / 2 + 10)} ${r1(x0 + ancho - 16)} ${r1(y0 + alto - 2)} L ${r1(x0 + 16)} ${r1(y0 + alto - 2)} Q ${r1(x0 - 6)} ${r1(y0 + alto / 2 + 10)} ${r1(x0 + 34)} ${r1(y0 + 20)} Z" fill="${GRIS_3}" stroke="${TINTA}" stroke-width="3" stroke-linejoin="round"/>`,
     `<path d="M ${r1(x0 + 30)} ${r1(y0 + 20)} L ${r1(x0 + ancho - 30)} ${r1(y0 + 20)}" fill="none" stroke="${TINTA}" stroke-width="3" stroke-linecap="round"/>`,
     ...cartel(cx, y0 + alto / 2 + 12, d.hay, 26),
@@ -385,7 +419,9 @@ function dibujarFila(d, m, x, y, n, numero, extra, clase) {
   const aMedias = n > 0 && n < d.cabe;
   const lineas = [
     `<g class="${clase}"${extra}>`,
-    `<rect x="${r1(x)}" y="${r1(y + 2)}" width="${r1(anchoFila)}" height="${r1(altoFila - 4)}" rx="6" fill="${n > 0 ? BLANCO : GRIS_1}" stroke="${GRIS_5}" stroke-width="1.5"${aMedias ? ' stroke-dasharray="8 5"' : ''}/>`,
+    // La zona que se pulsa es la fila entera; lo que se ve deja un hueco con la fila de al lado.
+    `<rect x="${r1(x)}" y="${r1(y)}" width="${r1(anchoFila)}" height="${r1(altoFila)}" fill="transparent" stroke="none"/>`,
+    `<rect x="${r1(x)}" y="${r1(y + 3)}" width="${r1(anchoFila)}" height="${r1(altoFila - 6)}" rx="6" fill="${n > 0 ? BLANCO : GRIS_1}" stroke="${GRIS_5}" stroke-width="1.5"${aMedias ? ' stroke-dasharray="8 5"' : ''}/>`,
   ];
   if (numero !== null) lineas.push(letrero(x + anchoNumero / 2, y + altoFila / 2 + 1, numero, 18, GRIS_5));
   for (let i = 0; i < d.cabe; i += 1) {
@@ -412,48 +448,41 @@ export function dibujarBandejas(datos, estado = {}, opciones = {}) {
   const pulsables = opciones.pulsables === true && d.modo === 'llenar';
   const numeradas = estado.numeradas === true || destapado || pulsables;
   const lineas = [];
-  let y = 4;
-  const centrar = (ancho) => (m.ancho - ancho) / 2;
+  if (m.monton) lineas.push(...dibujarMonton(d, m, r, m.monton.x, m.monton.y));
+  if (m.saco) lineas.push(...dibujarSaco(d, m, m.saco.x, m.saco.y));
 
-  if (m.monton) {
-    lineas.push(...dibujarMonton(d, m, r, centrar(m.monton.ancho), y));
-    y += m.monton.alto + 16;
-  } else if (m.saco) {
-    lineas.push(...dibujarSaco(d, m, centrar(m.saco.ancho), y));
-    y += m.saco.alto + 16;
-  }
+  const piezaDe = (i) => {
+    const n = d.modo === 'llenar' ? r.contenido[i] : d.cabe;
+    const clase = `bj-bandeja${n === d.cabe ? ' bj-llena' : n > 0 ? ' bj-a-medias' : ''}`;
+    const extra = d.modo === 'llenar' ? ` data-bandeja="${i}"${pulsables ? comoBoton(d, estado, i, n > 0) : ''}` : '';
+    return { n, clase, extra };
+  };
 
   if (m.tabla) {
-    const { cuantas, altoFila, anchoFila, ancho, alto } = m.tabla;
-    const x = centrar(ancho);
-    lineas.push(`<g class="tabla"><rect x="${r1(x)}" y="${r1(y)}" width="${r1(ancho)}" height="${r1(alto)}" rx="10" fill="${GRIS_1}" stroke="${TINTA}" stroke-width="3"/>`);
-    const fx = x + m.margen;
-    const fy = y + m.margen;
+    const { cuantas, altoFila, anchoFila, dentro, ancho, alto, x, y } = m.tabla;
+    lineas.push(`<g class="bj-tabla"><rect x="${r1(x)}" y="${r1(y)}" width="${r1(ancho)}" height="${r1(alto)}" rx="10" fill="${GRIS_1}" stroke="${TINTA}" stroke-width="3"/>`);
+    const fx = x + dentro;
+    const fy = y + dentro;
     if (d.modo === 'contar' && m.tapado) {
-      lineas.push(...dibujarFila(d, m, fx, fy, d.cabe, null, '', 'bandeja llena'));
-      lineas.push(...pano(fx - 4, fy + altoFila + 2, anchoFila + 8, (cuantas - 1) * altoFila - 2, `${d.grupos} ${d.nombre}`));
+      lineas.push(...dibujarFila(d, m, fx, fy, d.cabe, null, '', 'bj-bandeja bj-llena'));
+      lineas.push(...pano(fx - 2, fy + altoFila + 2, anchoFila + 4, (cuantas - 1) * altoFila - 2, `${d.grupos} ${d.nombre}`));
     } else {
       for (let i = 0; i < cuantas; i += 1) {
-        const n = d.modo === 'llenar' ? r.contenido[i] : d.cabe;
-        const clase = `bandeja${n === d.cabe ? ' llena' : n > 0 ? ' a-medias' : ''}`;
-        const extra = d.modo === 'llenar' ? ` data-bandeja="${i}"${pulsables ? comoBoton(d, estado, i, n > 0) : ''}` : '';
+        const { n, clase, extra } = piezaDe(i);
         lineas.push(...dibujarFila(d, m, fx, fy + i * altoFila, n, numeradas ? i + 1 : null, extra, clase));
       }
     }
     lineas.push('</g>');
   } else {
-    const { cuantas, porFila, ancho: anchoRejilla } = m.rejilla;
+    const { cuantas, porFila, x, y } = m.rejilla;
     const { ancho, alto } = m.recipiente;
-    const x0 = centrar(anchoRejilla);
     for (let i = 0; i < cuantas; i += 1) {
-      const x = x0 + (i % porFila) * (ancho + SEPARACION);
-      const yy = y + Math.floor(i / porFila) * (alto + SEPARACION);
-      const n = d.modo === 'llenar' ? r.contenido[i] : d.cabe;
-      const clase = `bandeja${n === d.cabe ? ' llena' : n > 0 ? ' a-medias' : ''}`;
-      const extra = d.modo === 'llenar' ? ` data-bandeja="${i}"${pulsables ? comoBoton(d, estado, i, n > 0) : ''}` : '';
-      lineas.push(...dibujarRecipiente(d, m, x, yy + (m.pano ? (m.pano.alto - alto) / 2 : 0), n, extra, clase));
+      const { n, clase, extra } = piezaDe(i);
+      const px = x + (i % porFila) * (ancho + SEPARACION);
+      const py = y + Math.floor(i / porFila) * (alto + SEPARACION) + (m.pano ? (m.pano.alto - alto) / 2 : 0);
+      lineas.push(...dibujarRecipiente(d, m, px, py, n, extra, clase));
     }
-    if (m.pano) lineas.push(...pano(x0 + ancho + SEPARACION, y, m.pano.ancho, m.pano.alto, `${d.grupos} ${d.nombre}`));
+    if (m.pano) lineas.push(...pano(x + ancho + SEPARACION, y, m.pano.ancho, m.pano.alto, `${d.grupos} ${d.nombre}`));
   }
 
   const etiqueta = limpio(describirBandejas(d, estado));

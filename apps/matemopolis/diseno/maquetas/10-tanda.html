@@ -9,22 +9,36 @@
 </head>
 <body>
 
-<!-- Tanda de 10 con la pantalla limpia: sin clientes, sin decorado, sin obra y sin ningún reloj. -->
+<!-- Tanda de 10 con la pantalla limpia: sin clientes, sin decorado, sin obra y sin ningún reloj (estados 1 y 2).
+     Estados 3 y 4: el reto con tiempo, la única pantalla del juego con un reloj, que cuenta hacia arriba. -->
 <main class="pantalla tarea">
 
   <header class="franja">
     <div class="pila crece sin-hueco">
-      <span class="rotulo">Talleres de tarde</span>
-      <span class="titulo">Las tablas del 3, del 4 y del 6</span>
+      <span class="rotulo" data-estados="1 2">Talleres de tarde</span>
+      <span class="rotulo" data-estados="3 4">Reto con tiempo</span>
+      <span class="titulo" data-estados="1 2">Las tablas del 3, del 4 y del 6</span>
+      <span class="titulo" data-estados="3 4">Las tablas del 2, del 5 y del 10</span>
     </div>
+    <!-- Estado 3: el único reloj del juego. Cuenta hacia arriba; al lado, la marca del propio niño, nunca la de otro. -->
+    <div class="reloj-reto" data-estados="3" role="timer" aria-label="Tu reloj: 41 segundos"><span class="rotulo">Tu reloj</span><span class="numero">41 s</span></div>
+    <div class="pila sin-hueco marca-franja" data-estados="3"><span class="rotulo">Tu marca</span><span class="titulo">1 min 12 s</span></div>
     <div class="pila turno">
       <span class="rotulo" data-estados="1">Tanda de 10 · cuenta 4 de 10</span>
       <span class="rotulo" data-estados="2">Tanda de 10 · terminada</span>
+      <span class="rotulo" data-estados="3">Reto · cuenta 6 de 10</span>
+      <span class="rotulo" data-estados="4">Reto · terminado</span>
       <div class="cola" data-estados="1" role="img" aria-label="Cuenta 4 de 10: dos a la primera y una corregida">
         <span class="punto hecho">1</span><span class="punto corregido">2</span><span class="punto hecho">3</span><span class="punto ahora">4</span><span class="punto">5</span><span class="punto">6</span><span class="punto">7</span><span class="punto">8</span><span class="punto">9</span><span class="punto">10</span>
       </div>
       <div class="cola" data-estados="2" role="img" aria-label="Ocho a la primera y dos corregidas">
         <span class="punto hecho">1</span><span class="punto corregido">2</span><span class="punto hecho">3</span><span class="punto hecho">4</span><span class="punto hecho">5</span><span class="punto hecho">6</span><span class="punto corregido">7</span><span class="punto hecho">8</span><span class="punto hecho">9</span><span class="punto hecho">10</span>
+      </div>
+      <div class="cola" data-estados="3" role="img" aria-label="Cuenta 6 de 10: cinco a la primera">
+        <span class="punto hecho">1</span><span class="punto hecho">2</span><span class="punto hecho">3</span><span class="punto hecho">4</span><span class="punto hecho">5</span><span class="punto ahora">6</span><span class="punto">7</span><span class="punto">8</span><span class="punto">9</span><span class="punto">10</span>
+      </div>
+      <div class="cola" data-estados="4" role="img" aria-label="Diez a la primera">
+        <span class="punto hecho">1</span><span class="punto hecho">2</span><span class="punto hecho">3</span><span class="punto hecho">4</span><span class="punto hecho">5</span><span class="punto hecho">6</span><span class="punto hecho">7</span><span class="punto hecho">8</span><span class="punto hecho">9</span><span class="punto hecho">10</span>
       </div>
     </div>
   </header>
@@ -45,6 +59,41 @@
         <button class="boton">4</button><button class="boton">5</button><button class="boton">6</button>
         <button class="boton">1</button><button class="boton">2</button><button class="boton">3</button>
         <button class="boton">0</button><button class="boton doble">Borrar <kbd>Retroceso</kbd></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Estado 3: una cuenta del reto. La misma pantalla limpia de la tanda; el reloj está arriba, en la franja. -->
+  <section class="trabajo" data-estados="3">
+    <div class="caja blanca fila entre respuesta limpia">
+      <div class="pila">
+        <div class="fila cuenta">
+          <span class="cuenta-grande">5 × 7 =</span>
+          <span class="casilla activa" aria-label="Casilla de respuesta, vacía"></span>
+        </div>
+        <p class="texto suave">Escribe el número y pulsa Intro</p>
+        <a class="boton principal" href="?estado=4">Comprobar <kbd>Intro</kbd></a>
+      </div>
+      <div class="teclado" aria-label="Teclado de números">
+        <button class="boton">7</button><button class="boton">8</button><button class="boton">9</button>
+        <button class="boton">4</button><button class="boton">5</button><button class="boton">6</button>
+        <button class="boton">1</button><button class="boton">2</button><button class="boton">3</button>
+        <button class="boton">0</button><button class="boton doble">Borrar <kbd>Retroceso</kbd></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Estado 4: el reto ha terminado. La única comparación es con la marca anterior del propio niño. No da nada. -->
+  <section class="trabajo" data-estados="4">
+    <div class="caja blanca pila fin-tanda">
+      <p class="grande">Reto terminado.</p>
+      <p class="enunciado">10 de 10 a la primera, en 1 min 5 s.</p>
+      <p class="enunciado"><b>Nueva marca. La anterior era 1 min 12 s.</b></p>
+      <p class="enunciado">Esto es solo tuyo: no sale en ningún otro sitio.</p>
+      <p class="texto">No cuenta para medallas ni da ladrillos.</p>
+      <div class="fila entre pie">
+        <a class="boton" href="09-talleres.html?estado=3">Otro reto <kbd>O</kbd></a>
+        <a class="boton principal" href="09-talleres.html">Volver a los talleres <kbd>Intro</kbd></a>
       </div>
     </div>
   </section>
@@ -71,6 +120,9 @@
     <a class="boton" href="?estado=1" data-estados="1">Ayuda <kbd>A</kbd></a>
     <a class="boton" href="?estado=1" data-estados="1">Enséñame uno <kbd>E</kbd></a>
     <a class="boton abajo" href="09-talleres.html" data-estados="1">Pausa <kbd>Esc</kbd></a>
+    <a class="boton" href="?estado=3" data-estados="3">Ayuda <kbd>A</kbd></a>
+    <a class="boton" href="?estado=3" data-estados="3">Enséñame uno <kbd>E</kbd></a>
+    <a class="boton abajo" href="09-talleres.html?estado=3" data-estados="3">Pausa <kbd>Esc</kbd></a>
   </aside>
 </main>
 
@@ -81,6 +133,8 @@
   <a href="11-libreta.html">Siguiente →</a>
   <a data-e="1" href="?estado=1">Estado 1 · Cuenta 4 de 10</a>
   <a data-e="2" href="?estado=2">Estado 2 · Tanda terminada</a>
+  <a data-e="3" href="?estado=3">Estado 3 · Reto con tiempo: cuenta 6 de 10</a>
+  <a data-e="4" href="?estado=4">Estado 4 · Reto terminado: la marca</a>
   <a data-letra="normal" href="?">Letra normal</a>
   <a data-letra="grande" href="?letra=grande">Letra grande</a>
 </nav>

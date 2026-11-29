@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dibujo-bandejas" data-modo="contar" viewBox="0 0 413 220" width="413" height="220" style="width:25.8rem;height:auto;max-width:100%" role="img" aria-label="Se ve 1 de 5 filas, con 7 molletes. Lo demás está tapado." font-family="system-ui, 'Segoe UI', Roboto, Ubuntu, 'Noto Sans', 'Liberation Sans', Arial, sans-serif">
+<g class="bj-tabla"><rect x="2" y="2" width="409" height="216" rx="10" fill="#f3f3f3" stroke="#1a1a1a" stroke-width="3"/>
+<g class="bj-bandeja bj-llena">
+<rect x="8" y="8" width="397" height="51" fill="transparent" stroke="none"/>
+<rect x="8" y="11" width="397" height="45" rx="6" fill="#ffffff" stroke="#555555" stroke-width="1.5"/>
+<circle class="bj-cosa" cx="64" cy="33.5" r="20.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+<circle class="bj-cosa" cx="115" cy="33.5" r="20.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+<circle class="bj-cosa" cx="166" cy="33.5" r="20.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+<circle class="bj-cosa" cx="217" cy="33.5" r="20.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+<circle class="bj-cosa" cx="268" cy="33.5" r="20.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+<circle class="bj-cosa" cx="319" cy="33.5" r="20.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+<circle class="bj-cosa" cx="370" cy="33.5" r="20.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+</g>
+<g class="bj-pano">
+<rect x="6" y="61" width="401" height="151" rx="10" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="3" stroke-dasharray="10 6"/>
+<path d="M 86.2 69 q 7 37.8 0 67.5 q -7 37.8 0 67.5" fill="none" stroke="#8a8a8a" stroke-width="2"/>
+<path d="M 206.5 69 q 7 37.8 0 67.5 q -7 37.8 0 67.5" fill="none" stroke="#8a8a8a" stroke-width="2"/>
+<path d="M 326.8 69 q 7 37.8 0 67.5 q -7 37.8 0 67.5" fill="none" stroke="#8a8a8a" stroke-width="2"/>
+<g class="bj-cartel">
+<rect x="148.3" y="116.5" width="116.4" height="40" rx="5" fill="#ffffff" stroke="#1a1a1a" stroke-width="2.4"/>
+<text x="206.5" y="137.5" font-size="22" font-weight="700" fill="#1a1a1a" text-anchor="middle" dominant-baseline="central">5 filas</text>
+</g>
+</g>
+</g>
+</svg>

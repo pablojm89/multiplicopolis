@@ -668,6 +668,27 @@ span.bandeja { cursor: default; }
 .boton.puerta b { display: block; font-size: var(--t-enunciado); margin-bottom: 0.3rem; }
 .boton.puerta .chip { margin-bottom: 0.4rem; }
 .boton.puerta.cartel-puerta { grid-column: 1 / -1; border-style: double; border-width: 0.4rem; }
+.boton.puerta.cartel-puerta.medio { grid-column: auto; }
+.boton.puerta.cartel-puerta .ilus { align-self: center; }
+.boton.puerta.reto { grid-column: 1 / -1; }
+
+/* Reto con tiempo: el único reloj del juego, que cuenta hacia arriba */
+.reloj-reto {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-width: 9rem; padding: 0.15rem 0.9rem;
+  border: 0.18rem solid var(--tinta); border-radius: 0.6rem; background: var(--blanco);
+}
+.reloj-reto .numero { font-size: var(--t-grande); line-height: 1.05; white-space: nowrap; }
+.marca-franja { white-space: nowrap; }
+
+/* Título de calle: debajo del alias (barra) y en la pantalla de entrega */
+.barra .yo .quien-soy { display: flex; flex-direction: column; min-width: 0; }
+.barra .yo .quien-soy small { font-size: var(--t-min); font-weight: 600; white-space: nowrap; }
+.titulo-nuevo { font-size: calc(2.6rem * var(--letra)); font-weight: 700; line-height: 1.15; }
+.entrega-titulo { padding: 1.5rem 2rem; gap: 1.1rem; align-self: center; }
+.muestra-yo { background: var(--gris-1); border: 0.12rem solid var(--gris-5); border-radius: 0.6rem; padding: 0.5rem 0.8rem; align-self: flex-start; }
+.muestra-yo small { display: block; font-size: var(--t-min); font-weight: 600; }
+.dato-carne.titulo-carne { font-size: calc(1.6rem * var(--letra)); line-height: 1.25; }
 .lista { display: grid; gap: 0.5rem; align-content: start; }
 .fila-destreza { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.8rem; align-items: center; text-align: left; padding: 0.3rem 0.9rem; min-height: 4.2rem; }
 .fila-destreza.abierta { border: 0.3rem solid var(--acento); border-radius: 0.6rem; background: var(--blanco); }

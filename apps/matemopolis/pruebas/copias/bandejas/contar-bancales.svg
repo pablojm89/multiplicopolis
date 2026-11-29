@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dibujo-bandejas" data-modo="contar" viewBox="0 0 362 220" width="362" height="220" style="width:22.6rem;height:auto;max-width:100%" role="img" aria-label="4 bancales con 6 lechugas cada uno." font-family="system-ui, 'Segoe UI', Roboto, Ubuntu, 'Noto Sans', 'Liberation Sans', Arial, sans-serif">
+<g class="bj-tabla"><rect x="2" y="2" width="358" height="216" rx="10" fill="#f3f3f3" stroke="#1a1a1a" stroke-width="3"/>
+<g class="bj-bandeja bj-llena">
+<rect x="8" y="8" width="346" height="51" fill="transparent" stroke="none"/>
+<rect x="8" y="11" width="346" height="45" rx="6" fill="#ffffff" stroke="#555555" stroke-width="1.5"/>
+<circle class="bj-cosa" cx="64" cy="33.5" r="20.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+<circle class="bj-cosa" cx="115" cy="33.5" r="20.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+<circle class="bj-cosa" cx="166" cy="33.5" r="20.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+<circle class="bj-cosa" cx="217" cy="33.5" r="20.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+<circle class="bj-cosa" cx="268" cy="33.5" r="20.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+<circle class="bj-cosa" cx="319" cy="33.5" r="20.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+</g>
+<g class="bj-bandeja bj-llena">
+<rect x="8" y="59" width="346" height="51" fill="transparent" stroke="none"/>
+<rect x="8" y="62" width="346" height="45" rx="6" fill="#ffffff" stroke="#555555" stroke-width="1.5"/>
+<circle class="bj-cosa" cx="64" cy="84.5" r="20.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+<circle class="bj-cosa" cx="115" cy="84.5" r="20.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+<circle class="bj-cosa" cx="166" cy="84.5" r="20.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+<circle class="bj-cosa" cx="217" cy="84.5" r="20.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+<circle class="bj-cosa" cx="268" cy="84.5" r="20.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+<circle class="bj-cosa" cx="319" cy="84.5" r="20.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+</g>
+<g class="bj-bandeja bj-llena">
+<rect x="8" y="110" width="346" height="51" fill="transparent" stroke="none"/>
+<rect x="8" y="113" width="346" height="45" rx="6" fill="#ffffff" stroke="#555555" stroke-width="1.5"/>
+<circle class="bj-cosa" cx="64" cy="135.5" r="20.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+<circle class="bj-cosa" cx="115" cy="135.5" r="20.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+<circle class="bj-cosa" cx="166" cy="135.5" r="20.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+<circle class="bj-cosa" cx="217" cy="135.5" r="20.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+<circle class="bj-cosa" cx="268" cy="135.5" r="20.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+<circle class="bj-cosa" cx="319" cy="135.5" r="20.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+</g>
+<g class="bj-bandeja bj-llena">
+<rect x="8" y="161" width="346" height="51" fill="transparent" stroke="none"/>
+<rect x="8" y="164" width="346" height="45" rx="6" fill="#ffffff" stroke="#555555" stroke-width="1.5"/>
+<circle class="bj-cosa" cx="64" cy="186.5" r="20.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+<circle class="bj-cosa" cx="115" cy="186.5" r="20.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+<circle class="bj-cosa" cx="166" cy="186.5" r="20.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+<circle class="bj-cosa" cx="217" cy="186.5" r="20.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+<circle class="bj-cosa" cx="268" cy="186.5" r="20.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+<circle class="bj-cosa" cx="319" cy="186.5" r="20.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+</g>
+</g>
+</svg>

@@ -17,10 +17,15 @@
         <span class="ilus fig" title="Reme, la conserje"></span>
         <p class="bocadillo crece" data-estados="1"><span class="quien">Reme</span>¿Cómo te apunto en el llavero?</p>
         <p class="bocadillo crece" data-estados="2"><span class="quien">Reme</span>Cópialo en tu tarjeta: alias y número de ordenador.</p>
+        <p class="bocadillo crece" data-estados="3"><span class="quien">Reme</span>Con título y todo. El llavero pesa más.</p>
       </div>
       <div class="ilus crece" data-estados="1"><span>Reme, con el llavero</span></div>
       <div class="ilus crece" data-estados="2"><span>la tarjeta de papel y un lápiz</span></div>
-      <div class="caja pila">
+      <div class="caja blanca pila crece" data-estados="3">
+        <p class="rotulo">Tus títulos</p>
+        <p class="texto">Despertador de la calle del Colegio</p>
+      </div>
+      <div class="caja pila" data-estados="1 2">
         <p class="rotulo">Mientras tanto, la obra sigue</p>
         <p class="texto">La cancela del cole: quedan 2 min</p>
         <div class="barra-obra"><i style="width:75%"></i></div>
@@ -50,6 +55,24 @@
       </div>
     </div>
 
+    <!-- Estado 3: más adelante, abierto desde «Mi libreta». El carné enseña el último título de calle. El título no hace falta en el papel. -->
+    <div class="pila" data-estados="3">
+      <h1>Tu carné</h1>
+      <div class="tarjeta crece">
+        <span class="ilus figurita-carne"><span>tu figurita</span></span>
+        <div class="pila">
+          <p class="rotulo">Carné de delegado</p>
+          <p class="dato-carne">Alias: <b>Lince 7</b></p>
+          <p class="dato-carne titulo-carne">Título: <b>Despertador de la calle del Colegio</b></p>
+          <p class="dato-carne">Ordenador n.º <b>12</b></p>
+        </div>
+      </div>
+      <div class="fila entre">
+        <span></span>
+        <a class="boton principal" href="11-libreta.html?estado=2">Volver a la libreta <kbd>Intro</kbd></a>
+      </div>
+    </div>
+
     <!-- Estado 2: el carné, para copiarlo en la tarjeta de papel -->
     <div class="pila" data-estados="2">
       <h1>Tu carné</h1>
@@ -76,6 +99,7 @@
   <a href="13-maestro-montaje.html">Siguiente →</a>
   <a data-e="1" href="?estado=1">Estado 1 · Elegir el alias</a>
   <a data-e="2" href="?estado=2">Estado 2 · El carné para copiar</a>
+  <a data-e="3" href="?estado=3">Estado 3 · El carné con título</a>
   <a data-letra="normal" href="?">Letra normal</a>
   <a data-letra="grande" href="?letra=grande">Letra grande</a>
 </nav>

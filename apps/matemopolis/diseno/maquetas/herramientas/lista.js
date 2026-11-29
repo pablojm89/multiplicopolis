@@ -9,12 +9,12 @@ export const maquetas = [
   { archivo: '04-vuelta-monedas', titulo: 'La vuelta con monedas', estados: ['Poniendo monedas', 'Un fallo abre el cajón'] },
   { archivo: '05-pedido-tablon', titulo: 'Pedido del tablón con las barras', estados: ['El tablón: tres pedidos', 'Problema con dos dibujos de barras', 'Un fallo se ve en las barras'] },
   { archivo: '06-ronda-obra', titulo: 'Ronda de obra', estados: ['Cuenta 2 de 5', 'Ronda hecha'] },
-  { archivo: '07-inauguracion', titulo: 'Inauguración', estados: ['Antes de cortar la cinta', 'La ola de color', 'La caja de la noche'] },
+  { archivo: '07-inauguracion', titulo: 'Inauguración', estados: ['Antes de cortar la cinta', 'La ola de color', 'La caja de la noche', 'El título de la calle'] },
   { archivo: '08-timbre', titulo: 'El timbre: resumen y resguardo', estados: ['El resumen de Vera', 'Con aviso para el maestro'] },
-  { archivo: '09-talleres', titulo: 'Talleres de tarde: elegir qué practicar', estados: ['Las cinco puertas', 'Una destreza concreta'] },
-  { archivo: '10-tanda', titulo: 'Una tanda de los talleres', estados: ['Cuenta 4 de 10', 'Tanda terminada'] },
+  { archivo: '09-talleres', titulo: 'Talleres de tarde: elegir qué practicar', estados: ['Las puertas, con dos carteles y el reto', 'Una destreza concreta', 'El reto con tiempo: elegir', 'Modo tranquilo y cartel de la clase'] },
+  { archivo: '10-tanda', titulo: 'Una tanda de los talleres', estados: ['Cuenta 4 de 10', 'Tanda terminada', 'Reto con tiempo: cuenta 6 de 10', 'Reto terminado: la marca'] },
   { archivo: '11-libreta', titulo: 'Mi libreta, con medallas', estados: ['En la jornada 3', 'Más adelante'] },
-  { archivo: '12-carne', titulo: 'Carné de delegado', estados: ['Elegir el alias', 'El carné para copiar'] },
+  { archivo: '12-carne', titulo: 'Carné de delegado', estados: ['Elegir el alias', 'El carné para copiar', 'El carné con título'] },
   { archivo: '13-maestro-montaje', titulo: 'Zona del maestro: el montaje', estados: ['El montaje'] },
 ];
 

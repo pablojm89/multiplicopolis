@@ -1,8 +1,8 @@
 # Matemópolis · 02 · El mapa único de destrezas de todo el ciclo
 
-**Resumen.** El mapa tiene **95 destrezas de 2.º ciclo** (34 con medalla, 52 de práctica y 9 que valora el maestro) y **9 de 1.er ciclo** como escalón previo, cada una con sus saberes, su criterio, su plan, su lugar, su forma de responder y tres escalones con un ejemplo resuelto. La herramienta que lo coteja con el currículo oficial dice que **todo cuadra**: los 68 saberes tienen destreza, no hay códigos inventados, los 16 criterios de 3.º tienen contenido en los capítulos 1 a 3 y las 435 cuentas de los ejemplos están bien. Al detallar han salido **ocho puntos del concepto que no encajan entre sí** (apartado 10): cinco tocan a la primera calle y piden una decisión de Pablo antes de programarla.
+**Resumen.** El mapa tiene **95 destrezas de 2.º ciclo** (34 con medalla, 52 de práctica y 9 que valora el maestro) y **9 de 1.er ciclo** como escalón previo, cada una con sus saberes, su criterio, su plan, su lugar, su forma de responder y tres escalones con un ejemplo resuelto **en estilo tradicional**. Desde el 29-11-2026 lleva **las dos listas de la primera calle**, porque Pablo da un curso distinto cada año: 24 destrezas para 3.º y **30 para 4.º** (10 principales, 10 de práctica y 10 de 3.º como escalón previo, que no suben la nota de 4.º), todas con las seis formas de responder de la calle. La herramienta que lo coteja con el currículo oficial y con el concepto dice que **todo cuadra** (20 comprobaciones). Al detallar han salido **once puntos del concepto que no encajan entre sí** (apartado 10).
 
-Escrito el 28-11-2026. Los archivos de esta sección son tres:
+Escrito el 28-11-2026 y actualizado el 29-11-2026 con las decisiones de Pablo de ese día (bitácora): la primera calle para 4.º (apartado 2.4), el ejemplo resuelto en estilo tradicional con el ABN como opción del montaje, y «cuarto y mitad» como tres cuartos de kilo, 750 g, solo en la calle 2 (apartado 10.1). Los archivos de esta sección son tres:
 
 - `apps/matemopolis/datos/mapa-destrezas.json`: el mapa. Es la fuente de verdad; se edita a mano.
 - `apps/matemopolis/herramientas/comprobar-mapa.js`: la herramienta que lo vigila.
@@ -26,7 +26,9 @@ Cada destreza lleva estos datos:
 | Nombre | Como lo ve el niño en «Mi libreta» y en los talleres | Dar la vuelta |
 | Bloque | Uno de trece bloques del juego (números, multiplicar, medida…) | Dinero |
 | Tipo | Principal (con medalla), de práctica, de 1.er ciclo, o del maestro | Principal |
-| Primera calle | Si es una de las 24 del apartado 12.2 del concepto (★ en las tablas) | Sí |
+| Primera calle | Si es una de las 24 de la lista de 3.º del apartado 12.2 del concepto (★ en las tablas) | Sí |
+| Primera calle en 4.º | Si es una de las 30 de la lista de 4.º (◆ en las tablas) | Sí |
+| En 4.º | Solo en las destrezas del plan de 3.º: si en 4.º vuelven en su escalón alto (y en qué trimestre) o son solo un escalón previo, que no sube la nota de 4.º | Vuelve en el primer trimestre, como principal |
 | Saberes | Códigos oficiales completos | MAT.2.A.5.1 y MAT.2.A.3.1 |
 | Criterios | De qué criterio da evidencia, según lo que hace el niño, en 3.º y en 4.º | 5.2 en los dos cursos |
 | Vínculo oficial | Los criterios que la Orden liga a esos saberes. Se guarda aparte y no se usa para evaluar | 1.1 |
@@ -36,7 +38,7 @@ Cada destreza lleva estos datos:
 | Entrada | Turno (T), pedido del tablón (P), cuenta de la gestión (G), ronda (R) o capa de aula (A) | Turno |
 | Forma de responder | Una de las seis de la primera calle o una pieza nueva | Poner monedas |
 | Prerrequisitos | Qué hay que tener antes; a ellas baja el motor si esta se atasca | Juntar una cantidad con monedas; lo que falta hasta 100 |
-| Escalones | Tres, de menos a más, con un ejemplo resuelto. El oro se certifica en el tercero | Ver abajo |
+| Escalones | Tres, de menos a más, con un ejemplo resuelto en estilo tradicional. El oro se certifica en el tercero. Algunas destrezas que vuelven en 4.º traen además los números de 4.º de su escalón alto | Ver abajo |
 
 Los tres escalones de tres destrezas de la primera calle, tal como están en el mapa:
 
@@ -45,8 +47,9 @@ Los tres escalones de tres destrezas de la primera calle, tal como están en el 
 | Escalón | Qué cambia | Ejemplo | Respuesta | Cómo se resuelve |
 | --- | --- | --- | --- | --- |
 | 1 | Sin pasar de un euro. | Debe 70 cts y paga con 1 €. ¿Cuánto le devuelves? | 30 cts | De 70 cts a 1 € (100 cts) faltan 30 cts. |
-| 2 | Con euros y céntimos y un billete de 5 €. | Doña Angustias debe 1 € 60 cts y paga con 5 €. Pon la vuelta moneda a moneda. | 3 € 40 cts | De 1 € 60 cts a 2 € van 40 cts; de 2 € a 5 € van 3 €. |
-| 3 | Con una cantidad no redonda y un billete grande. | Debe 3 € 85 cts y paga con 10 €. ¿Cuánto le devuelves? | 6 € 15 cts | De 3 € 85 cts a 4 € van 15 cts; de 4 € a 10 € van 6 €. |
+| 2 | Con euros y céntimos y un billete de 5 €. | Doña Angustias debe 1 € 60 cts y paga con 5 €. Pon la vuelta moneda a moneda. | 3 € 40 cts | 5 € son 500 cts. En columna, 500 − 160 = 340: son 3 € 40 cts. |
+| 3 | Con una cantidad no redonda y un billete grande. | Debe 3 € 85 cts y paga con 10 €. ¿Cuánto le devuelves? | 6 € 15 cts | 10 € son 1 000 cts. En columna, 1 000 − 385 = 615: son 6 € 15 cts. |
+| 3, en 4.º | En 4.º: paga con un billete de 20 € o de 50 € una cantidad con céntimos. | Debe 13 € 45 cts y paga con 20 €. ¿Cuánto le devuelves? | 6 € 55 cts | 20 € son 2 000 cts. En columna, 2 000 − 1 345 = 655: son 6 € 55 cts. |
 
 **Repartir en cajas y bolsas, con lo que sobra** (`repartir-en-cajas-con-resto`)
 
@@ -67,7 +70,7 @@ Los tres escalones de tres destrezas de la primera calle, tal como están en el 
 **Cuatro aclaraciones para no leer mal las tablas.**
 
 1. **El plan y el capítulo son cosas distintas,** como en el concepto (apartado 6.2). El *plan* dice en qué trimestre se abre una destreza en los lugares; el *capítulo* dice con qué entrega se programa. Una destreza puede estar programada (capítulo 2) y no salir todavía en los lugares porque su trimestre no ha llegado: mientras tanto está solo en los talleres de tarde.
-2. **«Vuelve en 4.º»** marca las destrezas de 3.º que el plan repite en 4.º en su escalón alto (las tablas, leer números, los problemas de un paso). Es la «segunda vuelta» del concepto.
+2. **«Vuelve en 4.º»** marca las destrezas de 3.º que el plan repite en 4.º en su escalón alto (leer números, las tablas del 7, del 8 y del 9, multiplicar por una cifra, dar la vuelta, «¿qué operación es?»…). Es la «segunda vuelta» del concepto. Desde el 29-11-2026 sigue la lista de 4.º del concepto: las tablas del 2 al 6, sumar y restar de cabeza hasta 100 y el problema de un paso ya no vuelven en 4.º, porque allí son escalón previo; y dar la vuelta, comparar y ordenar, multiplicar por 10, 100 y 1 000 y leer el reloj sí vuelven, como propone el concepto. El campo «en 4.º» lo dice para cada destreza.
 3. **Un lugar puede ser de un capítulo posterior al de la destreza.** «Leer y descomponer números» se entrega con el capítulo 1 (Papelería) y reaparece en el Ayuntamiento del capítulo 5 con el padrón.
 4. **«Se comprueba con cuenta» o «mirando».** Cada ejemplo con números lleva escritas las cuentas que lo justifican, y la herramienta las vuelve a hacer. Los ejemplos sin nada que calcular (tocar el triángulo, decidir si un suceso es seguro) están marcados «mirando» y solo los ha repasado quien los escribió.
 
@@ -109,7 +112,7 @@ Las 95 destrezas de 2.º ciclo caben en la horquilla del concepto (entre 80 y 10
 | 4.º, trimestre 2 | 4 | 5 | 0 | Dividir entre una cifra; Fracciones: leerlas, escribirlas y pintarlas; ¿Qué fracción es mayor?; Problema con el dato escondido |
 | 4.º, trimestre 3 | 5 | 8 | 3 | De kilómetros a metros y de metros a centímetros; Horarios: cuánto dura y a qué hora llega; Seguir un itinerario en el plano; Programar y corregir programas; Comparar dos gráficos y sacar conclusiones |
 
-Ningún trimestre pasa de diez principales, que es el tope del concepto (apartado 8). El reparto sigue la tabla del apartado 6.2 y el orden que comparten casi todos los libros.
+Ningún trimestre pasa de diez principales, que es el tope del concepto (apartado 8), tampoco en 4.º contando las de 3.º que vuelven: 8 en el primer trimestre, 5 en el segundo y 6 en el tercero. El reparto sigue la tabla del apartado 6.2 y el orden que comparten casi todos los libros.
 
 **Un aviso que sale de la tabla.** El tercer trimestre de 3.º junta 22 destrezas (7 principales y 15 de práctica): toda la medida, la geometría, los gráficos y el azar. Con una jornada semanal de 15 a 30 respuestas no hay respuestas para todas. No es un fallo del mapa: es lo que pasa en las aulas con ese trimestre, y el documento de didáctica ya avisa de que es «lo que más veces se queda sin dar». Es una pregunta para Pablo (apartado 11).
 
@@ -117,18 +120,70 @@ Ningún trimestre pasa de diez principales, que es el tope del concepto (apartad
 
 | Capítulo | Del plan de 3.º | Del plan de 4.º | De 1.er ciclo | Total |
 | --- | --- | --- | --- | --- |
-| 1 | 27 | 0 | 4 | 31 |
-| 2 | 20 | 11 | 5 | 36 |
-| 3 | 13 | 11 | 0 | 24 |
-| 4 | 0 | 10 | 0 | 10 |
+| 1 | 33 | 10 | 4 | 47 |
+| 2 | 14 | 7 | 5 | 26 |
+| 3 | 13 | 8 | 0 | 21 |
+| 4 | 0 | 7 | 0 | 7 |
 | 5 | 0 | 2 | 0 | 2 |
 | 6 | 0 | 1 | 0 | 1 |
 
-Los capítulos 1 a 3 llevan todo lo que el plan pone en 3.º (60 destrezas) y 22 de las 35 de 4.º. Encaja con el orden de entrega del concepto: «empezando por los dos capítulos que dan más matemáticas de 3.º».
+Los capítulos 1 a 3 llevan todo lo que el plan pone en 3.º (60 destrezas) y 25 de las 35 de 4.º. Encaja con el orden de entrega del concepto: «empezando por los dos capítulos que dan más matemáticas de 3.º». El capítulo 1 ha crecido de 31 a 47 destrezas porque lleva las dos listas de la primera calle: 16 destrezas que antes se entregaban con los capítulos 2 a 4 se adelantan al 1 (las de la lista de 4.º que no están en la de 3.º).
 
-### 2.4 La primera calle
+### 2.4 La primera calle, en 3.º y en 4.º
 
-Las 24 destrezas del apartado 12.2 llevan una ★ en la lista del apartado 9. Comprobado: son 10 principales, 10 de práctica y 4 de 1.er ciclo; las 24 usan solo las seis formas de responder de la primera calle; y ninguna depende de una destreza de 2.º ciclo que no esté también en la calle.
+Pablo da un curso distinto cada año, así que la primera calle sale con **dos listas** y el ajuste «curso» del montaje elige cuál se usa (concepto, apartados 6.2 y 12.2). Las dos están en el mapa: cada destreza dice si es de la de 3.º (`primera_calle`, ★) y si es de la de 4.º (`primera_calle_cuarto`, ◆), y la cabecera del mapa las trae escritas (`primera_calle_por_curso`), para que se puedan leer de un vistazo. La herramienta comprueba que la cabecera y las marcas coinciden.
+
+Comprobado:
+
+- **3.º:** 24 destrezas, 10 principales, 10 de práctica y 4 de 1.er ciclo, todas abiertas antes del tercer trimestre.
+- **4.º:** 30 destrezas, 10 principales, 10 de práctica y 10 de 3.º como escalón previo (las de 1.er ciclo no entran). Las principales y las de práctica son del plan de 4.º en el primer o el segundo trimestre, o vuelven en 4.º en esos trimestres.
+- **Las dos:** todas se entregan con el capítulo 1, tienen sitio en un lugar de la calle (Conserjería, Aula, Huerto, Panadería, Papelería, tablón, ronda de obra, papeles con trampa o botones de gestión) y usan solo las seis formas de responder. Ninguna depende de una destreza de 2.º ciclo que no esté en alguna de las dos listas. **14 están en las dos y entre las dos suman 40,** que son las cifras del concepto.
+- **Para llegar ahí se ha cambiado el mapa:** se han adelantado al capítulo 1 dieciséis destrezas; a las dos que no tenían sitio en la calle se les ha dado uno, como propone el concepto (redondear, en la Papelería; los números romanos, en las llaves de la Conserjería), y a otras cuatro se les ha añadido una tienda de la calle (estimar, sumar y restar con cuatro cifras y multiplicar por dos cifras, en la Papelería; dividir, en la Panadería); los dos problemas de 4.º que se respondían montando las barras (una pieza del capítulo 2) se responden en la calle eligiendo entre dos dibujos y guardan la otra forma en `respuestas_mas_adelante`; y los ejemplos de varias destrezas de 4.º que estaban en el comedor, la caja de ahorros o el mercadillo se han pasado a la Panadería y la Papelería.
+
+| Destreza | En 3.º | En 4.º | Lugares de la primera calle | Responde |
+| --- | --- | --- | --- | --- |
+| Sumar y restar sin llevadas<br>`sumas-y-restas-sin-llevadas` | 1.er ciclo | — | aula, obra | Teclear un número |
+| Dobles y mitades<br>`dobles-y-mitades` | 1.er ciclo | — | panaderia, obra | Teclear un número |
+| Pagar y dar la vuelta con euros enteros<br>`euros-enteros` | 1.er ciclo | — | panaderia, papeleria | Poner monedas |
+| El reloj: las horas en punto y las horas y media<br>`reloj-en-punto-y-media` | 1.er ciclo | — | conserjeria | Poner la hora |
+| Leer y descomponer números hasta 9 999 (el del camión)<br>`leer-y-descomponer-hasta-9999` | principal | principal | papeleria | Llenar o marcar en un dibujo · Teclear un número |
+| Comparar y ordenar números<br>`comparar-y-ordenar-hasta-9999` | práctica | práctica | papeleria, mapa | Ordenar con clics · Elegir entre opciones |
+| Leer números romanos hasta el XII<br>`numeros-romanos` | — | práctica | conserjeria | Elegir entre opciones · Teclear un número |
+| Redondear a la decena, a la centena y al millar<br>`redondear` | — | práctica | papeleria | Elegir entre opciones · Teclear un número |
+| Sumar y restar de cabeza hasta 100<br>`sumar-y-restar-de-cabeza-hasta-100` | principal | — | obra, aula | Teclear un número |
+| Lo que falta hasta 100 y hasta 1 000<br>`completar-a-100-y-a-1000` | práctica | — | obra, aula, mapa | Teclear un número |
+| Sumar y restar decenas, centenas y millares completos<br>`sumar-y-restar-con-ceros` | — | de 3.º, previa | obra, aula | Teclear un número |
+| Suma con llevadas hasta 999<br>`suma-con-llevadas-hasta-999` | práctica | — | aula | Teclear un número |
+| Resta con llevadas hasta 999<br>`resta-con-llevadas-hasta-999` | principal | de 3.º, previa | aula | Teclear un número |
+| Sumas y restas con números de cuatro cifras<br>`sumar-y-restar-hasta-9999` | — | principal | papeleria, aula | Teclear un número |
+| Sumar y restar 9, 11, 19 y 99 de cabeza<br>`calculo-mental-por-compensacion` | — | práctica | obra, aula | Teclear un número |
+| Estimar antes de calcular<br>`estimar-una-cuenta` | — | práctica | papeleria, tablon | Elegir entre opciones |
+| ¿Me llega?<br>`me-llega` | práctica | — | mapa, papeleria | Elegir entre opciones · Teclear un número |
+| Filas por columnas: el de las bandejas y los bancales<br>`filas-por-columnas` | principal | de 3.º, previa | panaderia, huerto, mapa | Llenar o marcar en un dibujo · Teclear un número |
+| Las tablas del 2, del 5 y del 10<br>`tablas-del-2-5-y-10` | principal | de 3.º, previa | panaderia, aula, obra | Teclear un número |
+| Las tablas del 3, del 4 y del 6<br>`tablas-del-3-4-y-6` | principal | de 3.º, previa | panaderia, papeleria, aula, obra | Teclear un número |
+| Las tablas del 7, del 8 y del 9<br>`tablas-del-7-8-y-9` | — | principal | panaderia, aula, obra | Teclear un número |
+| Multiplicar por 10, por 100 y por 1 000<br>`multiplicar-por-10-100-y-1000` | — | práctica | papeleria, obra | Teclear un número |
+| Multiplicar por una cifra<br>`multiplicar-por-una-cifra` | — | principal | papeleria, aula | Teclear un número |
+| Multiplicar por dos cifras<br>`multiplicar-por-dos-cifras` | — | principal | papeleria, aula | Teclear un número |
+| Repartir en cajas y bolsas, con lo que sobra<br>`repartir-en-cajas-con-resto` | principal | de 3.º, previa | panaderia, papeleria, mapa | Llenar o marcar en un dibujo · Teclear un número |
+| Dividir entre una cifra<br>`dividir-entre-una-cifra` | — | principal | panaderia, aula | Teclear un número |
+| Comprobar una división<br>`prueba-de-la-division` | — | práctica | papeles-con-trampa, aula | Teclear un número · Elegir entre opciones |
+| Juntar una cantidad con monedas<br>`juntar-una-cantidad-con-monedas` | práctica | — | panaderia, papeleria | Poner monedas |
+| Dar la vuelta<br>`dar-la-vuelta` | principal | principal | panaderia, papeleria | Poner monedas |
+| ¿Qué operación es?<br>`que-operacion-es` | principal | principal | tablon | Elegir entre opciones |
+| Problema de un paso<br>`problema-de-un-paso` | principal | de 3.º, previa | tablon | Teclear un número · Elegir entre opciones |
+| Problema de repartir y de hacer grupos<br>`problema-de-repartir-y-agrupar` | — | de 3.º, previa | tablon | Teclear un número · Elegir entre opciones |
+| Problema de dos pasos, con pregunta intermedia<br>`problema-de-dos-pasos-guiado` | — | de 3.º, previa | tablon | Ordenar con clics · Teclear un número |
+| Problema de dos pasos, sin ayuda<br>`problema-de-dos-pasos` | — | principal | tablon | Teclear un número · Elegir entre opciones |
+| Problema con el dato escondido<br>`problema-con-el-dato-escondido` | — | principal | tablon | Teclear un número · Elegir entre opciones |
+| ¿Cuela? Revisar una cuenta<br>`cuela-cuentas` | práctica | práctica | papeles-con-trampa | Elegir entre opciones · Teclear un número |
+| Leer el reloj y duraciones sencillas<br>`leer-el-reloj-y-duraciones` | práctica | práctica | conserjeria, mapa | Poner la hora · Teclear un número |
+| Vallar el huerto: el borde en la cuadrícula<br>`perimetro-en-cuadricula` | práctica | de 3.º, previa | huerto | Llenar o marcar en un dibujo · Teclear un número |
+| Igualdad con hueco<br>`igualdad-con-hueco` | práctica | práctica | aula, obra | Teclear un número |
+| Leer un gráfico de barras<br>`leer-un-grafico-de-barras` | práctica | — | panaderia, mapa | Teclear un número · Elegir entre opciones |
+
+**La nota con la primera calle** (comprobado; concepto, apartado 9). Cuentan solo las principales y las de práctica de la lista del curso del niño. Con la primera calle, en 3.º tienen una sola destreza que cuente los criterios 1.1, 2.2, 4.2 y 5.1, y no tienen ninguna principal el 4.2 y el 5.1; en 4.º tienen una sola el 1.1, el 2.1 y el 4.2, y no tienen ninguna principal el 2.3 y el 4.2. En esos criterios la nota de lo dominado no se puede calcular y sale solo del día de revisión, que es lo que dice el concepto.
 
 ---
 
@@ -373,7 +428,7 @@ La primera calle usa **seis formas de responder** y ninguna de sus 24 destrezas 
 | Capítulo | Pieza | Para qué | Destrezas que la usan |
 | --- | --- | --- | --- |
 | 1 | Teclear un número (`teclear-numero`) | Con una segunda casilla para el resto o los céntimos y la unidad elegida de una lista corta. | 45 como forma principal y 27 como segunda forma |
-| 1 | Elegir entre opciones (`elegir-opcion`) | Dos, tres o cuatro opciones. Una pregunta de sí o no solo vale con su número. | 16 como forma principal y 20 como segunda forma |
+| 1 | Elegir entre opciones (`elegir-opcion`) | Dos, tres o cuatro opciones. Una pregunta de sí o no solo vale con su número. | 16 como forma principal y 22 como segunda forma |
 | 1 | Ordenar con clics (`ordenar-clics`) | Números, medidas o pasos que se colocan en orden. | 4 como forma principal y 1 como segunda forma |
 | 1 | Poner monedas (`poner-monedas`) | El cajón de monedas y billetes: juntar una cantidad o dar la vuelta. | 3 como forma principal y 0 como segunda forma |
 | 1 | Poner la hora (`poner-hora`) | Las agujas del reloj se mueven con clics o con las flechas. | 2 como forma principal y 1 como segunda forma |
@@ -382,7 +437,7 @@ La primera calle usa **seis formas de responder** y ninguna de sus 24 destrezas 
 | 2 | La jarra (`jarra`) | Jarra graduada: leer el nivel, llenar hasta una marca y servir vasos. | `leer-la-jarra` |
 | 2 | La balanza (`balanza`) | Balanza y báscula: leer el peso, añadir género o pesas hasta equilibrar. | `pesar-en-la-balanza` |
 | 2 | El bombo de la tómbola (`bombo`) | Preparar un bombo con bolas, clasificar sucesos y hacer tiradas a la vista. | `seguro-posible-imposible`, `mas-probable-o-menos-probable` |
-| 2 | Montar las barras (`montar-barras`) | Llevar los datos a un dibujo de barras y marcar con un interrogante lo que se busca. El concepto la deja para «después de medir»: el capítulo es un supuesto. | `problema-de-dos-pasos` (segunda forma), `problema-con-el-dato-escondido` (segunda forma) |
+| 2 | Montar las barras (`montar-barras`) | Llevar los datos a un dibujo de barras y marcar con un interrogante lo que se busca. El concepto la deja para «después de medir»: el capítulo es un supuesto. | `problema-de-dos-pasos` (más adelante), `problema-con-el-dato-escondido` (más adelante) |
 | 3 | La regla y la cinta (`cinta`) | Regla y cinta métrica sobre un objeto: leer centímetros y milímetros, medir tramos. | `medir-con-regla-y-cinta` |
 | 3 | Las flechas (`flechas`) | Ordenar flechas y un «repite» para mover un personaje por un circuito. | `ordenes-con-flechas` |
 | 3 | Cajas y botes (`cuerpos`) | Cuerpos geométricos y pilas de cubos que se giran para contar caras, aristas, vértices y cubos. | `cuerpos-geometricos` |
@@ -435,7 +490,7 @@ node apps/matemopolis/herramientas/comprobar-mapa.js --tablas
 
 La primera orden comprueba y dice si todo cuadra. La segunda imprime las tablas de este documento. No necesita instalar nada. Lee el currículo oficial del repositorio `normativa-primaria-andalucia`, que tiene que estar junto a este; si no, se le da la ruta con `--curriculo=`.
 
-Salida de hoy (ejecutada en esta sesión): **15 comprobaciones, 0 errores** y tres notas, que están explicadas en el apartado 10.
+Salida de hoy (ejecutada en esta sesión): **20 comprobaciones, 0 errores** y cinco notas, que están explicadas en el apartado 10.
 
 | N.º | Qué comprueba | Resultado de hoy |
 |---|---|---|
@@ -447,15 +502,20 @@ Salida de hoy (ejecutada en esta sesión): **15 comprobaciones, 0 errores** y tr
 | 6 | Cada criterio de 3.º tiene alguna destreza del plan de 3.º en los capítulos 1 a 3 | Los 16 |
 | 7 | Cada criterio de 4.º tiene alguna destreza | Los 17 |
 | 8 | Los prerrequisitos existen, no forman ciclos, llegan antes en el plan y no se entregan en un capítulo posterior | 129 enlaces, ningún ciclo |
-| 9 | Cada destreza usa una forma de responder conocida; las de la primera calle, solo las seis; ninguna pide una pieza de un capítulo posterior | 6 y 14 |
+| 9 | Cada destreza usa una forma de responder conocida; las de las dos listas de la primera calle, solo las seis; ninguna pide una pieza de un capítulo posterior (salvo como forma «más adelante») | 6 y 14 |
 | 10 | La tabla 6.3 del concepto queda cubierta lugar por lugar | 118 parejas |
 | 11 | El catálogo del apartado 4.2 queda cubierto acción por acción | 42 acciones |
-| 12 | La primera calle tiene exactamente 10, 10 y 4, todas en el capítulo 1 y abiertas en 3.º antes del tercer trimestre | 24 |
-| 13 | No hay más de diez principales en ningún trimestre, ni ningún trimestre sin principales | 8, 6, 7, 4, 4 y 5 |
-| 14 | Límites del ciclo en todos los textos: ningún número mayor de 9 999 (999 en 1.er ciclo), ningún decimal, fracciones propias con denominador hasta 12 | 1 352 textos |
-| 15 | Las cuentas de los ejemplos están bien y cada número de la respuesta sale del enunciado o de esas cuentas | 262 ejemplos con 435 cuentas; 50 «mirando» |
+| 12 | La lista de 3.º de la primera calle tiene exactamente 10, 10 y 4, todas en el capítulo 1, con sitio en un lugar de la calle y abiertas en 3.º antes del tercer trimestre; la cabecera del mapa coincide con las marcas | 24 |
+| 13 | La lista de 4.º tiene exactamente 10, 10 y 10 previas de 3.º, en el capítulo 1, con sitio en la calle, abiertas en 4.º en el primer o el segundo trimestre; 14 en las dos listas y 40 distintas | 30 |
+| 14 | Qué criterios pueden tener nota con cada lista (al menos dos destrezas que cuentan, y una principal) | Las notas del apartado 2.4 |
+| 15 | No hay más de diez principales en ningún trimestre, contando en 4.º las de 3.º que vuelven, ni ningún trimestre sin principales | 8, 6, 7, 8, 5 y 6 |
+| 16 | Límites del ciclo en todos los textos, también en los ejemplos de 4.º: ningún número mayor de 9 999 (999 en 1.er ciclo), ningún decimal, fracciones propias con denominador hasta 12 | 1 364 textos |
+| 17 | Las cuentas de los ejemplos (también los de 4.º) están bien y cada número de la respuesta sale del enunciado o de esas cuentas | 265 ejemplos con 452 cuentas; 50 «mirando» |
+| 18 | El ejemplo resuelto va en estilo tradicional: así lo dice la cabecera y ningún ejemplo resuelto tiene forma de ABN («le paso…», «le quito… y quedan…», la escalera) | 315 ejemplos resueltos |
+| 19 | «Cuarto y mitad» vale 750 g, solo en la calle 2 y en gramos; mientras Pablo no lo confirme, ningún texto la usa | 0 textos la usan |
+| 20 | Los números romanos de los ejemplos no pasan del XII | 7 |
 
-**Además, en esta sesión** las 435 cuentas se han vuelto a calcular con un segundo programa escrito aparte (en Python): ninguna falsa. Y se ha estropeado el mapa a propósito de catorce maneras (un código inventado, una cuenta mal hecha, un número de cinco cifras, un decimal, una fracción impropia, un ciclo de prerrequisitos, una forma de responder desconocida, un criterio de 3.º sin capítulo…): la herramienta las ha detectado las catorce.
+**Además, el 28-11-2026** las 435 cuentas de entonces se volvieron a calcular con un segundo programa escrito aparte (en Python): ninguna falsa. Y se estropeó el mapa a propósito de catorce maneras (un código inventado, una cuenta mal hecha, un número de cinco cifras, un decimal, una fracción impropia, un ciclo de prerrequisitos, una forma de responder desconocida, un criterio de 3.º sin capítulo…): la herramienta las detectó las catorce. **El 29-11-2026**, para las comprobaciones nuevas, se ha estropeado de otras catorce maneras (un «cuarto y mitad» de 375 g, otro en la calle 1, un ejemplo resuelto en ABN, una destreza de 4.º que pide montar las barras, un XIV, una destreza que falta en la lista de 4.º, otra en el capítulo 3, otra sin lugar de la calle, un «en 4.º» que no cuadra, una previa de 1.er ciclo, la cabecera descuadrada, un ejemplo de 4.º mal calculado…), con un programa de usar y tirar que no está en el repositorio: las ha detectado las catorce.
 
 **Lo que la herramienta no puede comprobar,** y sigue siendo trabajo de personas:
 
@@ -468,7 +528,7 @@ Salida de hoy (ejecutada en esta sesión): **15 comprobaciones, 0 errores** y tr
 
 ## 9. Lista completa de destrezas
 
-La ★ marca las 24 de la primera calle. «Entra»: T turno, P pedido del tablón, G cuenta de la gestión, R ronda, A capa de aula. Los saberes van sin el prefijo «MAT.2.» (o «MAT.1.» en las de 1.er ciclo) y los criterios sin el prefijo del curso; en el archivo van completos. Los ejemplos resueltos de cada escalón están en el archivo de datos.
+La ★ marca las 24 de la lista de 3.º de la primera calle y el ◆, las 30 de la de 4.º. «Entra»: T turno, P pedido del tablón, G cuenta de la gestión, R ronda, A capa de aula. Los saberes van sin el prefijo «MAT.2.» (o «MAT.1.» en las de 1.er ciclo) y los criterios sin el prefijo del curso; en el archivo van completos. Los ejemplos resueltos de cada escalón están en el archivo de datos.
 
 **Números**
 
@@ -477,12 +537,12 @@ La ★ marca las 24 de la primera calle. «Entra»: T turno, P pedido del tabló
 | Leer y descomponer números hasta 999<br>`numeros-hasta-999` | 1.er ciclo | 1.er ciclo | 2 | papeleria | T | Llenar o marcar en un dibujo | A.2.2, A.4.1 | — | — |
 | Comparar y ordenar números hasta 999<br>`comparar-hasta-999` | 1.er ciclo | 1.er ciclo | 2 | papeleria | T | Ordenar con clics | A.2.2, D.3.3 | — | `numeros-hasta-999` |
 | Contar de 2 en 2, de 5 en 5 y de 10 en 10<br>`contar-a-saltos` | 1.er ciclo | 1.er ciclo | 2 | conserjeria, obra | R | Teclear un número | A.1.2, D.1.1 | — | — |
-| ★ Leer y descomponer números hasta 9 999 (el del camión)<br>`leer-y-descomponer-hasta-9999` | principal | 3.º T1 (y 4.º T1) | 1 | papeleria, ayuntamiento, seno-de-apoyo | T | Llenar o marcar en un dibujo | A.2.3, A.2.1, A.1.1, A.4.1 | 6.1, 1.2 (+ 6.2 practicado) | `numeros-hasta-999` |
-| ★ Comparar y ordenar números<br>`comparar-y-ordenar-hasta-9999` | práctica | 3.º T1 | 1 | papeleria, mapa | T G | Ordenar con clics | A.4.2, D.3.3 | 6.1 | `comparar-hasta-999`, `leer-y-descomponer-hasta-9999` |
+| ★◆ Leer y descomponer números hasta 9 999 (el del camión)<br>`leer-y-descomponer-hasta-9999` | principal | 3.º T1 (y 4.º T1) | 1 | papeleria, ayuntamiento, seno-de-apoyo | T | Llenar o marcar en un dibujo | A.2.3, A.2.1, A.1.1, A.4.1 | 6.1, 1.2 (+ 6.2 practicado) | `numeros-hasta-999` |
+| ★◆ Comparar y ordenar números<br>`comparar-y-ordenar-hasta-9999` | práctica | 3.º T1 (y 4.º T1) | 1 | papeleria, mapa | T G | Ordenar con clics | A.4.2, D.3.3 | 6.1 | `comparar-hasta-999`, `leer-y-descomponer-hasta-9999` |
 | Contar a saltos y colocar números en la recta<br>`contar-a-saltos-y-recta` | práctica | 3.º T1 | 2 | papeleria, seno-de-apoyo | T | Teclear un número | A.1.1, A.2.3 | 1.2 (+ 6.2 practicado) | `contar-a-saltos`, `leer-y-descomponer-hasta-9999` |
 | El turno: los números ordinales<br>`ordinales` | práctica | 3.º T2 | 2 | carniceria | T | Teclear un número | A.2.7 | 6.1 | `numeros-hasta-999` |
-| Leer números romanos hasta el XII<br>`numeros-romanos` | práctica | 4.º T1 | 3 | biblioteca, ayuntamiento | T | Elegir entre opciones | A.2.8 | 6.1 | — |
-| Redondear a la decena, a la centena y al millar<br>`redondear` | práctica | 4.º T1 | 4 | ultramarinos, almazara | T | Elegir entre opciones | A.2.2, A.2.1 | 5.2 | `leer-y-descomponer-hasta-9999` |
+| ◆ Leer números romanos hasta el XII<br>`numeros-romanos` | práctica | 4.º T1 | 1 | conserjeria, biblioteca, ayuntamiento | T | Elegir entre opciones | A.2.8 | 6.1 | — |
+| ◆ Redondear a la decena, a la centena y al millar<br>`redondear` | práctica | 4.º T1 | 1 | papeleria, ultramarinos, almazara | T | Elegir entre opciones | A.2.2, A.2.1 | 5.2 | `leer-y-descomponer-hasta-9999` |
 
 **Sumar, restar y cálculo de cabeza**
 
@@ -491,37 +551,37 @@ La ★ marca las 24 de la primera calle. «Entra»: T turno, P pedido del tabló
 | Sumar y restar de cabeza hasta 20<br>`sumar-y-restar-hasta-20` | 1.er ciclo | 1.er ciclo | 2 | obra, aula | R | Teclear un número | A.3.1 | — | — |
 | ★ Sumar y restar sin llevadas<br>`sumas-y-restas-sin-llevadas` | 1.er ciclo | 1.er ciclo | 1 | aula, obra | R | Teclear un número | A.3.2, A.4.1 | — | `sumar-y-restar-hasta-20` |
 | ★ Dobles y mitades<br>`dobles-y-mitades` | 1.er ciclo | 1.er ciclo | 1 | panaderia, obra | T R | Teclear un número | A.3.1 | — | `sumar-y-restar-hasta-20` |
-| ★ Sumar y restar de cabeza hasta 100<br>`sumar-y-restar-de-cabeza-hasta-100` | principal | 3.º T1 (y 4.º T1) | 1 | obra, aula | R | Teclear un número | A.3.1, A.3.4 | sin criterio | `sumar-y-restar-hasta-20`, `sumas-y-restas-sin-llevadas` |
+| ★ Sumar y restar de cabeza hasta 100<br>`sumar-y-restar-de-cabeza-hasta-100` | principal | 3.º T1 | 1 | obra, aula | R | Teclear un número | A.3.1, A.3.4 | sin criterio | `sumar-y-restar-hasta-20`, `sumas-y-restas-sin-llevadas` |
 | ★ Lo que falta hasta 100 y hasta 1 000<br>`completar-a-100-y-a-1000` | práctica | 3.º T1 | 1 | obra, aula, mapa | R G | Teclear un número | A.3.1, A.4.3 | sin criterio | `sumar-y-restar-de-cabeza-hasta-100` |
-| Sumar y restar decenas, centenas y millares completos<br>`sumar-y-restar-con-ceros` | práctica | 3.º T1 | 2 | obra, aula | R | Teclear un número | A.3.1, A.4.1 | sin criterio | `sumar-y-restar-de-cabeza-hasta-100`, `leer-y-descomponer-hasta-9999` |
+| ◆ Sumar y restar decenas, centenas y millares completos<br>`sumar-y-restar-con-ceros` | práctica | 3.º T1 | 1 | obra, aula | R | Teclear un número | A.3.1, A.4.1 | sin criterio | `sumar-y-restar-de-cabeza-hasta-100`, `leer-y-descomponer-hasta-9999` |
 | ★ Suma con llevadas hasta 999<br>`suma-con-llevadas-hasta-999` | práctica | 3.º T1 | 1 | aula | R | Teclear un número | A.3.4, A.4.1 | sin criterio | `sumas-y-restas-sin-llevadas`, `sumar-y-restar-de-cabeza-hasta-100` |
-| ★ Resta con llevadas hasta 999<br>`resta-con-llevadas-hasta-999` | principal | 3.º T1 | 1 | aula | R | Teclear un número | A.3.4, A.4.1 | sin criterio | `suma-con-llevadas-hasta-999` |
-| Sumas y restas con números de cuatro cifras<br>`sumar-y-restar-hasta-9999` | principal | 4.º T1 | 2 | caja-de-ahorros, aula | T R | Teclear un número | A.3.4, A.4.1 | 5.2 | `resta-con-llevadas-hasta-999`, `leer-y-descomponer-hasta-9999` |
-| Sumar y restar 9, 11, 19 y 99 de cabeza<br>`calculo-mental-por-compensacion` | práctica | 4.º T1 | 2 | obra, aula | R | Teclear un número | A.3.1 | sin criterio | `sumar-y-restar-con-ceros` |
-| Estimar antes de calcular<br>`estimar-una-cuenta` | práctica | 4.º T1 | 4 | ultramarinos, tablon | T P | Elegir entre opciones | A.2.2, A.3.7 | 2.2 | `redondear`, `suma-con-llevadas-hasta-999` |
+| ★◆ Resta con llevadas hasta 999<br>`resta-con-llevadas-hasta-999` | principal | 3.º T1 | 1 | aula | R | Teclear un número | A.3.4, A.4.1 | sin criterio | `suma-con-llevadas-hasta-999` |
+| ◆ Sumas y restas con números de cuatro cifras<br>`sumar-y-restar-hasta-9999` | principal | 4.º T1 | 1 | papeleria, caja-de-ahorros, aula | T R | Teclear un número | A.3.4, A.4.1 | 5.2 | `resta-con-llevadas-hasta-999`, `leer-y-descomponer-hasta-9999` |
+| ◆ Sumar y restar 9, 11, 19 y 99 de cabeza<br>`calculo-mental-por-compensacion` | práctica | 4.º T1 | 1 | obra, aula | R | Teclear un número | A.3.1 | sin criterio | `sumar-y-restar-con-ceros` |
+| ◆ Estimar antes de calcular<br>`estimar-una-cuenta` | práctica | 4.º T1 | 1 | papeleria, ultramarinos, tablon | T P | Elegir entre opciones | A.2.2, A.3.7 | 2.2 | `redondear`, `suma-con-llevadas-hasta-999` |
 | ★ ¿Me llega?<br>`me-llega` | práctica | 3.º T1 | 1 | mapa, papeleria | G T | Elegir entre opciones | A.2.2, A.3.7, D.2.1 | 5.2 | `sumar-y-restar-de-cabeza-hasta-100` |
 
 **Multiplicar**
 
 | Destreza | Tipo | Plan | Cap. | Lugares | Entra | Responde | Saberes | Criterios | Antes hace falta |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ★ Filas por columnas: el de las bandejas y los bancales<br>`filas-por-columnas` | principal | 3.º T1 | 1 | panaderia, huerto, mapa | T G | Llenar o marcar en un dibujo | A.3.3, C.4.2 | 1.2 (+ 6.2 practicado) | `contar-a-saltos`, `sumas-y-restas-sin-llevadas` |
-| ★ Las tablas del 2, del 5 y del 10<br>`tablas-del-2-5-y-10` | principal | 3.º T1 (y 4.º T1) | 1 | panaderia, aula, obra | T R | Teclear un número | A.3.3, A.4.3 | 5.2 (+ 6.2 practicado) | `filas-por-columnas`, `dobles-y-mitades` |
-| ★ Las tablas del 3, del 4 y del 6<br>`tablas-del-3-4-y-6` | principal | 3.º T2 (y 4.º T1) | 1 | panaderia, papeleria, aula, obra | T R | Teclear un número | A.3.3, A.4.3 | 5.2 (+ 6.2 practicado) | `tablas-del-2-5-y-10` |
-| Las tablas del 7, del 8 y del 9<br>`tablas-del-7-8-y-9` | principal | 3.º T2 (y 4.º T1) | 2 | comedor, panaderia, aula, obra | T R | Teclear un número | A.3.3, A.4.3 | 5.2 (+ 6.2 practicado) | `tablas-del-3-4-y-6` |
+| ★◆ Filas por columnas: el de las bandejas y los bancales<br>`filas-por-columnas` | principal | 3.º T1 | 1 | panaderia, huerto, mapa | T G | Llenar o marcar en un dibujo | A.3.3, C.4.2 | 1.2 (+ 6.2 practicado) | `contar-a-saltos`, `sumas-y-restas-sin-llevadas` |
+| ★◆ Las tablas del 2, del 5 y del 10<br>`tablas-del-2-5-y-10` | principal | 3.º T1 | 1 | panaderia, aula, obra | T R | Teclear un número | A.3.3, A.4.3 | 5.2 (+ 6.2 practicado) | `filas-por-columnas`, `dobles-y-mitades` |
+| ★◆ Las tablas del 3, del 4 y del 6<br>`tablas-del-3-4-y-6` | principal | 3.º T2 | 1 | panaderia, papeleria, aula, obra | T R | Teclear un número | A.3.3, A.4.3 | 5.2 (+ 6.2 practicado) | `tablas-del-2-5-y-10` |
+| ◆ Las tablas del 7, del 8 y del 9<br>`tablas-del-7-8-y-9` | principal | 3.º T2 (y 4.º T1) | 1 | comedor, panaderia, aula, obra | T R | Teclear un número | A.3.3, A.4.3 | 5.2 (+ 6.2 practicado) | `tablas-del-3-4-y-6` |
 | El doble, el triple y la mitad<br>`doble-triple-y-mitad` | práctica | 3.º T2 | 2 | panaderia, obra | T R | Teclear un número | A.3.1 | 5.2 | `dobles-y-mitades`, `tablas-del-2-5-y-10` |
-| Multiplicar por 10, por 100 y por 1 000<br>`multiplicar-por-10-100-y-1000` | práctica | 3.º T2 | 2 | papeleria, obra | T R | Teclear un número | A.3.1, A.4.1 | 5.2 | `leer-y-descomponer-hasta-9999`, `tablas-del-2-5-y-10` |
-| Multiplicar por una cifra<br>`multiplicar-por-una-cifra` | principal | 3.º T2 (y 4.º T1) | 2 | papeleria, comedor, aula | T R | Teclear un número | A.3.4, A.4.1 | 5.2 | `tablas-del-7-8-y-9`, `suma-con-llevadas-hasta-999`, `multiplicar-por-10-100-y-1000` |
-| Multiplicar por dos cifras<br>`multiplicar-por-dos-cifras` | principal | 4.º T1 | 4 | ultramarinos, aula | T R | Teclear un número | A.3.4 | 5.2 | `multiplicar-por-una-cifra` |
+| ◆ Multiplicar por 10, por 100 y por 1 000<br>`multiplicar-por-10-100-y-1000` | práctica | 3.º T2 (y 4.º T1) | 1 | papeleria, obra | T R | Teclear un número | A.3.1, A.4.1 | 5.2 | `leer-y-descomponer-hasta-9999`, `tablas-del-2-5-y-10` |
+| ◆ Multiplicar por una cifra<br>`multiplicar-por-una-cifra` | principal | 3.º T2 (y 4.º T1) | 1 | papeleria, comedor, aula | T R | Teclear un número | A.3.4, A.4.1 | 5.2 | `tablas-del-7-8-y-9`, `suma-con-llevadas-hasta-999`, `multiplicar-por-10-100-y-1000` |
+| ◆ Multiplicar por dos cifras<br>`multiplicar-por-dos-cifras` | principal | 4.º T1 | 1 | papeleria, ultramarinos, aula | T R | Teclear un número | A.3.4 | 5.2 | `multiplicar-por-una-cifra` |
 | Trucos para multiplicar: cambiar el orden y partir la cuenta<br>`trucos-para-multiplicar` | práctica | 4.º T1 | 4 | taller-del-robot, aula, obra | R | Teclear un número | A.3.4, D.3.1 | 6.1 | `tablas-del-7-8-y-9`, `multiplicar-por-10-100-y-1000` |
 
 **Dividir**
 
 | Destreza | Tipo | Plan | Cap. | Lugares | Entra | Responde | Saberes | Criterios | Antes hace falta |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ★ Repartir en cajas y bolsas, con lo que sobra<br>`repartir-en-cajas-con-resto` | principal | 3.º T2 | 1 | panaderia, papeleria, comedor, mapa | T G | Llenar o marcar en un dibujo | A.3.4, A.4.3 | 5.2, 1.2 | `tablas-del-2-5-y-10`, `filas-por-columnas` |
-| Dividir entre una cifra<br>`dividir-entre-una-cifra` | principal | 4.º T2 | 2 | comedor, parada-del-autobus, aula | T R | Teclear un número | A.3.4, A.4.3 | 5.2 | `multiplicar-por-una-cifra`, `repartir-en-cajas-con-resto`, `resta-con-llevadas-hasta-999` |
-| Comprobar una división<br>`prueba-de-la-division` | práctica | 4.º T2 | 2 | papeles-con-trampa, aula | G R | Teclear un número | A.2.5, A.4.3 | 2.3 | `repartir-en-cajas-con-resto`, `tablas-del-7-8-y-9` |
+| ★◆ Repartir en cajas y bolsas, con lo que sobra<br>`repartir-en-cajas-con-resto` | principal | 3.º T2 | 1 | panaderia, papeleria, comedor, mapa | T G | Llenar o marcar en un dibujo | A.3.4, A.4.3 | 5.2, 1.2 | `tablas-del-2-5-y-10`, `filas-por-columnas` |
+| ◆ Dividir entre una cifra<br>`dividir-entre-una-cifra` | principal | 4.º T2 | 1 | panaderia, comedor, parada-del-autobus, aula | T R | Teclear un número | A.3.4, A.4.3 | 5.2 | `multiplicar-por-una-cifra`, `repartir-en-cajas-con-resto`, `resta-con-llevadas-hasta-999` |
+| ◆ Comprobar una división<br>`prueba-de-la-division` | práctica | 4.º T2 | 1 | papeles-con-trampa, aula | G R | Teclear un número | A.2.5, A.4.3 | 2.3 | `repartir-en-cajas-con-resto`, `tablas-del-7-8-y-9` |
 
 **Fracciones**
 
@@ -538,7 +598,7 @@ La ★ marca las 24 de la primera calle. «Entra»: T turno, P pedido del tabló
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | ★ Pagar y dar la vuelta con euros enteros<br>`euros-enteros` | 1.er ciclo | 1.er ciclo | 1 | panaderia, papeleria | T | Poner monedas | A.5.1, A.3.2 | — | `sumas-y-restas-sin-llevadas` |
 | ★ Juntar una cantidad con monedas<br>`juntar-una-cantidad-con-monedas` | práctica | 3.º T1 | 1 | panaderia, papeleria | T | Poner monedas | A.5.1 | 5.2 | `euros-enteros` |
-| ★ Dar la vuelta<br>`dar-la-vuelta` | principal | 3.º T1 | 1 | panaderia, papeleria | T | Poner monedas | A.5.1, A.3.1 | 5.2 | `juntar-una-cantidad-con-monedas`, `completar-a-100-y-a-1000` |
+| ★◆ Dar la vuelta<br>`dar-la-vuelta` | principal | 3.º T1 (y 4.º T1) | 1 | panaderia, papeleria | T | Poner monedas | A.5.1, A.3.1 | 5.2 | `juntar-una-cantidad-con-monedas`, `completar-a-100-y-a-1000` |
 | Hacer la cuenta de un tique<br>`el-tique` | práctica | 3.º T3 | 2 | fruteria, carniceria, ultramarinos | T | Teclear un número | A.5.1 | 5.2 | `juntar-una-cantidad-con-monedas`, `suma-con-llevadas-hasta-999` |
 | Ingresos, gastos y ahorro: la hucha del cole<br>`ingresos-gastos-y-ahorro` | principal | 4.º T1 | 2 | caja-de-ahorros | T | Teclear un número | A.5.1 | 5.2 | `el-tique`, `resta-con-llevadas-hasta-999` |
 | ¿Qué oferta conviene?<br>`comparar-ofertas` | práctica | 4.º T3 | 4 | ultramarinos | T | Elegir entre opciones | A.5.1, A.2.2 | 5.2 | `el-tique`, `multiplicar-por-una-cifra` |
@@ -548,18 +608,18 @@ La ★ marca las 24 de la primera calle. «Entra»: T turno, P pedido del tabló
 | Destreza | Tipo | Plan | Cap. | Lugares | Entra | Responde | Saberes | Criterios | Antes hace falta |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Problemas de juntar y de quitar con números pequeños<br>`problemas-de-juntar-y-quitar-faciles` | 1.er ciclo | 1.er ciclo | 2 | tablon | P | Teclear un número | A.3.3, D.2.3, A.4.3 | — | `sumas-y-restas-sin-llevadas` |
-| ★ ¿Qué operación es?<br>`que-operacion-es` | principal | 3.º T1 (y 4.º T2) | 1 | tablon | P | Elegir entre opciones | A.3.2, A.3.5 | 1.1 | `problemas-de-juntar-y-quitar-faciles` |
-| ★ Problema de un paso<br>`problema-de-un-paso` | principal | 3.º T1 (y 4.º T1) | 1 | tablon, seno-de-apoyo | P | Teclear un número | A.3.2, A.3.5, A.3.7, C.4.2 | 2.2, 1.2 | `que-operacion-es`, `sumar-y-restar-de-cabeza-hasta-100` |
-| Problema de repartir y de hacer grupos<br>`problema-de-repartir-y-agrupar` | principal | 3.º T2 | 2 | tablon | P | Teclear un número | A.3.2, A.4.3, A.3.5, C.4.2 | 2.2, 1.2 | `problema-de-un-paso`, `repartir-en-cajas-con-resto` |
+| ★◆ ¿Qué operación es?<br>`que-operacion-es` | principal | 3.º T1 (y 4.º T2) | 1 | tablon | P | Elegir entre opciones | A.3.2, A.3.5 | 1.1 | `problemas-de-juntar-y-quitar-faciles` |
+| ★◆ Problema de un paso<br>`problema-de-un-paso` | principal | 3.º T1 | 1 | tablon, seno-de-apoyo | P | Teclear un número | A.3.2, A.3.5, A.3.7, C.4.2 | 2.2, 1.2 | `que-operacion-es`, `sumar-y-restar-de-cabeza-hasta-100` |
+| ◆ Problema de repartir y de hacer grupos<br>`problema-de-repartir-y-agrupar` | principal | 3.º T2 | 1 | tablon | P | Teclear un número | A.3.2, A.4.3, A.3.5, C.4.2 | 2.2, 1.2 | `problema-de-un-paso`, `repartir-en-cajas-con-resto` |
 | El dato que sobra y el dato que falta<br>`dato-que-sobra-o-falta` | práctica | 3.º T2 | 2 | tablon | P | Elegir entre opciones | A.3.7, A.3.5 | 1.1 | `problema-de-un-paso` |
-| Problema de dos pasos, con pregunta intermedia<br>`problema-de-dos-pasos-guiado` | práctica | 3.º T3 | 2 | tablon | P | Ordenar con clics | A.3.5, A.3.2 | 2.1, 2.2 | `problema-de-un-paso`, `tablas-del-3-4-y-6` |
-| Problema de dos pasos, sin ayuda<br>`problema-de-dos-pasos` | principal | 4.º T1 | 3 | tablon | P | Teclear un número | A.3.5, A.3.2, A.4.3, C.4.2 | 2.1, 2.2 | `problema-de-dos-pasos-guiado`, `problema-de-repartir-y-agrupar` |
-| Problema con el dato escondido<br>`problema-con-el-dato-escondido` | principal | 4.º T2 | 3 | tablon, seno-de-apoyo | P | Teclear un número | A.3.2, A.4.3, C.4.2, A.3.5 | 2.2, 1.2 | `problema-de-un-paso`, `resta-con-llevadas-hasta-999` |
+| ◆ Problema de dos pasos, con pregunta intermedia<br>`problema-de-dos-pasos-guiado` | práctica | 3.º T3 | 1 | tablon | P | Ordenar con clics | A.3.5, A.3.2 | 2.1, 2.2 | `problema-de-un-paso`, `tablas-del-3-4-y-6` |
+| ◆ Problema de dos pasos, sin ayuda<br>`problema-de-dos-pasos` | principal | 4.º T1 | 1 | tablon | P | Teclear un número | A.3.5, A.3.2, A.4.3, C.4.2 | 2.1, 2.2 | `problema-de-dos-pasos-guiado`, `problema-de-repartir-y-agrupar` |
+| ◆ Problema con el dato escondido<br>`problema-con-el-dato-escondido` | principal | 4.º T2 | 1 | tablon, seno-de-apoyo | P | Teclear un número | A.3.2, A.4.3, C.4.2, A.3.5 | 2.2, 1.2 | `problema-de-un-paso`, `resta-con-llevadas-hasta-999` |
 | Problemas de el doble, el triple y la mitad<br>`problemas-de-doble-triple-y-mitad` | práctica | 4.º T2 | 3 | tablon | P | Teclear un número | A.3.2, A.3.4 | 2.2 | `doble-triple-y-mitad`, `problema-de-repartir-y-agrupar` |
 | ¿Cuántas combinaciones salen?<br>`combinaciones` | práctica | 4.º T2 | 4 | tablon, churreria | P T | Teclear un número | A.3.2, A.1.1 | 2.2 | `tablas-del-3-4-y-6` |
 | Pedido abierto: vale más de una solución<br>`pedido-abierto` | práctica | 3.º T2 | 1 | tablon, biblioteca, ultramarinos, recinto-ferial | P | Llenar o marcar en un dibujo | A.3.6, A.5.1 | 2.2 | `me-llega`, `problema-de-un-paso` |
 | Redactar un pedido para el tablón<br>`redactar-un-pedido` | práctica | 3.º T3 (y 4.º T3) | 3 | biblioteca, tablon, capa-de-aula | P A | Redactar un pedido | D.2.2 | 3.2 | `problema-de-un-paso`, `que-operacion-es` |
-| ★ ¿Cuela? Revisar una cuenta<br>`cuela-cuentas` | práctica | 3.º T2 (y 4.º T1) | 1 | papeles-con-trampa, ultramarinos | G T | Elegir entre opciones | A.2.5, D.3.1, D.4.2 | 2.3 (4.º), 4.2 | `sumar-y-restar-de-cabeza-hasta-100` |
+| ★◆ ¿Cuela? Revisar una cuenta<br>`cuela-cuentas` | práctica | 3.º T2 (y 4.º T1) | 1 | papeles-con-trampa, ultramarinos | G T | Elegir entre opciones | A.2.5, D.3.1, D.4.2 | 2.3 (4.º), 4.2 | `sumar-y-restar-de-cabeza-hasta-100` |
 | La calculadora: para comprobar y para explorar<br>`la-calculadora` | práctica | 4.º T1 | 4 | taller-del-robot, papeles-con-trampa | T G | Teclear un número | D.4.2, A.2.5 | 4.2, 2.3 | `cuela-cuentas`, `multiplicar-por-una-cifra` |
 | Contar cómo lo has hecho<br>`contar-como-lo-has-hecho` | maestro | 3.º T1 (y 4.º T1) | 1 | capa-de-aula | A | Fuera de la pantalla | A.2.6 | 6.2 | — |
 | Siempre, a veces o nunca<br>`siempre-a-veces-o-nunca` | maestro | 3.º T1 (y 4.º T3) | 1 | capa-de-aula, observatorio | A | Fuera de la pantalla | A.3.8 | 3.1 | — |
@@ -588,7 +648,7 @@ La ★ marca las 24 de la primera calle. «Entra»: T turno, P pedido del tabló
 | Destreza | Tipo | Plan | Cap. | Lugares | Entra | Responde | Saberes | Criterios | Antes hace falta |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | ★ El reloj: las horas en punto y las horas y media<br>`reloj-en-punto-y-media` | 1.er ciclo | 1.er ciclo | 1 | conserjeria | T G | Poner la hora | B.1.5, B.1.4 | — | — |
-| ★ Leer el reloj y duraciones sencillas<br>`leer-el-reloj-y-duraciones` | práctica | 3.º T1 | 1 | conserjeria, mapa | T G | Poner la hora | B.1.3, B.2.2 | 5.2 | `reloj-en-punto-y-media` |
+| ★◆ Leer el reloj y duraciones sencillas<br>`leer-el-reloj-y-duraciones` | práctica | 3.º T1 (y 4.º T1) | 1 | conserjeria, mapa | T G | Poner la hora | B.1.3, B.2.2 | 5.2 | `reloj-en-punto-y-media` |
 | El calendario: días, semanas y meses<br>`calendario` | práctica | 3.º T3 | 2 | conserjeria | T G | Teclear un número | B.1.3 | 5.2 | `tablas-del-7-8-y-9` |
 | Horarios: cuánto dura y a qué hora llega<br>`horarios-y-duraciones` | principal | 4.º T3 | 4 | parada-del-autobus, conserjeria | T | Teclear un número | B.1.3, D.1.1 | 5.2 | `leer-el-reloj-y-duraciones`, `resta-con-llevadas-hasta-999` |
 
@@ -596,7 +656,7 @@ La ★ marca las 24 de la primera calle. «Entra»: T turno, P pedido del tabló
 
 | Destreza | Tipo | Plan | Cap. | Lugares | Entra | Responde | Saberes | Criterios | Antes hace falta |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ★ Vallar el huerto: el borde en la cuadrícula<br>`perimetro-en-cuadricula` | práctica | 3.º T2 | 1 | huerto | G | Llenar o marcar en un dibujo | C.4.1, B.2.1, A.3.4 | 5.1 | `sumar-y-restar-de-cabeza-hasta-100` |
+| ★◆ Vallar el huerto: el borde en la cuadrícula<br>`perimetro-en-cuadricula` | práctica | 3.º T2 | 1 | huerto | G | Llenar o marcar en un dibujo | C.4.1, B.2.1, A.3.4 | 5.1 | `sumar-y-restar-de-cabeza-hasta-100` |
 | El perímetro: el borde de una figura<br>`perimetro-de-figuras` | práctica | 3.º T3 (y 4.º T3) | 3 | ferreteria | T | Teclear un número | C.4.1 | 5.1 | `perimetro-en-cuadricula`, `suma-con-llevadas-hasta-999` |
 | Figuras planas: lados y vértices<br>`figuras-planas` | principal | 3.º T3 | 3 | pista | T | Elegir entre opciones | C.1.1, C.1.3 | 6.1 | — |
 | Líneas paralelas, perpendiculares y oblicuas<br>`lineas-paralelas-y-perpendiculares` | práctica | 3.º T3 | 3 | pista | T | Llenar o marcar en un dibujo | C.2.1, C.1.3 | 6.1 | — |
@@ -614,7 +674,7 @@ La ★ marca las 24 de la primera calle. «Entra»: T turno, P pedido del tabló
 | Destreza | Tipo | Plan | Cap. | Lugares | Entra | Responde | Saberes | Criterios | Antes hace falta |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Series: ¿qué viene después?<br>`series-y-patrones` | práctica | 3.º T2 | 2 | conserjeria, mapa, taller-de-azulejos | T G | Teclear un número | D.1.1 | 6.1, 3.1 | `contar-a-saltos` |
-| ★ Igualdad con hueco<br>`igualdad-con-hueco` | práctica | 3.º T2 (y 4.º T2) | 1 | aula, obra, caja-de-ahorros | R T | Teclear un número | D.3.2, A.4.3 | 6.1 | `sumar-y-restar-de-cabeza-hasta-100`, `tablas-del-3-4-y-6` |
+| ★◆ Igualdad con hueco<br>`igualdad-con-hueco` | práctica | 3.º T2 (y 4.º T2) | 1 | aula, obra, caja-de-ahorros | R T | Teclear un número | D.3.2, A.4.3 | 6.1 | `sumar-y-restar-de-cabeza-hasta-100`, `tablas-del-3-4-y-6` |
 | ¿Es igual o no es igual?<br>`igual-o-no-es-igual` | práctica | 4.º T2 | 2 | caja-de-ahorros | T | Elegir entre opciones | D.3.1, D.3.3 | 6.1 | `igualdad-con-hueco`, `comparar-y-ordenar-hasta-9999` |
 
 **Datos y azar**
@@ -653,6 +713,12 @@ La ★ marca las 24 de la primera calle. «Entra»: T turno, P pedido del tabló
 6. **Las destrezas del maestro también están en el mapa,** con tipo propio. Sin ellas, cinco criterios y doce saberes no tendrían dónde anotarse y la cobertura se comprobaría a medias.
 7. **Los problemas se han partido por tipo de situación,** no por operación, como manda el concepto: un paso, repartir y agrupar, dato escondido, doble y mitad, combinaciones, dos pasos.
 8. **Los ejemplos de azar no usan colores** (bolas con estrella y bolas lisas), por la regla del concepto de no usar el color como único dato.
+9. **Las dos listas de la primera calle se guardan dos veces:** como marca en cada destreza y escritas en la cabecera. Es redundante a propósito, para que se lean de un vistazo; la herramienta vigila que no se descuadren.
+10. **«En 4.º» va en todas las destrezas del plan de 3.º que se corrigen solas,** con el papel que tienen en 4.º (principal o de práctica si vuelven; previa si no), en el formato que ya lee el motor de dominio (`enCuarto`). Con este cambio, el mapa coincide con el mapa de ejemplo del motor, que seguía las dos listas del concepto (documento 04, apartado 9).
+11. **El ejemplo resuelto va en estilo tradicional** (decisión 9 de Pablo). Se han reescrito los cuatro ejemplos que tenían forma de escalera hacia arriba (dar la vuelta en los escalones 2 y 3, leer el reloj y los horarios en el 3). La cabecera lo dice (`ejemplo_resuelto`) y el ABN queda como opción del montaje, que no entra en la primera calle.
+12. **«Cuarto y mitad» son 750 g** (decisión 15 de Pablo, lectura provisional: tres cuartos de kilo, un cuarto más medio). Está en los límites del mapa (`limites.cuarto_y_mitad`), solo para la calle 2, siempre en gramos y sin confirmar. En el mapa no salía en ningún texto, ni con ese valor ni con otro, así que no había nada que corregir; la herramienta impide escribirlo hasta que Pablo lo confirme.
+13. **La lista de 4.º tiene 30 destrezas, como fija el apartado 12.2 del concepto** (10 principales, 10 de práctica y 10 previas de 3.º), aunque el encargo de esta tarea hablaba de «unas 24».
+14. **Algunas destrezas que vuelven en 4.º traen los números de 4.º de su escalón alto** (dar la vuelta con 20 € y 50 €, el «¿cuela?» con una multiplicación por dos cifras, la igualdad con hueco con números de cuatro cifras), en el campo `cuarto` del escalón 3. Las demás no cambian de números en 4.º.
 
 ### 10.2 Puntos del concepto que no encajan entre sí
 
@@ -667,11 +733,15 @@ En cada uno se ha tomado la salida más conservadora y se ha seguido. Ninguno se
 7. **La primera calle promete escalones de 1.er ciclo que no trae.** El concepto dice que quien va muy por detrás trabaja destrezas anteriores «con su nombre y su medalla», pero la primera calle solo lleva cuatro. A siete enlaces del mapa les falta el escalón previo en esa entrega (números hasta 999, comparar hasta 999, sumar y restar hasta 20, contar a saltos y problemas fáciles). *Salida tomada:* esas cinco destrezas existen en el mapa con capítulo 2; hasta entonces, a quien le falten solo se le puede bajar al primer escalón.
 8. **Una acción de turno es en realidad un problema de dos pasos.** La acción 29 («47 alumnos y 3 maestras; microbuses de 20 plazas») va como turno de la Parada, pero el concepto dice que los problemas escritos van siempre al tablón. *Salida tomada:* en el turno queda la división (las plazas y las personas ya sumadas) y el problema de dos pasos, con esos mismos números, va al tablón.
 
-Tres detalles menores, que no son contradicciones: «organizar el reparto del pan» (acción 28) pide flechas, plano y programa, piezas de los capítulos 3 y 4, así que no puede estrenarse en la Panadería; las tablas del 7, del 8 y del 9 no están en la primera calle aunque el plan pone «todas las tablas» en el segundo trimestre; y el «problema de un paso» de la primera calle incluye ya grupos iguales (el pedido de Vera, «6 mesas de 8 niños»), que el plan sitúa un trimestre después: aquí es su tercer escalón, «cuando ya se han dado las tablas».
+9. **El concepto pide que las cuatro destrezas de los mostradores «vuelvan en 4.º» y el mapa no las marcaba;** a la vez, el mapa marcaba como «vuelve en 4.º» las tablas del 2 al 6, sumar y restar de cabeza hasta 100 y el problema de un paso, que la lista de 4.º pone como previas. Con «vuelve en 4.º», la nota de 4.º contaría las tablas del 2 al 6, que el concepto dice que no cuentan. *Salida tomada:* se sigue la lista del concepto en los dos sentidos.
+10. **En 4.º, el Huerto no tiene ninguna destreza propia** y casi todos los botones de gestión traen destrezas de 3.º. *Salida tomada:* se deja así, porque cambiarlo es cambiar la lista del concepto (documento 03, apartado 11).
+11. **El ejemplo de la acción 29 del concepto** («47 alumnos y 3 maestras; microbuses de 20 plazas») no pasa las reglas de los problemas del tablón: la respuesta, 3, es uno de los datos, y quien se olvida de las maestras también acierta. *Salida tomada:* el ejemplo del mapa usa 56 alumnos y 5 maestras.
 
-### 10.3 Las tres notas que imprime la herramienta
+Tres detalles menores, que no son contradicciones: «organizar el reparto del pan» (acción 28) pide flechas, plano y programa, piezas de los capítulos 3 y 4, así que no puede estrenarse en la Panadería; las tablas del 7, del 8 y del 9 no están en la lista de 3.º de la primera calle aunque el plan pone «todas las tablas» en el segundo trimestre (sí están en la de 4.º); y el «problema de un paso» de la primera calle incluye ya grupos iguales (el pedido de Vera, «6 mesas de 8 niños»), que el plan sitúa un trimestre después: aquí es su tercer escalón, «cuando ya se han dado las tablas».
 
-No son errores, y coinciden con los puntos 6, 7 y 2 de la lista anterior: los cuatro criterios de 3.º con una sola destreza, los siete escalones previos de 1.er ciclo que llegan después que la destreza que los necesita, y el pedido abierto fuera de las 24. Si Pablo decide sobre ellos, las notas desaparecen o cambian.
+### 10.3 Las cinco notas que imprime la herramienta
+
+No son errores. Las tres primeras coinciden con los puntos 6, 7 y 2 de la lista anterior: los cuatro criterios de 3.º con una sola destreza, los siete escalones previos de 1.er ciclo que llegan después que la destreza que los necesita, y el pedido abierto fuera de las dos listas. Las dos últimas dicen, para cada curso, qué criterios no pueden tener nota de lo dominado con la primera calle (apartado 2.4). Si Pablo decide sobre ellos, las notas desaparecen o cambian.
 
 ---
 
@@ -688,15 +758,18 @@ Por orden de importancia. La opción recomendada va en negrita; si no hay respue
 | 5 | El pedido abierto, ¿es la destreza número 25 de la primera calle? | **A) Sí, de práctica y solo para quien tiene plata en las de base.** B) No: se entrega con el capítulo 2 |
 | 6 | ¿Qué se hace con la votación del nombre de la plaza en la primera calle? | **A) Solo leer el gráfico ya hecho.** B) Adelantar «construir un gráfico» al capítulo 1: una pieza de pantalla más y dos destrezas más |
 | 7 | El tercer trimestre de 3.º lleva 22 destrezas. ¿Cuáles sobran si solo hay una jornada semanal? | **Marcar tú las que tu programación deja para 4.º;** por defecto se quedan todas abiertas y el motor reparte |
-| 8 | ¿Revisas la lista de principales? En 4.º hay 4 o 5 por trimestre | **Sí, con el libro delante.** Candidatas a subir a principal: la prueba de la división, el tique y el perímetro |
+| 8 | ¿Revisas la lista de principales? En 4.º hay 8, 5 y 6 por trimestre contando las de 3.º que vuelven | **Sí, con el libro delante.** Candidatas a subir a principal: la prueba de la división, el tique y el perímetro |
 | 9 | ¿Programamos con la primera calle los cinco escalones de 1.er ciclo que faltan? | A) Sí: cinco destrezas más de teclear y ordenar. **B) No: se ve en el piloto cuántos los necesitan** |
 | 10 | ¿Te valen los nombres de las destrezas tal como los verá el niño? | **Revisar la lista del apartado 9;** se cambian sin coste (el identificador interno no cambia) |
+| 11 | ¿Te vale la lista de 4.º de la primera calle (apartado 2.4)? | **Sí, como está en el concepto.** Si sobran, se quitan antes las de práctica |
+| 12 | En 4.º, las tablas del 2 al 6 y el problema de un paso son escalón previo y no suben la nota de 4.º. ¿De acuerdo? | **A) Sí, como dice el concepto.** B) Que cuenten en el primer trimestre de 4.º, como repaso de lo de 3.º |
 
 ---
 
 ## 12. Fuentes
 
 - Concepto del juego: `apps/matemopolis/diseno/00-concepto.md`, apartados 4.2, 6.2, 6.3, 8, 9 y 12.2.
+- Decisiones de Pablo del 28 y del 29-11-2026: `apps/matemopolis/BITACORA.md`.
 - Currículo oficial con códigos: `normativa-primaria-andalucia/datos/curriculo-primaria-andalucia.json` (Orden de 30 de mayo de 2023, BOJA núm. 104, Anexo II). De ahí salen los 68 saberes, los 33 criterios y el vínculo entre ellos.
 - `docs/investigacion/curriculo-matematicas-segundo-ciclo-andalucia.md`: cómo se juega cada saber y qué es autocorregible.
 - `docs/investigacion/mates-didactica-problemas-y-calculo.md`: la propuesta de 80 destrezas con sus prerrequisitos, los tipos de problema y el orden de los libros, que ha servido de punto de partida.

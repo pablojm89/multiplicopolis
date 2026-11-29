@@ -1,0 +1,812 @@
+{
+  "que_es": "Los datos del prototipo de cajas grises de Matemópolis (entrega 0): la hora de clase fase a fase, qué parte de la economía usa, el mapa de cajas, dónde sale cada destreza, el guion de la parte A («el primer día»), el barrio preparado de la parte B («tres semanas después») y las llaves del rato final. El plan que lo explica es diseno/09-entrega-0-prototipo.md. Aquí NO hay ningún precio, ninguna paga ni ninguna duración de obra: todo eso está en datos/economia.json y se lee de allí. Lo vigila pruebas/datos-prototipo.test.js.",
+  "version": 1,
+  "fecha": "2026-11-29",
+  "aviso": "Todo son decisiones de plan sin probar con alumnado. Lo que este archivo decide por su cuenta, porque el plan lo deja abierto, lleva «(supuesto)» en su comentario. Los textos que cita por su clave (las que empiezan por «c1.») están en datos/textos-calle-1.json; los que solo hacen falta en el prototipo (las que empiezan por «p0.») están al final, en «textos».",
+  "sesion": {
+    "comentario": "La hora de clase, fase a fase y en orden (apartado 9.2 del plan). «minutos» es lo que dura la fase; en las partes A y B y en el rato final es además la duración de la jornada que se le pasa a la economía (abrirJornada, opción «minutos»). Las partes A y B suman los minutos de una jornada de datos/economia.json. La parte A es un tope: acaba antes, en cuanto se inaugura la cancela. Las fases sin «minutos» no las mide ningún reloj del juego. El cajón de monedas es una página suelta y solo lo hacen los puestos que diga el maestro.",
+    "puestos": {
+      "desde": 1,
+      "hasta": 10
+    },
+    "fases": [
+      {
+        "id": "entrada",
+        "nombre": "El número de puesto",
+        "que_pasa": "Teclea su número de puesto. No se pide alias ni nombre.",
+        "textos": [
+          "p0.entrada.rotulo",
+          "p0.entrada.boton"
+        ]
+      },
+      {
+        "id": "parte-a",
+        "nombre": "El primer día",
+        "minutos": 7,
+        "que_pasa": "El guion de «parte_a». Acaba al inaugurar la cancela o al llegar al tope; después suena un timbre corto."
+      },
+      {
+        "id": "parte-b",
+        "nombre": "Tres semanas después",
+        "minutos": 18,
+        "que_pasa": "Jornada libre en el barrio de «parte_b», con campana y timbre. Nadie da consignas. No se acorta."
+      },
+      {
+        "id": "puertas",
+        "nombre": "Las tres puertas",
+        "minutos": 5,
+        "que_pasa": "Tres puertas del mismo tamaño; ninguna da nada. Se puede cambiar de puerta."
+      },
+      {
+        "id": "rato-final",
+        "nombre": "El rato final",
+        "minutos": 8,
+        "que_pasa": "Los puestos impares siguen con cuentas y los pares pasan a sin cuentas. Todos reciben las llaves de «rato_final»."
+      },
+      {
+        "id": "monedas",
+        "nombre": "El cajón de monedas",
+        "optativa": true,
+        "que_pasa": "Página suelta (prototipo/monedas.html). Solo los tres o cuatro puestos que elija el maestro."
+      },
+      {
+        "id": "enunciados",
+        "nombre": "Tres enunciados para todos",
+        "que_pasa": "Tres enunciados de «¿Qué operación es?», de 20, 25 y 30 palabras, con cuatro botones."
+      },
+      {
+        "id": "terminar",
+        "nombre": "Terminar",
+        "que_pasa": "El botón «Terminar» descarga el archivo del puesto y enseña la pantalla de datos.",
+        "textos": [
+          "p0.fin.boton.terminar"
+        ]
+      }
+    ]
+  },
+  "economia": {
+    "comentario": "Qué parte de datos/economia.json usa el prototipo. Las reglas son las de sim/economia.js, tal cual; lo único que cambia es qué llaves hay en cada momento. Receta para montar la copia recortada de los datos (la que usaron los ensayos del plan): (1) copiar datos/economia.json; (2) cambiar «calendario» por el de aquí, que tiene la misma forma, con un paso por cada rato de juego en vez de una semana; (3) quitar de lugares.lista, de mejoras.lista y de cole.niveles las obras de «fuera». El solar libre no se puede quitar, porque la economía lo lee siempre, pero sin paso en el calendario queda cerrado por falta de llave. Con esa copia, la «semana» que piden las funciones de la economía es el paso: 1 en la parte A, 2 en la parte B y 3 en el rato final. Entre todos los pasos y «fuera» tiene que estar todo el catálogo de la economía: si alguien añade allí una obra, la prueba avisa. El 99 de los dos últimos campos quiere decir «nunca»: el prototipo no tiene tablón ni papeles de Tachón, y esos dos campos solo los mira el robot de la economía.",
+    "calendario": {
+      "comentario": "Las llaves de cada rato de juego. Sustituye al calendario de doce semanas de datos/economia.json.",
+      "semanas": [
+        {
+          "semana": 1,
+          "fase": "parte-a",
+          "abre": [
+            "panaderia",
+            "papeleria",
+            "cancela"
+          ],
+          "estreno": "La Conserjería, la primera tienda (a elegir entre dos) y la cancela"
+        },
+        {
+          "semana": 2,
+          "fase": "parte-b",
+          "abre": [
+            "huerto",
+            "fuente",
+            "porche",
+            "albero",
+            "naranjos"
+          ],
+          "estreno": "Las llaves del Huerto y de cuatro arreglos del cole"
+        },
+        {
+          "semana": 3,
+          "fase": "rato-final",
+          "abre": [
+            "pista-pintada",
+            "reloj-de-la-fachada",
+            "persianas"
+          ],
+          "estreno": "Tres llaves más, para que en el rato final haya qué comprar"
+        }
+      ],
+      "tablon_desde_semana": 99,
+      "papeles_de_tachon_desde_semana": 99,
+      "pasos_por_semana": 1
+    },
+    "fuera": [
+      "aula",
+      "horno-nuevo",
+      "estanterias",
+      "pizarra-nueva",
+      "riego",
+      "taller-de-reme",
+      "solar",
+      "cole-2",
+      "cole-3"
+    ],
+    "tampoco_tiene": [
+      "Estrellas, niveles del cole y segunda cuadrilla: hay una sola obra a la vez.",
+      "Tablón de la plaza y pedidos.",
+      "Papeles de Tachón.",
+      "Adornos, talleres de tarde y libreta.",
+      "Guardado entre semanas, alias y carné."
+    ]
+  },
+  "mapa": {
+    "comentario": "Las cajas del mapa (apartado 4.2 del plan), en el orden en que se pintan. «id» es el de datos/economia.json; de allí salen el precio y los minutos de obra, nunca de aquí. «rotulo» es el nombre corto que se lee en la caja: varios nombres de la economía llevan todavía «(nombre provisional)» y no caben. Los tres lugares donde se atiende son la Panadería, la Papelería y el Huerto; la Conserjería y el cole no cuentan como lugares. El guion no le da tendero al Huerto: su bocadillo lo dice «quien atiende», sin nombre. Las palabras de «estados» son las que enseña cada caja.",
+    "cajas": [
+      {
+        "id": "conserjeria",
+        "clase": "conserjeria",
+        "rotulo": "Conserjería de Reme",
+        "quien": "reme",
+        "tiene": "El farol y la ronda de obra."
+      },
+      {
+        "id": "panaderia",
+        "clase": "lugar",
+        "rotulo": "Panadería de Rafa",
+        "quien": "rafa",
+        "apodo": "El de las bandejas"
+      },
+      {
+        "id": "papeleria",
+        "clase": "lugar",
+        "rotulo": "Papelería de Yoli",
+        "quien": "yoli",
+        "apodo": "Lotes, cajas y estantes"
+      },
+      {
+        "id": "huerto",
+        "clase": "lugar",
+        "rotulo": "Huerto",
+        "quien": null,
+        "apodo": "El de los bancales"
+      },
+      {
+        "id": "cole",
+        "clase": "cole",
+        "rotulo": "El cole",
+        "quien": "dire",
+        "arreglos": [
+          {
+            "id": "cancela",
+            "rotulo": "Cancela"
+          },
+          {
+            "id": "fuente",
+            "rotulo": "Fuente"
+          },
+          {
+            "id": "porche",
+            "rotulo": "Porche"
+          },
+          {
+            "id": "albero",
+            "rotulo": "Albero del patio"
+          },
+          {
+            "id": "naranjos",
+            "rotulo": "Naranjos del patio"
+          },
+          {
+            "id": "pista-pintada",
+            "rotulo": "Pista pintada"
+          },
+          {
+            "id": "reloj-de-la-fachada",
+            "rotulo": "Reloj de la fachada"
+          },
+          {
+            "id": "persianas",
+            "rotulo": "Persianas"
+          }
+        ]
+      }
+    ],
+    "estados": {
+      "dormido": "DORMIDO",
+      "con-llave": "CON LLAVE",
+      "en-obras": "EN OBRAS",
+      "por-inaugurar": "LISTO: CORTA LA CINTA",
+      "abierto": "ABIERTO"
+    },
+    "falta": "c1.min5.rotulo.faltan"
+  },
+  "destrezas": {
+    "comentario": "Las cinco destrezas del prototipo y dónde sale cada una (apartado 4.3 del plan, que sigue a datos/mapa-destrezas.json quitando el Aula y el Comedor). «turnos» da, por lugar, las destrezas que van alternando sus clientes. La ronda de obra y las cuentas de gestión («Lo calculo yo») le piden al generador los lugares «obra» y «mapa», que son los nombres del mapa de destrezas. El Huerto tiene una sola destreza: sus turnos alternan los escalones, no las destrezas. Las dos formas de responder son las únicas del prototipo. Los botones «Lo calculo yo» son optativos y son lo primero que se quita si no cabe; no salen en la parte A.",
+    "lista": [
+      "filas-por-columnas",
+      "tablas-del-2-5-y-10",
+      "tablas-del-3-4-y-6",
+      "repartir-en-cajas-con-resto",
+      "sumar-y-restar-de-cabeza-hasta-100"
+    ],
+    "formas_de_responder": [
+      "teclear-numero",
+      "marcar-dibujo"
+    ],
+    "turnos": {
+      "panaderia": [
+        "filas-por-columnas",
+        "tablas-del-2-5-y-10",
+        "repartir-en-cajas-con-resto",
+        "tablas-del-3-4-y-6"
+      ],
+      "papeleria": [
+        "tablas-del-3-4-y-6",
+        "repartir-en-cajas-con-resto"
+      ],
+      "huerto": [
+        "filas-por-columnas"
+      ]
+    },
+    "ronda_de_obra": {
+      "lugar": "obra",
+      "destrezas": [
+        "sumar-y-restar-de-cabeza-hasta-100",
+        "tablas-del-2-5-y-10",
+        "tablas-del-3-4-y-6"
+      ]
+    },
+    "gestion": {
+      "lugar": "mapa",
+      "botones": [
+        {
+          "en": [
+            "huerto"
+          ],
+          "destreza": "filas-por-columnas",
+          "boton": "p0.gestion.huerto"
+        },
+        {
+          "en": [
+            "fuente",
+            "porche",
+            "albero",
+            "naranjos",
+            "pista-pintada",
+            "reloj-de-la-fachada",
+            "persianas"
+          ],
+          "destreza": "repartir-en-cajas-con-resto",
+          "boton": "p0.gestion.arreglo"
+        }
+      ]
+    }
+  },
+  "escalones": {
+    "comentario": "La regla fija que hace de motor de dominio (apartado 4.3 del plan; supuesto): cada destreza empieza en el escalón 1, tres aciertos seguidos a la primera suben uno y dos fallos seguidos bajan uno, sin salirse del 1 al 3. La aplica prototipo/escalones.js. El estado de los escalones pasa de la parte A a la parte B y al rato final: es el mismo niño en la misma hora (supuesto). No se guarda ningún perfil.",
+    "empieza_en": 1,
+    "minimo": 1,
+    "maximo": 3,
+    "suben_aciertos_seguidos": 3,
+    "bajan_fallos_seguidos": 2
+  },
+  "medida": {
+    "comentario": "Tres números de la medida, que no son de la economía. Una respuesta errónea dada en menos de segundo y medio no cuenta ni paga (concepto, apartado 4.1; es el mismo número que usa el motor de dominio). El tiempo con tarea se cuenta con un tope de 90 segundos por cuenta sin tocar nada (sección 08, apartado 12.4). «Quieto» es pasar más de veinte segundos sin tocar nada (sección 08, apartado 12.2).",
+    "respuesta_precipitada_ms": 1500,
+    "tope_sin_tocar_por_cuenta_seg": 90,
+    "quieto_desde_seg": 20
+  },
+  "parte_a": {
+    "comentario": "«El primer día»: los primeros cinco minutos del concepto (apartado 2.4), paso a paso y como datos. Cada paso tiene UNA instrucción («instruccion», la clave de un texto de doce palabras como mucho), dice dónde se enseña («en»: un bocadillo, un botón, un rótulo o la lista «Lo siguiente») y qué tiene que pasar para darlo por hecho («espera»). «dice» son los bocadillos que acompañan y «al_cumplirse», los que salen al terminar. Tres cambios respecto a la tabla del concepto, los tres del plan: (1) no hay alias ni carné; en ese rato, mientras termina la cancela, se elige el nombre del cole; (2) la figurita se elige también en ese rato y no antes de la primera compra (supuesto): así se acorta lo que va delante del primer acierto, que en la simulación caía cinco segundos después del minuto 1 (apartado 12.7 del plan); (3) los tres clientes de la misión salen de los generadores del lugar, en el escalón 1, porque dos de los tres del concepto piden formas de responder que el prototipo no tiene (poner monedas y ordenar con clics). El reloj de la parte A arranca al pulsar «Empezar», no al abrir la página (supuesto): los objetivos se miden desde ahí. Una entrada de «al_cumplirse» puede ser una clave o, si el texto cambia con la tienda elegida, un objeto «segun_la_tienda». La mano que señala sale una sola vez, en el primer bocadillo. Los comodines «primera-tienda» y «otra-tienda» son la tienda que el niño elige en el paso «elegir-tienda» y la que deja para luego.",
+    "fase": "parte-a",
+    "semana": 1,
+    "acciones": {
+      "pulsar": "Pulsa el botón «boton» (o su tecla).",
+      "comprar": "Compra la obra «obra», o una de las de «una_de». Es la compra de sim/economia.js.",
+      "tarea": "Empieza y termina la tarea «tarea», descrita en «tareas».",
+      "inaugurar": "Corta la cinta de la obra «obra», que ya está terminada.",
+      "elegir": "Elige uno de la lista «lista».",
+      "obra-terminada": "No hace falta hacer nada: el paso se cumple cuando termina la obra «obra». Mientras, el niño juega libre."
+    },
+    "guion": [
+      {
+        "id": "empezar",
+        "minuto_del_concepto": "0:00",
+        "se_ve": "La portada: todas las cajas en gris y con rayas. Solo la Conserjería tiene luz en la ventana.",
+        "instruccion": "c1.portada.empezar",
+        "en": "boton",
+        "espera": {
+          "accion": "pulsar",
+          "boton": "empezar",
+          "tecla": "Intro"
+        },
+        "efecto": "Aquí arrancan el reloj de la parte A y su jornada de la economía: quien espera en la portada no gasta minutos."
+      },
+      {
+        "id": "luz",
+        "minuto_del_concepto": "0:10",
+        "se_ve": "El mapa de cajas, todo dormido. Reme en su ventana y un botón: «Luz».",
+        "instruccion": "c1.min5.reme.luz",
+        "en": "bocadillo",
+        "boton": "c1.min5.boton.luz",
+        "espera": {
+          "accion": "pulsar",
+          "boton": "luz"
+        },
+        "al_cumplirse": [
+          "c1.min5.reme.presentacion"
+        ],
+        "efecto": "La caja de la Conserjería pasa a ABIERTO. El bocadillo de después no detiene nada: se va solo."
+      },
+      {
+        "id": "elegir-tienda",
+        "minuto_del_concepto": "0:40",
+        "se_ve": "Las cajas de la Panadería y de la Papelería, CON LLAVE y con su precio. Al pulsar una, su panel con un solo botón: «Abrir».",
+        "instruccion": "c1.min5.reme.que_abrimos",
+        "en": "bocadillo",
+        "boton": "c1.min5.boton.abrir",
+        "espera": {
+          "accion": "comprar",
+          "una_de": [
+            "panaderia",
+            "papeleria"
+          ]
+        },
+        "al_cumplirse": [
+          "c1.min5.reme.obra"
+        ],
+        "efecto": "Primera compra. La obra de la primera tienda es la corta del primer día. La otra tienda se queda CON LLAVE."
+      },
+      {
+        "id": "primera-cuenta",
+        "minuto_del_concepto": "0:55",
+        "se_ve": "La caja de la tienda EN OBRAS con su reloj. El tendero ya despacha en su puesto y tiene un bocadillo. Una mano lo señala.",
+        "instruccion": "c1.comun.tendero.mano",
+        "en": "bocadillo",
+        "mano": true,
+        "espera": {
+          "accion": "tarea",
+          "tarea": "primera-cuenta"
+        },
+        "efecto": "Primer acierto con efecto: las chispas del acierto terminan la obra."
+      },
+      {
+        "id": "inaugurar-tienda",
+        "minuto_del_concepto": "1:20",
+        "se_ve": "La caja de la tienda, lista, con la cinta puesta.",
+        "instruccion": "c1.comun.rotulo.cinta",
+        "en": "rotulo",
+        "espera": {
+          "accion": "inaugurar",
+          "obra": "primera-tienda",
+          "tecla": "Espacio"
+        },
+        "al_cumplirse": [
+          {
+            "segun_la_tienda": {
+              "panaderia": "c1.min5.rafa.abierto",
+              "papeleria": "c1.min5.yoli.abierto"
+            }
+          },
+          "c1.min5.dire.primera_tienda",
+          "c1.min5.rotulo.vecinos"
+        ],
+        "efecto": "Primera inauguración: la caja pasa de rayas grises a banda azul."
+      },
+      {
+        "id": "tres-clientes",
+        "minuto_del_concepto": "1:50",
+        "se_ve": "Aparece la lista «Lo siguiente», con una sola línea.",
+        "instruccion": "c1.min5.siguiente.clientes",
+        "en": "lo-siguiente",
+        "espera": {
+          "accion": "tarea",
+          "tarea": "tres-clientes"
+        },
+        "al_cumplirse": [
+          "c1.min5.tendero.cobro"
+        ],
+        "efecto": "Cobra la paga de la misión de tres clientes."
+      },
+      {
+        "id": "comprar-cancela",
+        "minuto_del_concepto": "2:50",
+        "se_ve": "«Lo siguiente» propone la cancela. Al pulsarla, su panel con el precio, los minutos y un botón: «Construir».",
+        "instruccion": "c1.min5.siguiente.cancela",
+        "en": "lo-siguiente",
+        "boton": "c1.min5.boton.construir",
+        "espera": {
+          "accion": "comprar",
+          "obra": "cancela"
+        },
+        "efecto": "Segunda compra: la primera obra que tarda de verdad."
+      },
+      {
+        "id": "primera-ronda",
+        "minuto_del_concepto": "3:00",
+        "se_ve": "La cancela EN OBRAS con su reloj. Reme tiene un bocadillo y, en «Lo siguiente», su botón.",
+        "dice": [
+          "c1.min5.reme.chispa"
+        ],
+        "instruccion": "c1.min5.boton.ronda",
+        "en": "lo-siguiente",
+        "espera": {
+          "accion": "tarea",
+          "tarea": "primera-ronda"
+        },
+        "al_cumplirse": [
+          "c1.min5.reme.fin_ronda"
+        ],
+        "efecto": "Cada acierto a la primera le quita a la cancela lo que quita una chispa."
+      },
+      {
+        "id": "figurita",
+        "minuto_del_concepto": "0:30",
+        "se_ve": "Seis cajas pequeñas en fila, una por figurita. Sin dibujo: un número del 1 al 6.",
+        "dice": [
+          "c1.min5.reme.quien"
+        ],
+        "instruccion": "c1.min5.rotulo.figurita",
+        "en": "rotulo",
+        "espera": {
+          "accion": "elegir",
+          "lista": "figuritas"
+        },
+        "al_cumplirse": [
+          "c1.min5.reme.figurita_hecha"
+        ],
+        "efecto": "Su figurita aparece en la barra de arriba. La campana y la obra siguen andando mientras elige."
+      },
+      {
+        "id": "nombre-del-cole",
+        "minuto_del_concepto": "4:00",
+        "se_ve": "La lista de nombres de colegio.",
+        "dice": [
+          "p0.a.reme.nombre"
+        ],
+        "instruccion": "c1.min5.rotulo.nombre_cole",
+        "en": "rotulo",
+        "espera": {
+          "accion": "elegir",
+          "lista": "nombres_de_colegio"
+        },
+        "efecto": "La caja del cole lleva desde ahora el nombre elegido."
+      },
+      {
+        "id": "esperar-cancela",
+        "minuto_del_concepto": "4:20",
+        "se_ve": "El mapa. El tendero y Reme tienen bocadillo: puede atender un turno, hacer otra ronda o mirar.",
+        "instruccion": "p0.a.siguiente.mientras",
+        "en": "lo-siguiente",
+        "espera": {
+          "accion": "obra-terminada",
+          "obra": "cancela"
+        },
+        "efecto": "Rato libre hasta que termine la cancela. Si ya estaba terminada, este paso se salta."
+      },
+      {
+        "id": "abrir-cancela",
+        "minuto_del_concepto": "4:50",
+        "se_ve": "La cancela, lista, con la cinta puesta.",
+        "instruccion": "c1.min5.rotulo.cancela",
+        "en": "rotulo",
+        "espera": {
+          "accion": "inaugurar",
+          "obra": "cancela",
+          "tecla": "Espacio"
+        },
+        "al_cumplirse": [
+          "c1.min5.dire.llavero"
+        ],
+        "efecto": "Segunda inauguración: la caja del cole pasa a ABIERTO."
+      },
+      {
+        "id": "timbre-corto",
+        "minuto_del_concepto": "5:00",
+        "se_ve": "Una pantalla quieta: ha sonado el timbre del primer día.",
+        "dice": [
+          "c1.j01.reme.primer_timbre"
+        ],
+        "instruccion": "p0.a.boton.seguir",
+        "en": "boton",
+        "espera": {
+          "accion": "pulsar",
+          "boton": "seguir",
+          "tecla": "Intro"
+        },
+        "efecto": "Al llegar a este paso se toca el timbre de la parte A y su jornada se cierra: el rato que se tarde en pulsar «Seguir» ya no cuenta. «Seguir» salta a la parte B."
+      }
+    ],
+    "tareas": {
+      "comentario": "Las tres tareas guiadas del primer día. «clase» es la de la economía (turno o ronda). «chispas_como» dice con qué tarea de la economía se pagan las chispas de cada acierto a la primera (chispasPorAcierto); si es null, la tarea no da chispas. «cobra» dice qué paga de la economía se cobra al terminar; si es null, ninguna. Las cuentas «fijas» tienen el texto y la respuesta escritos en datos/textos-calle-1.json, no salen de un generador y por eso no mueven los escalones (supuesto). Las del generador son siempre del escalón 1.",
+      "primera-cuenta": {
+        "clase": "turno",
+        "llega_por": "guiado",
+        "cuentas": 1,
+        "fija": {
+          "panaderia": {
+            "clave": "c1.min5.rafa.cuenta",
+            "al_acertar": "c1.min5.rafa.acierto"
+          },
+          "papeleria": {
+            "clave": "c1.min5.yoli.cuenta",
+            "al_acertar": "c1.min5.yoli.acierto"
+          }
+        },
+        "destreza": "tablas-del-2-5-y-10",
+        "forma": "teclear-numero",
+        "ayuda": "c1.comun.rotulo.intro",
+        "chispas_como": "turno",
+        "cobra": null,
+        "mueve_los_escalones": false,
+        "si_no_sale_a_la_primera": {
+          "que_pasa": "Se corrige como cualquier cuenta. Después el tendero trae otra del generador, del escalón 1, y así hasta el primer acierto a la primera o hasta que la obra termine sola (supuesto).",
+          "destreza_del_repuesto": {
+            "panaderia": "tablas-del-2-5-y-10",
+            "papeleria": "tablas-del-3-4-y-6"
+          }
+        }
+      },
+      "tres-clientes": {
+        "clase": "turno",
+        "llega_por": "guiado",
+        "cuentas": 3,
+        "del_generador": {
+          "destrezas": "las de «destrezas.turnos» para la primera tienda",
+          "escalon": 1
+        },
+        "chispas_como": null,
+        "cobra": "mision_tres_clientes",
+        "mueve_los_escalones": true
+      },
+      "primera-ronda": {
+        "clase": "ronda",
+        "llega_por": "guiado",
+        "cuentas": 5,
+        "fija": {
+          "lista": "primera_ronda_de_obra"
+        },
+        "destreza": "sumar-y-restar-de-cabeza-hasta-100",
+        "forma": "teclear-numero",
+        "al_primer_acierto": "c1.min5.reme.primera_chispa",
+        "chispas_como": "ronda",
+        "cobra": null,
+        "mueve_los_escalones": false
+      }
+    },
+    "listas": {
+      "comentario": "De dónde sale cada lista de «elegir». Las figuritas no tienen dibujo: son seis cajas numeradas. Los nombres de colegio son los de datos/textos-calle-1.json («listas»). No hay lista de alias: el prototipo no pide ninguno.",
+      "figuritas": {
+        "cuantas": 6
+      },
+      "nombres_de_colegio": {
+        "de": "datos/textos-calle-1.json",
+        "lista": "nombres_de_colegio"
+      }
+    },
+    "objetivos": {
+      "comentario": "Los dos objetivos del apartado 2.4 del concepto, en segundos desde que se pulsa «Empezar». Los mide el registro y los comprueba el robot (tarea 10).",
+      "primer_acierto_antes_del_seg": 60,
+      "primera_inauguracion_antes_del_seg": 120
+    }
+  },
+  "parte_b": {
+    "comentario": "«Tres semanas después»: el barrio preparado, el mismo para todos (apartado 4.1 del plan). Se monta así: partida nueva de la economía; se dan por hechas, en este orden, la primera tienda (la que el niño eligió en la parte A, que sigue siendo «la primera»), la cancela y la otra tienda; se ponen los ladrillos de «barrio» y una jornada jugada; y se abre una jornada de la economía en el paso 2 con los minutos de la fase. La caja de la noche NO está aquí: la calcula sola la economía al abrir la jornada (los vecinos más las dos tiendas). Como no quedó ninguna obra en marcha, al abrir la jornada Reme regala un arreglo pequeño: es regla de la economía y da pie a su línea de recordatorio. Si el niño no llegó a elegir tienda en la parte A, la primera es la de «primera_tienda_si_no_eligio» (supuesto). Los escalones siguen como quedaron en la parte A.",
+    "fase": "parte-b",
+    "semana": 2,
+    "barrio": {
+      "hechas": [
+        "primera-tienda",
+        "cancela",
+        "otra-tienda"
+      ],
+      "primera_tienda_si_no_eligio": "panaderia",
+      "ladrillos": 230,
+      "jornadas_jugadas": 1
+    },
+    "entrada": {
+      "comentario": "Lo que se ve al saltar, en orden: el rótulo del salto, una línea de Reme, su recordatorio, la caja de la noche (que el niño recoge con un clic) y las llaves nuevas.",
+      "orden": [
+        "p0.b.rotulo.salto",
+        "p0.b.reme.vuelta",
+        "c1.vuelta.sin_obra",
+        "c1.vuelta.caja",
+        "p0.b.reme.llaves"
+      ]
+    },
+    "al_timbre": [
+      "c1.timbre.titulo"
+    ]
+  },
+  "puertas": {
+    "comentario": "Las tres puertas de después del timbre (apartado 6.1 del plan). Salen en orden distinto en cada puesto: el puesto N usa el orden número (N − 1) módulo 6 de «ordenes», empezando a contar por 0. Así dos puestos vecinos nunca ven el mismo orden y, entre seis puestos seguidos, cada puerta sale dos veces en cada sitio. Con tres puertas solo hay seis órdenes: en diez puestos se repiten cuatro.",
+    "frase": "p0.puertas.rotulo",
+    "lista": [
+      {
+        "id": "decorar",
+        "rotulo": "p0.puertas.decorar",
+        "que_es": "Elegir el color del borde de cada caja abierta y poner tres bancos."
+      },
+      {
+        "id": "album",
+        "rotulo": "p0.puertas.album",
+        "que_es": "La lista de lo inaugurado con su minuto y el mando «antes y después»."
+      },
+      {
+        "id": "operaciones",
+        "rotulo": "p0.puertas.operaciones",
+        "que_es": "Enunciados cortos en los que se elige la operación sin calcular."
+      }
+    ],
+    "ordenes": [
+      [
+        "decorar",
+        "album",
+        "operaciones"
+      ],
+      [
+        "album",
+        "operaciones",
+        "decorar"
+      ],
+      [
+        "operaciones",
+        "decorar",
+        "album"
+      ],
+      [
+        "decorar",
+        "operaciones",
+        "album"
+      ],
+      [
+        "album",
+        "decorar",
+        "operaciones"
+      ],
+      [
+        "operaciones",
+        "album",
+        "decorar"
+      ]
+    ]
+  },
+  "rato_final": {
+    "comentario": "El rato final (apartado 4.4 del plan): ocho minutos en los que los puestos impares siguen con cuentas y los pares juegan sin ellas. Se abre como una jornada nueva de la economía en el paso 3 (supuesto: es la única manera de seguir jugando después del timbre sin escribir otra regla). Por eso todos empiezan con la caja de la noche y con el adelanto de Reme a la obra que quedara en marcha, igual en los dos grupos. Las tres llaves nuevas son las del paso 3 de «economia.calendario». En la variante sin cuentas lo único que cambia son las cuentas: los tenderos despachan solos y cada tienda deja, cada «caja_cada_seg» segundos, la caja de un turno medio, que el niño recoge con un clic; esa caja la calcula la economía (cajaDelTurno) con los resultados de «turno_medio» y con su tope de paga, y Reme enciende una luz del farol cada «luz_del_farol_cada_seg» segundos, que el niño gasta en la obra que quiera. Esos dos ritmos son PROVISIONALES: salen del robot medio de la economía (un turno de cinco clientes con su revancha y la vuelta al mapa dura unos 200 segundos y da de media algo más de 9 chispas) y los ajusta la tarea 15 hasta que el robot sin cuentas termine con las mismas inauguraciones que el robot medio, una arriba o una abajo.",
+    "fase": "rato-final",
+    "semana": 3,
+    "se_abre_como": "jornada-nueva",
+    "variante_por_puesto": {
+      "impar": "con-cuentas",
+      "par": "sin-cuentas"
+    },
+    "entrada": {
+      "con-cuentas": [
+        "p0.final.reme.llaves"
+      ],
+      "sin-cuentas": [
+        "p0.final.reme.llaves",
+        "p0.final.reme.sin_cuentas",
+        "p0.final.reme.farol"
+      ]
+    },
+    "sin_cuentas": {
+      "provisional": true,
+      "turno_medio": [
+        "primera",
+        "primera",
+        "primera",
+        "primera",
+        "corregido"
+      ],
+      "caja_cada_seg": 200,
+      "luz_del_farol_cada_seg": 22,
+      "boton_recoger": "p0.final.boton.recoger"
+    }
+  },
+  "textos": {
+    "comentario": "Los textos que solo hacen falta en el prototipo, con la misma forma que los de datos/textos-calle-1.json: clave, quién lo dice, tipo y texto. Valen sus mismas reglas: doce palabras como mucho (seis en un botón), nadie anuncia la operación y ninguno le pone género al jugador. «Tres semanas después» sí dice cuánto tiempo ha pasado, cosa que el juego de verdad no hace nunca: aquí hace falta para explicar el salto.",
+    "lista": [
+      {
+        "clave": "p0.entrada.rotulo",
+        "quien": "juego",
+        "tipo": "rotulo",
+        "texto": "Escribe el número de tu puesto"
+      },
+      {
+        "clave": "p0.entrada.boton",
+        "quien": "juego",
+        "tipo": "boton",
+        "texto": "Entrar (Intro)"
+      },
+      {
+        "clave": "p0.a.reme.nombre",
+        "quien": "reme",
+        "tipo": "bocadillo",
+        "texto": "Mientras acaba la obra, ponle nombre al cole."
+      },
+      {
+        "clave": "p0.a.siguiente.mientras",
+        "quien": "juego",
+        "tipo": "rotulo",
+        "texto": "Mientras tanto, echa una mano si quieres"
+      },
+      {
+        "clave": "p0.a.boton.seguir",
+        "quien": "juego",
+        "tipo": "boton",
+        "texto": "Seguir (Intro)"
+      },
+      {
+        "clave": "p0.b.rotulo.salto",
+        "quien": "juego",
+        "tipo": "rotulo",
+        "texto": "Tres semanas después"
+      },
+      {
+        "clave": "p0.b.reme.vuelta",
+        "quien": "reme",
+        "tipo": "bocadillo",
+        "texto": "La otra tienda ya está abierta. Y traigo llaves nuevas."
+      },
+      {
+        "clave": "p0.b.reme.llaves",
+        "quien": "reme",
+        "tipo": "bocadillo",
+        "texto": "Llaves nuevas: el Huerto y cuatro arreglos del cole."
+      },
+      {
+        "clave": "p0.gestion.huerto",
+        "quien": "juego",
+        "tipo": "boton",
+        "texto": "Lo calculo yo: las lechugas"
+      },
+      {
+        "clave": "p0.gestion.arreglo",
+        "quien": "juego",
+        "tipo": "boton",
+        "texto": "Lo calculo yo: el material"
+      },
+      {
+        "clave": "p0.puertas.rotulo",
+        "quien": "juego",
+        "tipo": "rotulo",
+        "texto": "Quedan cinco minutos. Ninguna puerta da nada."
+      },
+      {
+        "clave": "p0.puertas.decorar",
+        "quien": "juego",
+        "tipo": "boton",
+        "texto": "Decorar"
+      },
+      {
+        "clave": "p0.puertas.album",
+        "quien": "juego",
+        "tipo": "boton",
+        "texto": "Mirar el álbum"
+      },
+      {
+        "clave": "p0.puertas.operaciones",
+        "quien": "juego",
+        "tipo": "boton",
+        "texto": "¿Qué operación es?"
+      },
+      {
+        "clave": "p0.final.reme.llaves",
+        "quien": "reme",
+        "tipo": "bocadillo",
+        "texto": "Llaves nuevas: la pista, el reloj y las persianas."
+      },
+      {
+        "clave": "p0.final.reme.sin_cuentas",
+        "quien": "reme",
+        "tipo": "bocadillo",
+        "texto": "Hoy los tenderos despachan solos. Tú recoges las cajas."
+      },
+      {
+        "clave": "p0.final.reme.farol",
+        "quien": "reme",
+        "tipo": "bocadillo",
+        "texto": "El farol tiene luces. Tú decides en qué obra."
+      },
+      {
+        "clave": "p0.final.boton.recoger",
+        "quien": "juego",
+        "tipo": "boton",
+        "texto": "Recoger la caja"
+      },
+      {
+        "clave": "p0.fin.boton.terminar",
+        "quien": "juego",
+        "tipo": "boton",
+        "texto": "Terminar"
+      }
+    ]
+  }
+}

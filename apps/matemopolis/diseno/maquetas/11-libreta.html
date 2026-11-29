@@ -12,7 +12,7 @@
 <!-- Sin porcentajes, sin comparación con nadie, sin tiempos y sin casillas vacías. -->
 <main class="pantalla libro">
   <header class="barra">
-    <div class="yo"><span class="ilus fig" title="Figurita del delegado"></span><span class="titulo">Lince 7</span></div>
+    <div class="yo"><span class="ilus fig" title="Figurita del delegado"></span><span class="quien-soy"><span class="titulo">Lince 7</span><small data-estados="2">Despertador de la calle del Colegio</small></span></div>
     <h1 class="crece">Mi libreta</h1>
     <a class="boton" href="09-talleres.html">Talleres <kbd>T</kbd></a>
     <a class="boton" href="02-mapa.html">Volver al mapa <kbd>Esc</kbd></a>
@@ -88,7 +88,11 @@
         <div class="fila"><span class="ilus fig" title="Don Evaristo"></span><p class="texto"><b>Don Evaristo</b><br>Amigo: se ha quedado</p></div>
         <div class="fila"><span class="ilus fig" title="Doña Angustias"></span><p class="texto"><b>Doña Angustias</b><br>De visita en la plaza</p></div>
       </div>
-      <a class="boton" href="?estado=1">El álbum <kbd>B</kbd></a>
+      <div class="fila">
+        <a class="boton crece" href="?estado=1">El álbum <kbd>B</kbd></a>
+        <a class="boton crece" href="12-carne.html?estado=2" data-estados="1">Tu carné <kbd>C</kbd></a>
+        <a class="boton crece" href="12-carne.html?estado=3" data-estados="2">Tu carné <kbd>C</kbd></a>
+      </div>
     </div>
   </section>
 </main>

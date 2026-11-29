@@ -173,13 +173,12 @@ export function rotuloDe(casilla) {
 }
 
 /** La respuesta en palabras, para un lector de pantalla: «llenas: 7 bolsas; sobran: sin escribir». */
-export function decir(estado) {
-  const una = estado.casillas.length === 1;
+export function decir(estado, { conRotulo = estado.casillas.length > 1 } = {}) {
   return estado.casillas.map((c) => {
     const valor = estado.valores[c.id];
     const unidad = estado.unidades[c.id] ?? '';
     const dicho = valor === '' ? 'sin escribir' : `${valor}${unidad ? ` ${unidad}` : ''}`;
-    return una ? dicho : `${rotuloDe(c)}: ${dicho}`;
+    return conRotulo ? `${rotuloDe(c)}: ${dicho}` : dicho;
   }).join('; ');
 }
 
@@ -217,6 +216,7 @@ const ESTILOS = `
 .resp-rotulo{font-size:calc(1.375rem*var(--letra,1));font-weight:700}
 .resp-casilla{appearance:none;font:inherit;color:inherit;min-width:7.5rem;height:5rem;padding:0 1rem;border:.2rem solid var(--tinta,#1a1a1a);border-radius:.6rem;background:var(--blanco,#fff);font-size:calc(2.5rem*var(--letra,1));font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:.1rem;cursor:pointer}
 .resp-casilla.resp-activa{outline:.3rem solid var(--acento,#1f4b73);outline-offset:.18rem}
+.resp-casilla.resp-activa:focus-visible{outline-color:var(--acento,#1f4b73)}
 .resp-casilla.resp-activa::after{content:"";width:.18rem;height:1em;background:var(--tinta,#1a1a1a)}
 .resp-antes .resp-casilla{border-style:dashed;color:var(--gris-5,#555);background:var(--gris-2,#e3e3e3);font-size:calc(2rem*var(--letra,1));height:4rem;min-width:5rem;cursor:default}
 .resp-nota{color:var(--gris-5,#555)}
@@ -226,7 +226,7 @@ const ESTILOS = `
 .resp-boton:disabled{background:var(--gris-2,#e3e3e3);border-style:dashed;color:var(--gris-5,#555);cursor:default}
 .resp kbd{font:inherit;font-size:calc(1rem*var(--letra,1));font-weight:400;min-width:1.7rem;padding:0 .35rem;border:.1rem solid var(--tinta,#1a1a1a);border-radius:.25rem;background:var(--blanco,#fff);color:var(--tinta,#1a1a1a);text-align:center}
 .resp-teclado{display:grid;grid-template-columns:repeat(3,4rem);gap:.4rem}
-.resp-teclado.resp-ancho{grid-template-columns:repeat(6,4rem)}
+.resp-teclado.resp-ancho{grid-template-columns:repeat(5,4rem) 6.5rem}
 .resp-teclado .resp-boton{padding:0;font-size:calc(1.5rem*var(--letra,1))}
 .resp-teclado .resp-doble{grid-column:span 2;flex-direction:column;gap:.15rem;font-size:calc(1.125rem*var(--letra,1))}
 .resp-teclado.resp-ancho .resp-doble{grid-column:auto;grid-row:1 / span 2;grid-column-start:6;font-size:calc(1rem*var(--letra,1))}
@@ -237,6 +237,14 @@ const ESTILOS = `
 .resp-lienzo [data-bandeja]{cursor:pointer}
 .resp-lienzo [data-bandeja]:focus-visible{outline:.3rem solid var(--acento,#1f4b73);outline-offset:.1rem}
 .resp-bloqueada .resp-boton,.resp-bloqueada .resp-casilla,.resp-bloqueada [data-bandeja]{cursor:default}
+.resp-cuerpo{display:flex;gap:1rem;min-width:0}
+.resp-cuerpo.resp-debajo{flex-direction:column}
+.resp-cuerpo.resp-lado{flex-direction:row;align-items:flex-start}
+.resp-cuerpo.resp-lado .resp-lienzo{flex:1 1 auto;min-width:0}
+.resp-teclas{display:flex;gap:1rem;min-width:0}
+.resp-lado .resp-teclas{flex-direction:column;flex:none;width:18.75rem}
+.resp-debajo .resp-teclas{flex-direction:row;justify-content:space-between;align-items:flex-start}
+.resp-oculta{visibility:hidden}
 `;
 
 /** Pone en la página, una sola vez, los estilos de las formas de responder. */

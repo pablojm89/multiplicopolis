@@ -66,3 +66,17 @@ Dos respuestas que hay que aclarar con Pablo:
 - Pablo da permiso para subir directamente a `main` de `Matem-polis`.
 - **Publicada la página de prueba de los ordenadores** en `main` (carpeta `prueba-ordenadores/`), antes que el resto, para que la semana de espera empiece cuanto antes. **Ojo, para quien la toque después:** desde este momento Pablo puede haber hecho la primera visita. No se pueden cambiar las claves ni el formato de lo que la página guarda (memoria del navegador, base de datos, galleta y archivo) sin que la segunda visita siga leyendo lo guardado por esta versión.
 - Pablo: «Dale caña». Se empieza a construir el prototipo de cajas grises sin esperar a que termine la revisión de la especificación.
+
+## 29-11-2026 · El cuaderno común: usuarios y notas para todos los juegos
+
+Pablo cambia una decisión de fondo. Con sus palabras:
+
+> «Mi idea realmente sería que cada alumno loguee con su usuario y contraseña, que como es para mi propio uso como docente estarán almacenados, pues no sé si en Google Drive o en Notion o en una especie de mezcla, porque mi cuaderno de profe que yo utilizo últimamente es Notion. Al final, todos estos repos que estoy haciendo educativos quiero que tengan el mismo sistema de almacenamiento de notas. Y es que vayan, yo no sé si por Google Apps Script o de qué manera, pero que se vayan almacenando ahí en hojas de Excel, que tú encuentres la mejor forma optimizable de organizarlo. Todo lo que tengo de La Lupa, lo que tengo de Multiplicópolis, lo que tengo de Educación Física, quiero que utilice el mismo sistema y que puedan estar interconectados. Va a ser muy de uso personal. Después utilizaré otra herramienta que tengo por aquí para pasar esas notas a Séneca.»
+
+Qué cambia en Matemópolis:
+
+- La decisión «nube apagada» deja de valer: el juego entra con **usuario y contraseña** y guarda en un sistema común a todos los juegos.
+- La partida viaja con el usuario, así que el problema del guardado (apartado 11.1 del concepto) cambia de forma: la comprobación de los ordenadores deja de decidir si hay juego y pasa a decidir solo qué ocurre cuando no hay internet.
+- El alias de lista cerrada y el carné de papel se sustituyen por el usuario del sistema común.
+
+Se diseña y se construye aparte, para todos los juegos: `docs/cuaderno-comun/` (diseño) y `backend/cuaderno/` (código) del repo `multiplicopolis`, hasta decidir si va a un repo propio.

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dibujo-bandejas" data-modo="llenar" viewBox="0 0 580 282" width="580" height="282" style="width:36.3rem;height:auto;max-width:100%" role="group" aria-label="No queda nada por colocar. 3 de 5 bolsas con molletes. La última no se llena." font-family="system-ui, 'Segoe UI', Roboto, Ubuntu, 'Noto Sans', 'Liberation Sans', Arial, sans-serif">
+<g class="bj-monton">
+</g>
+<g class="bj-bandeja bj-llena" data-bandeja="0" role="button" tabindex="0" aria-pressed="true" aria-label="Bolsas, 1 de 5: con 4 molletes">
+<rect x="61.5" y="48" width="223" height="70" rx="8" fill="#f3f3f3" stroke="#1a1a1a" stroke-width="3"/>
+<circle class="bj-cosa" cx="96.5" cy="83" r="20.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+<circle class="bj-cosa" cx="147.5" cy="83" r="20.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+<circle class="bj-cosa" cx="198.5" cy="83" r="20.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+<circle class="bj-cosa" cx="249.5" cy="83" r="20.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+</g>
+<g class="bj-bandeja bj-llena" data-bandeja="1" role="button" tabindex="0" aria-pressed="true" aria-label="Bolsas, 2 de 5: con 4 molletes">
+<rect x="295.5" y="48" width="223" height="70" rx="8" fill="#f3f3f3" stroke="#1a1a1a" stroke-width="3"/>
+<circle class="bj-cosa" cx="330.5" cy="83" r="20.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+<circle class="bj-cosa" cx="381.5" cy="83" r="20.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+<circle class="bj-cosa" cx="432.5" cy="83" r="20.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+<circle class="bj-cosa" cx="483.5" cy="83" r="20.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+</g>
+<g class="bj-bandeja bj-a-medias" data-bandeja="2" role="button" tabindex="0" aria-pressed="true" aria-label="Bolsas, 3 de 5: con 3 molletes">
+<rect x="61.5" y="129" width="223" height="70" rx="8" fill="#f3f3f3" stroke="#1a1a1a" stroke-width="3" stroke-dasharray="8 5"/>
+<circle class="bj-cosa" cx="96.5" cy="164" r="20.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+<circle class="bj-cosa" cx="147.5" cy="164" r="20.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+<circle class="bj-cosa" cx="198.5" cy="164" r="20.5" fill="#cdcdcd" stroke="#1a1a1a" stroke-width="2.4"/>
+<circle class="bj-hueco" cx="249.5" cy="164" r="20.5" fill="none" stroke="#8a8a8a" stroke-width="1.9" stroke-dasharray="4 3"/>
+</g>
+<g class="bj-bandeja" data-bandeja="3" role="button" tabindex="0" aria-pressed="false" aria-label="Bolsas, 4 de 5: sin llenar">
+<rect x="295.5" y="129" width="223" height="70" rx="8" fill="#f3f3f3" stroke="#1a1a1a" stroke-width="3"/>
+<circle class="bj-hueco" cx="330.5" cy="164" r="20.5" fill="none" stroke="#8a8a8a" stroke-width="1.9" stroke-dasharray="4 3"/>
+<circle class="bj-hueco" cx="381.5" cy="164" r="20.5" fill="none" stroke="#8a8a8a" stroke-width="1.9" stroke-dasharray="4 3"/>
+<circle class="bj-hueco" cx="432.5" cy="164" r="20.5" fill="none" stroke="#8a8a8a" stroke-width="1.9" stroke-dasharray="4 3"/>
+<circle class="bj-hueco" cx="483.5" cy="164" r="20.5" fill="none" stroke="#8a8a8a" stroke-width="1.9" stroke-dasharray="4 3"/>
+</g>
+<g class="bj-bandeja" data-bandeja="4" role="button" tabindex="0" aria-pressed="false" aria-label="Bolsas, 5 de 5: sin llenar">
+<rect x="61.5" y="210" width="223" height="70" rx="8" fill="#f3f3f3" stroke="#1a1a1a" stroke-width="3"/>
+<circle class="bj-hueco" cx="96.5" cy="245" r="20.5" fill="none" stroke="#8a8a8a" stroke-width="1.9" stroke-dasharray="4 3"/>
+<circle class="bj-hueco" cx="147.5" cy="245" r="20.5" fill="none" stroke="#8a8a8a" stroke-width="1.9" stroke-dasharray="4 3"/>
+<circle class="bj-hueco" cx="198.5" cy="245" r="20.5" fill="none" stroke="#8a8a8a" stroke-width="1.9" stroke-dasharray="4 3"/>
+<circle class="bj-hueco" cx="249.5" cy="245" r="20.5" fill="none" stroke="#8a8a8a" stroke-width="1.9" stroke-dasharray="4 3"/>
+</g>
+</svg>

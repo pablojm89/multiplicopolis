@@ -32,7 +32,7 @@
       </div>
       <div class="caja blanca pila">
         <p class="texto"><b>Aquí se practica.</b> No da ladrillos ni chispas.</p>
-        <p class="texto">Da medallas de bronce y de plata, y prepara la llegada de un vecino.</p>
+        <p class="texto">Da medallas de bronce y de plata. Y prepara la llegada de un vecino.</p>
       </div>
       <div class="caja pila">
         <p class="rotulo">Solo para ti</p>
@@ -40,15 +40,49 @@
       </div>
     </div>
 
-    <!-- Derecha, estado 1: las cinco puertas -->
+    <!-- Derecha, estado 1: los dos carteles arriba (el de este niño y el de la clase), las cuatro elecciones y el reto con tiempo.
+         Las puertas se numeran en el orden en que se ven. El cartel «Para ti» solo lo ve este niño y no se enseña en pareja. -->
     <div class="pila" data-estados="1">
       <h2>¿Qué quieres practicar?</h2>
       <div class="puertas crece">
-        <a class="boton puerta" href="?estado=2"><span><b>Una destreza concreta</b><small>La tabla del 4, dar la vuelta, las restas…</small></span><kbd>1</kbd></a>
-        <a class="boton puerta" href="10-tanda.html"><span><b>Lo de un lugar</b><small>Lo de la Panadería, lo de la Papelería…</small></span><kbd>2</kbd></a>
-        <a class="boton puerta" href="10-tanda.html"><span><b>Mis huesos</b><small>Las tres cosas que peor llevas ahora</small></span><kbd>3</kbd></a>
-        <a class="boton puerta" href="10-tanda.html"><span><b>Repaso mezclado</b><small>De todo lo que ya te sale</small></span><kbd>4</kbd></a>
-        <a class="boton puerta cartel-puerta" href="10-tanda.html"><span><span class="chip">CARTEL DE LA PUERTA</span><b>Esta semana: la tabla del 4</b><small>Lo recomienda el dire. No es obligatorio.</small></span><kbd>5</kbd></a>
+        <a class="boton puerta cartel-puerta medio" href="10-tanda.html"><span class="ilus fig chica" title="El dire: el avatar del maestro"></span><span class="crece"><span class="chip">PARA TI</span><b>Dar la vuelta</b><small>Te lo recomienda el dire. No es obligatorio.</small></span><kbd>1</kbd></a>
+        <a class="boton puerta cartel-puerta medio" href="10-tanda.html"><span class="ilus fig chica" title="El dire: el avatar del maestro"></span><span class="crece"><span class="chip">PARA TODA LA CLASE</span><b>La tabla del 4</b><small>Lo recomienda el dire. No es obligatorio.</small></span><kbd>2</kbd></a>
+        <a class="boton puerta" href="?estado=2"><span><b>Una destreza concreta</b><small>La tabla del 4, dar la vuelta, las restas…</small></span><kbd>3</kbd></a>
+        <a class="boton puerta" href="10-tanda.html"><span><b>Lo de un lugar</b><small>Lo de la Panadería, lo de la Papelería…</small></span><kbd>4</kbd></a>
+        <a class="boton puerta" href="10-tanda.html"><span><b>Mis huesos</b><small>Las tres cosas que peor llevas ahora</small></span><kbd>5</kbd></a>
+        <a class="boton puerta" href="10-tanda.html"><span><b>Repaso mezclado</b><small>De todo lo que ya te sale</small></span><kbd>6</kbd></a>
+        <a class="boton puerta reto" href="?estado=3"><span><b>Reto con tiempo</b><small>Contra tu propia marca, con lo que ya te sale.</small></span><kbd>7</kbd></a>
+      </div>
+    </div>
+
+    <!-- Derecha, estado 4: otro niño, con el «modo tranquilo» marcado. No hay puerta del reto (ni apagada) y solo está el cartel de la clase. -->
+    <div class="pila" data-estados="4">
+      <h2>¿Qué quieres practicar?</h2>
+      <div class="puertas crece">
+        <a class="boton puerta cartel-puerta" href="10-tanda.html"><span class="ilus fig chica" title="El dire: el avatar del maestro"></span><span class="crece"><span class="chip">PARA TODA LA CLASE</span><b>La tabla del 4</b><small>Lo recomienda el dire. No es obligatorio.</small></span><kbd>1</kbd></a>
+        <a class="boton puerta" href="?estado=2"><span><b>Una destreza concreta</b><small>La tabla del 4, dar la vuelta, las restas…</small></span><kbd>2</kbd></a>
+        <a class="boton puerta" href="10-tanda.html"><span><b>Lo de un lugar</b><small>Lo de la Panadería, lo de la Papelería…</small></span><kbd>3</kbd></a>
+        <a class="boton puerta" href="10-tanda.html"><span><b>Mis huesos</b><small>Las tres cosas que peor llevas ahora</small></span><kbd>4</kbd></a>
+        <a class="boton puerta" href="10-tanda.html"><span><b>Repaso mezclado</b><small>De todo lo que ya te sale</small></span><kbd>5</kbd></a>
+      </div>
+    </div>
+
+    <!-- Derecha, estado 3: el reto con tiempo. Solo salen las destrezas en plata o más (y ninguna de problemas del tablón). -->
+    <div class="pila" data-estados="3">
+      <div class="fila entre">
+        <h2>Reto con tiempo</h2>
+        <a class="boton" href="?estado=1">Volver a las puertas <kbd>Esc</kbd></a>
+      </div>
+      <p class="texto">Elige algo que ya tengas en plata o más.</p>
+      <div class="lista crece">
+        <a class="boton fila-destreza" href="10-tanda.html?estado=3"><span class="medalla plata"><span>P</span></span><span class="que">Las tablas del 2, del 5 y del 10<small>Tu marca: 10 de 10 en 1 min 12 s</small></span><span class="chip lleno">RETO</span></a>
+        <a class="boton fila-destreza" href="10-tanda.html?estado=3"><span class="medalla plata"><span>P</span></span><span class="que">Sumar y restar de cabeza hasta 100<small>Tu marca: 9 de 10 en 2 min 5 s</small></span><span class="chip lleno">RETO</span></a>
+        <a class="boton fila-destreza" href="10-tanda.html?estado=3"><span class="medalla plata"><span>P</span></span><span class="que">Filas por columnas: el de las bandejas<small>Todavía sin marca</small></span><span class="chip lleno">RETO</span></a>
+        <a class="boton fila-destreza" href="10-tanda.html?estado=3"><span class="medalla plata"><span>P</span></span><span class="que">Leer y descomponer números hasta 9 999<small>Todavía sin marca</small></span><span class="chip lleno">RETO</span></a>
+      </div>
+      <div class="caja pila">
+        <p class="texto">El reloj cuenta hacia arriba. Solo compites contigo.</p>
+        <p class="texto">No cuenta para medallas ni da ladrillos.</p>
       </div>
     </div>
 
@@ -56,7 +90,7 @@
     <div class="pila" data-estados="2">
       <div class="fila entre">
         <h2>Una destreza concreta</h2>
-        <a class="boton" href="?estado=1">Volver a las cinco puertas <kbd>Esc</kbd></a>
+        <a class="boton" href="?estado=1">Volver a las puertas <kbd>Esc</kbd></a>
       </div>
       <div class="lista crece">
         <a class="boton fila-destreza" href="10-tanda.html"><span class="medalla plata"><span>P</span></span><span class="que">Las tablas del 2, del 5 y del 10<small>Plata</small></span><span class="chip lleno">PRACTICAR</span></a>
@@ -84,8 +118,10 @@
   <a href="index.html">Todas las maquetas</a>
   <a href="08-timbre.html">← Anterior</a>
   <a href="10-tanda.html">Siguiente →</a>
-  <a data-e="1" href="?estado=1">Estado 1 · Las cinco puertas</a>
+  <a data-e="1" href="?estado=1">Estado 1 · Las puertas, con dos carteles y el reto</a>
   <a data-e="2" href="?estado=2">Estado 2 · Una destreza concreta</a>
+  <a data-e="3" href="?estado=3">Estado 3 · El reto con tiempo: elegir</a>
+  <a data-e="4" href="?estado=4">Estado 4 · Modo tranquilo y cartel de la clase</a>
   <a data-letra="normal" href="?">Letra normal</a>
   <a data-letra="grande" href="?letra=grande">Letra grande</a>
 </nav>

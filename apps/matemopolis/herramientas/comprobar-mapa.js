@@ -788,8 +788,9 @@ function imprimirTablas() {
     if (f.id === 'fuera-de-pantalla') continue;
     const principal = destrezas.filter((d) => d.respuesta === f.id);
     const segunda = destrezas.filter((d) => d.respuestas_alternativas.includes(f.id));
+    const despues = destrezas.filter((d) => (d.respuestas_mas_adelante || []).includes(f.id));
     const quienes = f.pieza_nueva
-      ? [...principal.map((d) => '`' + d.id + '`'), ...segunda.map((d) => '`' + d.id + '` (segunda forma)')].join(', ')
+      ? [...principal.map((d) => '`' + d.id + '`'), ...segunda.map((d) => '`' + d.id + '` (segunda forma)'), ...despues.map((d) => '`' + d.id + '` (más adelante)')].join(', ')
       : `${principal.length} como forma principal y ${segunda.length} como segunda forma`;
     console.log(fila(f.capitulo, `${f.nombre} (\`${f.id}\`)`, f.descripcion, quienes));
   }
