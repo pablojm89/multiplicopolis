@@ -658,7 +658,7 @@
     ]
   },
   "rato_final": {
-    "comentario": "El rato final (apartado 4.4 del plan): ocho minutos en los que los puestos impares siguen con cuentas y los pares juegan sin ellas. Se abre como una jornada nueva de la economía en el paso 3 (supuesto: es la única manera de seguir jugando después del timbre sin escribir otra regla). Por eso todos empiezan con la caja de la noche y con el adelanto de Reme a la obra que quedara en marcha, igual en los dos grupos. Las tres llaves nuevas son las del paso 3 de «economia.calendario». En la variante sin cuentas lo único que cambia son las cuentas: los tenderos despachan solos y cada tienda deja, cada «caja_cada_seg» segundos, la caja de un turno medio, que el niño recoge con un clic; esa caja la calcula la economía (cajaDelTurno) con los resultados de «turno_medio» y con su tope de paga, y Reme enciende una luz del farol cada «luz_del_farol_cada_seg» segundos, que el niño gasta en la obra que quiera. Esos dos ritmos son PROVISIONALES: salen del robot medio de la economía (un turno de cinco clientes con su revancha y la vuelta al mapa dura unos 200 segundos y da de media algo más de 9 chispas) y los ajusta la tarea 15 hasta que el robot sin cuentas termine con las mismas inauguraciones que el robot medio, una arriba o una abajo.",
+    "comentario": "El rato final (apartado 4.4 del plan): ocho minutos en los que los puestos impares siguen con cuentas y los pares juegan sin ellas. Se abre como una jornada nueva de la economía en el paso 3 (supuesto: es la única manera de seguir jugando después del timbre sin escribir otra regla). Por eso todos empiezan con la caja de la noche y con el adelanto de Reme a la obra que quedara en marcha, igual en los dos grupos. Las tres llaves nuevas son las del paso 3 de «economia.calendario». En la variante sin cuentas lo único que cambia son las cuentas: los tenderos despachan solos y cada tienda deja, cada «caja_cada_seg» segundos, la caja de un turno medio, que el niño recoge con un clic; esa caja la calcula la economía (cajaDelTurno) con los resultados de «turno_medio» y con su tope de paga, y Reme enciende una luz del farol cada «luz_del_farol_cada_seg» segundos, que el niño gasta en la obra que quiera. Esos dos ritmos los ajustó la tarea 15 con el robot del prototipo, para que el robot sin cuentas termine con las mismas inauguraciones que el robot medio. En sus ocho minutos el robot medio gana con cuentas unas 11 chispas: por eso Reme enciende una luz cada 45 segundos, que son diez en el rato. Y de sus turnos saca la caja de un solo turno: por eso cada tienda deja la suya una sola vez, a los 239 segundos, cuando falta la mitad del rato (con 200 daba tiempo a dos cajas por tienda). Con los dos ritmos de antes (200 y 22) el grupo sin cuentas ganaba el doble de chispas y, jugando hasta el timbre, inauguraba 2 de media donde el otro inaugura 1,4. Lo que estos dos números no pueden igualar son los ladrillos: con tres tiendas despachando a la vez, el grupo sin cuentas recoge tres cajas donde el otro cobra un turno. Lo vigila pruebas/rato-final.test.js.",
     "fase": "rato-final",
     "semana": 3,
     "se_abre_como": "jornada-nueva",
@@ -677,7 +677,7 @@
       ]
     },
     "sin_cuentas": {
-      "provisional": true,
+      "provisional": false,
       "turno_medio": [
         "primera",
         "primera",
@@ -685,8 +685,8 @@
         "primera",
         "corregido"
       ],
-      "caja_cada_seg": 200,
-      "luz_del_farol_cada_seg": 22,
+      "caja_cada_seg": 239,
+      "luz_del_farol_cada_seg": 45,
       "boton_recoger": "p0.final.boton.recoger"
     }
   },

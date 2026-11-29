@@ -766,7 +766,7 @@ describe('7. El rato final y las tres puertas', () => {
 
   it('en la variante sin cuentas la caja que deja cada tienda la calcula la economía: la de un turno medio', () => {
     const S = F.sin_cuentas;
-    assert.equal(S.provisional, true, 'los dos ritmos son provisionales hasta que los ajuste la tarea 15');
+    assert.equal(S.provisional, false, 'los dos ritmos ya los ajustó la tarea 15 (pruebas/rato-final.test.js)');
     assert.equal(S.turno_medio.length, economia.turnos.clientes_normal);
     const partida = eco.abrirJornada(despuesDeLaParteB(), datos, { semana: F.semana, minutos: fase(F.fase).minutos }).partida;
     const caja = eco.cajaDelTurno(partida, datos, { lugar: 'panaderia', resultados: S.turno_medio });

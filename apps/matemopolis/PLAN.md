@@ -83,8 +83,8 @@ El prototipo contesta siete preguntas antes de encargar un solo dibujo. Cada una
 
 | Cuándo | Qué | Dónde está |
 |---|---|---|
-| Ya | **Comprobar los ordenadores:** dos visitas de cinco minutos con una semana entre ellas, entrando con un usuario de alumno, y probar ese mismo usuario en otro ordenador | <https://pablojm89.github.io/Matem-polis/prueba-ordenadores/> (publicada y comprobada el 29-11). En la misma visita, preguntar al coordinador TIC lo del apartado 7, pregunta 11 |
-| Ya | **Decir quién genera el lote 0 de arte** (16 imágenes de prueba: tres estilos, dos tonos, Tachón). El issue sale ya completo, sin huecos que rellenar a mano; lo abre Claude cuando Pablo diga | `arte/lote-0/ENCARGO.md`, `arte/lote-0/ISSUE.md` |
+| Ya | **Comprobar los ordenadores:** dos visitas de cinco minutos con una semana entre ellas, entrando con un usuario de alumno, y probar ese mismo usuario en otro ordenador | <https://pablojm89.github.io/Matem-polis/prueba-ordenadores/> (publicada y comprobada el 29-11). Con el cuaderno común ya no decide si hay juego: se hace si pilla a mano |
+| Ya | **Decirle a GPT que tiene tarea:** el lote 0 de arte (16 imágenes de prueba: tres estilos, dos tonos, Tachón) está en un issue del repo `pablojm89/Matem-polis` | `arte/lote-0/ENCARGO.md` |
 | Cuando lleguen las imágenes | Elegir estilo y tono, viéndolas con tres o cuatro alumnos | `arte/lote-0/REVISION.md` |
 | Con el prototipo | Una sesión de sala con diez alumnos | `diseno/09-entrega-0-prototipo.md`, apartado 9 |
 | Cuando pueda | Repasar los errores típicos de las 24 destrezas (media hora) y la tabla de criterios | `diseno/03-…` y `diseno/06-…` |
@@ -142,6 +142,7 @@ Cada corrector solo podía tocar los archivos de su sección, así que quedan ar
 - El 07: pantallas «Hoy somos dos» y «Le toca a…», y la maqueta del timbre sin aciertos a la vista.
 - El concepto: 48 imágenes en la tabla 12.3 y las duraciones de obra que usa la simulación.
 - Igualar la Vera del concepto y la de la simulación (llegan a la semana 3 con distintos arreglos).
+- **Portátiles compartidos:** «Cambio de jugador» a la vista, jornada que quepa en media sesión (15-20 minutos) y que el juego no se rompa en una tableta.
 - **El cuaderno común** (usuario y contraseña): rehacer sobre él el guardado, el alias, el carné, la ficha de visita, el montaje por usuario y la copia en archivo. Hace innecesaria buena parte del 06 y del 08.
 
 ## 7. Preguntas abiertas para Pablo
@@ -153,7 +154,7 @@ Las que cambian el juego, por orden. Hay más, menores, al final de cada documen
 3. ~~En los días de parejas, ¿de quién es el barrio?~~ Resuelto: cada niño en el suyo. Con el cuaderno común, el invitado entra con su usuario y su parte también cuenta.
 4. **¿Qué número de tu escala va con cada grado?** Por defecto: «todavía no» 3, «con apoyo» 5, «lo hace» 7, «lo hace con soltura» 9.
 5. **¿Te vale partir la sesión del piloto en dos partes** («el primer día» y «tres semanas después»)?
-6. **¿Quién genera las imágenes:** un ChatGPT con acceso al repo, como en La Lupa, o tú a mano desde la aplicación?
+6. ~~¿Quién genera las imágenes?~~ Resuelto: GPT, como en La Lupa. El material se le deja en issues del repo del juego.
 7. **¿El dire se parece a tu director Robles de La Lupa?**
 8. **¿Qué es para ti saberse una tabla?** Está puesto «la mitad de las respuestas en 6 segundos o menos, con teclado».
 9. **¿Hay en el centro algún ordenador de 1024 × 600?** ¿Puede el acceso directo abrir el juego a pantalla completa?
@@ -161,7 +162,7 @@ Las que cambian el juego, por orden. Hay más, menores, al final de cada documen
 
 Nuevas, de la revisión:
 
-11. **Para el coordinador TIC:** ¿se puede poner en todos los usuarios del alumnado un mismo acceso directo (con el curso y la fecha de inicio)? ¿Cómo se borran a fin de curso los datos del navegador de esos usuarios?
+11. ~~Para el coordinador TIC~~ Retirada: los portátiles del carrito se comparten y los ajustes de la clase vendrán de la cuenta del niño en el cuaderno común.
 12. **Sin día de revisión, ¿quieres nota igualmente (con aviso) o que no haya nota?** Sin revisión, un alumno lento puede salir igual o por encima de otro que domina más. Se recomiendan dos días de revisión por trimestre.
 13. **¿Añadimos seis obras pequeñas** (buzón, jardineras, aparcabicis, toldo, rampa y mural)? Desde la semana 5 cada jornada solo da para una compra; con ellas hay dos en la mitad de las jornadas. Cuesta seis dibujos más. Recomendado.
 14. **Las mejoras (el horno nuevo) no se pagan solas:** cuestan 300 y dejan 5 ladrillos por noche. Propuesta: dejarlo así; valen por lo que cambian, y lo que «trabaja para el niño» es abrir tiendas.

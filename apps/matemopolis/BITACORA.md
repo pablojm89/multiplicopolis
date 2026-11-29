@@ -90,3 +90,20 @@ Se diseña y se construye aparte, para todos los juegos: `docs/cuaderno-comun/` 
 - El comprobador de los textos, que vivía en una carpeta temporal, queda guardado en `herramientas/comprobar_textos.py`.
 - Pendiente: la pasada de cierre (cuando acabe el prototipo), meter el cuaderno común en la especificación y mover todo a `Matem-polis`.
 
+## 29-11-2026 · Los ordenadores de verdad y quién dibuja
+
+Pablo aclara cómo será el aula y quién hace el arte:
+
+- **Equipos:** un carrito de portátiles y alguna tableta. En el mejor caso hay 26 o 27 portátiles y cada niño tiene el suyo. **Muchas veces no llegará:** un niño juega media sesión y le pasa el portátil a otro. Casi ningún centro tiene el carrito completo.
+- **Cómo entran:** con el navegador que traiga el portátil (Chrome, Firefox, Chromium…), y guardan la página del juego en marcadores.
+- **Las imágenes las genera GPT,** como en La Lupa. Pablo pide que se le vaya dejando el material preparado para decirle «tienes tarea ahí».
+
+Qué cambia (interpretación de Claude):
+
+- La pregunta al coordinador TIC (un acceso directo igual en todos los usuarios) **se retira**: no hay «usuario del ordenador» que valga, los portátiles se comparten. El curso, la fecha de inicio y los demás ajustes de la clase tienen que venir de la cuenta del niño en el cuaderno común, no del ordenador.
+- **Nada importante puede vivir solo en el navegador.** El barrio va con el usuario y la contraseña del niño. Refuerza la decisión del cuaderno común.
+- **El relevo a media sesión es un caso normal,** no una excepción: hace falta un «Cambio de jugador» a la vista que cierre la sesión del primero sin perder nada, y una jornada que quepa en media sesión (unos 15 o 20 minutos). La economía ya se simuló con jornadas de 20 respuestas; falta comprobarla con el timbre adelantado.
+- **Tabletas:** no son el objetivo (se diseña para portátil con teclado), pero el juego no debe romperse al tocar: teclado numérico en pantalla y nada que dependa de pasar el ratón por encima. Se comprueba en la pasada de cierre.
+- La comprobación de los ordenadores en dos visitas pasa a segundo plano: ya no decide si hay juego. Lo que sí hay que comprobar, cuando exista el cuaderno común, es que la red del centro deja llegar a Google.
+- El lote 0 de arte se lanza ya, como issue en el repo del juego (`pablojm89/Matem-polis`). Para eso se adelanta la mudanza del juego a ese repo.
+

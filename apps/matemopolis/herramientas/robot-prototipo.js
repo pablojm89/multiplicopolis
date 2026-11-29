@@ -275,6 +275,7 @@ export function jugarSesion(hilo, { robot, semilla = 1, puesto = 1, hasta = 'ter
       pasar(RITMO.recoger_caja);
     }
     for (const caja of sigue() ? ver().puede.cajas_de_tienda : []) {
+      if (!sigue()) break; // el timbre ha sonado mientras recogía la caja de antes
       debe({ tipo: 'recoger-caja-de-tienda', lugar: caja.lugar });
       pasar(RITMO.clic);
     }
@@ -314,12 +315,16 @@ export function jugarSesion(hilo, { robot, semilla = 1, puesto = 1, hasta = 'ter
   const jugarJornadaLibre = (fase) => {
     const enCurso = () => sesion.fase === fase && sesion.partida.jornada.abierta;
     const conCuentas = robot.plan === 'todo' && !(fase === 'rato-final' && sesion.variante === 'sin-cuentas');
+    // Quien juega sin cuentas no tiene tareas que dejar a medias: recoger una caja o gastar una
+    // luz es un clic, así que sigue haciéndolo hasta el timbre (tarea 15). Los demás no empiezan
+    // nada en los tres últimos minutos, como en la sección 01.
+    const hastaElTimbre = robot.plan === 'todo' && !conCuentas;
     pasar(RITMO.entrar);
     pasar(RITMO.novedad);
     let paso = 0;
     while (enCurso()) {
       momentoDeCompra(fase);
-      if (!enCurso() || quedan() <= RITMO.margen_final) break;
+      if (!enCurso() || quedan() <= (hastaElTimbre ? 0 : RITMO.margen_final)) break;
       let tarea = null;
       if (conCuentas) {
         while (paso < PLAN.length && tarea === null) {

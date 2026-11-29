@@ -27,10 +27,11 @@ function h(etiqueta, atributos, hijos) {
     else if (k === "estilo") e.style.cssText = v;
     else e.setAttribute(k, v === true ? "" : String(v));
   });
-  [].concat(hijos === undefined || hijos === null ? [] : hijos).forEach(function (hijo) {
+  (function poner(hijo) {
     if (hijo === null || hijo === undefined || hijo === false) return;
-    e.appendChild(typeof hijo === "object" ? hijo : document.createTextNode(String(hijo)));
-  });
+    if (Array.isArray(hijo)) hijo.forEach(poner);
+    else e.appendChild(typeof hijo === "object" ? hijo : document.createTextNode(String(hijo)));
+  })(hijos);
   return e;
 }
 function boton(texto, alPulsar, clase, extra) {
@@ -194,7 +195,7 @@ function pestanaAlumnos() {
   pintarLista();
   const elegido = clase.usuarios.filter(function (u) { return u.usuario === E.usuario; })[0];
   return h("div", { class: "caja" }, [
-    h("h2", {}, ["Clase " + clase.grupo, h("small", {}, plural(clase.alumnos, "alumno", "alumnos") + " · código " + clase.aula)]),
+    h("h2", {}, ["Clase " + clase.grupo, h("small", {}, plural(clase.alumnos, "usuario", "usuarios") + " de alumno · código " + clase.aula)]),
     elegirClase(),
     h("div", { class: "no-imprimir" }, [
       h("label", { for: "buscar" }, "Toca un usuario, o búscalo"),
@@ -304,7 +305,7 @@ function cajaDeClase(c) {
     h("h2", {}, [
       "Clase " + c.grupo,
       h("span", { class: "etiqueta " + (c.estado === "abierta" ? "bien" : "mal") }, c.estado),
-      h("small", {}, "curso " + c.curso + " · " + plural(c.alumnos, "alumno", "alumnos") + (pantalla ? " y la pantalla" : "") + " · código " + c.aula),
+      h("small", {}, "curso " + c.curso + " · " + plural(c.alumnos, "usuario", "usuarios") + " de alumno" + (pantalla ? " y el de la pantalla" : "") + " · código " + c.aula),
     ]),
     c.t1_hasta && c.t2_hasta
       ? h("p", { class: "suave" }, "Primer trimestre hasta el " + diaLeido(c.t1_hasta) + "; segundo, hasta el " + diaLeido(c.t2_hasta) + ". De casa se guarda: " + (c.de_casa === "todo" ? "todo" : "solo el progreso y el día") + ".")
@@ -526,7 +527,7 @@ function pestanaJugado() {
           ]);
         })),
       ])),
-      h("p", { class: "ayuda" }, "Sale de la pestaña «Sesiones» del libro. De lo que se juega en casa solo se guarda el día: ni minutos ni hora. Quién es cada usuario lo dice tu llave. Las notas están en las pestañas «Notas» y «Resumen» del libro."),
+      h("p", { class: "ayuda" }, "Sale de la pestaña «Sesiones» del libro. En la cuenta entran también las tarjetas de reserva que no hayas repartido. De lo que se juega en casa solo se guarda el día: ni minutos ni hora. Quién es cada usuario lo dice tu llave. Las notas están en las pestañas «Notas» y «Resumen» del libro."),
     ]),
     h("div", { class: "caja" }, [
       h("h2", {}, "Avisos recientes del programa"),
