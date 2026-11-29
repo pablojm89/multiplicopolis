@@ -1,12 +1,13 @@
 # Matemópolis · 03 · Las actividades de la primera calle, al detalle
 
-**Resumen.** Las **24 destrezas** de la primera calle quedan detalladas una a una: qué ve el niño, cómo responde, qué números salen en cada escalón, los dos errores que se reconocen con su pista, cómo se ve el error en el barrio y en qué problema más pequeño se convierte. Después van los cinco juegos de lugar, la ronda de obra, las cuentas de gestión, el tablón y los «¿cuela?». Los problemas escritos salen de **40 plantillas** (el concepto pedía doce): la herramienta que las vigila ha fabricado 26 400 casos sin encontrar un error y detecta los 33 estropicios que se le han hecho a propósito. **Nada de esto lo ha probado un niño:** los rangos, las pistas y los errores elegidos son supuestos hasta el piloto. Han salido **once puntos del concepto que no encajan** (apartado 11); el que más pesa es que, en la calle, los problemas con lenguaje que engaña y los de repartir solo sirven para decidir la operación, no para calcular.
+**Resumen.** La primera calle sirve **para 3.º y para 4.º** desde el principio, porque Pablo da un curso distinto cada año: las **24 destrezas de 3.º** están detalladas una a una en el apartado 3 y las **30 de 4.º**, con lo que cambia en cada lugar, en el apartado 14 (16 de ellas son nuevas y tienen ficha propia). Cada ficha dice qué ve el niño, cómo responde, qué números salen en cada escalón, los dos errores que se reconocen con su pista y en qué problema más pequeño se convierte el error; el ejemplo resuelto va en **estilo tradicional**, y el ABN queda como opción del montaje para más adelante. Los problemas escritos salen de **45 plantillas**, cada una con un tamaño de números de 4.º: la herramienta que las vigila ha fabricado 39 200 casos sin encontrar un error y detecta los 42 estropicios que se le han hecho a propósito. **Nada de esto lo ha probado un niño:** los rangos, las pistas y los errores elegidos son supuestos hasta el piloto. Han salido **quince puntos del concepto que no encajan** (apartado 11); el que más pesa en 3.º es que los problemas con lenguaje que engaña y los de repartir solo sirven para decidir la operación, y en 4.º, que el Huerto no tiene ninguna destreza propia.
 
-Escrito el 29-11-2026 y revisado el mismo día con un recuento nuevo de todas las reglas de números (apartado 9): se han completado reglas en seis fichas, corregido recuentos en cinco y ampliado la ficha de las tablas del 3, del 4 y del 6. Los archivos de esta sección son tres:
+Escrito el 29-11-2026 y revisado el mismo día con un recuento nuevo de todas las reglas de números (apartado 9): se han completado reglas en seis fichas, corregido recuentos en cinco y ampliado la ficha de las tablas del 3, del 4 y del 6. Ampliado después, también el 29-11-2026, con las decisiones de Pablo de ese día (bitácora): la calle para 4.º (apartado 14), el ejemplo resuelto en estilo tradicional con el ABN como opción del montaje (apartado 2.6) y «cuarto y mitad» como tres cuartos de kilo, 750 g, que solo afecta a la calle 2 (apartado 10). Los archivos de esta sección son cuatro, más el mapa de destrezas, que se ha actualizado a la vez (documento 02):
 
 - Este documento.
 - `apps/matemopolis/datos/problemas-tablon.json`: las plantillas de problemas del tablón y los tres pedidos abiertos. Es la fuente de verdad de los problemas; se edita a mano.
 - `apps/matemopolis/herramientas/comprobar-problemas.js`: la herramienta que vigila ese archivo.
+- `apps/matemopolis/datos/mapa-destrezas.json` y `apps/matemopolis/herramientas/comprobar-mapa.js`: el mapa, con las dos listas de la calle, y su herramienta.
 
 ---
 
@@ -77,9 +78,11 @@ Cada ficha trae dos errores con su **fórmula**: una cuenta que el programa hace
 
 Una cuenta gemela cumple cuatro cosas: es del mismo escalón; tiene la misma **forma** (la misma operación, el mismo sentido y el mismo tipo de dificultad: si la fallada pedía pasar de decena, la gemela también); no repite ningún número de la fallada; y su respuesta es distinta. En las cuentas de sí o no, el sentido se vuelve a sortear, para que no se pueda copiar. Cada ficha dice qué es «la misma forma» en su caso.
 
-### 2.6 El ejemplo resuelto, en dos estilos
+### 2.6 El ejemplo resuelto: tradicional por defecto, ABN como opción
 
-Pablo ha contestado que en su centro se calcula de forma **tradicional** (bitácora, 28-11-2026): ese es el estilo que se programa en la entrega 1a, como dice el paquete mínimo del concepto. El estilo **ABN** queda escrito aquí para que el ajuste «cálculo de la clase» solo tenga que cambiar el texto del ejemplo. Los formatos ABN (la rejilla de la suma, la resta por detracción, la escalera ascendente) son los que recoge el documento de didáctica; **no los ha revisado nadie que enseñe con ABN** (supuesto). Donde la destreza no tiene cuenta que hacer (leer el reloj, ordenar números), el ejemplo es el mismo en los dos estilos y la ficha lo dice.
+**Decisión de Pablo** (bitácora, 28 y 29-11-2026): en su centro se calcula de forma **tradicional**, así que el ejemplo resuelto por defecto va en estilo tradicional, que es el que se programa en la entrega 1a, y el **ABN** queda como opción del ajuste «estilo del ejemplo resuelto» del montaje, para cuando exista (no entra en la primera calle). En el mapa está escrito así (`ejemplo_resuelto`), y la herramienta del mapa comprueba que ningún ejemplo resuelto del mapa tiene forma de ABN.
+
+En las fichas del apartado 3, el texto tradicional va siempre el primero. El texto ABN se ha dejado escrito para que, cuando llegue la opción, solo haya que cambiar el texto del ejemplo. Los formatos ABN (la rejilla de la suma, la resta por detracción, la escalera ascendente) son los que recoge el documento de didáctica; **no los ha revisado nadie que enseñe con ABN** (supuesto). Las fichas nuevas de 4.º (apartado 14.3) solo traen el tradicional. Donde la destreza no tiene cuenta que hacer (leer el reloj, ordenar números), el ejemplo es el mismo en los dos estilos y la ficha lo dice.
 
 ### 2.7 Lo que cada ficha le da al motor de dominio
 
@@ -114,9 +117,9 @@ El documento 04 avisa de que al mapa le faltan tres datos por destreza: las vari
 
 ---
 
-## 3. Las 24 destrezas, una a una
+## 3. Las 24 destrezas de 3.º, una a una
 
-Cada ficha tiene las mismas partes y en el mismo orden. El número de «cuentas posibles» de cada escalón sale de recorrer todas con un programa (apartado 9); donde no aparece, no se ha contado. Las cuatro primeras fichas son las destrezas de 1.er ciclo, para quien las necesita; después van las veinte de 2.º ciclo en el orden del mapa.
+Es la lista de 3.º de la primera calle. La de 4.º, con sus 16 destrezas nuevas, está en el apartado 14; las 14 que comparten las dos listas se cuentan aquí y el apartado 14.4 dice qué cambia en 4.º. Cada ficha tiene las mismas partes y en el mismo orden. El número de «cuentas posibles» de cada escalón sale de recorrer todas con un programa (apartado 9); donde no aparece, no se ha contado. Las cuatro primeras fichas son las destrezas de 1.er ciclo, para quien las necesita; después van las veinte de 2.º ciclo en el orden del mapa.
 
 ### 3.1 Sumar y restar sin llevadas (`sumas-y-restas-sin-llevadas`)
 
@@ -979,12 +982,12 @@ Cada problema se resuelve en estos pasos (maqueta 05):
 Todos los problemas salen de las plantillas de `datos/problemas-tablon.json`. El motor decide la destreza y el escalón; estas reglas deciden el resto (supuesto).
 
 1. **El escalón decide qué situaciones entran.** En «problema de un paso»: en el 1, juntar y quitar; en el 2, además, comparar e igualar; en el 3, además, grupos iguales. Cada plantilla dice desde qué escalón entra.
-2. **El tamaño de los números va aparte.** Cada plantilla tiene tres tamaños: pequeño, para que la cuenta no tape la comprensión; del curso; y el techo de 3.º. La primera vez que una situación le sale a un niño, le sale con números pequeños. El tamaño sube un punto por cada escalón que el niño lleva por encima de aquel en que entra la plantilla. Así, un problema de quitar le sale con números pequeños en el escalón 1, del curso en el 2 y altos en el 3; uno de comparar empieza con números pequeños en el escalón 2; y uno de grupos iguales, en el 3.
+2. **El tamaño de los números va aparte.** Cada plantilla tiene tres tamaños para 3.º: pequeño, para que la cuenta no tape la comprensión; del curso; y el techo de 3.º. Para 4.º tiene un cuarto, el techo de 4.º (apartado 14.5). La primera vez que una situación le sale a un niño, le sale con números pequeños. El tamaño sube un punto por cada escalón que el niño lleva por encima de aquel en que entra la plantilla. Así, un problema de quitar le sale con números pequeños en el escalón 1, del curso en el 2 y altos en el 3; uno de comparar empieza con números pequeños en el escalón 2; y uno de grupos iguales, en el 3.
 3. **Tres problemas distintos.** En un pedido de tres no se repite el tipo de situación ni, si se puede, la operación.
 4. **Como mucho dos de los tres se dejan resolver con el atajo de la palabra clave.** El tercero no tiene palabra clave, o la tiene y falla.
 5. **El dato que sobra sale al azar:** en una de cada cuatro apariciones de las plantillas que lo admiten, y nunca antes de que el niño haya resuelto bien dos problemas de ese tipo sin dato que sobra. Hay pedidos sin ninguno, con uno y con dos.
 6. **El lenguaje que engaña** solo le llega a quien ya resuelve los directos de ese tipo. En la primera calle sale en «¿Qué operación es?»; como problema para calcular, espera a que el plan o el maestro abran la destreza «problema con el dato escondido» (apartado 11).
-7. **El techo de las cuentas es el de 3.º.** En una multiplicación, uno de los dos números no pasa de 10. En una división, el divisor es de una cifra, o es 10, o es 12 con un cociente que no pasa de 10 (una docena). Los problemas llevan solo euros enteros.
+7. **En 3.º, el techo de las cuentas es el de 3.º** (el de 4.º está en el apartado 14.5). En una multiplicación, uno de los dos números no pasa de 10. En una división, el divisor es de una cifra, o es 10, o es 12 con un cociente que no pasa de 10 (una docena). Los problemas llevan solo euros enteros.
 8. **Descartes.** Unos números se tiran y se vuelven a sacar si: no cumplen las condiciones de la plantilla; dos datos son iguales; la respuesta es uno de los datos; otra operación con esos datos da la misma respuesta (2 y 2 dan 4 juntándolos y por grupos); el dato que sobra, combinado con otro, da la respuesta; o la respuesta coincide con un número del cartel.
 9. **El gemelo** de un problema es otra plantilla del mismo tipo, la misma operación y la misma clase de lenguaje; si no hay otra, la misma con números nuevos.
 10. **Los pedidos de la fiesta** (desde la semana 10) usan las tres plantillas marcadas para la chocolatada (los vasos, los farolillos y las sillas) con los números de su tamaño alto.
@@ -1015,9 +1018,9 @@ Por ejemplo, «Yoli tenía 120 cuadernos y ha vendido 45» se dibuja así: una p
 
 La herramienta comprueba que el dibujo lleva todos los datos del problema, que marca lo que se busca y que nunca lleva la respuesta. Los iconos son 28, todos de cosas de la calle (mollete, bandeja, caja, cuaderno, mesa…); los dibuja el programa y no están en el inventario de arte.
 
-### 7.5 Las 40 plantillas
+### 7.5 Las 45 plantillas
 
-Son 40: 8 de cambio, 4 de combinación, 6 de comparación, 4 de igualación, 8 de grupos iguales, 2 de reparto, 5 de agrupamiento y 3 de dos pasos. Las tablas de este apartado las imprime la herramienta (`--tabla`); no están escritas a mano.
+Son 45: 8 de cambio, 4 de combinación, 6 de comparación, 4 de igualación, 8 de grupos iguales, 2 de reparto, 5 de agrupamiento y 8 de dos pasos. Cinco de las de dos pasos se han escrito para 4.º (apartado 14.5); en 3.º no salen en la calle. Las tablas de este apartado las imprime la herramienta (`--tabla`); no están escritas a mano. Las columnas de las destrezas son las de la lista de 3.º; las de 4.º están en el apartado 14.5.
 
 **Qué lleva cada plantilla.** El tipo de situación y qué se pregunta; la operación; si lleva lenguaje que engaña; la palabra clave que usaría de atajo quien no lee y si con ella acertaría; el dato que sobra, si lo admite, y dónde va; los huecos de los números con sus rangos en los tres tamaños; las condiciones que tienen que cumplir; el enunciado y la pregunta; la unidad y las tres que se ofrecen; la comprobación por un segundo camino; el dibujo de barras correcto y el distractor; la versión dibujada; y desde qué escalón de cada destreza entra.
 
@@ -1065,6 +1068,11 @@ Son 40: 8 de cambio, 4 de combinación, 6 de comparación, 4 de igualación, 8 d
 | 38 | `cuadernos-en-cajas-y-sueltos` | Dos pasos (2OP-jerarquica) | el total | multiplicación y suma | «total» (falla) | no | — | no | no (problema-de-dos-pasos-guiado) |
 | 39 | `mesas-de-dos-cursos` | Dos pasos (2OP-compartir-el-todo) | cuántos grupos | suma y división | «cada» (falla) | no | — | no | no (problema-de-dos-pasos-guiado) |
 | 40 | `tizas-y-vuelta` | Dos pasos (2OP-jerarquica) | lo que hay al final | multiplicación y resta | «cada» (falla) | no | — | no | no (problema-de-dos-pasos-guiado) |
+| 41 | `libros-prestados-y-devueltos` | Dos pasos (2OP-cambio-y-cambio) | lo que hay al final | resta y suma | — | no | — | no | no (problema-de-dos-pasos-guiado) |
+| 42 | `hucha-de-la-excursion` | Dos pasos (2OP-cambio-y-cambio) | lo que hay al final | suma y resta | «quedan» (falla) | no | — | no | no (problema-de-dos-pasos-guiado) |
+| 43 | `microbuses-de-la-excursion` | Dos pasos (2OP-compartir-el-todo) | cuántos grupos | suma y división | «falta» (falla) | no | — | no | no (problema-de-dos-pasos-guiado) |
+| 44 | `bolsas-de-dos-hornadas` | Dos pasos (2OP-compartir-el-todo) | cuántos grupos | suma y división | — | no | — | no | no (problema-de-dos-pasos-guiado) |
+| 45 | `folios-que-quedan` | Dos pasos (2OP-jerarquica) | lo que hay al final | multiplicación y resta | «quedan» (falla) | no | — | no | no (problema-de-dos-pasos-guiado) |
 
 Un ejemplo de cada una, con números del tamaño pequeño. En el juego los números cambian cada vez; estos son los que saca la semilla de la herramienta.
 
@@ -1110,15 +1118,20 @@ Un ejemplo de cada una, con números del tamaño pequeño. En el juego los núme
 | `cuadernos-en-cajas-y-sueltos` | Yoli lleva al cole 3 cajas de 10 cuadernos. También lleva 7 cuadernos sueltos. *¿Cuántos cuadernos lleva en total?* | 37 cuadernos |
 | `mesas-de-dos-cursos` | Desayunan 16 niños de tercero y 17 de cuarto. En cada mesa caben 10. *¿Cuántas mesas hacen falta para que todos se sienten?* | 4 mesas |
 | `tizas-y-vuelta` | Reme compra 2 cajas de tizas a 3 € cada una. Paga con 10 €. *¿Cuántos euros le devuelven?* | 4 euros |
+| `libros-prestados-y-devueltos` | El lunes había 35 libros en la biblioteca del cole. Se prestan 20 y se devuelven 10. *¿Cuántos libros hay ahora?* | 25 libros |
+| `hucha-de-la-excursion` | La clase tenía 20 € en la hucha. Gana 25 € con la obra de teatro y paga 10 € del autobús. *¿Cuántos euros le quedan?* | 35 euros |
+| `microbuses-de-la-excursion` | Van de excursión 23 alumnos y 2 maestras. Los microbuses tienen 8 plazas. *¿Cuántos microbuses hacen falta para que vayan todos?* | 4 microbuses |
+| `bolsas-de-dos-hornadas` | Rafa hornea 23 molletes por la mañana y 67 por la tarde. Los mete todos en bolsas de 10. *¿Cuántas bolsas llena?* | 9 bolsas |
+| `folios-que-quedan` | Yoli prepara 4 paquetes de 10 folios para el cole. Antes tenía 60 folios en la tienda. *¿Cuántos folios le quedan?* | 20 folios |
 
-**Lo que dice la herramienta de estas 40** (comprobado; apartado 9):
+**Lo que dice la herramienta de estas 45** (comprobado; apartado 9):
 
-- 37 pueden salir con la primera calle: las 37 en «¿Qué operación es?» y 24 de ellas, además, como problema para calcular. Las 16 que no se calculan en la calle están escritas y comprobadas, y esperan a su destreza: seis a «problema con el dato escondido», siete a «problema de repartir y de hacer grupos» y tres a «problema de dos pasos, con pregunta intermedia».
+- En 3.º, 37 pueden salir con la primera calle: las 37 en «¿Qué operación es?» y 24 de ellas, además, como problema para calcular. Las que no se calculan en 3.º están escritas y comprobadas, y esperan a su destreza: seis a «problema con el dato escondido», siete a «problema de repartir y de hacer grupos» y ocho a «problema de dos pasos, con pregunta intermedia». **En 4.º salen las 45 y todas se calculan** en alguna destreza de su lista (apartado 14.5).
 - El enunciado más largo tiene 24 palabras y ninguno pasa de tres frases contando la pregunta.
 - **El atajo de la palabra clave** acierta siempre en 14 de las 24 plantillas de «problema de un paso», falla siempre en 2 y no encuentra palabra en 8. Por escalones: no se dejan resolver con el atajo 4 de las 8 del escalón 1, 6 de las 16 disponibles en el 2 y 10 de las 24 del 3. En «¿Qué operación es?», de 37: acierta en 15, falla en 13 y no encuentra palabra en 9.
 - En las seis de lenguaje que engaña, el atajo no acierta en ninguno de los 3 600 casos fabricados, ni con la palabra principal ni con ninguna otra palabra clave fuerte del texto.
 - Doce plantillas no tienen gemela de otro escenario: su revancha es la misma plantilla con otros números.
-- Los once problemas que ya estaban escritos en el concepto, en el mapa y en los textos de la calle (el pedido de Vera, los vasos de la chocolatada, las sillas de la plaza…) salen de su plantilla con esos mismos números.
+- Los once problemas que ya estaban escritos en el concepto, en el mapa y en los textos de la calle (el pedido de Vera, los vasos de la chocolatada, las sillas de la plaza…) salen de su plantilla con esos mismos números, y también los tres ejemplos del mapa para «problema de dos pasos» en 4.º: catorce en total.
 
 **Los dibujos de barras.** Hay tres, y cada plantilla dice cuál es el suyo y qué va en cada sitio:
 
@@ -1217,24 +1230,25 @@ node apps/matemopolis/herramientas/comprobar-problemas.js --autoprueba
 
 | Qué comprueba | Resultado de hoy |
 |---|---|
-| Estructura de las 40 plantillas; que las destrezas que citan existen en el mapa | Sin errores |
-| 200 casos por plantilla, por tamaño de número y por variante (con el dato que sobra en el texto y sin él), con semilla | 26 400 casos; 7 617 descartados y vueltos a sacar por las reglas del apartado 7.2 |
-| La respuesta es entera y positiva; ningún dato ni resultado pasa de 9 999; no hay decimales | En todos. La respuesta mayor es 4 500 |
+| Estructura de las 45 plantillas; que las destrezas que citan existen en el mapa, y las de 4.º, en su lista de 4.º | Sin errores |
+| 200 casos por plantilla, por tamaño de número (los tres de 3.º y el de 4.º) y por variante (con el dato que sobra en el texto y sin él), con semilla | 39 200 casos, 9 800 de ellos en el tamaño de 4.º; 13 725 descartados y vueltos a sacar por las reglas del apartado 7.2 |
+| La respuesta es entera y positiva; ningún dato ni resultado pasa de 9 999; no hay decimales | En todos. La respuesta mayor es 4 500 en los tamaños de 3.º y 9 756 en el de 4.º |
 | Segundo camino: la comprobación de la plantilla y el dibujo de barras correcto dan la misma respuesta | En todos |
 | El dibujo distractor da otro número | En todos |
 | Ninguna otra operación con los mismos datos, ni el dato que sobra con otro, da la respuesta | En todos |
 | Repartos sin doble lectura: los «exactos» lo son siempre; los de dos casillas tienen siempre resto y preguntan «llenas» y «sobran»; los de «hacen falta» llevan la pregunta completa | En los 7 repartos y en el de dos pasos |
 | Tres frases y 30 palabras como mucho, con la pregunta aparte y de 12 palabras como mucho | El más largo, 24 palabras |
 | Nadie anuncia la operación; no hay signos | Sin errores |
-| Ninguna cuenta pasa del techo de 3.º: no se multiplica por dos cifras ni se divide entre dos cifras (salvo entre 10, y entre 12 cuando el cociente no pasa de 10) | En todos |
+| Ninguna cuenta pasa del techo de su curso: en los tamaños de 3.º no se multiplica por dos cifras ni se divide entre dos cifras (salvo entre 10, y entre 12 cuando el cociente no pasa de 10); en el de 4.º, el techo del apartado 14.5 | En todos |
+| En 4.º, cada escalón de cada destreza de problemas de la lista tiene plantillas; en las propias de 4.º, al menos un tercio no se deja resolver con el atajo | En las seis destrezas |
 | La palabra clave que declara cada plantilla es la que encuentra la herramienta, y acierta o falla como dice | En las 40 |
 | En las seis de lenguaje que engaña, ninguna palabra clave lleva a la respuesta | En sus 3 600 casos |
 | En cada escalón de «problema de un paso», al menos un tercio de las plantillas no se deja resolver con el atajo | 4 de 8, 6 de 16 y 10 de 24 |
 | La unidad correcta está entre las tres; el pedido corto dibuja todos los datos, marca lo que se busca y no pasa de 12 palabras | En las 40 |
-| Los once problemas ya escritos en otros documentos salen de su plantilla | Los once |
+| Los problemas ya escritos en otros documentos salen de su plantilla | Los catorce |
 | Los tres pedidos abiertos tienen siempre tres soluciones o más | De 3 a 126 |
 | Con otra semilla y 500 casos por plantilla | También sin errores |
-| **Autoprueba:** las plantillas estropeadas a propósito de 33 maneras | Detectadas las 33 |
+| **Autoprueba:** las plantillas estropeadas a propósito de 42 maneras (nueve de ellas, de la parte de 4.º) | Detectadas las 42 |
 
 **Con un segundo programa, de usar y tirar** (en Python; no está en el repositorio). Se pasó dos veces: al escribir el documento y, otra vez y escrito de nuevo desde cero, en la revisión del 29-11-2026, leyendo cada regla tal como está escrita en su ficha.
 
@@ -1247,7 +1261,9 @@ node apps/matemopolis/herramientas/comprobar-problemas.js --autoprueba
 
 **Con un tercer programa,** todas las igualdades escritas en este documento («a + b = c») se han vuelto a calcular: 93 en la revisión, todas bien salvo las que están mal a propósito (el tique de 35 + 20 + 15 = 80 que no cuela).
 
-La herramienta deja además cinco **notas**, que no son errores: dos plantillas con pocos números distintos en algún tamaño (`paquetes-de-folios` y `tizas-y-vuelta`) y las doce que no tienen gemela de otro escenario.
+La herramienta deja además seis **notas**, que no son errores: dos plantillas con pocos números distintos en algún tamaño (`paquetes-de-folios` y `tizas-y-vuelta`), una de «hacen falta» en la que nunca sale justo (`microbuses-de-la-excursion`, explicado en el apartado 14.5) y las trece que no tienen gemela de otro escenario.
+
+Las comprobaciones de la parte de 4.º (la lista de 30, las fichas nuevas y el tablón) están en el apartado 14.6.
 
 **Lo que no está comprobado,** y sigue siendo trabajo de personas:
 
@@ -1274,6 +1290,11 @@ La herramienta deja además cinco **notas**, que no son errores: dos plantillas 
 10. **40 plantillas y no 24,** para que las de la primera calle que se calculan sean 24 por sí solas y para dejar escritas las de repartir y las de dos pasos.
 11. **La casilla admite cuatro cifras.** Por eso el error de escribir la suma de cada columna solo se reconoce con una llevada.
 12. **Cada botón de gestión, una vez por compra,** y solo con cuentas que el niño ya tiene abiertas.
+13. **En 4.º hay un cuarto tamaño de números, el e4,** y las destrezas propias de 4.º usan e1, e3 y e4; las previas de 3.º, los de 3.º. Así un problema nuevo sigue empezando con números pequeños.
+14. **El techo de 4.º en las divisiones deja dividir entre una decena completa** cuando el cociente no pasa de 9 (los microbuses de 20 plazas del concepto), porque se saca con la tabla; dividir entre dos cifras de verdad queda para la ampliación.
+15. **Cinco plantillas nuevas de dos pasos,** para que el problema de dos pasos de 4.º tenga plantillas en sus tres escalones; en siete plantillas que hablan de un aula o de un curso, el tamaño de 4.º no pasa del de 3.º, para que los números sean creíbles.
+16. **«Cuarto y mitad» son 750 g** (decisión 15 de Pablo, lectura provisional): solo en la calle 2, siempre dicho en gramos y nunca como suma de fracciones. En la primera calle no sale, y la herramienta del mapa no deja escribirlo mientras Pablo no lo confirme.
+17. **En las 16 fichas nuevas de 4.º solo se escribe el ejemplo tradicional;** el ABN se escribirá cuando exista la opción del montaje.
 
 ---
 
@@ -1292,6 +1313,11 @@ En cada punto se ha tomado la salida más conservadora y se ha seguido. Ninguno 
 9. **«Dos de cada cinco clientes se atienden con clics» frente a «desde la plata, el dibujo no deja contar».** Si las bandejas se llenan con clics hasta vaciar el montón, la respuesta se cuenta sola. *Salida:* el saco cerrado, el paño y la lona (apartado 4).
 10. **El pedido abierto no tiene paga.** El concepto lo da con la primera calle, el mapa lo deja fuera de las 24 y la economía no lo nombra. *Salida:* paga como un pedido de un solo problema.
 11. **Cuatro de las doce cuentas de Tachón piden algo que ninguna de las 24 destrezas entrena** (un tique cuyos céntimos pasan de un euro, un pictograma con clave, una duración de más de una hora y el calendario). No es un fallo del guion: son matemáticas del ciclo. Pero la lista de 24 del apartado 12.2 del concepto no las cubre. *Salida:* se quedan como están, con la pista de Reme, y solo cuentan para «¿cuela?».
+
+12. **La lista de 4.º tiene 30 destrezas, no 24.** El apartado 12.2 del concepto pone diez previas de 3.º (frente a las cuatro de 1.er ciclo de 3.º). *Salida:* se siguen las cifras del concepto: 10 principales, 10 de práctica y 10 previas.
+13. **El ejemplo de la acción 29 del concepto no pasa las reglas de los problemas.** «47 alumnos y 3 maestras; microbuses de 20 plazas» da 3 microbuses, que es uno de los datos, y quien se olvida de las maestras también responde 3. *Salida:* el ejemplo del mapa para «problema de dos pasos» usa 56 alumnos y 5 maestras (hacen falta 4); la plantilla descarta los números con los que olvidarse de una parte da lo mismo.
+14. **En 4.º, el Huerto no tiene ninguna destreza propia.** Plantar por filas y vallar son previas de 3.º, y ninguna de las 20 destrezas de 4.º que cuentan sale allí. En un grupo de 4.º, sus turnos serán repaso a nivel cómodo. *Salida:* se deja así, porque meter una destreza de 4.º en el Huerto es cambiar la lista del concepto. Lo natural sería que multiplicar por dos cifras entrara también en el Huerto con bancales grandes («24 filas de 18 lechugas»); es una línea en el mapa (pregunta 11).
+15. **En 4.º, casi todos los botones de gestión traen destrezas de 3.º** («¿me llega?», lo que falta, la valla, las lechugas, la hornada), que en 4.º son previas y no cuentan para la nota. Los precios y las duraciones de la partida son pequeños y no cambian con el curso. *Salida:* se dejan como están; en 4.º son un repaso cómodo y siguen cambiando cosas en el barrio.
 
 Dos avisos menores, que no son contradicciones:
 
@@ -1316,6 +1342,9 @@ Por orden de importancia. La opción recomendada va en negrita; si no hay respue
 | 8 | ¿Te suenan bien los 40 enunciados? Están en el apartado 7.5. | **Leerlos (diez minutos)** y cambiar las palabras que en tu zona no se digan |
 | 9 | ¿Conoces a alguien que enseñe con ABN y pueda mirar los ejemplos resueltos? | Si no, **se quedan como están, sin programar,** hasta que un centro los pida |
 | 10 | Mientras un niño aprende, ¿el platillo de monedas le enseña cuánto lleva puesto? | **A) No: la cuenta es suya.** B) Sí, hasta el bronce. (Es la misma pregunta que deja abierta el documento 07) |
+| 11 | En 4.º, el Huerto solo trae repaso. ¿Dejamos que multiplicar por dos cifras entre también allí, con bancales grandes? | **A) Sí** (una línea en el mapa). B) No: el Huerto de 4.º es un rato cómodo |
+| 12 | ¿Te suenan bien los números de 4.º del tablón? Están en la tabla del apartado 14.5 | **Leerla (diez minutos)** y marcar los que no sean creíbles en tu barrio |
+| 13 | Con «tres cuartos», ¿quieres decir que en tu zona se dice «cuarto y mitad» y son 750 g? | **Confirmarlo.** Hasta entonces no se escribe ningún enunciado con esa expresión (solo afecta a la calle 2) |
 
 ---
 
@@ -1341,15 +1370,472 @@ Cuando exista `actividades/generadores/problemas/`, lo propio es mover estas fun
 
 **Cada generador de cálculo** (una destreza, un archivo, como pide el anexo del concepto) tiene que devolver, a partir de una semilla y un escalón: la cuenta y cómo se enseña; la respuesta y su segundo camino; los dos errores de su ficha, cada uno con su valor para esos números y la clave de su pista; el problema más pequeño; una función que dé la cuenta gemela; y el ejemplo resuelto. Sus pruebas automáticas son las del segundo programa del apartado 9: recorrer todas las cuentas del escalón y exigir que ningún error dé la respuesta, que los dos errores no choquen y que todo quede dentro de los límites del ciclo.
 
-**Lo que le falta al mapa** y este documento aporta: las variantes del escalón alto, la respuesta ágil y el número de opciones (apartado 2.7). No se ha tocado `datos/mapa-destrezas.json`: es de otra sección.
+**Lo que le falta al mapa** y este documento aporta: las variantes del escalón alto, la respuesta ágil y el número de opciones (apartado 2.7). En esta misma tarea sí se ha tocado `datos/mapa-destrezas.json`, para la lista de 4.º (documento 02).
+
+**La parte de 4.º, en los datos.** En `datos/problemas-tablon.json`, cada plantilla trae `primera_calle_cuarto`, `destrezas_cuarto` (desde qué escalón sale en cada destreza de problemas de la lista de 4.º) y el tamaño `e4` en cada hueco; `reglas.tamanos_por_curso` dice qué tres tamaños usa cada curso, y `reglas.techo_de_las_cuentas_cuarto`, el techo de 4.º. `fabricarCaso(plantilla, 'e4', azar)` ya fabrica casos de 4.º. En el mapa, `primera_calle_cuarto`, `en_cuarto` y el campo `cuarto` del escalón alto. El motor de dominio (`dominio/motor.js`, de otra sección) elige hoy la calle con `primera_calle`, que es la lista de 3.º: para un grupo de 4.º tendrá que usar `primera_calle_cuarto`.
 
 ---
 
-## 14. Fuentes
+## 14. La primera calle en 4.º
+
+Pablo da un curso distinto cada año («cada año uno distinto»; bitácora, decisión 2 del 29-11-2026), así que la calle del Colegio tiene que servir desde el principio para un grupo de 4.º. Los lugares, la economía, los dibujos, el guion y el calendario de novedades son los mismos; el ajuste «curso» del montaje solo cambia **qué cuentas traen los clientes, qué problemas salen en el tablón y qué entra en las rondas**. Todo lo de este apartado sale de la lista de 4.º del apartado 12.2 del concepto, que está pasada al mapa (`primera_calle_cuarto`, `en_cuarto` y `primera_calle_por_curso`; documento 02).
+
+Comprobado con `comprobar-mapa.js`: la lista de 4.º tiene 30 destrezas (10 principales, 10 de práctica y 10 de 3.º como escalón previo); las 30 se entregan con el capítulo 1, tienen sitio en un lugar de la calle y se responden solo con las seis formas de la calle; sus prerrequisitos de 2.º ciclo están en una de las dos listas; 14 están también en la lista de 3.º, y entre las dos listas suman 40 destrezas distintas.
+
+**Por qué 30 y no 24.** El concepto (apartado 12.2) fija para 4.º diez principales, diez de práctica y **diez** de 3.º como escalón previo; para 3.º son diez, diez y cuatro de 1.er ciclo. Aquí se siguen esas cifras.
+
+**Cómo se usan las previas.** Las diez previas de 3.º hacen en 4.º el papel que en 3.º hacen las de 1.er ciclo: el motor baja a ellas cuando una destreza de 4.º se atasca, con su nombre y su medalla, y **no suben la nota de 4.º** (concepto, apartado 9). Salen con los números de 3.º, porque son el escalón previo. El motor también puede bajar a las demás destrezas de la lista de 3.º que son paso previo de alguna de 4.º (sumar y restar de cabeza hasta 100, la suma con llevadas, juntar una cantidad con monedas, lo que falta hasta 100 y hasta 1 000): en el mapa llevan `en_cuarto: previa`.
+
+### 14.1 Las 30 destrezas y dónde salen
+
+La última columna dice en qué ficha está el detalle: las 14 que comparte con 3.º están en el apartado 3, y las 16 nuevas, en el 14.3.
+
+| Destreza | Papel en 4.º | Dónde sale en la calle | Cómo se responde | Ficha |
+|---|---|---|---|---|
+| Leer y descomponer números hasta 9 999 (el del camión) (`leer-y-descomponer-hasta-9999`) | principal | Papelería | llenar o marcar en un dibujo · teclear un número | 3.5 |
+| Sumas y restas con números de cuatro cifras (`sumar-y-restar-hasta-9999`) | principal | Papelería, Aula | teclear un número | 14.3.1 |
+| Las tablas del 7, del 8 y del 9 (`tablas-del-7-8-y-9`) | principal | Panadería, Aula, ronda de obra | teclear un número | 14.3.2 |
+| Multiplicar por una cifra (`multiplicar-por-una-cifra`) | principal | Papelería, Aula | teclear un número | 14.3.3 |
+| Multiplicar por dos cifras (`multiplicar-por-dos-cifras`) | principal | Papelería, Aula | teclear un número | 14.3.4 |
+| Dividir entre una cifra (`dividir-entre-una-cifra`) | principal | Panadería, Aula | teclear un número | 14.3.5 |
+| Dar la vuelta (`dar-la-vuelta`) | principal | Panadería, Papelería | poner monedas | 3.17 |
+| ¿Qué operación es? (`que-operacion-es`) | principal | tablón | elegir entre opciones | 3.18 |
+| Problema de dos pasos, sin ayuda (`problema-de-dos-pasos`) | principal | tablón | teclear un número · elegir entre opciones | 14.3.6 |
+| Problema con el dato escondido (`problema-con-el-dato-escondido`) | principal | tablón | teclear un número · elegir entre opciones | 14.3.7 |
+| Comparar y ordenar números (`comparar-y-ordenar-hasta-9999`) | de práctica | Papelería, botones de gestión | ordenar con clics · elegir entre opciones | 3.6 |
+| Redondear a la decena, a la centena y al millar (`redondear`) | de práctica | Papelería | elegir entre opciones · teclear un número | 14.3.8 |
+| Estimar antes de calcular (`estimar-una-cuenta`) | de práctica | Papelería, tablón | elegir entre opciones | 14.3.9 |
+| Sumar y restar 9, 11, 19 y 99 de cabeza (`calculo-mental-por-compensacion`) | de práctica | ronda de obra, Aula | teclear un número | 14.3.10 |
+| Multiplicar por 10, por 100 y por 1 000 (`multiplicar-por-10-100-y-1000`) | de práctica | Papelería, ronda de obra | teclear un número | 14.3.11 |
+| Leer números romanos hasta el XII (`numeros-romanos`) | de práctica | Conserjería | elegir entre opciones · teclear un número | 14.3.12 |
+| Leer el reloj y duraciones sencillas (`leer-el-reloj-y-duraciones`) | de práctica | Conserjería, botones de gestión | poner la hora · teclear un número | 3.21 |
+| Igualdad con hueco (`igualdad-con-hueco`) | de práctica | Aula, ronda de obra | teclear un número | 3.23 |
+| ¿Cuela? Revisar una cuenta (`cuela-cuentas`) | de práctica | papeles con trampa | elegir entre opciones · teclear un número | 3.20 |
+| Comprobar una división (`prueba-de-la-division`) | de práctica | papeles con trampa, Aula | teclear un número · elegir entre opciones | 14.3.13 |
+| Las tablas del 2, del 5 y del 10 (`tablas-del-2-5-y-10`) | previa de 3.º | Panadería, Aula, ronda de obra | teclear un número | 3.13 |
+| Las tablas del 3, del 4 y del 6 (`tablas-del-3-4-y-6`) | previa de 3.º | Panadería, Papelería, Aula, ronda de obra | teclear un número | 3.14 |
+| Sumar y restar decenas, centenas y millares completos (`sumar-y-restar-con-ceros`) | previa de 3.º | ronda de obra, Aula | teclear un número | 14.3.14 |
+| Resta con llevadas hasta 999 (`resta-con-llevadas-hasta-999`) | previa de 3.º | Aula | teclear un número | 3.10 |
+| Repartir en cajas y bolsas, con lo que sobra (`repartir-en-cajas-con-resto`) | previa de 3.º | Panadería, Papelería, botones de gestión | llenar o marcar en un dibujo · teclear un número | 3.15 |
+| Filas por columnas: el de las bandejas y los bancales (`filas-por-columnas`) | previa de 3.º | Panadería, Huerto, botones de gestión | llenar o marcar en un dibujo · teclear un número | 3.12 |
+| Vallar el huerto: el borde en la cuadrícula (`perimetro-en-cuadricula`) | previa de 3.º | Huerto | llenar o marcar en un dibujo · teclear un número | 3.22 |
+| Problema de un paso (`problema-de-un-paso`) | previa de 3.º | tablón | teclear un número · elegir entre opciones | 3.19 |
+| Problema de repartir y de hacer grupos (`problema-de-repartir-y-agrupar`) | previa de 3.º | tablón | teclear un número · elegir entre opciones | 14.3.15 |
+| Problema de dos pasos, con pregunta intermedia (`problema-de-dos-pasos-guiado`) | previa de 3.º | tablón | ordenar con clics · teclear un número | 14.3.16 |
+
+### 14.2 Lo que encuentra un niño de 4.º en cada lugar
+
+Son los mismos cinco juegos del apartado 4, con estos cambios (supuesto, como todos los rangos):
+
+- **Panadería, «el de las bandejas».** En modo de contar llegan las tablas del 7, del 8 y del 9: bandejas de 7, 8 o 9 magdalenas. Desde la plata se ve una bandeja y las demás están bajo el paño, igual que en 3.º. Llegan además los **pedidos grandes del cole** para dividir entre una cifra («175 molletes en bolsas de 6»): con números de tres cifras no se llenan bandejas una a una, así que el montón es siempre el saco cerrado con su cartel y se teclean las bolsas llenas y lo que sobra, en dos casillas. Las tablas del 2 al 6, filas por columnas y repartir con resto siguen ahí como escalón previo.
+- **Panadería y Papelería, «el de la vuelta».** Dar la vuelta llega a su escalón alto de 4.º: pagan con **billetes de 20 € y de 50 €** una cantidad con céntimos («debe 13 € 45 cts y paga con 20 €»). En el cajón entran los billetes de 20 €, de 10 € y de 5 €. Doña Angustias, la del billete grande, trae en 4.º el de 50 €.
+- **Papelería, «el del camión».** Es el lugar con más cuentas nuevas. *Recibir* y *servir* siguen con leer y descomponer números hasta 9 999, en su escalón alto. Se añaden: **dos camiones** o **lo que queda en el almacén** (sumas y restas con números de cuatro cifras); **cajas iguales** («6 cajas de 48 lápices», «34 paquetes de 126 pegatinas»: multiplicar por una y por dos cifras, y por 10, 100 y 1 000); **«¿a cuántos cientos se parece este pedido?»** (redondear) y **«¿son unos 300 o unos 3 000?»** antes de hacer la cuenta (estimar). Ordenar pedidos y presupuestos no cambia. Con números de cuatro cifras las pilas llevan siempre su cartel y no se pueden contar bulto a bulto.
+- **Conserjería, «el del reloj».** El reloj y las duraciones no cambian. Se añaden los **números romanos**, con la tabla delante (I = 1, V = 5, X = 10): las llaves numeradas de Reme llevan grabado su número en romanos («la llave del almacén lleva un VII») y el reloj de la plaza tiene las horas en romanos. Solo hasta el XII, como pide el concepto.
+- **Huerto, «el de los bancales».** No tiene ninguna destreza propia de 4.º: plantar por filas y vallar son previas de 3.º. En un grupo de 4.º, sus turnos traen cuentas ya sabidas, a nivel cómodo (es la regla del motor cuando ninguna de las tres en aprendizaje encaja en un lugar). Está en el apartado 11 (punto 14).
+- **Aula (el comodín del maestro).** Puede traer cualquier destreza de 4.º con pantalla de teclear: las cuatro operaciones con números grandes, el cálculo de cabeza por compensación, comprobar una división y la igualdad con hueco en su escalón alto de 4.º («250 + ☐ = 1 000 − 350»).
+- **La ronda de obra.** En 4.º entran las tablas del 7, del 8 y del 9, sumar y restar 9, 11, 19 y 99 de cabeza, multiplicar por 10, 100 y 1 000 y la igualdad con hueco; como repaso, las tablas del 2 al 6 y sumar y restar decenas, centenas y millares completos. Sigue sin entrar nada que pida cuaderno. La primera ronda de la partida (5 + 5, 10 − 2…) es la misma en los dos cursos (supuesto: tiene que salir bien seguro y dura medio minuto).
+- **Los botones de gestión.** Son los mismos que en 3.º (apartado 6) y casi todos traen destrezas de 3.º, que en 4.º cuentan como previas: lo que falta, «¿me llega?», las lechugas, la valla y la hornada. Los dos que traen destrezas de la lista de 4.º son el de los tres presupuestos (comparar y ordenar) y el timbre de la obra (el reloj). Los precios y las duraciones son los de la partida, que no cambian con el curso.
+- **Los «¿cuela?».** La destreza `cuela-cuentas` tiene un escalón alto de 4.º: la oferta de Tachón lleva una multiplicación por dos cifras («12 cajas de 250 ladrillos» frente a una tasación de 3 500). Comprobar una división entra como papel con trampa («50 entre 6 son 8 y sobran 4»). Las dos son la evidencia del criterio 2.3, que solo existe en 4.º.
+- **El tablón.** Está en el apartado 14.5.
+
+### 14.3 Las 16 destrezas nuevas en 4.º, una a una
+
+Cada ficha tiene las mismas partes que las del apartado 3, más cortas. El ejemplo resuelto va solo en estilo tradicional, que es el que se programa (apartado 2.6); el ABN de estas fichas no está escrito. Donde dice «cuentas posibles» se han recorrido todas con un programa; donde dice «en una muestra», se han sacado al azar (apartado 14.6).
+
+#### 14.3.1 Sumas y restas con números de cuatro cifras (`sumar-y-restar-hasta-9999`)
+
+Principal · Papelería (turno: dos camiones, o lo que queda en el almacén) y Aula · se responde tecleando un número. La cuenta se hace en el cuaderno.
+
+- **Qué ve.** Yoli con el albarán: «En el almacén había 2 468 folios y llegan 1 375. ¿Cuántos hay?», con las pilas dibujadas y su cartel. En el Aula, la cuenta en horizontal.
+- **Escalones.**
+
+| Escalón | Números y reglas | Ejemplo |
+|---|---|---|
+| 1 | Suma de dos números de cuatro cifras sin ceros, con una o dos llevadas; la suma no pasa de 9 999 | 2 468 + 1 375 = 3 843 |
+| 2 | Resta de dos números de cuatro cifras sin ceros, con llevadas | 5 234 − 1 876 = 3 358 |
+| 3 | Resta con uno, dos o tres ceros en el número de arriba; el de abajo, sin ceros | 6 000 − 2 475 = 3 525 |
+
+- **Segundo camino.** La operación contraria: R − b = a en la suma; en la resta, la prueba, R + b = a.
+- **Errores que se reconocen.**
+
+| Error | Fórmula | Pista |
+|---|---|---|
+| Se deja la llevada (`SUM_SIN_LLEVADA`; en la suma) o quita la cifra pequeña de la grande (`RES_MENOR_DE_MAYOR`; en la resta) | Cada cifra de x sale de su columna sin mirar la de al lado: 2 468 + 1 375 → 3 733; 5 234 − 1 876 → 4 642 | «8 y 5 son 13 unidades: con diez se hace una decena. ¿Dónde va?» En la resta: «A 4 unidades no se les pueden quitar 6. Abre una decena.» |
+| Abre la decena y no la descuenta (`RES_NO_DESCUENTA`; solo en la resta) | x = R + 10, + 100 o + 1 000, o la suma de varios, según las columnas en que se abrió (6 000 − 2 475 → 3 535, 3 625…) | «Has abierto un millar para tener más centenas. Entonces ya no te quedan los mismos millares.» |
+
+En la suma solo se reconoce el primero. En las restas se descartan las cuentas en que los dos errores darían el mismo número: en una muestra, el 6 % de las del escalón 2 y el 4 % de las del 3.
+
+- **El error se ve.** Yoli hace la prueba en el albarán con el número del niño: «4 642 y 1 876 hacen 6 518. En el albarán pone 5 234.» No dice cuál es el bueno.
+- **Problema más pequeño.** Solo una columna: «Las unidades: 4 y hay que quitar 6. Abre una decena: ¿cuántas tienes ahora?»
+- **Cuenta gemela.** Las mismas llevadas en las mismas columnas y los ceros en los mismos sitios, con otras cifras.
+- **Ejemplo resuelto: 6 000 − 2 475.** En columna: de 5 a 10 van 5, y me llevo una; 7 y 1 son 8, de 8 a 10 van 2, y me llevo una; 4 y 1 son 5, de 5 a 10 van 5, y me llevo una; 2 y 1 son 3, de 3 a 6 van 3. Son 3 525.
+
+#### 14.3.2 Las tablas del 7, del 8 y del 9 (`tablas-del-7-8-y-9`)
+
+Principal · Panadería (el de las bandejas), Aula y ronda de obra · se responde tecleando un número.
+
+- **Qué ve.** «3 bandejas de 8 magdalenas: ¿cuántas van?», como en la ficha 3.14.
+- **Escalones.**
+
+| Escalón | Números y reglas | Cuentas posibles | Ejemplo |
+|---|---|---|---|
+| 1 | De 2 a 5 bandejas de 7, de 8 o de 9, a la vista | 12 | 2 × 8 = 16 |
+| 2 | De 2 a 10 bandejas, sin dibujo que deje contar | 27 | 7 × 8 = 56 |
+| 3 | Al revés: cuántas bandejas, con el saco cerrado | 27 | 72 en bandejas de 9: 8 |
+
+- **Segundo camino.** La suma repetida; al revés, el cociente por el tamaño de la bandeja tiene que dar el total.
+- **Errores que se reconocen.**
+
+| Error | Fórmula | Pista |
+|---|---|---|
+| El de al lado en la tabla (`TAB_VECINO`) | x = R + k o R − k (7 × 8 → 64 o 48). Al revés: el cociente de al lado | «Cuenta desde uno que sepas: 7 × 8 es 7 × 7 y 7 más.» |
+| Otra tabla (`TAB_CONFUNDE`) | x = n × (k + 1) o n × (k − 1) (7 × 8 → 63 o 49). Al revés: responde el tamaño de la bandeja (72 en bandejas de 9 → 9) | «Mira bien la bandeja: caben 8, no 9.» |
+
+En 7 × 7, 8 × 8 y 9 × 9 los dos errores dan lo mismo, y al revés también chocan en 6 de las 27 cuentas (cuando el cociente y el tamaño de la bandeja son vecinos): en esos casos solo se reconoce el primero.
+
+- **El error se ve.** Rafa destapa las bandejas y se ven las filas.
+- **Problema más pequeño.** «5 bandejas de 8 son 40. ¿Y 2 bandejas más?»
+- **Cuenta gemela.** Otra tabla de las tres y otro número de bandejas, nunca el vecino.
+- **Ejemplo resuelto: 7 × 8.** Por la tabla del 8: 8, 16, 24, 32, 40, 48, 56. Son 56. Al revés, 72 en bandejas de 9: se busca el 72 en la tabla del 9, y 8 × 9 = 72.
+
+#### 14.3.3 Multiplicar por una cifra (`multiplicar-por-una-cifra`)
+
+Principal · Papelería (cajas iguales en el camión) y Aula · se responde tecleando un número. La cuenta se hace en el cuaderno.
+
+- **Qué ve.** «6 cajas de 48 lápices: ¿cuántos lápices?», con las cajas dibujadas y su cartel.
+- **Escalones.**
+
+| Escalón | Números y reglas | Cuentas posibles | Ejemplo |
+|---|---|---|---|
+| 1 | Dos cifras sin ceros por una, sin llevadas | 126 | 23 × 3 = 69 |
+| 2 | Dos cifras sin ceros por una, con llevada | 522 | 48 × 6 = 288 |
+| 3 | Tres cifras sin ceros por una, con llevadas; el producto no pasa de 9 999 | 5 526, de las que se descartan 63 | 346 × 7 = 2 422 |
+
+- **Segundo camino.** Por trozos: 48 × 6 = 40 × 6 + 8 × 6 = 240 + 48. Y la división: R ÷ 6 = 48.
+- **Errores que se reconocen** (solo en los escalones 2 y 3; en el 1 no hay llevada y sale la pista general).
+
+| Error | Fórmula | Pista |
+|---|---|---|
+| Se deja la llevada (`MUL_SIN_LLEVADA`) | Cada cifra se multiplica y se escribe sin pasar nada a la siguiente: 48 × 6 → 248; 346 × 7 → 2 182 | «8 × 6 son 48: escribes el 8 y te llevas 4 decenas. ¿Dónde van?» |
+| Suma la llevada antes de multiplicar (`MUL_LLEVADA_ANTES`) | 48 × 6 → (4 + 4) × 6 = 48 decenas: 488; 346 × 7 → 3 562 | «Primero se multiplica y después se suma lo que te llevabas.» |
+
+Se descartan las cuentas en que los dos errores dan lo mismo o uno da la respuesta: 63 de las 5 526 del escalón 3 y ninguna del 2.
+
+- **El error se ve.** Yoli apila las cajas en el muelle y, al lado, lo que llegaría con el número del niño.
+- **Problema más pequeño.** «Solo las unidades: 8 × 6. ¿Cuántas decenas te llevas?»
+- **Cuenta gemela.** El mismo número de cifras y llevadas en las mismas columnas.
+- **Ejemplo resuelto: 346 × 7.** En columna: 6 × 7 = 42, escribo 2 y me llevo 4; 4 × 7 = 28, y 4 son 32, escribo 2 y me llevo 3; 3 × 7 = 21, y 3 son 24. Son 2 422.
+
+#### 14.3.4 Multiplicar por dos cifras (`multiplicar-por-dos-cifras`)
+
+Principal · Papelería y Aula · se responde tecleando un número. La cuenta se hace en el cuaderno.
+
+- **Escalones.**
+
+| Escalón | Números y reglas | Cuentas posibles | Ejemplo |
+|---|---|---|---|
+| 1 | Dos cifras sin ceros por una decena completa (20, 30… 90); el producto no pasa de 9 999 | 640 | 20 × 34 = 680 |
+| 2 | Dos cifras por dos cifras, sin ceros | 6 400 | 12 × 23 = 276 |
+| 3 | Tres cifras por dos cifras, sin ceros; el producto no pasa de 9 999 | 9 147 | 34 × 126 = 4 284 |
+
+- **Segundo camino.** Por trozos (23 × 10 + 23 × 2) y cambiando el orden de los factores.
+- **Errores que se reconocen.**
+
+| Error | Fórmula | Pista |
+|---|---|---|
+| Olvida el cero (escalón 1) o no corre el segundo producto (`MUL_SIN_DESPLAZAR`; escalones 2 y 3) | 34 × 20 → 68; 23 × 12 → 46 + 23 = 69; 126 × 34 → 882 | «El 1 de 12 es una decena: 23 × 10, no 23 × 1.» |
+| Multiplica cifra con cifra (`MUL_CIFRA_A_CIFRA`; escalones 2 y 3) | Solo multiplica las cifras que están en la misma columna: 23 × 12 → 26; 126 × 34 → 84 | «Cada cifra de arriba se multiplica por las dos de abajo.» |
+
+Comprobado: en ninguna cuenta de los tres escalones un error da la respuesta ni los dos dan lo mismo.
+
+- **El error se ve.** Yoli coloca las cajas en filas de diez: 12 cajas son una fila de diez y dos sueltas, y se ve que faltan diez cajas en la cuenta del niño.
+- **Problema más pequeño.** «23 × 2. Ahora, 23 × 10. Júntalos.»
+- **Ejemplo resuelto: 126 × 34.** En columna: 126 × 4 = 504; 126 × 3 = 378, que se escribe corrido un lugar a la izquierda (3 780); 504 + 3 780 = 4 284.
+
+#### 14.3.5 Dividir entre una cifra (`dividir-entre-una-cifra`)
+
+Principal · Panadería (pedidos grandes del cole, con el saco cerrado) y Aula · se responde tecleando el cociente y, si sobra, lo que sobra en una segunda casilla. La cuenta se hace en el cuaderno.
+
+- **Escalones.**
+
+| Escalón | Números y reglas | Cuentas posibles | Ejemplo |
+|---|---|---|---|
+| 1 | Dos cifras entre una, exacta; el cociente, de dos cifras sin ceros | 92 | 84 ÷ 4 = 21 |
+| 2 | Tres cifras entre una (del 3 al 9), con resto; el cociente sin ceros | 4 219 | 175 ÷ 6 = 29 y sobra 1 |
+| 3 | Tres o cuatro cifras entre una, exacta, con un cero en el cociente (no en la primera cifra) | 4 545 | 824 ÷ 4 = 206 |
+
+- **Segundo camino.** La prueba de la división: cociente por divisor más lo que sobra da el dividendo, y lo que sobra es menor que el divisor.
+- **Errores que se reconocen.**
+
+| Error | Fórmula | Pista |
+|---|---|---|
+| Se come el cero del cociente (`DIV_CERO_COCIENTE`; escalón 3) | x es el cociente sin su cero: 824 ÷ 4 → 26 | «Cuando la cifra que bajas no llega para el 4, en el cociente se escribe un 0.» |
+| Se queda corto y le sobra demasiado (`DIV_RESTO_MAYOR`; escalón 2) | Cociente uno menos y lo que sobra, más grande que el divisor: 175 ÷ 6 → 28 y sobran 7 | «Te sobran 7, y con 6 se llena otra bolsa.» |
+
+- **El error se ve.** Rafa hace la prueba con lo que dice el niño: «26 sacos de 4 son 104 picos. El pedido era de 824.»
+- **Problema más pequeño.** «Empieza por la izquierda: 8 entre 4. Ahora baja el 2: ¿cabe el 4 alguna vez?»
+- **Cuenta gemela.** El mismo número de cifras, con resto o sin él, y el cero del cociente en el mismo sitio.
+- **Ejemplo resuelto: 175 ÷ 6.** 17 entre 6 a 2, y sobran 5; bajo el 5: 55 entre 6 a 9, y sobra 1. Son 29 bolsas llenas y sobra 1 mollete. La prueba: 29 × 6 + 1 = 175.
+
+#### 14.3.6 Problema de dos pasos, sin ayuda (`problema-de-dos-pasos`)
+
+Principal · tablón · se responde como cualquier problema del tablón (apartado 7.1): número y unidad; con guía completa, primero se elige entre dos dibujos de barras de dos pisos.
+
+- **Qué ve.** Un problema de dos frases sin la pregunta intermedia. Con guía, el dibujo correcto enseña los dos pasos uno encima del otro y el distractor es el de quien junta todos los números en una sola barra.
+- **Escalones** (las plantillas están en el apartado 14.5).
+
+| Escalón | Qué situaciones | Plantillas | Ejemplo |
+|---|---|---|---|
+| 1 | Dos pasos de juntar y quitar | `libros-prestados-y-devueltos`, `hucha-de-la-excursion` | El lunes había 340 libros. Se prestan 125 y se devuelven 60: 275 |
+| 2 | Juntar y después hacer grupos, justos o con resto | `mesas-de-dos-cursos`, `microbuses-de-la-excursion`, `bolsas-de-dos-hornadas` | 56 alumnos y 5 maestras; microbuses de 20 plazas: 4 |
+| 3 | Multiplicar y después juntar o quitar, a veces con los datos en otro orden que el de la cuenta | `folios-que-quedan`, `cuadernos-en-cajas-y-sueltos`, `tizas-y-vuelta` | 12 paquetes de 250 folios; tenía 4 350: le quedan 1 350 |
+
+- **Segundo camino.** El de la plantilla: su comprobación y el dibujo de barras correcto tienen que dar lo mismo.
+- **Errores que se reconocen.**
+
+| Error | Fórmula | Pista |
+|---|---|---|
+| Se queda en el primer paso | x es el resultado intermedio (61 personas, en vez de 4 microbuses) | «Eso es lo que hay después del primer paso. ¿Y después qué pasa?» |
+| Junta todos los números | x es lo que da el dibujo distractor (340 + 125 + 60 = 525) | «Mira el dibujo: no todo se junta. ¿Qué se va y qué vuelve?» |
+
+- **Problema más pequeño.** La pregunta intermedia de la plantilla («¿Cuántas personas van de excursión?»): el problema pasa a ser el de la ficha 14.3.16.
+- **Cuenta gemela.** Otra plantilla del mismo escalón con las mismas dos operaciones; si no la hay, la misma con otros números.
+- **Ejemplo resuelto: los folios de Yoli.** Primero los folios de los paquetes: 250 × 12 en columna, 250 × 2 = 500 y 250 × 10 = 2 500; 500 + 2 500 = 3 000. Después, lo que le queda: 4 350 − 3 000 = 1 350 folios.
+
+#### 14.3.7 Problema con el dato escondido (`problema-con-el-dato-escondido`)
+
+Principal · tablón · se responde como cualquier problema del tablón. Aquí, en 4.º, **sí se calculan** los problemas con lenguaje que engaña, que en 3.º solo sirven para decidir la operación (apartado 11, punto 1).
+
+- **Escalones.**
+
+| Escalón | Qué situaciones | Plantillas |
+|---|---|---|
+| 1 | Se sabe cómo empieza y cómo acaba; se busca el cambio | `folios-gastados`, `hucha-del-teatro` |
+| 2 | Se sabe el cambio y cómo acaba; se busca cómo empezó | `lapices-del-camion`, `picos-al-abrir` |
+| 3 | Palabras que engañan («más», «menos», «total») | `molletes-de-ayer`, `cuadernos-de-cuadros`, `cuentos-con-mas`, `rotuladores-en-total` |
+
+- **Errores que se reconocen.** Uno solo: **la operación contraria**, que en estos problemas es la que empuja a hacer la palabra («85 molletes, que son 30 más que ayer» → 115). Pista: «¿Quién vendió más, hoy o ayer? Dibuja las dos barras antes de calcular.» Cualquier otra respuesta lleva a la pista general, que es el dibujo de barras.
+- **Problema más pequeño.** Las dos barras con los datos puestos y la pregunta: «¿Cuál es la barra más corta?»
+- **Ejemplo resuelto: «Hoy Rafa ha vendido 85 molletes, que son 30 más que ayer».** Ayer vendió menos que hoy: a 85 hay que quitarle 30. 85 − 30 = 55, y la prueba, 55 + 30 = 85.
+
+#### 14.3.8 Redondear a la decena, a la centena y al millar (`redondear`)
+
+De práctica · Papelería («¿a cuántos cientos se parece este pedido?») · en el escalón 1 se elige entre los dos números redondos; en el 2 y el 3 se teclea.
+
+| Escalón | Números y reglas | Números posibles | Ejemplo |
+|---|---|---|---|
+| 1 | A la decena: dos o tres cifras que no acaban en 0 ni en 5 | 792 | 48 está más cerca de 50 que de 40 |
+| 2 | A la centena: tres o cuatro cifras que no acaban en 00 ni en 50 | 9 653 | 372 → 400 |
+| 3 | Al millar: cuatro cifras que no acaban en 000 ni en 500 | 8 483 | 4 620 → 5 000 |
+
+Nunca sale el número que está justo en medio (45, 350, 2 500), para no depender de la regla de «el 5 sube», que cada libro cuenta a su manera (supuesto).
+
+- **Segundo camino.** Las dos distancias: de 4 620 a 5 000 van 380 y de 4 000 a 4 620 van 620.
+- **Errores que se reconocen.** **Siempre hacia abajo** (corta las cifras: 372 → 300), que solo se distingue cuando tocaba subir (comprobado en el escalón 2: cortar acierta en 4 851 de los 9 653 números). **Redondea a otro sitio** (372 → 370 cuando se pedía la centena). Pista: «¿Está más cerca de 300 o de 400? Mira cuánto le falta a cada uno.»
+- **Ejemplo resuelto: 4 620 al millar.** Es igual en los dos estilos: de 4 620 a 5 000 van 380; de 4 000 a 4 620 van 620. Está más cerca de 5 000.
+
+#### 14.3.9 Estimar antes de calcular (`estimar-una-cuenta`)
+
+De práctica · Papelería y tablón · se responde eligiendo una de tres.
+
+| Escalón | Qué se estima | Ejemplo |
+|---|---|---|
+| 1 | El tamaño de una suma de dos números de tres cifras: unos 80, unos 800 o unos 8 000 | 487 + 312 → unos 800 |
+| 2 | El tamaño de un producto de dos cifras por una: unos 30, unos 300 o unos 3 000 | 6 × 48 → unos 300 |
+| 3 | Un tique de tres líneas: ¿más cerca de 900, de 1 000 o de 1 100? | 195 + 310 + 498 → 1 000 |
+
+Reglas (supuesto, no contadas): en los escalones 1 y 2 las tres opciones van de diez en diez veces; en el 3, de cien en cien, y la suma exacta queda a menos de 30 de la buena.
+
+- **Segundo camino.** La cuenta exacta, que el niño no hace, tiene que caer más cerca de la opción buena que de las otras dos.
+- **Errores que se reconocen.** **Un cero de menos** o **un cero de más** (elige la opción de al lado). Pista: «48 se parece a 50. ¿Cuánto es 6 × 50?»
+- **Ejemplo resuelto: 6 cajas de 48 lápices.** 48 se parece a 50; 6 × 50 = 300. Son unos 300 (la cuenta exacta da 288).
+
+#### 14.3.10 Sumar y restar 9, 11, 19 y 99 de cabeza (`calculo-mental-por-compensacion`)
+
+De práctica · ronda de obra y Aula · se responde tecleando un número.
+
+| Escalón | Números y reglas | Cuentas posibles | Ejemplo |
+|---|---|---|---|
+| 1 | Sumar o restar 9 u 11 a un número de dos cifras que no acaba en 0 | 251 | 47 + 9 = 56 |
+| 2 | Sumar o restar 19 o 21 a un número de tres cifras | 3 560 | 230 − 19 = 211 |
+| 3 | Sumar o restar 99 o 101 a un número de tres o cuatro cifras | 39 398 | 456 + 99 = 555 |
+
+- **Segundo camino.** La cuenta hecha en columna.
+- **Errores que se reconocen.** **Compensa al revés** (x = R + 2 o R − 2: 47 + 9 → 58) y **no compensa** (x = R + 1 o R − 1: 47 + 9 → 57). Comprobado: nunca coinciden entre sí ni con la respuesta. Pista: «9 es uno menos que 10. Si sumas 10, te has pasado en uno.»
+- **Ejemplo resuelto: 47 + 9.** Es una estrategia de cabeza y se enseña igual en los dos estilos: sumo 10, que son 57, y quito el 1 que me he pasado: 56.
+
+#### 14.3.11 Multiplicar por 10, por 100 y por 1 000 (`multiplicar-por-10-100-y-1000`)
+
+De práctica · Papelería (paquetes de 10 y de 100) y ronda de obra · se responde tecleando un número.
+
+| Escalón | Números y reglas | Cuentas posibles | Ejemplo |
+|---|---|---|---|
+| 1 | Por 10, un número de dos o tres cifras que no acaba en 0 | 891 | 37 × 10 = 370 |
+| 2 | Por 100 un número de dos cifras, o por 1 000 uno de una cifra | 90 | 24 × 100 = 2 400 |
+| 3 | Una cifra por una decena completa | 64 | 6 × 70 = 420 |
+
+- **Errores que se reconocen.** **Un cero de más o de menos** (x = R × 10 o R ÷ 10) y **suma en vez de multiplicar** (37 + 10 → 47). Comprobado: nunca coinciden. Pista: «Cada paquete de 10 trae diez. 37 paquetes son 37 decenas.»
+- **Ejemplo resuelto: 6 × 70.** 6 × 7 = 42 y se añade el cero de las decenas: 420.
+
+#### 14.3.12 Leer números romanos hasta el XII (`numeros-romanos`)
+
+De práctica · Conserjería (las llaves numeradas) y el reloj de la plaza · se elige entre tres números o se teclea, siempre con la tabla delante (I = 1, V = 5, X = 10).
+
+| Escalón | Qué números | Ejemplo |
+|---|---|---|
+| 1 | Letras que se repiten: I, II, III y X | La llave lleva grabado un III: el 3 |
+| 2 | Letras que se suman: V, VI, VII, VIII, XI y XII | VII: el 7 |
+| 3 | Una letra pequeña delante, que se resta: IV y IX | El reloj de la plaza marca el IX: las 9 |
+
+Son los doce números del I al XII: el concepto pide solo reconocerlos, hasta el XII y con la tabla delante (la herramienta del mapa vigila que ningún ejemplo pase del XII).
+
+- **Errores que se reconocen.** **Suma también la que resta** (IV → 6, IX → 11) y **cuenta las letras** (VII → 3; en I, II y III contar las letras da lo mismo y no se distingue). Pista: «Cuando la I va delante de la X, se quita: 10 − 1.»
+- **Ejemplo resuelto: IX.** La I va delante de la X, así que se quita: 10 − 1 = 9.
+
+#### 14.3.13 Comprobar una división (`prueba-de-la-division`)
+
+De práctica · papeles con trampa y Aula · se teclea el número; en el escalón 3, además, «¿cuela?» con su número.
+
+| Escalón | Qué se pide | Ejemplo |
+|---|---|---|
+| 1 | La prueba de una división exacta | 28 ÷ 4 = 7. Compruébalo: 7 × 4 = ☐ (28) |
+| 2 | La prueba de una división con resto | 30 ÷ 4 = 7 y sobran 2: 7 × 4 + 2 = ☐ (30) |
+| 3 | Un papel de Tachón con una división mal hecha, y corregirla | «50 entre 6 son 8 y sobran 4»: no cuela; sobran 2 |
+
+Los números son los de los escalones 1 y 2 de dividir entre una cifra (supuesto; no contados).
+
+- **Errores que se reconocen.** **Se olvida de lo que sobra** (x = cociente × divisor: 28 en vez de 30) y **suma lo que sobra antes de multiplicar** (x = (7 + 2) × 4 = 36). En el escalón 1 no sobra nada y sale la pista general. Pista: «Lo que sobra también estaba en el montón. Súmalo al final.»
+- **Ejemplo resuelto: «50 entre 6 son 8 y sobran 4».** 8 × 6 = 48 y 48 + 4 = 52, que no es 50: no cuela. Bien hecha, 6 × 8 = 48 y de 48 a 50 van 2: son 8 y sobran 2.
+
+#### 14.3.14 Sumar y restar decenas, centenas y millares completos (`sumar-y-restar-con-ceros`)
+
+Previa de 3.º · ronda de obra y Aula · se responde tecleando un número.
+
+| Escalón | Números y reglas | Cuentas posibles | Ejemplo |
+|---|---|---|---|
+| 1 | Centenas completas, el resultado hasta 999 | 68 | 300 + 400 = 700 |
+| 2 | Decenas completas a un número de tres cifras que no acaba en 0 | 14 175 | 356 + 30 = 386 |
+| 3 | Centenas completas a un número de cuatro cifras acabado en 00 | 1 575 | 2 000 − 500 = 1 500 |
+
+- **Errores que se reconocen.** **La columna corrida** (356 + 30 → 359 o 656) y **el signo cambiado**. Comprobado: no coinciden nunca entre sí. Pista: «30 son 3 decenas. Van con las 5 decenas.»
+- **Ejemplo resuelto: 356 + 30.** 30 son 3 decenas: 5 decenas y 3 decenas son 8. Son 386.
+
+#### 14.3.15 Problema de repartir y de hacer grupos (`problema-de-repartir-y-agrupar`)
+
+Previa de 3.º · tablón · como cualquier problema del tablón, con dos casillas cuando se piden las llenas y lo que sobra. En 4.º **sí se calculan**: en 3.º estas plantillas solo sirven para decidir la operación (apartado 11, punto 2).
+
+| Escalón | Qué situaciones | Plantillas |
+|---|---|---|
+| 1 | Repartir a partes iguales | `molletes-por-mesa`, `plantones-por-bancal` |
+| 2 | Hacer grupos de un tamaño, justos | `bandejas-justas` |
+| 3 | Con resto que hay que interpretar: llenas y sobran, o cuántos hacen falta | `bolsas-de-molletes`, `filas-de-sillas`, `cajas-para-todos`, `mesas-para-todos` |
+
+Salen con los números de 3.º, porque es escalón previo.
+
+- **Errores que se reconocen.** **Se olvida de los que quedan** (en «hacen falta», responde la división sin redondear hacia arriba: 23 alumnos y cajas de 6 → 3 en vez de 4) y **sigue a la palabra** (el atajo del apartado 7.5, en las plantillas en que falla). Pista: «Con 3 cajas, ¿tienen lápiz los 23?»
+- **Ejemplo resuelto: 25 alumnos y cajas de 12 lápices.** Con 2 cajas hay 24 lápices y falta uno; con 3 hay 36 y llega para todos: hacen falta 3 cajas.
+
+#### 14.3.16 Problema de dos pasos, con pregunta intermedia (`problema-de-dos-pasos-guiado`)
+
+Previa de 3.º · tablón · las mismas ocho plantillas de dos pasos, con los números de 3.º y con ayuda: en el escalón 1, el enunciado trae la pregunta intermedia; en el 2, se elige entre dos planes; en el 3, se ordenan los pasos con clics y se resuelve. Los errores son los de la ficha 14.3.6.
+
+- **Ejemplo resuelto: «El cole compra 3 cajas de 12 lápices y 5 sueltos».** Primero, las cajas: 3 × 12 = 36. Después, todo: 36 + 5 = 41 lápices.
+
+### 14.4 Las 14 que ya estaban en 3.º: qué cambia en 4.º
+
+| Destreza | Papel en 4.º | Qué cambia |
+|---|---|---|
+| Leer y descomponer números (3.5) | principal | Nada en los números: en 4.º se trabaja y se certifica en su escalón 3, el alto, como en 3.º |
+| Comparar y ordenar (3.6) | de práctica | Nada |
+| Dar la vuelta (3.17) | principal | Su escalón alto de 4.º: pagan con 20 € o con 50 € una cantidad con céntimos, de 5 € 05 cts a 49 € 95 cts. Son 855 cantidades (contadas) |
+| ¿Qué operación es? (3.18) | principal | Los números del tablón de 4.º (tamaños e1, e3 y e4, apartado 14.5) |
+| ¿Cuela? (3.20) | de práctica | Su escalón alto de 4.º: una oferta con una multiplicación por dos cifras |
+| Leer el reloj y duraciones (3.21) | de práctica | Nada |
+| Igualdad con hueco (3.23) | de práctica | Su escalón alto de 4.º: números de tres y cuatro cifras con una cuenta a cada lado («250 + ☐ = 1 000 − 350») |
+| Las tablas del 2, 5 y 10 y del 3, 4 y 6 (3.13 y 3.14) | previas | Nada; no suben la nota de 4.º |
+| Resta con llevadas (3.10), repartir (3.15), filas por columnas (3.12), vallar (3.22) y problema de un paso (3.19) | previas | Nada; salen con los números de 3.º |
+
+Los escalones altos de 4.º están en el mapa, en el campo `cuarto` del escalón 3 de cada destreza, con su ejemplo comprobado.
+
+### 14.5 El tablón en 4.º
+
+- **Los tamaños.** Cada plantilla trae un cuarto tamaño de números, el **e4**, que es el techo de 4.º. En 4.º, las destrezas propias del curso usan, de menos a más, los tamaños e1, e3 y e4; las previas de 3.º siguen con e1, e2 y e3. La primera vez que una situación le sale a un niño sigue saliendo con números pequeños (`reglas.tamanos_por_curso`).
+- **El techo de 4.º** (`reglas.techo_de_las_cuentas_cuarto`): números hasta 9 999; en una multiplicación, uno de los dos números no pasa de 99 (multiplicar por dos cifras); en una división, el divisor es de una cifra, o es 10, o es 12 con un cociente que no pasa de 10, o es una decena completa (20, 30… 90) con un cociente que no pasa de 9, que se saca con la tabla («56 alumnos y 5 maestras en microbuses de 20 plazas»). Dividir entre dos cifras de verdad queda para la ampliación, como dice el concepto.
+- **Cinco plantillas nuevas de dos pasos,** para que «problema de dos pasos» tenga plantillas en sus tres escalones: `libros-prestados-y-devueltos`, `hucha-de-la-excursion`, `microbuses-de-la-excursion`, `bolsas-de-dos-hornadas` y `folios-que-quedan`. Con ellas son 45 plantillas. En 3.º no salen en la calle, como las otras tres de dos pasos.
+- **Números realistas.** Donde el texto habla de un aula, de una clase o de un curso («en tercero hay…», «la biblioteca del aula»), el e4 se queda en los números del e3, porque 2 325 cuentos en un aula no se los cree nadie y comprobar si un resultado «puede ser» también es currículo (supuesto). Pasa en siete plantillas: `cuentos-nuevos`, `hucha-del-teatro`, `cuentos-para-igualar`, `lechugas-para-igualar`, `cuentos-con-mas`, `molletes-por-mesa` y `cajas-para-todos`. En otras se ha subido el tamaño, pero menos de lo que permite el techo.
+- **En qué destreza sale cada plantilla en 4.º** lo dice el campo `destrezas_cuarto`. La tabla la imprime la herramienta (`--tabla-cuarto`), con un ejemplo de cada una en el tamaño e4:
+
+| Plantilla | «que-operacion-es» | «problema-de-un-paso» | «problema-de-repartir-y-agrupar» | «problema-de-dos-pasos-guiado» | «problema-de-dos-pasos» | «problema-con-el-dato-escondido» | Ejemplo con números de 4.º (e4) | Respuesta |
+|---|---|---|---|---|---|---|---|---|
+| `cuadernos-vendidos` | escalón 1 | escalón 1 | — | — | — | — | Yoli tenía 2 810 cuadernos y ha vendido 1 859. *¿Cuántos le quedan?* | 951 cuadernos |
+| `magdalenas-del-recreo` | escalón 1 | escalón 1 | — | — | — | — | Rafa lleva 310 magdalenas al recreo del cole. Los niños se comen 167. *¿Cuántas magdalenas quedan?* | 143 magdalenas |
+| `molletes-del-horno` | escalón 1 | escalón 1 | — | — | — | — | Rafa tenía 544 molletes en el mostrador. Saca 765 del horno para el recreo. *¿Cuántos molletes tiene ahora?* | 1 309 molletes |
+| `cuentos-nuevos` | escalón 1 | escalón 1 | — | — | — | — | En la biblioteca del aula había 272 cuentos. Yoli trae 197 cuentos nuevos. *¿Cuántos cuentos hay ahora?* | 469 cuentos |
+| `folios-gastados` | escalón 1 | escalón 1 | — | — | — | escalón 1 | El lunes había 3 907 folios en la conserjería. El viernes Reme cuenta 3 029. *¿Cuántos folios se han gastado?* | 878 folios |
+| `hucha-del-teatro` | escalón 3 | escalón 2 | — | — | — | escalón 1 | La clase tenía 177 € en la hucha. Después del teatro tiene 255 €. *¿Cuántos euros ha ganado con el teatro?* | 78 euros |
+| `lapices-del-camion` | escalón 3 | — | — | — | — | escalón 2 | Yoli recibe 488 lápices del camión. Ahora tiene 1 922 lápices en la tienda. *¿Cuántos lápices tenía antes?* | 1 434 lápices |
+| `picos-al-abrir` | escalón 3 | — | — | — | — | escalón 2 | Rafa ha vendido 643 picos esta mañana. Le quedan 465 en la cesta. *¿Cuántos picos tenía al abrir?* | 1 108 picos |
+| `desayuno-de-dos-cursos` | escalón 1 | escalón 1 | — | — | — | — | En el desayuno del cole hay 70 niños de tercero y 110 de cuarto. *¿Cuántos niños desayunan?* | 180 niños |
+| `paquetes-del-camion` | escalón 1 | escalón 1 | — | — | — | — | El camión deja 1 986 paquetes de folios en la papelería y 3 353 en el colegio. *¿Cuántos paquetes ha dejado?* | 5 339 paquetes |
+| `plantas-del-huerto` | escalón 1 | escalón 1 | — | — | — | — | En el huerto hay 673 plantas. 506 son lechugas y las demás, tomateras. *¿Cuántas tomateras hay?* | 167 tomateras |
+| `rotuladores-en-total` | escalón 3 | — | — | — | — | escalón 3 | Entre el aula y la conserjería hay 1 086 rotuladores en total. En el aula hay 456. *¿Cuántos hay en la conserjería?* | 630 rotuladores |
+| `molletes-de-hoy` | escalón 2 | escalón 2 | — | — | — | — | Rafa vendió ayer 1 421 molletes. Hoy ha vendido 630 más que ayer. *¿Cuántos ha vendido hoy?* | 2 051 molletes |
+| `lapices-de-la-caja-pequena` | escalón 2 | escalón 2 | — | — | — | — | En la caja grande hay 2 958 lápices. En la pequeña hay 1 351 menos que en la grande. *¿Cuántos lápices hay en la caja pequeña?* | 1 607 lápices |
+| `molletes-y-picos` | escalón 3 | escalón 2 | — | — | — | — | Rafa ha hecho 815 molletes y 493 picos. *¿Cuántos molletes más que picos ha hecho?* | 322 molletes |
+| `folios-de-dos-aulas` | escalón 2 | escalón 2 | — | — | — | — | El aula de tercero ha gastado 4 533 folios y la de cuarto, 754. *¿Cuántos folios menos ha gastado la de cuarto?* | 3 779 folios |
+| `molletes-de-ayer` | escalón 3 | — | — | — | — | escalón 3 | Hoy Rafa ha vendido 1 448 molletes, que son 940 más que ayer. *¿Cuántos vendió ayer?* | 508 molletes |
+| `cuadernos-de-cuadros` | escalón 3 | — | — | — | — | escalón 3 | Yoli tiene 3 746 cuadernos de rayas. Son 996 menos que los de cuadros. *¿Cuántos cuadernos de cuadros tiene?* | 4 742 cuadernos |
+| `cuentos-para-igualar` | escalón 2 | escalón 2 | — | — | — | — | En el aula de tercero hay 218 cuentos y en la de cuarto, 651. *¿Cuántos cuentos faltan en tercero para tener los mismos?* | 433 cuentos |
+| `lechugas-para-igualar` | escalón 2 | escalón 2 | — | — | — | — | El bancal de tercero tiene 58 lechugas y el de cuarto, 27. *¿Cuántas lechugas hay que quitar en tercero para igualarlos?* | 31 lechugas |
+| `vasos-de-la-chocolatada` | escalón 2 | escalón 2 | — | — | — | — | Para la chocolatada hacen falta 3 586 vasos. Yoli tiene 3 416 en el almacén. *¿Cuántos vasos faltan?* | 170 vasos |
+| `cuentos-con-mas` | escalón 3 | — | — | — | — | escalón 3 | En el aula de cuarto hay 451 cuentos. Si la de tercero recibe 319 más, tendrá los mismos. *¿Cuántos cuentos hay en tercero?* | 132 cuentos |
+| `mesas-del-desayuno` | escalón 2 | escalón 3 | — | — | — | — | Hay 23 mesas. En cada mesa desayunan 16 niños. *¿Cuántos niños desayunan?* | 368 niños |
+| `bandejas-para-el-cole` | escalón 2 | escalón 3 | — | — | — | — | Rafa hornea 22 bandejas de 16 molletes para el cole. *¿Cuántos molletes hornea?* | 352 molletes |
+| `cajas-de-lapices` | escalón 2 | escalón 3 | — | — | — | — | Yoli lleva al colegio 14 cajas de 24 lápices. *¿Cuántos lápices lleva?* | 336 lápices |
+| `filas-de-lechugas` | escalón 2 | escalón 3 | — | — | — | — | El huerto tiene 15 filas de lechugas. En cada fila hay 17 lechugas. *¿Cuántas lechugas hay?* | 255 lechugas |
+| `tiras-de-farolillos` | escalón 2 | escalón 3 | — | — | — | — | Reme cuelga 39 tiras de farolillos. Cada tira lleva 15 farolillos. *¿Cuántos farolillos cuelga?* | 585 farolillos |
+| `paquetes-de-folios` | escalón 2 | escalón 3 | — | — | — | — | Reme guarda 27 paquetes de folios. Cada paquete tiene 250 folios. *¿Cuántos folios guarda?* | 6 750 folios |
+| `azulejos-del-zocalo` | escalón 2 | escalón 3 | — | — | — | — | El zócalo del porche tiene 26 filas de 32 azulejos. *¿Cuántos azulejos tiene el zócalo?* | 832 azulejos |
+| `precio-de-los-cuadernos` | escalón 2 | escalón 3 | — | — | — | — | Un cuaderno cuesta 2 €. El cole compra 795 cuadernos. *¿Cuántos euros paga?* | 1 590 euros |
+| `molletes-por-mesa` | escalón 2 | — | escalón 1 | — | — | — | Rafa reparte 112 molletes a partes iguales entre 7 mesas. *¿Cuántos molletes van a cada mesa?* | 16 molletes |
+| `plantones-por-bancal` | escalón 3 | — | escalón 1 | — | — | — | Hay 155 plantones para 5 bancales. En todos se planta lo mismo. *¿Cuántos plantones van en cada bancal?* | 31 plantones |
+| `bolsas-de-molletes` | escalón 3 | — | escalón 3 | — | — | — | Rafa tiene 823 molletes. Los mete en bolsas de 9. *¿Cuántas bolsas llenas puede vender? ¿Cuántos molletes sobran?* | 91 bolsas y sobran 4 molletes |
+| `filas-de-sillas` | escalón 2 | — | escalón 3 | — | — | — | Hay 319 sillas para la plaza. Reme las pone en filas de 8. *¿Cuántas filas completas salen? ¿Cuántas sillas sobran?* | 39 filas y sobran 7 sillas |
+| `cajas-para-todos` | escalón 3 | — | escalón 3 | — | — | — | En tercero hay 79 alumnos. Los lápices vienen en cajas de 6. *¿Cuántas cajas hacen falta para que todos tengan lápiz?* | 14 cajas |
+| `mesas-para-todos` | escalón 3 | — | escalón 3 | — | — | — | Al desayuno van 267 niños. En cada mesa caben 10. *¿Cuántas mesas hacen falta para que todos se sienten?* | 27 mesas |
+| `bandejas-justas` | escalón 3 | — | escalón 2 | — | — | — | El cole pide 384 molletes. En cada bandeja caben 8. *¿Cuántas bandejas llena Rafa?* | 48 bandejas |
+| `cuadernos-en-cajas-y-sueltos` | — | — | — | escalón 1 | escalón 3 | — | Yoli lleva al cole 13 cajas de 12 cuadernos. También lleva 79 cuadernos sueltos. *¿Cuántos cuadernos lleva en total?* | 235 cuadernos |
+| `mesas-de-dos-cursos` | — | — | — | escalón 1 | escalón 2 | — | Desayunan 92 niños de tercero y 72 de cuarto. En cada mesa caben 6. *¿Cuántas mesas hacen falta para que todos se sienten?* | 28 mesas |
+| `tizas-y-vuelta` | — | — | — | escalón 1 | escalón 3 | — | Reme compra 13 cajas de tizas a 9 € cada una. Paga con 200 €. *¿Cuántos euros le devuelven?* | 83 euros |
+| `libros-prestados-y-devueltos` | — | — | — | escalón 1 | escalón 1 | — | El lunes había 1 043 libros en la biblioteca del cole. Se prestan 342 y se devuelven 56. *¿Cuántos libros hay ahora?* | 757 libros |
+| `hucha-de-la-excursion` | — | — | — | escalón 1 | escalón 1 | — | La clase tenía 628 € en la hucha. Gana 119 € con la obra de teatro y paga 390 € del autobús. *¿Cuántos euros le quedan?* | 357 euros |
+| `microbuses-de-la-excursion` | — | — | — | escalón 1 | escalón 2 | — | Van de excursión 193 alumnos y 8 maestras. Los microbuses tienen 40 plazas. *¿Cuántos microbuses hacen falta para que vayan todos?* | 6 microbuses |
+| `bolsas-de-dos-hornadas` | — | — | — | escalón 1 | escalón 2 | — | Rafa hornea 316 molletes por la mañana y 476 por la tarde. Los mete todos en bolsas de 8. *¿Cuántas bolsas llena?* | 99 bolsas |
+| `folios-que-quedan` | — | — | — | escalón 1 | escalón 3 | — | Yoli prepara 13 paquetes de 100 folios para el cole. Antes tenía 3 131 folios en la tienda. *¿Cuántos folios le quedan?* | 1 831 folios |
+
+- **Los pedidos abiertos** también tienen tamaño e4. En «la merienda», el presupuesto sube a «entre 180 € y 190 €» o «entre 190 € y 200 €». En «mesas iguales» y «un bancal a tu medida» el e4 es igual que el e3, porque con más niños o más lechugas se salen de la pantalla (de 2 a 12 mesas, de 2 a 8 filas).
+
+**Lo que dice la herramienta de la parte de 4.º** (comprobado; apartado 14.6): las 45 plantillas salen en 4.º; se han fabricado y comprobado 9 800 casos en el tamaño e4, con las mismas reglas que en 3.º y con el techo de 4.º; la respuesta mayor es 9 756; cada escalón de cada una de las seis destrezas de problemas de la lista de 4.º tiene plantillas; en «problema de dos pasos» ninguna plantilla se deja resolver con el atajo de la palabra clave, y en «problema con el dato escondido» se dejan solo una de las dos del escalón 1 y una de las ocho del total. En «microbuses de la excursión» nunca sale un número justo de microbuses: si sale justo, quien se olvida de las maestras acierta igual, y esos casos se descartan.
+
+### 14.6 Qué se ha comprobado de la parte de 4.º y cómo
+
+| Qué | Con qué | Resultado |
+|---|---|---|
+| La lista de 30, su reparto, el capítulo 1, los lugares, las seis formas de responder, los prerrequisitos y que coincide con la del concepto | `comprobar-mapa.js` | Sin errores. 14 en las dos listas y 40 distintas |
+| Los escalones altos de 4.º del mapa (dar la vuelta, «¿cuela?», igualdad con hueco) y los ejemplos nuevos o cambiados de las destrezas de 4.º | `comprobar-mapa.js`: límites del ciclo y cuentas recalculadas | Sin errores |
+| Los tamaños e4 de las 45 plantillas y de los tres pedidos abiertos | `comprobar-problemas.js` | 9 800 casos en e4, sin errores; con otra semilla y 500 casos por plantilla, también |
+| Las comprobaciones nuevas de las dos herramientas (lista de 4.º, techo de 4.º, «cuarto y mitad», estilo del ejemplo, romanos) | Estropeando los datos a propósito | `comprobar-problemas.js --autoprueba`: 42 de 42 detectados (nueve nuevos). Mapa: 14 de 14 estropicios detectados, con un programa de usar y tirar que no está en el repositorio |
+| Los números de «cuentas posibles», los choques entre errores y los descartes de las fichas 14.3.1 a 14.3.5, 14.3.8, 14.3.10, 14.3.11 y 14.3.14 | Un programa de usar y tirar (en Python; no está en el repositorio) que recorre todas las cuentas de cada escalón o, en las sumas y restas de cuatro cifras, una muestra al azar de 400 000 parejas | Los números de las fichas. Ejemplos resueltos recalculados |
+
+**Lo que no está comprobado:** las reglas de las fichas 14.3.6, 14.3.7, 14.3.9, 14.3.12, 14.3.13, 14.3.15 y 14.3.16 (escritas, no contadas, salvo lo que ya cuenta la herramienta de problemas); que los errores elegidos sean los que de verdad comete un 4.º; que los escalones estén bien graduados; y todo lo que se dice de pantallas.
+
+---
+
+## 15. Fuentes
 
 - Concepto del juego: `apps/matemopolis/diseno/00-concepto.md`, apartados 4, 5, 6.3, 7 («qué pasa al fallar»), 8 y 12.2.
 - Mapa de destrezas: `apps/matemopolis/datos/mapa-destrezas.json` y `diseno/02-mapa-de-destrezas.md`.
 - Economía (`diseno/01-economia-y-reloj.md`), motor de dominio (`diseno/04-motor-de-dominio.md`), mundo y guion (`diseno/05-mundo-y-guion.md` y `datos/textos-calle-1.json`) y pantallas (`diseno/07-pantallas.md`): para no contradecir lo que ya está escrito.
 - `docs/investigacion/mates-didactica-problemas-y-calculo.md`: tipos de problema, datos de dificultad, plantillas ambientadas en el colegio, formatos ABN y modelo de barras.
 - `docs/investigacion/mates-ciencia-del-aprendizaje.md`: catálogo de errores (apartado 7), protocolo por respuesta (apartado 4), material concreto y pictórico (apartado 6) y respuestas precipitadas (apartado 8.4).
-- Respuestas de Pablo al concepto: `apps/matemopolis/BITACORA.md` (28-11-2026): cálculo tradicional.
+- Respuestas de Pablo al concepto: `apps/matemopolis/BITACORA.md` (28-11-2026): cálculo tradicional. Decisiones del 29-11-2026: la calle para 3.º y para 4.º, el ejemplo resuelto tradicional con el ABN como opción y «cuarto y mitad» como 750 g.
