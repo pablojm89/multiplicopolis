@@ -273,6 +273,10 @@ try {
     assert.match(await pagina.textContent('#veredicto-desde'), /hoy, hace 12 minutos/);
     assert.match(await pagina.textContent('#veredicto-significa'), /a partir del lunes 7 de diciembre/);
     bien('doce minutos después dice «De momento se conserva» y que hay que volver a partir del lunes 7');
+    // Con un usuario cuya memoria viaja, la primera visita en otro ordenador ya encuentra lo del primero.
+    await pagina.locator('#opciones-mismo label', { hasText: 'No, estoy en otro' }).click();
+    assert.match(await pagina.textContent('#veredicto-significa'), /ha llegado hasta aquí con el usuario.*No borres la prueba.*otro usuario de alumno/);
+    bien('si ya aparece lo de otro ordenador («No, estoy en otro»), lo da por buena noticia y avisa de que no se borre');
     await contexto.close();
   }
 
@@ -362,6 +366,26 @@ try {
     const portapapeles = await pagina.evaluate(() => navigator.clipboard.readText());
     assert.equal(portapapeles, copiado);
     bien(`el botón «Copiar el resultado» deja en el portapapeles ${copiado.split('\n').length} líneas con el código, lo conservado, el ordenador y las preguntas`);
+
+    // En papel: el resultado y las preguntas con casillas para marcar a mano.
+    await pagina.emulateMedia({ media: 'print' });
+    const papel = await pagina.evaluate(() => {
+      const fichas = Array.from(document.querySelectorAll('#lista-preguntas .opciones span'));
+      return {
+        casillas: fichas.map((s) => getComputedStyle(s, '::before').content),
+        botonesVisibles: Array.from(document.querySelectorAll('button, .boton')).filter((b) => b.offsetParent).length,
+        marcaArchivo: document.getElementById('marca-archivo').offsetParent !== null,
+      };
+    });
+    assert.ok(papel.casillas.length >= 20);
+    assert.equal(papel.casillas.filter((c) => c === '"☒ "').length, 2);
+    assert.equal(papel.casillas.filter((c) => c === '"☐ "').length, papel.casillas.length - 2);
+    assert.equal(papel.botonesVisibles, 0);
+    assert.ok(papel.marcaArchivo);
+    await pagina.pdf({ path: path.join(trabajo, 'hoja-impresa.pdf'), format: 'A4', margin: { top: '12mm', bottom: '12mm', left: '12mm', right: '12mm' } });
+    await captura(pagina, '14-hoja-impresa.png', true);
+    await pagina.emulateMedia({ media: 'screen' });
+    bien(`al imprimir salen el resultado y las preguntas con ${papel.casillas.length} casillas para marcar a mano (las 2 ya marcadas, tachadas) y sin ningún botón`);
 
     assert.deepEqual(peticiones, ['GET ' + DIRECCION]);
     assert.deepEqual(errores, []);

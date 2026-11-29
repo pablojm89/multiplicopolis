@@ -1,6 +1,6 @@
 {
-  "que_es": "Plantillas de problemas escritos para el tablón de la plaza de Matemópolis (primera calle). Las vigila herramientas/comprobar-problemas.js. Se explican en diseno/03-actividades-primera-calle.md.",
-  "version": 1,
+  "que_es": "Plantillas de problemas escritos para el tablón de la plaza de Matemópolis (primera calle, en 3.º y en 4.º). Las vigila herramientas/comprobar-problemas.js. Se explican en diseno/03-actividades-primera-calle.md.",
+  "version": 2,
   "fecha": "2026-11-29",
   "como_se_lee": {
     "plantilla": "Un problema con huecos. Cada vez que sale se rellenan los huecos con números nuevos, dentro de los rangos del escalón.",
@@ -8,10 +8,12 @@
     "incognita": "Qué cantidad se pregunta.",
     "lenguaje_que_engana": "true si una palabra del enunciado empuja a la operación contraria («30 más que ayer» y hay que quitar). Solo le llegan al niño que ya resuelve los directos de ese tipo.",
     "palabra_clave": "La palabra que usaría de atajo un niño que no lee el problema entero, la operación a la que empuja y si con ese atajo acertaría («acierta»). null si no hay ninguna. La herramienta la vuelve a buscar por su cuenta con la lista de «reglas.palabras_clave».",
-    "destrezas": "Desde qué escalón de cada destreza del mapa puede salir (null: no sale en esa destreza). «despues» es la destreza de un capítulo posterior a la que alimentará cuando exista.",
-    "primera_calle": "true si puede salir con la primera calle, aunque sea solo en «¿Qué operación es?».",
-    "huecos": "Los números. Cada hueco trae sus rangos para los tres escalones de tamaño (e1, e2 y e3): {min, max, paso} o {valores}. Un hueco con «formula» se calcula a partir de otros. Un hueco «oculto» no aparece en el enunciado: sirve para fabricar repartos que salgan como deben.",
-    "escalones_de_tamano": "e1 = números pequeños, para que la cuenta no tape la comprensión; e2 = números del curso; e3 = el techo de 3.º. Qué tamaño toca lo decide la regla del apartado de pedidos del documento 03: el primero la primera vez que un tipo de situación le sale a un niño.",
+    "destrezas": "Desde qué escalón de cada destreza de la lista de 3.º puede salir (null: no sale en esa destreza). «despues» es la destreza de un capítulo posterior a la que alimentará en 3.º cuando exista.",
+    "destrezas_cuarto": "Lo mismo para la lista de 4.º de la primera calle: desde qué escalón de cada destreza de problemas de esa lista puede salir. Si una destreza no aparece, la plantilla no sale en ella.",
+    "primera_calle": "true si puede salir con la primera calle en 3.º, aunque sea solo en «¿Qué operación es?».",
+    "primera_calle_cuarto": "true si puede salir con la primera calle en 4.º.",
+    "huecos": "Los números. Cada hueco trae sus rangos para los cuatro escalones de tamaño (e1, e2, e3 y e4): {min, max, paso} o {valores}. Un hueco con «formula» se calcula a partir de otros. Un hueco «oculto» no aparece en el enunciado: sirve para fabricar repartos que salgan como deben.",
+    "escalones_de_tamano": "e1 = números pequeños, para que la cuenta no tape la comprensión; e2 = números del curso de 3.º; e3 = el techo de 3.º; e4 = el techo de 4.º. Qué tamaño toca lo decide la regla del apartado de pedidos del documento 03 y «reglas.tamanos_por_curso».",
     "restricciones": "Condiciones que tienen que cumplir los números. Si no se cumplen, se sacan otros.",
     "enunciado": "Una o dos frases. La pregunta va siempre aparte.",
     "respuesta": "«formula» da el número; «unidad» es la que hay que elegir entre las tres de «unidades». «segunda» es la segunda casilla (lo que sobra). «intermedia» es el resultado del primer paso en los problemas de dos pasos (se llama m).",
@@ -33,7 +35,14 @@
     "numero_maximo": 9999,
     "decimales": false,
     "dinero": "En los problemas del tablón, solo euros enteros. Los euros con céntimos se quedan en los mostradores.",
-    "techo_de_las_cuentas": "Como mucho, el techo de 3.º: en una multiplicación, uno de los dos números no pasa de 10; en una división, el divisor es de una cifra, o es 10, o es 12 con un cociente que no pasa de 10 (una docena). Multiplicar por dos cifras y dividir entre dos cifras quedan fuera.",
+    "techo_de_las_cuentas": "En los tamaños e1, e2 y e3, como mucho el techo de 3.º: en una multiplicación, uno de los dos números no pasa de 10; en una división, el divisor es de una cifra, o es 10, o es 12 con un cociente que no pasa de 10 (una docena). Multiplicar por dos cifras y dividir entre dos cifras quedan fuera.",
+    "techo_de_las_cuentas_cuarto": "En el tamaño e4, el techo de 4.º: números hasta 9 999; en una multiplicación, uno de los dos números no pasa de 99 (multiplicar por dos cifras); en una división, el divisor es de una cifra, o es 10, o es 12 con un cociente que no pasa de 10, o es una decena completa (20, 30… 90) con un cociente que no pasa de 9, que se saca con la tabla. Dividir entre dos cifras de verdad queda para la ampliación.",
+    "tamanos_por_curso": {
+      "que_es": "Qué tres tamaños se usan, de menos a más, según el curso y el papel de la destreza en la lista de ese curso. Las previas de 3.º, en 4.º, salen con los números de 3.º, porque son el escalón previo.",
+      "3": [ "e1", "e2", "e3" ],
+      "4": [ "e1", "e3", "e4" ],
+      "4_previas": [ "e1", "e2", "e3" ]
+    },
     "nadie_anuncia_la_operacion": [ "sumar", "suma", "suman", "restar", "resta", "restan", "multiplicar", "multiplica", "dividir", "divide", "veces" ],
     "signos_prohibidos": [ "+", "−", "×", "÷", "=", ":" ],
     "donde_se_miran_los_signos": "En el enunciado, en la frase del dato que sobra y en la pregunta. El cartel del dibujo sí puede llevar una hora (9:30).",
@@ -74,10 +83,10 @@
       "nombre": "Agrupamiento",
       "dice": "Un total que se mete en grupos de un tamaño; se pregunta cuántos grupos. Puede sobrar."
     },
-    { "id": "dos-pasos", "nombre": "Dos pasos", "dice": "Hace falta un resultado intermedio. No salen en la primera calle." }
+    { "id": "dos-pasos", "nombre": "Dos pasos", "dice": "Hace falta un resultado intermedio. En 3.º no salen en la primera calle; en 4.º, sí." }
   ],
   "escenarios": [ "colegio", "aula", "conserjeria", "huerto", "panaderia", "papeleria" ],
-  "iconos": [ "cuaderno", "magdalena", "mollete", "cuento", "folio", "hucha", "moneda", "billete", "lapiz", "pico", "nino", "paquete", "planta", "lechuga", "tomatera", "rotulador", "vaso", "mesa", "bandeja", "caja", "fila", "tira", "farolillo", "azulejo", "planton", "bancal", "bolsa", "silla" ],
+  "iconos": [ "cuaderno", "magdalena", "mollete", "cuento", "folio", "hucha", "moneda", "billete", "lapiz", "pico", "nino", "paquete", "planta", "lechuga", "tomatera", "rotulador", "vaso", "mesa", "bandeja", "caja", "fila", "tira", "farolillo", "azulejo", "planton", "bancal", "bolsa", "silla", "libro", "microbus" ],
   "ejemplos_de_referencia": [
     {
       "de": "concepto, apartado 2.1 (pedido de Vera)",
@@ -145,6 +154,27 @@
       "valores": { "k": 6, "q": 8, "s": 2, "t": 50 },
       "respuesta": 8,
       "segunda": 2
+    },
+    {
+      "de": "mapa de destrezas, problema-de-dos-pasos, escalón 1",
+      "plantilla": "libros-prestados-y-devueltos",
+      "escalon": "e3",
+      "valores": { "a": 340, "b": 125, "c": 60 },
+      "respuesta": 275
+    },
+    {
+      "de": "mapa de destrezas, problema-de-dos-pasos, escalón 2",
+      "plantilla": "microbuses-de-la-excursion",
+      "escalon": "e4",
+      "valores": { "a": 56, "c": 5, "k": 20 },
+      "respuesta": 4
+    },
+    {
+      "de": "mapa de destrezas, problema-de-dos-pasos, escalón 3",
+      "plantilla": "folios-que-quedan",
+      "escalon": "e4",
+      "valores": { "n": 12, "k": 250, "a": 4350 },
+      "respuesta": 1350
     }
   ],
   "plantillas": [
@@ -162,9 +192,21 @@
       "palabra_clave": { "palabra": "quedan", "empuja_a": "resta", "acierta": true },
       "destrezas": { "que-operacion-es": 1, "problema-de-un-paso": 1 },
       "primera_calle": true,
+      "destrezas_cuarto": { "que-operacion-es": 1, "problema-de-un-paso": 1 },
+      "primera_calle_cuarto": true,
       "huecos": {
-        "a": { "e1": { "min": 40, "max": 200, "paso": 5 }, "e2": { "min": 100, "max": 400, "paso": 1 }, "e3": { "min": 300, "max": 999, "paso": 1 } },
-        "b": { "e1": { "min": 10, "max": 150, "paso": 5 }, "e2": { "min": 15, "max": 250, "paso": 1 }, "e3": { "min": 105, "max": 600, "paso": 1 } }
+        "a": {
+          "e1": { "min": 40, "max": 200, "paso": 5 },
+          "e2": { "min": 100, "max": 400, "paso": 1 },
+          "e3": { "min": 300, "max": 999, "paso": 1 },
+          "e4": { "min": 1200, "max": 9800, "paso": 1 }
+        },
+        "b": {
+          "e1": { "min": 10, "max": 150, "paso": 5 },
+          "e2": { "min": 15, "max": 250, "paso": 1 },
+          "e3": { "min": 105, "max": 600, "paso": 1 },
+          "e4": { "min": 150, "max": 6000, "paso": 1 }
+        }
       },
       "restricciones": [ "b <= a - 10" ],
       "enunciado": [ "Yoli tenía {a} cuadernos y ha vendido {b}." ],
@@ -206,9 +248,21 @@
       "palabra_clave": { "palabra": "quedan", "empuja_a": "resta", "acierta": true },
       "destrezas": { "que-operacion-es": 1, "problema-de-un-paso": 1 },
       "primera_calle": true,
+      "destrezas_cuarto": { "que-operacion-es": 1, "problema-de-un-paso": 1 },
+      "primera_calle_cuarto": true,
       "huecos": {
-        "a": { "e1": { "min": 30, "max": 120, "paso": 5 }, "e2": { "min": 48, "max": 240, "paso": 1 }, "e3": { "min": 150, "max": 600, "paso": 1 } },
-        "b": { "e1": { "min": 10, "max": 100, "paso": 5 }, "e2": { "min": 12, "max": 200, "paso": 1 }, "e3": { "min": 55, "max": 480, "paso": 1 } }
+        "a": {
+          "e1": { "min": 30, "max": 120, "paso": 5 },
+          "e2": { "min": 48, "max": 240, "paso": 1 },
+          "e3": { "min": 150, "max": 600, "paso": 1 },
+          "e4": { "min": 300, "max": 900, "paso": 1 }
+        },
+        "b": {
+          "e1": { "min": 10, "max": 100, "paso": 5 },
+          "e2": { "min": 12, "max": 200, "paso": 1 },
+          "e3": { "min": 55, "max": 480, "paso": 1 },
+          "e4": { "min": 100, "max": 800, "paso": 1 }
+        }
       },
       "restricciones": [ "b <= a - 5" ],
       "enunciado": [ "Rafa lleva {a} magdalenas al recreo del cole.", "Los niños se comen {b}." ],
@@ -250,9 +304,21 @@
       "palabra_clave": null,
       "destrezas": { "que-operacion-es": 1, "problema-de-un-paso": 1 },
       "primera_calle": true,
+      "destrezas_cuarto": { "que-operacion-es": 1, "problema-de-un-paso": 1 },
+      "primera_calle_cuarto": true,
       "huecos": {
-        "a": { "e1": { "min": 10, "max": 60, "paso": 5 }, "e2": { "min": 24, "max": 150, "paso": 1 }, "e3": { "min": 100, "max": 400, "paso": 1 } },
-        "b": { "e1": { "min": 10, "max": 40, "paso": 5 }, "e2": { "min": 12, "max": 96, "paso": 1 }, "e3": { "min": 48, "max": 300, "paso": 1 } }
+        "a": {
+          "e1": { "min": 10, "max": 60, "paso": 5 },
+          "e2": { "min": 24, "max": 150, "paso": 1 },
+          "e3": { "min": 100, "max": 400, "paso": 1 },
+          "e4": { "min": 300, "max": 1200, "paso": 1 }
+        },
+        "b": {
+          "e1": { "min": 10, "max": 40, "paso": 5 },
+          "e2": { "min": 12, "max": 96, "paso": 1 },
+          "e3": { "min": 48, "max": 300, "paso": 1 },
+          "e4": { "min": 250, "max": 900, "paso": 1 }
+        }
       },
       "restricciones": [ "a != b" ],
       "enunciado": [ "Rafa tenía {a} molletes en el mostrador.", "Saca {b} del horno para el recreo." ],
@@ -294,9 +360,21 @@
       "palabra_clave": { "palabra": "trae", "empuja_a": "suma", "acierta": true },
       "destrezas": { "que-operacion-es": 1, "problema-de-un-paso": 1 },
       "primera_calle": true,
+      "destrezas_cuarto": { "que-operacion-es": 1, "problema-de-un-paso": 1 },
+      "primera_calle_cuarto": true,
       "huecos": {
-        "a": { "e1": { "min": 15, "max": 60, "paso": 5 }, "e2": { "min": 35, "max": 150, "paso": 1 }, "e3": { "min": 120, "max": 500, "paso": 1 } },
-        "b": { "e1": { "min": 5, "max": 30, "paso": 5 }, "e2": { "min": 12, "max": 75, "paso": 1 }, "e3": { "min": 45, "max": 250, "paso": 1 } }
+        "a": {
+          "e1": { "min": 15, "max": 60, "paso": 5 },
+          "e2": { "min": 35, "max": 150, "paso": 1 },
+          "e3": { "min": 120, "max": 500, "paso": 1 },
+          "e4": { "min": 120, "max": 500, "paso": 1 }
+        },
+        "b": {
+          "e1": { "min": 5, "max": 30, "paso": 5 },
+          "e2": { "min": 12, "max": 75, "paso": 1 },
+          "e3": { "min": 45, "max": 250, "paso": 1 },
+          "e4": { "min": 45, "max": 250, "paso": 1 }
+        }
       },
       "restricciones": [ "a != b" ],
       "enunciado": [ "En la biblioteca del aula había {a} cuentos.", "Yoli trae {b} cuentos nuevos." ],
@@ -338,13 +416,21 @@
       "palabra_clave": { "palabra": "gastado", "empuja_a": "resta", "acierta": true },
       "destrezas": { "que-operacion-es": 1, "problema-de-un-paso": 1 },
       "primera_calle": true,
+      "destrezas_cuarto": { "que-operacion-es": 1, "problema-con-el-dato-escondido": 1, "problema-de-un-paso": 1 },
+      "primera_calle_cuarto": true,
       "huecos": {
         "a": {
           "e1": { "min": 100, "max": 500, "paso": 50 },
           "e2": { "min": 200, "max": 900, "paso": 10 },
-          "e3": { "min": 1000, "max": 5000, "paso": 100 }
+          "e3": { "min": 1000, "max": 5000, "paso": 100 },
+          "e4": { "min": 2000, "max": 9999, "paso": 1 }
         },
-        "c": { "e1": { "min": 50, "max": 450, "paso": 50 }, "e2": { "min": 50, "max": 880, "paso": 10 }, "e3": { "min": 200, "max": 4900, "paso": 50 } }
+        "c": {
+          "e1": { "min": 50, "max": 450, "paso": 50 },
+          "e2": { "min": 50, "max": 880, "paso": 10 },
+          "e3": { "min": 200, "max": 4900, "paso": 50 },
+          "e4": { "min": 300, "max": 9500, "paso": 1 }
+        }
       },
       "restricciones": [ "c <= a - 20" ],
       "enunciado": [ "El lunes había {a} folios en la conserjería.", "El viernes Reme cuenta {c}." ],
@@ -386,9 +472,21 @@
       "palabra_clave": { "palabra": "ganado", "empuja_a": "suma", "acierta": false },
       "destrezas": { "que-operacion-es": 3, "problema-de-un-paso": 2 },
       "primera_calle": true,
+      "destrezas_cuarto": { "que-operacion-es": 3, "problema-con-el-dato-escondido": 1, "problema-de-un-paso": 2 },
+      "primera_calle_cuarto": true,
       "huecos": {
-        "a": { "e1": { "min": 10, "max": 60, "paso": 5 }, "e2": { "min": 35, "max": 250, "paso": 1 }, "e3": { "min": 120, "max": 600, "paso": 1 } },
-        "c": { "e1": { "min": 30, "max": 120, "paso": 5 }, "e2": { "min": 60, "max": 400, "paso": 1 }, "e3": { "min": 200, "max": 999, "paso": 1 } }
+        "a": {
+          "e1": { "min": 10, "max": 60, "paso": 5 },
+          "e2": { "min": 35, "max": 250, "paso": 1 },
+          "e3": { "min": 120, "max": 600, "paso": 1 },
+          "e4": { "min": 120, "max": 600, "paso": 1 }
+        },
+        "c": {
+          "e1": { "min": 30, "max": 120, "paso": 5 },
+          "e2": { "min": 60, "max": 400, "paso": 1 },
+          "e3": { "min": 200, "max": 999, "paso": 1 },
+          "e4": { "min": 200, "max": 999, "paso": 1 }
+        }
       },
       "restricciones": [ "c >= a + 10" ],
       "enunciado": [ "La clase tenía {a} € en la hucha.", "Después del teatro tiene {c} €." ],
@@ -430,9 +528,21 @@
       "palabra_clave": { "palabra": "recibe", "empuja_a": "suma", "acierta": false },
       "destrezas": { "que-operacion-es": 3, "problema-de-un-paso": null, "despues": "problema-con-el-dato-escondido" },
       "primera_calle": true,
+      "destrezas_cuarto": { "que-operacion-es": 3, "problema-con-el-dato-escondido": 2 },
+      "primera_calle_cuarto": true,
       "huecos": {
-        "b": { "e1": { "min": 10, "max": 50, "paso": 5 }, "e2": { "min": 24, "max": 144, "paso": 1 }, "e3": { "min": 100, "max": 500, "paso": 10 } },
-        "c": { "e1": { "min": 30, "max": 120, "paso": 5 }, "e2": { "min": 60, "max": 400, "paso": 1 }, "e3": { "min": 300, "max": 999, "paso": 1 } }
+        "b": {
+          "e1": { "min": 10, "max": 50, "paso": 5 },
+          "e2": { "min": 24, "max": 144, "paso": 1 },
+          "e3": { "min": 100, "max": 500, "paso": 10 },
+          "e4": { "min": 300, "max": 2500, "paso": 1 }
+        },
+        "c": {
+          "e1": { "min": 30, "max": 120, "paso": 5 },
+          "e2": { "min": 60, "max": 400, "paso": 1 },
+          "e3": { "min": 300, "max": 999, "paso": 1 },
+          "e4": { "min": 1000, "max": 6000, "paso": 1 }
+        }
       },
       "restricciones": [ "c >= b + 10" ],
       "enunciado": [ "Yoli recibe {b} lápices del camión.", "Ahora tiene {c} lápices en la tienda." ],
@@ -474,9 +584,21 @@
       "palabra_clave": { "palabra": "quedan", "empuja_a": "resta", "acierta": false },
       "destrezas": { "que-operacion-es": 3, "problema-de-un-paso": null, "despues": "problema-con-el-dato-escondido" },
       "primera_calle": true,
+      "destrezas_cuarto": { "que-operacion-es": 3, "problema-con-el-dato-escondido": 2 },
+      "primera_calle_cuarto": true,
       "huecos": {
-        "b": { "e1": { "min": 10, "max": 50, "paso": 5 }, "e2": { "min": 15, "max": 120, "paso": 1 }, "e3": { "min": 100, "max": 400, "paso": 1 } },
-        "c": { "e1": { "min": 5, "max": 40, "paso": 5 }, "e2": { "min": 12, "max": 90, "paso": 1 }, "e3": { "min": 50, "max": 300, "paso": 1 } }
+        "b": {
+          "e1": { "min": 10, "max": 50, "paso": 5 },
+          "e2": { "min": 15, "max": 120, "paso": 1 },
+          "e3": { "min": 100, "max": 400, "paso": 1 },
+          "e4": { "min": 300, "max": 1200, "paso": 1 }
+        },
+        "c": {
+          "e1": { "min": 5, "max": 40, "paso": 5 },
+          "e2": { "min": 12, "max": 90, "paso": 1 },
+          "e3": { "min": 50, "max": 300, "paso": 1 },
+          "e4": { "min": 120, "max": 800, "paso": 1 }
+        }
       },
       "restricciones": [ "b != c" ],
       "enunciado": [ "Rafa ha vendido {b} picos esta mañana.", "Le quedan {c} en la cesta." ],
@@ -518,9 +640,21 @@
       "palabra_clave": null,
       "destrezas": { "que-operacion-es": 1, "problema-de-un-paso": 1 },
       "primera_calle": true,
+      "destrezas_cuarto": { "que-operacion-es": 1, "problema-de-un-paso": 1 },
+      "primera_calle_cuarto": true,
       "huecos": {
-        "a": { "e1": { "min": 10, "max": 30, "paso": 1 }, "e2": { "min": 20, "max": 75, "paso": 1 }, "e3": { "min": 45, "max": 90, "paso": 1 } },
-        "b": { "e1": { "min": 10, "max": 30, "paso": 1 }, "e2": { "min": 20, "max": 75, "paso": 1 }, "e3": { "min": 45, "max": 90, "paso": 1 } }
+        "a": {
+          "e1": { "min": 10, "max": 30, "paso": 1 },
+          "e2": { "min": 20, "max": 75, "paso": 1 },
+          "e3": { "min": 45, "max": 90, "paso": 1 },
+          "e4": { "min": 60, "max": 125, "paso": 1 }
+        },
+        "b": {
+          "e1": { "min": 10, "max": 30, "paso": 1 },
+          "e2": { "min": 20, "max": 75, "paso": 1 },
+          "e3": { "min": 45, "max": 90, "paso": 1 },
+          "e4": { "min": 60, "max": 125, "paso": 1 }
+        }
       },
       "restricciones": [ "a != b" ],
       "enunciado": [ "En el desayuno del cole hay {a} niños de tercero y {b} de cuarto." ],
@@ -542,7 +676,7 @@
       "sobrante": {
         "donde": "texto",
         "frase": "El desayuno empieza a las {s}.",
-        "hueco": { "e1": { "valores": [ 9, 10 ] }, "e2": { "valores": [ 9, 10 ] }, "e3": { "valores": [ 9, 10 ] } }
+        "hueco": { "e1": { "valores": [ 9, 10 ] }, "e2": { "valores": [ 9, 10 ] }, "e3": { "valores": [ 9, 10 ] }, "e4": { "valores": [ 9, 10 ] } }
       },
       "pedido_corto": {
         "piezas": [
@@ -566,9 +700,21 @@
       "palabra_clave": null,
       "destrezas": { "que-operacion-es": 1, "problema-de-un-paso": 1 },
       "primera_calle": true,
+      "destrezas_cuarto": { "que-operacion-es": 1, "problema-de-un-paso": 1 },
+      "primera_calle_cuarto": true,
       "huecos": {
-        "a": { "e1": { "min": 10, "max": 50, "paso": 5 }, "e2": { "min": 24, "max": 180, "paso": 1 }, "e3": { "min": 125, "max": 600, "paso": 1 } },
-        "b": { "e1": { "min": 10, "max": 50, "paso": 5 }, "e2": { "min": 18, "max": 150, "paso": 1 }, "e3": { "min": 110, "max": 390, "paso": 1 } }
+        "a": {
+          "e1": { "min": 10, "max": 50, "paso": 5 },
+          "e2": { "min": 24, "max": 180, "paso": 1 },
+          "e3": { "min": 125, "max": 600, "paso": 1 },
+          "e4": { "min": 1250, "max": 6000, "paso": 1 }
+        },
+        "b": {
+          "e1": { "min": 10, "max": 50, "paso": 5 },
+          "e2": { "min": 18, "max": 150, "paso": 1 },
+          "e3": { "min": 110, "max": 390, "paso": 1 },
+          "e4": { "min": 1100, "max": 3900, "paso": 1 }
+        }
       },
       "restricciones": [ "a != b" ],
       "enunciado": [ "El camión deja {a} paquetes de folios en la papelería y {b} en el colegio." ],
@@ -590,7 +736,12 @@
       "sobrante": {
         "donde": "texto",
         "frase": "Pasa a las {s}.",
-        "hueco": { "e1": { "valores": [ 8, 9, 10 ] }, "e2": { "valores": [ 8, 9, 10 ] }, "e3": { "valores": [ 8, 9, 10 ] } }
+        "hueco": {
+          "e1": { "valores": [ 8, 9, 10 ] },
+          "e2": { "valores": [ 8, 9, 10 ] },
+          "e3": { "valores": [ 8, 9, 10 ] },
+          "e4": { "valores": [ 8, 9, 10 ] }
+        }
       },
       "pedido_corto": {
         "piezas": [
@@ -614,9 +765,21 @@
       "palabra_clave": null,
       "destrezas": { "que-operacion-es": 1, "problema-de-un-paso": 1 },
       "primera_calle": true,
+      "destrezas_cuarto": { "que-operacion-es": 1, "problema-de-un-paso": 1 },
+      "primera_calle_cuarto": true,
       "huecos": {
-        "t": { "e1": { "min": 20, "max": 60, "paso": 5 }, "e2": { "min": 40, "max": 150, "paso": 1 }, "e3": { "min": 120, "max": 400, "paso": 1 } },
-        "a": { "e1": { "min": 5, "max": 50, "paso": 5 }, "e2": { "min": 12, "max": 130, "paso": 1 }, "e3": { "min": 35, "max": 350, "paso": 1 } }
+        "t": {
+          "e1": { "min": 20, "max": 60, "paso": 5 },
+          "e2": { "min": 40, "max": 150, "paso": 1 },
+          "e3": { "min": 120, "max": 400, "paso": 1 },
+          "e4": { "min": 300, "max": 900, "paso": 1 }
+        },
+        "a": {
+          "e1": { "min": 5, "max": 50, "paso": 5 },
+          "e2": { "min": 12, "max": 130, "paso": 1 },
+          "e3": { "min": 35, "max": 350, "paso": 1 },
+          "e4": { "min": 100, "max": 800, "paso": 1 }
+        }
       },
       "restricciones": [ "a <= t - 5", "a + a != t" ],
       "enunciado": [ "En el huerto hay {t} plantas.", "{a} son lechugas y las demás, tomateras." ],
@@ -658,9 +821,21 @@
       "palabra_clave": { "palabra": "total", "empuja_a": "suma", "acierta": false },
       "destrezas": { "que-operacion-es": 3, "problema-de-un-paso": null, "despues": "problema-con-el-dato-escondido" },
       "primera_calle": true,
+      "destrezas_cuarto": { "que-operacion-es": 3, "problema-con-el-dato-escondido": 3 },
+      "primera_calle_cuarto": true,
       "huecos": {
-        "t": { "e1": { "min": 30, "max": 100, "paso": 5 }, "e2": { "min": 60, "max": 300, "paso": 1 }, "e3": { "min": 150, "max": 600, "paso": 1 } },
-        "a": { "e1": { "min": 10, "max": 90, "paso": 5 }, "e2": { "min": 24, "max": 270, "paso": 1 }, "e3": { "min": 55, "max": 540, "paso": 1 } }
+        "t": {
+          "e1": { "min": 30, "max": 100, "paso": 5 },
+          "e2": { "min": 60, "max": 300, "paso": 1 },
+          "e3": { "min": 150, "max": 600, "paso": 1 },
+          "e4": { "min": 300, "max": 1200, "paso": 1 }
+        },
+        "a": {
+          "e1": { "min": 10, "max": 90, "paso": 5 },
+          "e2": { "min": 24, "max": 270, "paso": 1 },
+          "e3": { "min": 55, "max": 540, "paso": 1 },
+          "e4": { "min": 110, "max": 1100, "paso": 1 }
+        }
       },
       "restricciones": [ "a <= t - 10", "a + a != t" ],
       "enunciado": [ "Entre el aula y la conserjería hay {t} rotuladores en total.", "En el aula hay {a}." ],
@@ -702,9 +877,21 @@
       "palabra_clave": { "palabra": "más", "empuja_a": "suma", "acierta": true },
       "destrezas": { "que-operacion-es": 2, "problema-de-un-paso": 2 },
       "primera_calle": true,
+      "destrezas_cuarto": { "que-operacion-es": 2, "problema-de-un-paso": 2 },
+      "primera_calle_cuarto": true,
       "huecos": {
-        "a": { "e1": { "min": 20, "max": 90, "paso": 5 }, "e2": { "min": 45, "max": 250, "paso": 1 }, "e3": { "min": 150, "max": 600, "paso": 1 } },
-        "d": { "e1": { "min": 5, "max": 50, "paso": 5 }, "e2": { "min": 12, "max": 95, "paso": 1 }, "e3": { "min": 25, "max": 300, "paso": 1 } }
+        "a": {
+          "e1": { "min": 20, "max": 90, "paso": 5 },
+          "e2": { "min": 45, "max": 250, "paso": 1 },
+          "e3": { "min": 150, "max": 600, "paso": 1 },
+          "e4": { "min": 400, "max": 1500, "paso": 1 }
+        },
+        "d": {
+          "e1": { "min": 5, "max": 50, "paso": 5 },
+          "e2": { "min": 12, "max": 95, "paso": 1 },
+          "e3": { "min": 25, "max": 300, "paso": 1 },
+          "e4": { "min": 120, "max": 800, "paso": 1 }
+        }
       },
       "restricciones": [ "a != d" ],
       "enunciado": [ "Rafa vendió ayer {a} molletes.", "Hoy ha vendido {d} más que ayer." ],
@@ -748,9 +935,21 @@
       "palabra_clave": { "palabra": "menos", "empuja_a": "resta", "acierta": true },
       "destrezas": { "que-operacion-es": 2, "problema-de-un-paso": 2 },
       "primera_calle": true,
+      "destrezas_cuarto": { "que-operacion-es": 2, "problema-de-un-paso": 2 },
+      "primera_calle_cuarto": true,
       "huecos": {
-        "a": { "e1": { "min": 30, "max": 100, "paso": 5 }, "e2": { "min": 50, "max": 200, "paso": 1 }, "e3": { "min": 144, "max": 500, "paso": 1 } },
-        "d": { "e1": { "min": 5, "max": 80, "paso": 5 }, "e2": { "min": 12, "max": 150, "paso": 1 }, "e3": { "min": 25, "max": 400, "paso": 1 } }
+        "a": {
+          "e1": { "min": 30, "max": 100, "paso": 5 },
+          "e2": { "min": 50, "max": 200, "paso": 1 },
+          "e3": { "min": 144, "max": 500, "paso": 1 },
+          "e4": { "min": 500, "max": 3000, "paso": 1 }
+        },
+        "d": {
+          "e1": { "min": 5, "max": 80, "paso": 5 },
+          "e2": { "min": 12, "max": 150, "paso": 1 },
+          "e3": { "min": 25, "max": 400, "paso": 1 },
+          "e4": { "min": 100, "max": 2500, "paso": 1 }
+        }
       },
       "restricciones": [ "d <= a - 10", "d + d != a" ],
       "enunciado": [ "En la caja grande hay {a} lápices.", "En la pequeña hay {d} menos que en la grande." ],
@@ -794,9 +993,21 @@
       "palabra_clave": { "palabra": "más", "empuja_a": "suma", "acierta": false },
       "destrezas": { "que-operacion-es": 3, "problema-de-un-paso": 2 },
       "primera_calle": true,
+      "destrezas_cuarto": { "que-operacion-es": 3, "problema-de-un-paso": 2 },
+      "primera_calle_cuarto": true,
       "huecos": {
-        "a": { "e1": { "min": 30, "max": 100, "paso": 5 }, "e2": { "min": 60, "max": 300, "paso": 1 }, "e3": { "min": 200, "max": 800, "paso": 1 } },
-        "c": { "e1": { "min": 10, "max": 90, "paso": 5 }, "e2": { "min": 24, "max": 280, "paso": 1 }, "e3": { "min": 100, "max": 750, "paso": 1 } }
+        "a": {
+          "e1": { "min": 30, "max": 100, "paso": 5 },
+          "e2": { "min": 60, "max": 300, "paso": 1 },
+          "e3": { "min": 200, "max": 800, "paso": 1 },
+          "e4": { "min": 600, "max": 2000, "paso": 1 }
+        },
+        "c": {
+          "e1": { "min": 10, "max": 90, "paso": 5 },
+          "e2": { "min": 24, "max": 280, "paso": 1 },
+          "e3": { "min": 100, "max": 750, "paso": 1 },
+          "e4": { "min": 300, "max": 1900, "paso": 1 }
+        }
       },
       "restricciones": [ "c <= a - 5", "c + c != a" ],
       "enunciado": [ "Rafa ha hecho {a} molletes y {c} picos." ],
@@ -819,7 +1030,7 @@
       "sobrante": {
         "donde": "texto",
         "frase": "Abrió a las {s}.",
-        "hueco": { "e1": { "valores": [ 6, 7 ] }, "e2": { "valores": [ 6, 7 ] }, "e3": { "valores": [ 6, 7 ] } }
+        "hueco": { "e1": { "valores": [ 6, 7 ] }, "e2": { "valores": [ 6, 7 ] }, "e3": { "valores": [ 6, 7 ] }, "e4": { "valores": [ 6, 7 ] } }
       },
       "pedido_corto": {
         "piezas": [
@@ -843,9 +1054,21 @@
       "palabra_clave": { "palabra": "menos", "empuja_a": "resta", "acierta": true },
       "destrezas": { "que-operacion-es": 2, "problema-de-un-paso": 2 },
       "primera_calle": true,
+      "destrezas_cuarto": { "que-operacion-es": 2, "problema-de-un-paso": 2 },
+      "primera_calle_cuarto": true,
       "huecos": {
-        "a": { "e1": { "min": 40, "max": 150, "paso": 10 }, "e2": { "min": 100, "max": 500, "paso": 5 }, "e3": { "min": 400, "max": 999, "paso": 1 } },
-        "c": { "e1": { "min": 10, "max": 140, "paso": 10 }, "e2": { "min": 45, "max": 485, "paso": 5 }, "e3": { "min": 150, "max": 950, "paso": 1 } }
+        "a": {
+          "e1": { "min": 40, "max": 150, "paso": 10 },
+          "e2": { "min": 100, "max": 500, "paso": 5 },
+          "e3": { "min": 400, "max": 999, "paso": 1 },
+          "e4": { "min": 1500, "max": 9000, "paso": 1 }
+        },
+        "c": {
+          "e1": { "min": 10, "max": 140, "paso": 10 },
+          "e2": { "min": 45, "max": 485, "paso": 5 },
+          "e3": { "min": 150, "max": 950, "paso": 1 },
+          "e4": { "min": 600, "max": 8500, "paso": 1 }
+        }
       },
       "restricciones": [ "c <= a - 10", "c + c != a" ],
       "enunciado": [ "El aula de tercero ha gastado {a} folios y la de cuarto, {c}." ],
@@ -888,9 +1111,21 @@
       "palabra_clave": { "palabra": "más", "empuja_a": "suma", "acierta": false },
       "destrezas": { "que-operacion-es": 3, "problema-de-un-paso": null, "despues": "problema-con-el-dato-escondido" },
       "primera_calle": true,
+      "destrezas_cuarto": { "que-operacion-es": 3, "problema-con-el-dato-escondido": 3 },
+      "primera_calle_cuarto": true,
       "huecos": {
-        "a": { "e1": { "min": 40, "max": 120, "paso": 5 }, "e2": { "min": 60, "max": 300, "paso": 1 }, "e3": { "min": 250, "max": 800, "paso": 1 } },
-        "d": { "e1": { "min": 5, "max": 100, "paso": 5 }, "e2": { "min": 12, "max": 270, "paso": 1 }, "e3": { "min": 30, "max": 700, "paso": 1 } }
+        "a": {
+          "e1": { "min": 40, "max": 120, "paso": 5 },
+          "e2": { "min": 60, "max": 300, "paso": 1 },
+          "e3": { "min": 250, "max": 800, "paso": 1 },
+          "e4": { "min": 600, "max": 2000, "paso": 1 }
+        },
+        "d": {
+          "e1": { "min": 5, "max": 100, "paso": 5 },
+          "e2": { "min": 12, "max": 270, "paso": 1 },
+          "e3": { "min": 30, "max": 700, "paso": 1 },
+          "e4": { "min": 120, "max": 1500, "paso": 1 }
+        }
       },
       "restricciones": [ "d <= a - 10", "d + d != a" ],
       "enunciado": [ "Hoy Rafa ha vendido {a} molletes, que son {d} más que ayer." ],
@@ -934,9 +1169,21 @@
       "palabra_clave": { "palabra": "menos", "empuja_a": "resta", "acierta": false },
       "destrezas": { "que-operacion-es": 3, "problema-de-un-paso": null, "despues": "problema-con-el-dato-escondido" },
       "primera_calle": true,
+      "destrezas_cuarto": { "que-operacion-es": 3, "problema-con-el-dato-escondido": 3 },
+      "primera_calle_cuarto": true,
       "huecos": {
-        "a": { "e1": { "min": 20, "max": 80, "paso": 5 }, "e2": { "min": 45, "max": 200, "paso": 1 }, "e3": { "min": 150, "max": 500, "paso": 1 } },
-        "d": { "e1": { "min": 5, "max": 40, "paso": 5 }, "e2": { "min": 12, "max": 90, "paso": 1 }, "e3": { "min": 25, "max": 250, "paso": 1 } }
+        "a": {
+          "e1": { "min": 20, "max": 80, "paso": 5 },
+          "e2": { "min": 45, "max": 200, "paso": 1 },
+          "e3": { "min": 150, "max": 500, "paso": 1 },
+          "e4": { "min": 500, "max": 4000, "paso": 1 }
+        },
+        "d": {
+          "e1": { "min": 5, "max": 40, "paso": 5 },
+          "e2": { "min": 12, "max": 90, "paso": 1 },
+          "e3": { "min": 25, "max": 250, "paso": 1 },
+          "e4": { "min": 120, "max": 2500, "paso": 1 }
+        }
       },
       "restricciones": [ "a != d", "d + d != a" ],
       "enunciado": [ "Yoli tiene {a} cuadernos de rayas.", "Son {d} menos que los de cuadros." ],
@@ -980,9 +1227,21 @@
       "palabra_clave": { "palabra": "faltan", "empuja_a": "resta", "acierta": true },
       "destrezas": { "que-operacion-es": 2, "problema-de-un-paso": 2 },
       "primera_calle": true,
+      "destrezas_cuarto": { "que-operacion-es": 2, "problema-de-un-paso": 2 },
+      "primera_calle_cuarto": true,
       "huecos": {
-        "a": { "e1": { "min": 10, "max": 50, "paso": 5 }, "e2": { "min": 35, "max": 150, "paso": 1 }, "e3": { "min": 120, "max": 400, "paso": 1 } },
-        "c": { "e1": { "min": 15, "max": 80, "paso": 5 }, "e2": { "min": 50, "max": 250, "paso": 1 }, "e3": { "min": 160, "max": 700, "paso": 1 } }
+        "a": {
+          "e1": { "min": 10, "max": 50, "paso": 5 },
+          "e2": { "min": 35, "max": 150, "paso": 1 },
+          "e3": { "min": 120, "max": 400, "paso": 1 },
+          "e4": { "min": 120, "max": 400, "paso": 1 }
+        },
+        "c": {
+          "e1": { "min": 15, "max": 80, "paso": 5 },
+          "e2": { "min": 50, "max": 250, "paso": 1 },
+          "e3": { "min": 160, "max": 700, "paso": 1 },
+          "e4": { "min": 160, "max": 700, "paso": 1 }
+        }
       },
       "restricciones": [ "c >= a + 5", "a + a != c" ],
       "enunciado": [ "En el aula de tercero hay {a} cuentos y en la de cuarto, {c}." ],
@@ -1025,9 +1284,21 @@
       "palabra_clave": { "palabra": "quitar", "empuja_a": "resta", "acierta": true },
       "destrezas": { "que-operacion-es": 2, "problema-de-un-paso": 2 },
       "primera_calle": true,
+      "destrezas_cuarto": { "que-operacion-es": 2, "problema-de-un-paso": 2 },
+      "primera_calle_cuarto": true,
       "huecos": {
-        "a": { "e1": { "min": 12, "max": 40, "paso": 1 }, "e2": { "min": 24, "max": 60, "paso": 1 }, "e3": { "min": 48, "max": 96, "paso": 1 } },
-        "c": { "e1": { "min": 6, "max": 36, "paso": 1 }, "e2": { "min": 12, "max": 55, "paso": 1 }, "e3": { "min": 24, "max": 84, "paso": 1 } }
+        "a": {
+          "e1": { "min": 12, "max": 40, "paso": 1 },
+          "e2": { "min": 24, "max": 60, "paso": 1 },
+          "e3": { "min": 48, "max": 96, "paso": 1 },
+          "e4": { "min": 48, "max": 96, "paso": 1 }
+        },
+        "c": {
+          "e1": { "min": 6, "max": 36, "paso": 1 },
+          "e2": { "min": 12, "max": 55, "paso": 1 },
+          "e3": { "min": 24, "max": 84, "paso": 1 },
+          "e4": { "min": 24, "max": 84, "paso": 1 }
+        }
       },
       "restricciones": [ "c <= a - 3", "c + c != a" ],
       "enunciado": [ "El bancal de tercero tiene {a} lechugas y el de cuarto, {c}." ],
@@ -1071,9 +1342,21 @@
       "palabra_clave": { "palabra": "falta", "empuja_a": "resta", "acierta": true },
       "destrezas": { "que-operacion-es": 2, "problema-de-un-paso": 2 },
       "primera_calle": true,
+      "destrezas_cuarto": { "que-operacion-es": 2, "problema-de-un-paso": 2 },
+      "primera_calle_cuarto": true,
       "huecos": {
-        "c": { "e1": { "min": 50, "max": 150, "paso": 10 }, "e2": { "min": 150, "max": 400, "paso": 5 }, "e3": { "min": 300, "max": 900, "paso": 1 } },
-        "a": { "e1": { "min": 20, "max": 140, "paso": 10 }, "e2": { "min": 60, "max": 375, "paso": 5 }, "e3": { "min": 110, "max": 850, "paso": 1 } }
+        "c": {
+          "e1": { "min": 50, "max": 150, "paso": 10 },
+          "e2": { "min": 150, "max": 400, "paso": 5 },
+          "e3": { "min": 300, "max": 900, "paso": 1 },
+          "e4": { "min": 900, "max": 4000, "paso": 1 }
+        },
+        "a": {
+          "e1": { "min": 20, "max": 140, "paso": 10 },
+          "e2": { "min": 60, "max": 375, "paso": 5 },
+          "e3": { "min": 110, "max": 850, "paso": 1 },
+          "e4": { "min": 300, "max": 3800, "paso": 1 }
+        }
       },
       "restricciones": [ "a <= c - 10", "a + a != c" ],
       "enunciado": [ "Para la chocolatada hacen falta {c} vasos.", "Yoli tiene {a} en el almacén." ],
@@ -1116,9 +1399,21 @@
       "palabra_clave": { "palabra": "más", "empuja_a": "suma", "acierta": false },
       "destrezas": { "que-operacion-es": 3, "problema-de-un-paso": null, "despues": "problema-con-el-dato-escondido" },
       "primera_calle": true,
+      "destrezas_cuarto": { "que-operacion-es": 3, "problema-con-el-dato-escondido": 3 },
+      "primera_calle_cuarto": true,
       "huecos": {
-        "a": { "e1": { "min": 30, "max": 90, "paso": 5 }, "e2": { "min": 60, "max": 200, "paso": 1 }, "e3": { "min": 150, "max": 500, "paso": 1 } },
-        "d": { "e1": { "min": 5, "max": 70, "paso": 5 }, "e2": { "min": 12, "max": 170, "paso": 1 }, "e3": { "min": 25, "max": 440, "paso": 1 } }
+        "a": {
+          "e1": { "min": 30, "max": 90, "paso": 5 },
+          "e2": { "min": 60, "max": 200, "paso": 1 },
+          "e3": { "min": 150, "max": 500, "paso": 1 },
+          "e4": { "min": 150, "max": 500, "paso": 1 }
+        },
+        "d": {
+          "e1": { "min": 5, "max": 70, "paso": 5 },
+          "e2": { "min": 12, "max": 170, "paso": 1 },
+          "e3": { "min": 25, "max": 440, "paso": 1 },
+          "e4": { "min": 25, "max": 440, "paso": 1 }
+        }
       },
       "restricciones": [ "d <= a - 10", "d + d != a" ],
       "enunciado": [ "En el aula de cuarto hay {a} cuentos.", "Si la de tercero recibe {d} más, tendrá los mismos." ],
@@ -1162,9 +1457,21 @@
       "palabra_clave": { "palabra": "cada", "empuja_a": "multiplicacion", "acierta": true },
       "destrezas": { "que-operacion-es": 2, "problema-de-un-paso": 3 },
       "primera_calle": true,
+      "destrezas_cuarto": { "que-operacion-es": 2, "problema-de-un-paso": 3 },
+      "primera_calle_cuarto": true,
       "huecos": {
-        "n": { "e1": { "valores": [ 2, 3, 4, 5, 6 ] }, "e2": { "min": 4, "max": 9, "paso": 1 }, "e3": { "min": 11, "max": 24, "paso": 1 } },
-        "k": { "e1": { "min": 4, "max": 10, "paso": 1 }, "e2": { "min": 6, "max": 9, "paso": 1 }, "e3": { "min": 6, "max": 9, "paso": 1 } }
+        "n": {
+          "e1": { "valores": [ 2, 3, 4, 5, 6 ] },
+          "e2": { "min": 4, "max": 9, "paso": 1 },
+          "e3": { "min": 11, "max": 24, "paso": 1 },
+          "e4": { "min": 12, "max": 25, "paso": 1 }
+        },
+        "k": {
+          "e1": { "min": 4, "max": 10, "paso": 1 },
+          "e2": { "min": 6, "max": 9, "paso": 1 },
+          "e3": { "min": 6, "max": 9, "paso": 1 },
+          "e4": { "valores": [ 12, 16 ] }
+        }
       },
       "restricciones": [ "n != k" ],
       "enunciado": [ "Hay {n} mesas.", "En cada mesa desayunan {k} niños." ],
@@ -1206,9 +1513,21 @@
       "palabra_clave": null,
       "destrezas": { "que-operacion-es": 2, "problema-de-un-paso": 3 },
       "primera_calle": true,
+      "destrezas_cuarto": { "que-operacion-es": 2, "problema-de-un-paso": 3 },
+      "primera_calle_cuarto": true,
       "huecos": {
-        "n": { "e1": { "valores": [ 3, 4, 5, 6, 10 ] }, "e2": { "min": 6, "max": 9, "paso": 1 }, "e3": { "min": 12, "max": 40, "paso": 1 } },
-        "k": { "e1": { "valores": [ 4, 5, 6, 8 ] }, "e2": { "valores": [ 6, 7, 8, 9 ] }, "e3": { "valores": [ 6, 8 ] } }
+        "n": {
+          "e1": { "valores": [ 3, 4, 5, 6, 10 ] },
+          "e2": { "min": 6, "max": 9, "paso": 1 },
+          "e3": { "min": 12, "max": 40, "paso": 1 },
+          "e4": { "min": 12, "max": 40, "paso": 1 }
+        },
+        "k": {
+          "e1": { "valores": [ 4, 5, 6, 8 ] },
+          "e2": { "valores": [ 6, 7, 8, 9 ] },
+          "e3": { "valores": [ 6, 8 ] },
+          "e4": { "valores": [ 12, 16, 24 ] }
+        }
       },
       "restricciones": [ "n != k" ],
       "enunciado": [ "Rafa hornea {n} bandejas de {k} molletes para el cole." ],
@@ -1250,9 +1569,21 @@
       "palabra_clave": null,
       "destrezas": { "que-operacion-es": 2, "problema-de-un-paso": 3 },
       "primera_calle": true,
+      "destrezas_cuarto": { "que-operacion-es": 2, "problema-de-un-paso": 3 },
+      "primera_calle_cuarto": true,
       "huecos": {
-        "n": { "e1": { "min": 2, "max": 6, "paso": 1 }, "e2": { "min": 3, "max": 9, "paso": 1 }, "e3": { "min": 4, "max": 9, "paso": 1 } },
-        "k": { "e1": { "valores": [ 5, 10 ] }, "e2": { "valores": [ 6, 8, 10 ] }, "e3": { "valores": [ 12, 24, 25, 50 ] } }
+        "n": {
+          "e1": { "min": 2, "max": 6, "paso": 1 },
+          "e2": { "min": 3, "max": 9, "paso": 1 },
+          "e3": { "min": 4, "max": 9, "paso": 1 },
+          "e4": { "min": 12, "max": 48, "paso": 1 }
+        },
+        "k": {
+          "e1": { "valores": [ 5, 10 ] },
+          "e2": { "valores": [ 6, 8, 10 ] },
+          "e3": { "valores": [ 12, 24, 25, 50 ] },
+          "e4": { "valores": [ 12, 24, 25, 50 ] }
+        }
       },
       "restricciones": [ "n != k" ],
       "enunciado": [ "Yoli lleva al colegio {n} cajas de {k} lápices." ],
@@ -1275,7 +1606,7 @@
       "sobrante": {
         "donde": "texto",
         "frase": "La papelería abre a las {s}.",
-        "hueco": { "e1": { "valores": [ 8, 9 ] }, "e2": { "valores": [ 11, 12 ] }, "e3": { "valores": [ 11, 13 ] } }
+        "hueco": { "e1": { "valores": [ 8, 9 ] }, "e2": { "valores": [ 11, 12 ] }, "e3": { "valores": [ 11, 13 ] }, "e4": { "valores": [ 11, 13 ] } }
       },
       "pedido_corto": {
         "piezas": [
@@ -1298,9 +1629,21 @@
       "palabra_clave": { "palabra": "cada", "empuja_a": "multiplicacion", "acierta": true },
       "destrezas": { "que-operacion-es": 2, "problema-de-un-paso": 3 },
       "primera_calle": true,
+      "destrezas_cuarto": { "que-operacion-es": 2, "problema-de-un-paso": 3 },
+      "primera_calle_cuarto": true,
       "huecos": {
-        "f": { "e1": { "valores": [ 2, 3, 4, 5, 6 ] }, "e2": { "min": 6, "max": 9, "paso": 1 }, "e3": { "min": 4, "max": 9, "paso": 1 } },
-        "c": { "e1": { "min": 3, "max": 10, "paso": 1 }, "e2": { "min": 6, "max": 9, "paso": 1 }, "e3": { "min": 12, "max": 30, "paso": 1 } }
+        "f": {
+          "e1": { "valores": [ 2, 3, 4, 5, 6 ] },
+          "e2": { "min": 6, "max": 9, "paso": 1 },
+          "e3": { "min": 4, "max": 9, "paso": 1 },
+          "e4": { "min": 10, "max": 16, "paso": 1 }
+        },
+        "c": {
+          "e1": { "min": 3, "max": 10, "paso": 1 },
+          "e2": { "min": 6, "max": 9, "paso": 1 },
+          "e3": { "min": 12, "max": 30, "paso": 1 },
+          "e4": { "min": 12, "max": 25, "paso": 1 }
+        }
       },
       "restricciones": [ "f != c" ],
       "enunciado": [ "El huerto tiene {f} filas de lechugas.", "En cada fila hay {c} lechugas." ],
@@ -1343,9 +1686,21 @@
       "palabra_clave": { "palabra": "cada", "empuja_a": "multiplicacion", "acierta": true },
       "destrezas": { "que-operacion-es": 2, "problema-de-un-paso": 3 },
       "primera_calle": true,
+      "destrezas_cuarto": { "que-operacion-es": 2, "problema-de-un-paso": 3 },
+      "primera_calle_cuarto": true,
       "huecos": {
-        "n": { "e1": { "min": 2, "max": 9, "paso": 1 }, "e2": { "min": 6, "max": 9, "paso": 1 }, "e3": { "min": 12, "max": 30, "paso": 1 } },
-        "k": { "e1": { "valores": [ 5, 6, 10 ] }, "e2": { "valores": [ 6, 7, 8, 9 ] }, "e3": { "valores": [ 6, 8 ] } }
+        "n": {
+          "e1": { "min": 2, "max": 9, "paso": 1 },
+          "e2": { "min": 6, "max": 9, "paso": 1 },
+          "e3": { "min": 12, "max": 30, "paso": 1 },
+          "e4": { "min": 12, "max": 40, "paso": 1 }
+        },
+        "k": {
+          "e1": { "valores": [ 5, 6, 10 ] },
+          "e2": { "valores": [ 6, 7, 8, 9 ] },
+          "e3": { "valores": [ 6, 8 ] },
+          "e4": { "valores": [ 12, 15, 24 ] }
+        }
       },
       "restricciones": [ "n != k" ],
       "enunciado": [ "Reme cuelga {n} tiras de farolillos.", "Cada tira lleva {k} farolillos." ],
@@ -1387,11 +1742,18 @@
       "palabra_clave": { "palabra": "cada", "empuja_a": "multiplicacion", "acierta": true },
       "destrezas": { "que-operacion-es": 2, "problema-de-un-paso": 3 },
       "primera_calle": true,
+      "destrezas_cuarto": { "que-operacion-es": 2, "problema-de-un-paso": 3 },
+      "primera_calle_cuarto": true,
       "huecos": {
-        "n": { "e1": { "min": 2, "max": 9, "paso": 1 }, "e2": { "min": 2, "max": 9, "paso": 1 }, "e3": { "min": 2, "max": 9, "paso": 1 } },
-        "k": { "e1": { "valores": [ 10 ] }, "e2": { "valores": [ 100 ] }, "e3": { "valores": [ 500 ] } }
+        "n": {
+          "e1": { "min": 2, "max": 9, "paso": 1 },
+          "e2": { "min": 2, "max": 9, "paso": 1 },
+          "e3": { "min": 2, "max": 9, "paso": 1 },
+          "e4": { "min": 11, "max": 30, "paso": 1 }
+        },
+        "k": { "e1": { "valores": [ 10 ] }, "e2": { "valores": [ 100 ] }, "e3": { "valores": [ 500 ] }, "e4": { "valores": [ 250, 500 ] } }
       },
-      "restricciones": [ "n != k" ],
+      "restricciones": [ "n != k", "n * k <= 9999" ],
       "enunciado": [ "Reme guarda {n} paquetes de folios.", "Cada paquete tiene {k} folios." ],
       "pregunta": "¿Cuántos folios guarda?",
       "respuesta": { "formula": "n * k", "unidad": "folios", "unidades": [ "folios", "paquetes", "armarios" ] },
@@ -1431,9 +1793,21 @@
       "palabra_clave": null,
       "destrezas": { "que-operacion-es": 2, "problema-de-un-paso": 3 },
       "primera_calle": true,
+      "destrezas_cuarto": { "que-operacion-es": 2, "problema-de-un-paso": 3 },
+      "primera_calle_cuarto": true,
       "huecos": {
-        "f": { "e1": { "valores": [ 2, 3, 4, 5, 6 ] }, "e2": { "min": 4, "max": 9, "paso": 1 }, "e3": { "min": 4, "max": 9, "paso": 1 } },
-        "c": { "e1": { "min": 4, "max": 10, "paso": 1 }, "e2": { "min": 6, "max": 9, "paso": 1 }, "e3": { "min": 15, "max": 40, "paso": 1 } }
+        "f": {
+          "e1": { "valores": [ 2, 3, 4, 5, 6 ] },
+          "e2": { "min": 4, "max": 9, "paso": 1 },
+          "e3": { "min": 4, "max": 9, "paso": 1 },
+          "e4": { "min": 12, "max": 30, "paso": 1 }
+        },
+        "c": {
+          "e1": { "min": 4, "max": 10, "paso": 1 },
+          "e2": { "min": 6, "max": 9, "paso": 1 },
+          "e3": { "min": 15, "max": 40, "paso": 1 },
+          "e4": { "min": 24, "max": 99, "paso": 1 }
+        }
       },
       "restricciones": [ "f != c" ],
       "enunciado": [ "El zócalo del porche tiene {f} filas de {c} azulejos." ],
@@ -1475,9 +1849,21 @@
       "palabra_clave": null,
       "destrezas": { "que-operacion-es": 2, "problema-de-un-paso": 3 },
       "primera_calle": true,
+      "destrezas_cuarto": { "que-operacion-es": 2, "problema-de-un-paso": 3 },
+      "primera_calle_cuarto": true,
       "huecos": {
-        "n": { "e1": { "min": 3, "max": 10, "paso": 1 }, "e2": { "min": 6, "max": 9, "paso": 1 }, "e3": { "min": 24, "max": 75, "paso": 1 } },
-        "p": { "e1": { "valores": [ 2, 3 ] }, "e2": { "min": 3, "max": 5, "paso": 1 }, "e3": { "min": 2, "max": 4, "paso": 1 } }
+        "n": {
+          "e1": { "min": 3, "max": 10, "paso": 1 },
+          "e2": { "min": 6, "max": 9, "paso": 1 },
+          "e3": { "min": 24, "max": 75, "paso": 1 },
+          "e4": { "min": 100, "max": 999, "paso": 1 }
+        },
+        "p": {
+          "e1": { "valores": [ 2, 3 ] },
+          "e2": { "min": 3, "max": 5, "paso": 1 },
+          "e3": { "min": 2, "max": 4, "paso": 1 },
+          "e4": { "min": 2, "max": 9, "paso": 1 }
+        }
       },
       "restricciones": [ "n != p" ],
       "enunciado": [ "Un cuaderno cuesta {p} €.", "El cole compra {n} cuadernos." ],
@@ -1520,13 +1906,21 @@
       "palabra_clave": { "palabra": "reparte", "empuja_a": "division", "acierta": true },
       "destrezas": { "que-operacion-es": 2, "problema-de-un-paso": null, "despues": "problema-de-repartir-y-agrupar" },
       "primera_calle": true,
+      "destrezas_cuarto": { "que-operacion-es": 2, "problema-de-repartir-y-agrupar": 1 },
+      "primera_calle_cuarto": true,
       "huecos": {
-        "n": { "e1": { "valores": [ 2, 3, 4, 5, 6 ] }, "e2": { "min": 6, "max": 9, "paso": 1 }, "e3": { "min": 3, "max": 9, "paso": 1 } },
+        "n": {
+          "e1": { "valores": [ 2, 3, 4, 5, 6 ] },
+          "e2": { "min": 6, "max": 9, "paso": 1 },
+          "e3": { "min": 3, "max": 9, "paso": 1 },
+          "e4": { "min": 3, "max": 9, "paso": 1 }
+        },
         "q": {
           "oculto": true,
           "e1": { "min": 2, "max": 10, "paso": 1 },
           "e2": { "min": 6, "max": 9, "paso": 1 },
-          "e3": { "min": 11, "max": 40, "paso": 1 }
+          "e3": { "min": 11, "max": 40, "paso": 1 },
+          "e4": { "min": 11, "max": 40, "paso": 1 }
         },
         "t": { "formula": "n * q" }
       },
@@ -1573,13 +1967,21 @@
       "palabra_clave": { "palabra": "cada", "empuja_a": "multiplicacion", "acierta": false },
       "destrezas": { "que-operacion-es": 3, "problema-de-un-paso": null, "despues": "problema-de-repartir-y-agrupar" },
       "primera_calle": true,
+      "destrezas_cuarto": { "que-operacion-es": 3, "problema-de-repartir-y-agrupar": 1 },
+      "primera_calle_cuarto": true,
       "huecos": {
-        "n": { "e1": { "valores": [ 2, 3, 4, 5, 6 ] }, "e2": { "min": 6, "max": 9, "paso": 1 }, "e3": { "min": 3, "max": 9, "paso": 1 } },
+        "n": {
+          "e1": { "valores": [ 2, 3, 4, 5, 6 ] },
+          "e2": { "min": 6, "max": 9, "paso": 1 },
+          "e3": { "min": 3, "max": 9, "paso": 1 },
+          "e4": { "min": 3, "max": 9, "paso": 1 }
+        },
         "q": {
           "oculto": true,
           "e1": { "min": 3, "max": 10, "paso": 1 },
           "e2": { "min": 6, "max": 9, "paso": 1 },
-          "e3": { "min": 12, "max": 50, "paso": 1 }
+          "e3": { "min": 12, "max": 50, "paso": 1 },
+          "e4": { "min": 25, "max": 80, "paso": 1 }
         },
         "t": { "formula": "n * q" }
       },
@@ -1626,15 +2028,29 @@
       "palabra_clave": { "palabra": "vender", "empuja_a": "resta", "acierta": false },
       "destrezas": { "que-operacion-es": 3, "problema-de-un-paso": null, "despues": "problema-de-repartir-y-agrupar" },
       "primera_calle": true,
+      "destrezas_cuarto": { "que-operacion-es": 3, "problema-de-repartir-y-agrupar": 3 },
+      "primera_calle_cuarto": true,
       "huecos": {
-        "k": { "e1": { "valores": [ 2, 3, 4, 5, 6 ] }, "e2": { "min": 6, "max": 9, "paso": 1 }, "e3": { "valores": [ 4, 6, 8 ] } },
+        "k": {
+          "e1": { "valores": [ 2, 3, 4, 5, 6 ] },
+          "e2": { "min": 6, "max": 9, "paso": 1 },
+          "e3": { "valores": [ 4, 6, 8 ] },
+          "e4": { "valores": [ 6, 8, 9 ] }
+        },
         "q": {
           "oculto": true,
           "e1": { "min": 2, "max": 9, "paso": 1 },
           "e2": { "min": 3, "max": 9, "paso": 1 },
-          "e3": { "min": 11, "max": 30, "paso": 1 }
+          "e3": { "min": 11, "max": 30, "paso": 1 },
+          "e4": { "min": 31, "max": 100, "paso": 1 }
         },
-        "s": { "oculto": true, "e1": { "min": 1, "max": 5, "paso": 1 }, "e2": { "min": 1, "max": 8, "paso": 1 }, "e3": { "min": 1, "max": 7, "paso": 1 } },
+        "s": {
+          "oculto": true,
+          "e1": { "min": 1, "max": 5, "paso": 1 },
+          "e2": { "min": 1, "max": 8, "paso": 1 },
+          "e3": { "min": 1, "max": 7, "paso": 1 },
+          "e4": { "min": 1, "max": 8, "paso": 1 }
+        },
         "t": { "formula": "k * q + s" }
       },
       "restricciones": [ "k != q", "s < k" ],
@@ -1689,15 +2105,29 @@
       "palabra_clave": null,
       "destrezas": { "que-operacion-es": 2, "problema-de-un-paso": null, "despues": "problema-de-repartir-y-agrupar" },
       "primera_calle": true,
+      "destrezas_cuarto": { "que-operacion-es": 2, "problema-de-repartir-y-agrupar": 3 },
+      "primera_calle_cuarto": true,
       "huecos": {
-        "k": { "e1": { "valores": [ 2, 3, 4, 5, 6 ] }, "e2": { "min": 6, "max": 9, "paso": 1 }, "e3": { "valores": [ 6, 8, 9 ] } },
+        "k": {
+          "e1": { "valores": [ 2, 3, 4, 5, 6 ] },
+          "e2": { "min": 6, "max": 9, "paso": 1 },
+          "e3": { "valores": [ 6, 8, 9 ] },
+          "e4": { "valores": [ 6, 8, 9 ] }
+        },
         "q": {
           "oculto": true,
           "e1": { "min": 3, "max": 9, "paso": 1 },
           "e2": { "min": 4, "max": 9, "paso": 1 },
-          "e3": { "min": 11, "max": 25, "paso": 1 }
+          "e3": { "min": 11, "max": 25, "paso": 1 },
+          "e4": { "min": 26, "max": 60, "paso": 1 }
         },
-        "s": { "oculto": true, "e1": { "min": 1, "max": 5, "paso": 1 }, "e2": { "min": 1, "max": 8, "paso": 1 }, "e3": { "min": 1, "max": 8, "paso": 1 } },
+        "s": {
+          "oculto": true,
+          "e1": { "min": 1, "max": 5, "paso": 1 },
+          "e2": { "min": 1, "max": 8, "paso": 1 },
+          "e3": { "min": 1, "max": 8, "paso": 1 },
+          "e4": { "min": 1, "max": 8, "paso": 1 }
+        },
         "t": { "formula": "k * q + s" }
       },
       "restricciones": [ "k != q", "s < k" ],
@@ -1751,9 +2181,21 @@
       "palabra_clave": { "palabra": "falta", "empuja_a": "resta", "acierta": false },
       "destrezas": { "que-operacion-es": 3, "problema-de-un-paso": null, "despues": "problema-de-repartir-y-agrupar" },
       "primera_calle": true,
+      "destrezas_cuarto": { "que-operacion-es": 3, "problema-de-repartir-y-agrupar": 3 },
+      "primera_calle_cuarto": true,
       "huecos": {
-        "t": { "e1": { "min": 12, "max": 30, "paso": 1 }, "e2": { "min": 22, "max": 60, "paso": 1 }, "e3": { "min": 50, "max": 120, "paso": 1 } },
-        "k": { "e1": { "valores": [ 5, 6, 10 ] }, "e2": { "valores": [ 4, 6, 8, 12 ] }, "e3": { "valores": [ 6, 8, 12 ] } }
+        "t": {
+          "e1": { "min": 12, "max": 30, "paso": 1 },
+          "e2": { "min": 22, "max": 60, "paso": 1 },
+          "e3": { "min": 50, "max": 120, "paso": 1 },
+          "e4": { "min": 50, "max": 120, "paso": 1 }
+        },
+        "k": {
+          "e1": { "valores": [ 5, 6, 10 ] },
+          "e2": { "valores": [ 4, 6, 8, 12 ] },
+          "e3": { "valores": [ 6, 8, 12 ] },
+          "e4": { "valores": [ 6, 8, 12 ] }
+        }
       },
       "restricciones": [ "t > k + 1" ],
       "enunciado": [ "En tercero hay {t} alumnos.", "Los lápices vienen en cajas de {k}." ],
@@ -1800,9 +2242,16 @@
       "palabra_clave": { "palabra": "cada", "empuja_a": "multiplicacion", "acierta": false },
       "destrezas": { "que-operacion-es": 3, "problema-de-un-paso": null, "despues": "problema-de-repartir-y-agrupar" },
       "primera_calle": true,
+      "destrezas_cuarto": { "que-operacion-es": 3, "problema-de-repartir-y-agrupar": 3 },
+      "primera_calle_cuarto": true,
       "huecos": {
-        "t": { "e1": { "min": 12, "max": 40, "paso": 1 }, "e2": { "min": 30, "max": 80, "paso": 1 }, "e3": { "min": 80, "max": 200, "paso": 1 } },
-        "k": { "e1": { "valores": [ 4, 5, 6 ] }, "e2": { "valores": [ 6, 8 ] }, "e3": { "valores": [ 6, 8, 10 ] } }
+        "t": {
+          "e1": { "min": 12, "max": 40, "paso": 1 },
+          "e2": { "min": 30, "max": 80, "paso": 1 },
+          "e3": { "min": 80, "max": 200, "paso": 1 },
+          "e4": { "min": 150, "max": 450, "paso": 1 }
+        },
+        "k": { "e1": { "valores": [ 4, 5, 6 ] }, "e2": { "valores": [ 6, 8 ] }, "e3": { "valores": [ 6, 8, 10 ] }, "e4": { "valores": [ 6, 8, 10 ] } }
       },
       "restricciones": [ "t > k + 1" ],
       "enunciado": [ "Al desayuno van {t} niños.", "En cada mesa caben {k}." ],
@@ -1849,13 +2298,21 @@
       "palabra_clave": { "palabra": "cada", "empuja_a": "multiplicacion", "acierta": false },
       "destrezas": { "que-operacion-es": 3, "problema-de-un-paso": null, "despues": "problema-de-repartir-y-agrupar" },
       "primera_calle": true,
+      "destrezas_cuarto": { "que-operacion-es": 3, "problema-de-repartir-y-agrupar": 2 },
+      "primera_calle_cuarto": true,
       "huecos": {
-        "k": { "e1": { "valores": [ 4, 5, 6 ] }, "e2": { "valores": [ 6, 7, 8, 9 ] }, "e3": { "valores": [ 6, 8 ] } },
+        "k": {
+          "e1": { "valores": [ 4, 5, 6 ] },
+          "e2": { "valores": [ 6, 7, 8, 9 ] },
+          "e3": { "valores": [ 6, 8 ] },
+          "e4": { "valores": [ 6, 8, 9 ] }
+        },
         "q": {
           "oculto": true,
           "e1": { "min": 2, "max": 10, "paso": 1 },
           "e2": { "min": 4, "max": 9, "paso": 1 },
-          "e3": { "min": 12, "max": 40, "paso": 1 }
+          "e3": { "min": 12, "max": 40, "paso": 1 },
+          "e4": { "min": 20, "max": 60, "paso": 1 }
         },
         "t": { "formula": "k * q" }
       },
@@ -1903,10 +2360,27 @@
       "palabra_clave": { "palabra": "total", "empuja_a": "suma", "acierta": false },
       "destrezas": { "que-operacion-es": null, "problema-de-un-paso": null, "despues": "problema-de-dos-pasos-guiado" },
       "primera_calle": false,
+      "destrezas_cuarto": { "problema-de-dos-pasos": 3, "problema-de-dos-pasos-guiado": 1 },
+      "primera_calle_cuarto": true,
       "huecos": {
-        "n": { "e1": { "min": 2, "max": 6, "paso": 1 }, "e2": { "min": 3, "max": 9, "paso": 1 }, "e3": { "min": 4, "max": 9, "paso": 1 } },
-        "k": { "e1": { "valores": [ 5, 10 ] }, "e2": { "valores": [ 6, 8, 10 ] }, "e3": { "valores": [ 12, 25, 50 ] } },
-        "s": { "e1": { "min": 2, "max": 9, "paso": 1 }, "e2": { "min": 3, "max": 15, "paso": 1 }, "e3": { "min": 5, "max": 40, "paso": 1 } }
+        "n": {
+          "e1": { "min": 2, "max": 6, "paso": 1 },
+          "e2": { "min": 3, "max": 9, "paso": 1 },
+          "e3": { "min": 4, "max": 9, "paso": 1 },
+          "e4": { "min": 12, "max": 40, "paso": 1 }
+        },
+        "k": {
+          "e1": { "valores": [ 5, 10 ] },
+          "e2": { "valores": [ 6, 8, 10 ] },
+          "e3": { "valores": [ 12, 25, 50 ] },
+          "e4": { "valores": [ 12, 25, 50 ] }
+        },
+        "s": {
+          "e1": { "min": 2, "max": 9, "paso": 1 },
+          "e2": { "min": 3, "max": 15, "paso": 1 },
+          "e3": { "min": 5, "max": 40, "paso": 1 },
+          "e4": { "min": 5, "max": 99, "paso": 1 }
+        }
       },
       "restricciones": [ "s != n", "s != k", "n != k" ],
       "enunciado": [ "Yoli lleva al cole {n} cajas de {k} cuadernos.", "También lleva {s} cuadernos sueltos." ],
@@ -1960,10 +2434,22 @@
       "palabra_clave": { "palabra": "cada", "empuja_a": "multiplicacion", "acierta": false },
       "destrezas": { "que-operacion-es": null, "problema-de-un-paso": null, "despues": "problema-de-dos-pasos-guiado" },
       "primera_calle": false,
+      "destrezas_cuarto": { "problema-de-dos-pasos": 2, "problema-de-dos-pasos-guiado": 1 },
+      "primera_calle_cuarto": true,
       "huecos": {
-        "a": { "e1": { "min": 10, "max": 20, "paso": 1 }, "e2": { "min": 18, "max": 30, "paso": 1 }, "e3": { "min": 40, "max": 75, "paso": 1 } },
-        "c": { "e1": { "min": 10, "max": 20, "paso": 1 }, "e2": { "min": 18, "max": 30, "paso": 1 }, "e3": { "min": 40, "max": 75, "paso": 1 } },
-        "k": { "e1": { "valores": [ 5, 10 ] }, "e2": { "valores": [ 6, 8 ] }, "e3": { "valores": [ 6, 8, 10 ] } }
+        "a": {
+          "e1": { "min": 10, "max": 20, "paso": 1 },
+          "e2": { "min": 18, "max": 30, "paso": 1 },
+          "e3": { "min": 40, "max": 75, "paso": 1 },
+          "e4": { "min": 60, "max": 150, "paso": 1 }
+        },
+        "c": {
+          "e1": { "min": 10, "max": 20, "paso": 1 },
+          "e2": { "min": 18, "max": 30, "paso": 1 },
+          "e3": { "min": 40, "max": 75, "paso": 1 },
+          "e4": { "min": 60, "max": 150, "paso": 1 }
+        },
+        "k": { "e1": { "valores": [ 5, 10 ] }, "e2": { "valores": [ 6, 8 ] }, "e3": { "valores": [ 6, 8, 10 ] }, "e4": { "valores": [ 6, 8, 10 ] } }
       },
       "restricciones": [ "a != c" ],
       "enunciado": [ "Desayunan {a} niños de tercero y {c} de cuarto.", "En cada mesa caben {k}." ],
@@ -2019,10 +2505,22 @@
       "palabra_clave": { "palabra": "cada", "empuja_a": "multiplicacion", "acierta": false },
       "destrezas": { "que-operacion-es": null, "problema-de-un-paso": null, "despues": "problema-de-dos-pasos-guiado" },
       "primera_calle": false,
+      "destrezas_cuarto": { "problema-de-dos-pasos": 3, "problema-de-dos-pasos-guiado": 1 },
+      "primera_calle_cuarto": true,
       "huecos": {
-        "n": { "e1": { "min": 2, "max": 4, "paso": 1 }, "e2": { "min": 3, "max": 6, "paso": 1 }, "e3": { "min": 4, "max": 9, "paso": 1 } },
-        "p": { "e1": { "min": 2, "max": 3, "paso": 1 }, "e2": { "min": 3, "max": 6, "paso": 1 }, "e3": { "min": 4, "max": 9, "paso": 1 } },
-        "d": { "e1": { "valores": [ 10, 20 ] }, "e2": { "valores": [ 20, 50 ] }, "e3": { "valores": [ 50, 100 ] } }
+        "n": {
+          "e1": { "min": 2, "max": 4, "paso": 1 },
+          "e2": { "min": 3, "max": 6, "paso": 1 },
+          "e3": { "min": 4, "max": 9, "paso": 1 },
+          "e4": { "min": 12, "max": 25, "paso": 1 }
+        },
+        "p": {
+          "e1": { "min": 2, "max": 3, "paso": 1 },
+          "e2": { "min": 3, "max": 6, "paso": 1 },
+          "e3": { "min": 4, "max": 9, "paso": 1 },
+          "e4": { "min": 3, "max": 9, "paso": 1 }
+        },
+        "d": { "e1": { "valores": [ 10, 20 ] }, "e2": { "valores": [ 20, 50 ] }, "e3": { "valores": [ 50, 100 ] }, "e4": { "valores": [ 200, 500 ] } }
       },
       "restricciones": [ "d >= n * p + 1", "n != p" ],
       "enunciado": [ "Reme compra {n} cajas de tizas a {p} € cada una.", "Paga con {d} €." ],
@@ -2060,6 +2558,369 @@
           { "pieza": "interrogante", "icono": "moneda", "nota": "le devuelven" }
         ]
       }
+    },
+    {
+      "id": "libros-prestados-y-devueltos",
+      "titulo": "Los libros de la biblioteca",
+      "escenario": "colegio",
+      "tipo": "dos-pasos",
+      "codigo": "2OP-cambio-y-cambio",
+      "incognita": "final",
+      "sentido": "ninguno",
+      "pasos": 2,
+      "operacion": [ "resta", "suma" ],
+      "lenguaje_que_engana": false,
+      "palabra_clave": null,
+      "destrezas": { "que-operacion-es": null, "problema-de-un-paso": null, "despues": "problema-de-dos-pasos-guiado" },
+      "primera_calle": false,
+      "destrezas_cuarto": { "problema-de-dos-pasos": 1, "problema-de-dos-pasos-guiado": 1 },
+      "primera_calle_cuarto": true,
+      "huecos": {
+        "a": {
+          "e1": { "min": 30, "max": 90, "paso": 5 },
+          "e2": { "min": 100, "max": 400, "paso": 1 },
+          "e3": { "min": 300, "max": 900, "paso": 1 },
+          "e4": { "min": 800, "max": 3000, "paso": 1 }
+        },
+        "b": {
+          "e1": { "min": 10, "max": 40, "paso": 5 },
+          "e2": { "min": 25, "max": 150, "paso": 1 },
+          "e3": { "min": 100, "max": 450, "paso": 1 },
+          "e4": { "min": 100, "max": 600, "paso": 1 }
+        },
+        "c": {
+          "e1": { "min": 5, "max": 30, "paso": 5 },
+          "e2": { "min": 10, "max": 90, "paso": 1 },
+          "e3": { "min": 30, "max": 250, "paso": 1 },
+          "e4": { "min": 50, "max": 400, "paso": 1 }
+        }
+      },
+      "restricciones": [ "b <= a - 10", "c < b", "c != a - b" ],
+      "enunciado": [ "El lunes había {a} libros en la biblioteca del cole.", "Se prestan {b} y se devuelven {c}." ],
+      "pregunta": "¿Cuántos libros hay ahora?",
+      "pregunta_intermedia": "¿Cuántos libros había después de prestar?",
+      "respuesta": { "intermedia": "a - b", "formula": "m + c", "unidad": "libros", "unidades": [ "libros", "días", "estanterías" ] },
+      "comprobacion": "r - c + b == a",
+      "barras": {
+        "correcta": [
+          {
+            "tipo": "parte-todo",
+            "todo": { "valor": "a", "rotulo": "el lunes" },
+            "partes": [ { "valor": "b", "rotulo": "prestados" }, { "valor": "?", "rotulo": "después de prestar" } ]
+          },
+          {
+            "tipo": "parte-todo",
+            "todo": { "valor": "?", "rotulo": "ahora" },
+            "partes": [ { "valor": "m", "rotulo": "después de prestar" }, { "valor": "c", "rotulo": "devueltos" } ]
+          }
+        ],
+        "distractor": [
+          {
+            "tipo": "parte-todo",
+            "todo": { "valor": "?", "rotulo": "ahora" },
+            "partes": [ { "valor": "a", "rotulo": "el lunes" }, { "valor": "b", "rotulo": "prestados" }, { "valor": "c", "rotulo": "devueltos" } ]
+          }
+        ]
+      },
+      "sobrante": null,
+      "pedido_corto": {
+        "piezas": [
+          { "pieza": "grupo", "icono": "libro", "numero": "a", "nota": "el lunes" },
+          { "pieza": "sale", "icono": "libro", "numero": "b", "nota": "prestados" },
+          { "pieza": "entra", "icono": "libro", "numero": "c", "nota": "devueltos" },
+          { "pieza": "interrogante", "icono": "libro", "nota": "ahora" }
+        ]
+      }
+    },
+    {
+      "id": "hucha-de-la-excursion",
+      "titulo": "La hucha de la excursión",
+      "escenario": "aula",
+      "tipo": "dos-pasos",
+      "codigo": "2OP-cambio-y-cambio",
+      "incognita": "final",
+      "sentido": "ninguno",
+      "pasos": 2,
+      "operacion": [ "suma", "resta" ],
+      "lenguaje_que_engana": false,
+      "palabra_clave": { "palabra": "quedan", "empuja_a": "resta", "acierta": false },
+      "destrezas": { "que-operacion-es": null, "problema-de-un-paso": null, "despues": "problema-de-dos-pasos-guiado" },
+      "primera_calle": false,
+      "destrezas_cuarto": { "problema-de-dos-pasos": 1, "problema-de-dos-pasos-guiado": 1 },
+      "primera_calle_cuarto": true,
+      "huecos": {
+        "a": {
+          "e1": { "min": 10, "max": 30, "paso": 5 },
+          "e2": { "min": 25, "max": 90, "paso": 1 },
+          "e3": { "min": 80, "max": 400, "paso": 1 },
+          "e4": { "min": 150, "max": 900, "paso": 1 }
+        },
+        "b": {
+          "e1": { "min": 10, "max": 30, "paso": 5 },
+          "e2": { "min": 20, "max": 80, "paso": 1 },
+          "e3": { "min": 50, "max": 300, "paso": 1 },
+          "e4": { "min": 100, "max": 600, "paso": 1 }
+        },
+        "c": {
+          "e1": { "min": 5, "max": 25, "paso": 5 },
+          "e2": { "min": 15, "max": 90, "paso": 1 },
+          "e3": { "min": 60, "max": 350, "paso": 1 },
+          "e4": { "min": 200, "max": 1200, "paso": 1 }
+        }
+      },
+      "restricciones": [ "a != b", "c != a", "c != b", "c <= a + b - 5" ],
+      "enunciado": [ "La clase tenía {a} € en la hucha.", "Gana {b} € con la obra de teatro y paga {c} € del autobús." ],
+      "pregunta": "¿Cuántos euros le quedan?",
+      "pregunta_intermedia": "¿Cuántos euros tenía después del teatro?",
+      "respuesta": { "intermedia": "a + b", "formula": "m - c", "unidad": "euros", "unidades": [ "euros", "autobuses", "entradas" ] },
+      "comprobacion": "r + c - b == a",
+      "barras": {
+        "correcta": [
+          {
+            "tipo": "parte-todo",
+            "todo": { "valor": "?", "rotulo": "después del teatro" },
+            "partes": [ { "valor": "a", "rotulo": "tenía" }, { "valor": "b", "rotulo": "gana" } ]
+          },
+          {
+            "tipo": "parte-todo",
+            "todo": { "valor": "m", "rotulo": "después del teatro" },
+            "partes": [ { "valor": "c", "rotulo": "paga" }, { "valor": "?", "rotulo": "le quedan" } ]
+          }
+        ],
+        "distractor": [
+          {
+            "tipo": "parte-todo",
+            "todo": { "valor": "?", "rotulo": "le quedan" },
+            "partes": [ { "valor": "a", "rotulo": "tenía" }, { "valor": "b", "rotulo": "gana" }, { "valor": "c", "rotulo": "paga" } ]
+          }
+        ]
+      },
+      "sobrante": null,
+      "pedido_corto": {
+        "piezas": [
+          { "pieza": "grupo", "icono": "hucha", "numero": "a", "nota": "tenía", "unidad": "€" },
+          { "pieza": "entra", "icono": "moneda", "numero": "b", "nota": "gana", "unidad": "€" },
+          { "pieza": "sale", "icono": "billete", "numero": "c", "nota": "paga", "unidad": "€" },
+          { "pieza": "interrogante", "icono": "hucha", "nota": "le quedan" }
+        ]
+      }
+    },
+    {
+      "id": "microbuses-de-la-excursion",
+      "titulo": "Los microbuses de la excursión",
+      "escenario": "colegio",
+      "tipo": "dos-pasos",
+      "codigo": "2OP-compartir-el-todo",
+      "incognita": "numero-de-grupos",
+      "sentido": "ninguno",
+      "pasos": 2,
+      "operacion": [ "suma", "division" ],
+      "interpretacion": "hacen-falta",
+      "lenguaje_que_engana": false,
+      "palabra_clave": { "palabra": "falta", "empuja_a": "resta", "acierta": false },
+      "destrezas": { "que-operacion-es": null, "problema-de-un-paso": null, "despues": "problema-de-dos-pasos-guiado" },
+      "primera_calle": false,
+      "destrezas_cuarto": { "problema-de-dos-pasos": 2, "problema-de-dos-pasos-guiado": 1 },
+      "primera_calle_cuarto": true,
+      "huecos": {
+        "a": {
+          "e1": { "min": 10, "max": 25, "paso": 1 },
+          "e2": { "min": 20, "max": 45, "paso": 1 },
+          "e3": { "min": 40, "max": 90, "paso": 1 },
+          "e4": { "min": 40, "max": 200, "paso": 1 }
+        },
+        "c": {
+          "e1": { "min": 2, "max": 4, "paso": 1 },
+          "e2": { "min": 2, "max": 4, "paso": 1 },
+          "e3": { "min": 3, "max": 5, "paso": 1 },
+          "e4": { "min": 3, "max": 8, "paso": 1 }
+        },
+        "k": { "e1": { "valores": [ 5, 8 ] }, "e2": { "valores": [ 8, 9 ] }, "e3": { "valores": [ 9, 10 ] }, "e4": { "valores": [ 20, 30, 40, 50 ] } }
+      },
+      "restricciones": [ "a > c", "a + c > k + 1", "techo(a / k) != techo((a + c) / k)", "techo((a + c) / k) <= 9 || k <= 10", "max(a, k) - (a + c + k - max(a, k)) != techo((a + c) / k)" ],
+      "enunciado": [ "Van de excursión {a} alumnos y {c} maestras.", "Los microbuses tienen {k} plazas." ],
+      "pregunta": "¿Cuántos microbuses hacen falta para que vayan todos?",
+      "pregunta_intermedia": "¿Cuántas personas van de excursión?",
+      "respuesta": { "intermedia": "a + c", "formula": "techo(m / k)", "unidad": "microbuses", "unidades": [ "microbuses", "personas", "plazas" ] },
+      "comprobacion": "(r - 1) * k < a + c && r * k >= a + c",
+      "barras": {
+        "correcta": [
+          {
+            "tipo": "parte-todo",
+            "todo": { "valor": "?", "rotulo": "van todos" },
+            "partes": [ { "valor": "a", "rotulo": "alumnos" }, { "valor": "c", "rotulo": "maestras" } ]
+          },
+          {
+            "tipo": "grupos-iguales",
+            "grupos": { "valor": "?", "rotulo": "microbuses" },
+            "tamano": { "valor": "k", "rotulo": "plazas en cada uno" },
+            "total": { "valor": "m", "rotulo": "personas" },
+            "modo": "hacen-falta"
+          }
+        ],
+        "distractor": [
+          {
+            "tipo": "grupos-iguales",
+            "grupos": { "valor": "?", "rotulo": "microbuses" },
+            "tamano": { "valor": "k", "rotulo": "plazas en cada uno" },
+            "total": { "valor": "a", "rotulo": "alumnos" },
+            "modo": "hacen-falta"
+          }
+        ]
+      },
+      "sobrante": null,
+      "pedido_corto": {
+        "piezas": [
+          { "pieza": "grupo", "icono": "nino", "numero": "a", "nota": "alumnos" },
+          { "pieza": "grupo", "icono": "nino", "numero": "c", "nota": "maestras" },
+          { "pieza": "repetido", "icono": "microbus", "cuantos": "?", "dentro": "nino", "numero": "k", "nota": "plazas" }
+        ]
+      }
+    },
+    {
+      "id": "bolsas-de-dos-hornadas",
+      "titulo": "Dos hornadas en bolsas",
+      "escenario": "panaderia",
+      "tipo": "dos-pasos",
+      "codigo": "2OP-compartir-el-todo",
+      "incognita": "numero-de-grupos",
+      "sentido": "ninguno",
+      "pasos": 2,
+      "operacion": [ "suma", "division" ],
+      "interpretacion": "exacto",
+      "lenguaje_que_engana": false,
+      "palabra_clave": null,
+      "destrezas": { "que-operacion-es": null, "problema-de-un-paso": null, "despues": "problema-de-dos-pasos-guiado" },
+      "primera_calle": false,
+      "destrezas_cuarto": { "problema-de-dos-pasos": 2, "problema-de-dos-pasos-guiado": 1 },
+      "primera_calle_cuarto": true,
+      "huecos": {
+        "k": { "e1": { "valores": [ 5, 10 ] }, "e2": { "valores": [ 6, 8, 9 ] }, "e3": { "valores": [ 6, 8, 9 ] }, "e4": { "valores": [ 6, 8, 9 ] } },
+        "q": {
+          "oculto": true,
+          "e1": { "min": 4, "max": 9, "paso": 1 },
+          "e2": { "min": 6, "max": 12, "paso": 1 },
+          "e3": { "min": 12, "max": 30, "paso": 1 },
+          "e4": { "min": 30, "max": 120, "paso": 1 }
+        },
+        "a": {
+          "e1": { "min": 10, "max": 40, "paso": 1 },
+          "e2": { "min": 20, "max": 60, "paso": 1 },
+          "e3": { "min": 50, "max": 200, "paso": 1 },
+          "e4": { "min": 100, "max": 600, "paso": 1 }
+        },
+        "b": { "formula": "k * q - a" }
+      },
+      "restricciones": [ "b >= 10", "a != b", "k != q" ],
+      "enunciado": [ "Rafa hornea {a} molletes por la mañana y {b} por la tarde.", "Los mete todos en bolsas de {k}." ],
+      "pregunta": "¿Cuántas bolsas llena?",
+      "pregunta_intermedia": "¿Cuántos molletes hornea?",
+      "respuesta": { "intermedia": "a + b", "formula": "m / k", "unidad": "bolsas", "unidades": [ "bolsas", "molletes", "hornos" ] },
+      "comprobacion": "r * k == a + b",
+      "barras": {
+        "correcta": [
+          {
+            "tipo": "parte-todo",
+            "todo": { "valor": "?", "rotulo": "todos" },
+            "partes": [ { "valor": "a", "rotulo": "mañana" }, { "valor": "b", "rotulo": "tarde" } ]
+          },
+          {
+            "tipo": "grupos-iguales",
+            "grupos": { "valor": "?", "rotulo": "bolsas" },
+            "tamano": { "valor": "k", "rotulo": "en cada bolsa" },
+            "total": { "valor": "m", "rotulo": "molletes" }
+          }
+        ],
+        "distractor": [
+          {
+            "tipo": "grupos-iguales",
+            "grupos": { "valor": "?", "rotulo": "bolsas" },
+            "tamano": { "valor": "k", "rotulo": "en cada bolsa" },
+            "total": { "valor": "b", "rotulo": "tarde" }
+          }
+        ]
+      },
+      "sobrante": null,
+      "pedido_corto": {
+        "piezas": [
+          { "pieza": "grupo", "icono": "mollete", "numero": "a", "nota": "mañana" },
+          { "pieza": "grupo", "icono": "mollete", "numero": "b", "nota": "tarde" },
+          { "pieza": "repetido", "icono": "bolsa", "cuantos": "?", "dentro": "mollete", "numero": "k", "nota": "en cada bolsa" }
+        ]
+      }
+    },
+    {
+      "id": "folios-que-quedan",
+      "titulo": "Los folios que le quedan a Yoli",
+      "escenario": "papeleria",
+      "tipo": "dos-pasos",
+      "codigo": "2OP-jerarquica",
+      "incognita": "final",
+      "sentido": "ninguno",
+      "pasos": 2,
+      "operacion": [ "multiplicacion", "resta" ],
+      "lenguaje_que_engana": false,
+      "palabra_clave": { "palabra": "quedan", "empuja_a": "resta", "acierta": false },
+      "destrezas": { "que-operacion-es": null, "problema-de-un-paso": null, "despues": "problema-de-dos-pasos-guiado" },
+      "primera_calle": false,
+      "destrezas_cuarto": { "problema-de-dos-pasos": 3, "problema-de-dos-pasos-guiado": 1 },
+      "primera_calle_cuarto": true,
+      "huecos": {
+        "n": {
+          "e1": { "min": 2, "max": 5, "paso": 1 },
+          "e2": { "min": 3, "max": 9, "paso": 1 },
+          "e3": { "min": 4, "max": 9, "paso": 1 },
+          "e4": { "min": 12, "max": 40, "paso": 1 }
+        },
+        "k": {
+          "e1": { "valores": [ 10 ] },
+          "e2": { "valores": [ 10, 20, 50 ] },
+          "e3": { "valores": [ 25, 50, 100 ] },
+          "e4": { "valores": [ 25, 50, 100, 125, 250 ] }
+        },
+        "a": {
+          "e1": { "min": 60, "max": 150, "paso": 10 },
+          "e2": { "min": 100, "max": 600, "paso": 10 },
+          "e3": { "min": 500, "max": 1500, "paso": 1 },
+          "e4": { "min": 1000, "max": 9999, "paso": 1 }
+        }
+      },
+      "restricciones": [ "a >= n * k + 10", "n != k" ],
+      "enunciado": [ "Yoli prepara {n} paquetes de {k} folios para el cole.", "Antes tenía {a} folios en la tienda." ],
+      "pregunta": "¿Cuántos folios le quedan?",
+      "pregunta_intermedia": "¿Cuántos folios van en los paquetes?",
+      "respuesta": { "intermedia": "n * k", "formula": "a - m", "unidad": "folios", "unidades": [ "folios", "paquetes", "tiendas" ] },
+      "comprobacion": "r + n * k == a",
+      "barras": {
+        "correcta": [
+          {
+            "tipo": "grupos-iguales",
+            "grupos": { "valor": "n", "rotulo": "paquetes" },
+            "tamano": { "valor": "k", "rotulo": "en cada paquete" },
+            "total": { "valor": "?", "rotulo": "para el cole" }
+          },
+          {
+            "tipo": "parte-todo",
+            "todo": { "valor": "a", "rotulo": "tenía" },
+            "partes": [ { "valor": "m", "rotulo": "para el cole" }, { "valor": "?", "rotulo": "le quedan" } ]
+          }
+        ],
+        "distractor": [
+          {
+            "tipo": "parte-todo",
+            "todo": { "valor": "a", "rotulo": "tenía" },
+            "partes": [ { "valor": "k", "rotulo": "en cada paquete" }, { "valor": "?", "rotulo": "le quedan" } ]
+          }
+        ]
+      },
+      "sobrante": null,
+      "pedido_corto": {
+        "piezas": [
+          { "pieza": "repetido", "icono": "paquete", "cuantos": "n", "dentro": "folio", "numero": "k", "nota": "para el cole" },
+          { "pieza": "grupo", "icono": "folio", "numero": "a", "nota": "tenía" },
+          { "pieza": "interrogante", "icono": "folio", "nota": "le quedan" }
+        ]
+      }
     }
   ],
   "pedidos_abiertos": [
@@ -2076,11 +2937,16 @@
         { "variable": "bolsas", "nombre": "bolsa de picos", "icono": "bolsa", "precio": "pp" }
       ],
       "huecos": {
-        "pb": { "oculto": true, "e1": { "valores": [ 6 ] }, "e2": { "valores": [ 6 ] }, "e3": { "valores": [ 8 ] } },
-        "pc": { "oculto": true, "e1": { "valores": [ 4 ] }, "e2": { "valores": [ 5 ] }, "e3": { "valores": [ 5 ] } },
-        "pp": { "oculto": true, "e1": { "valores": [ 2 ] }, "e2": { "valores": [ 3 ] }, "e3": { "valores": [ 3 ] } },
-        "min": { "e1": { "valores": [ 18, 20, 24 ] }, "e2": { "valores": [ 45 ] }, "e3": { "valores": [ 92, 95 ] } },
-        "ancho": { "oculto": true, "e1": { "valores": [ 4 ] }, "e2": { "valores": [ 5 ] }, "e3": { "valores": [ 5 ] } },
+        "pb": { "oculto": true, "e1": { "valores": [ 6 ] }, "e2": { "valores": [ 6 ] }, "e3": { "valores": [ 8 ] }, "e4": { "valores": [ 12 ] } },
+        "pc": { "oculto": true, "e1": { "valores": [ 4 ] }, "e2": { "valores": [ 5 ] }, "e3": { "valores": [ 5 ] }, "e4": { "valores": [ 9 ] } },
+        "pp": { "oculto": true, "e1": { "valores": [ 2 ] }, "e2": { "valores": [ 3 ] }, "e3": { "valores": [ 3 ] }, "e4": { "valores": [ 6 ] } },
+        "min": {
+          "e1": { "valores": [ 18, 20, 24 ] },
+          "e2": { "valores": [ 45 ] },
+          "e3": { "valores": [ 92, 95 ] },
+          "e4": { "valores": [ 180, 190 ] }
+        },
+        "ancho": { "oculto": true, "e1": { "valores": [ 4 ] }, "e2": { "valores": [ 5 ] }, "e3": { "valores": [ 5 ] }, "e4": { "valores": [ 10 ] } },
         "max": { "formula": "min + ancho" }
       },
       "variables": { "bandejas": [ 0, 12 ], "cajas": [ 0, 12 ], "bolsas": [ 0, 12 ] },
@@ -2097,7 +2963,14 @@
       "forma_de_responder": "teclear-numero",
       "enunciado": [ "Al desayuno van {t} niños.", "Siéntalos en mesas iguales, sin que sobre sitio." ],
       "pregunta": "¿Cuántas mesas pones? ¿Cuántos niños en cada mesa?",
-      "huecos": { "t": { "e1": { "valores": [ 12, 18, 20, 24 ] }, "e2": { "valores": [ 24, 30, 36, 40 ] }, "e3": { "valores": [ 48, 60, 72 ] } } },
+      "huecos": {
+        "t": {
+          "e1": { "valores": [ 12, 18, 20, 24 ] },
+          "e2": { "valores": [ 24, 30, 36, 40 ] },
+          "e3": { "valores": [ 48, 60, 72 ] },
+          "e4": { "valores": [ 48, 60, 72 ] }
+        }
+      },
       "variables": { "mesas": [ 2, 12 ], "por_mesa": [ 2, 10 ] },
       "calculos": { "total": "mesas * por_mesa" },
       "se_valida": [ "total == t" ],
@@ -2112,8 +2985,13 @@
       "enunciado": [ "Planta un bancal de filas iguales.", "Tiene que haber entre {min} y {max} lechugas." ],
       "pregunta": "¿Cuántas filas? ¿Cuántas lechugas en cada fila?",
       "huecos": {
-        "min": { "e1": { "valores": [ 18, 20, 22 ] }, "e2": { "valores": [ 30, 34, 38 ] }, "e3": { "valores": [ 50, 55, 58 ] } },
-        "ancho": { "oculto": true, "e1": { "valores": [ 4 ] }, "e2": { "valores": [ 4 ] }, "e3": { "valores": [ 6 ] } },
+        "min": {
+          "e1": { "valores": [ 18, 20, 22 ] },
+          "e2": { "valores": [ 30, 34, 38 ] },
+          "e3": { "valores": [ 50, 55, 58 ] },
+          "e4": { "valores": [ 50, 55, 58 ] }
+        },
+        "ancho": { "oculto": true, "e1": { "valores": [ 4 ] }, "e2": { "valores": [ 4 ] }, "e3": { "valores": [ 6 ] }, "e4": { "valores": [ 6 ] } },
         "max": { "formula": "min + ancho" }
       },
       "variables": { "filas": [ 2, 8 ], "por_fila": [ 2, 10 ] },

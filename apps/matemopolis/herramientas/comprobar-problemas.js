@@ -1,26 +1,32 @@
 #!/usr/bin/env node
-// Comprueba datos/problemas-tablon.json: las plantillas de problemas escritos del tablón de la plaza.
+// Comprueba datos/problemas-tablon.json: las plantillas de problemas escritos del tablón de la plaza,
+// para la primera calle en 3.º y en 4.º.
 //
 // De cada plantilla fabrica casos con números al azar (200 por plantilla y por escalón de tamaño,
-// con semilla: siempre salen los mismos) y comprueba en todos ellos:
+// con semilla: siempre salen los mismos). Los tamaños e1, e2 y e3 son los de 3.º; el e4 es el techo
+// de 4.º. Comprueba en todos los casos:
 //   1. que la respuesta es un número entero y positivo y que nada pasa de los límites del ciclo;
 //   2. que la respuesta se confirma por un segundo camino (la relación inversa y el dibujo de barras);
 //   3. que el dibujo de barras distractor da otro número;
 //   4. que ninguna otra operación, ni otro par de datos, da la misma respuesta;
 //   5. que los repartos no tienen doble lectura;
 //   6. que el enunciado cabe en tres frases y 30 palabras, con la pregunta aparte;
-//   7. que nadie anuncia la operación, que no hay signos ni decimales y que no se multiplica ni se divide
-//      por dos cifras;
+//   7. que nadie anuncia la operación, que no hay signos ni decimales y que las cuentas no pasan del
+//      techo del curso (en 3.º, ni multiplicar ni dividir por dos cifras; en 4.º, multiplicar por dos
+//      cifras sí, y dividir solo entre una cifra, entre 10, entre 12 con cociente hasta 10 o entre una
+//      decena completa con cociente hasta 9);
 //   8. que el atajo de la palabra clave falla donde la plantilla dice que falla
 //      (y siempre en las de lenguaje que engaña);
 //   9. el dato que sobra, la unidad y la versión dibujada del pedido corto.
-// Además comprueba el conjunto (tipos, número de plantillas, gemelas) y los pedidos abiertos.
+// Además comprueba el conjunto (tipos, número de plantillas, gemelas, que cada escalón de cada destreza
+// de problemas de las dos listas tenga plantillas) y los pedidos abiertos.
 //
 // Uso (desde cualquier carpeta):
 //   node apps/matemopolis/herramientas/comprobar-problemas.js               comprueba y dice si todo cuadra
 //   node apps/matemopolis/herramientas/comprobar-problemas.js --muestra     además enseña un caso de cada plantilla
 //   node apps/matemopolis/herramientas/comprobar-problemas.js --muestra=molletes-de-ayer
 //   node apps/matemopolis/herramientas/comprobar-problemas.js --tabla       imprime la tabla del documento 03
+//   node apps/matemopolis/herramientas/comprobar-problemas.js --tabla-cuarto  la tabla de 4.º del documento 03
 //   node apps/matemopolis/herramientas/comprobar-problemas.js --fichas      una línea por plantilla: casos, descartes, rangos
 //   node apps/matemopolis/herramientas/comprobar-problemas.js --autoprueba  estropea las plantillas a propósito
 //                                                                           y mira si la herramienta lo nota
@@ -36,7 +42,14 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
-const ESCALONES = ['e1', 'e2', 'e3'];
+const ESCALONES = ['e1', 'e2', 'e3']; // los tamaños de 3.º
+const E4 = 'e4'; // el techo de 4.º
+/** Los tamaños que tiene una plantilla: los tres de 3.º y, si sale en 4.º, también el e4. */
+const tamanosDe = (plantilla) => (plantilla.primera_calle_cuarto ? [...ESCALONES, E4] : ESCALONES);
+/** Las destrezas de problemas de la lista de 4.º de la primera calle, sacadas del mapa. */
+const problemasDeCuarto = (mapa) => (mapa ? mapa.destrezas.filter((d) => d.primera_calle_cuarto && d.bloque === 'problemas' && d.lugares.includes('tablon')).map((d) => d.id) : []);
+/** Las destrezas que en 4.º son previas de 3.º (salen con los números de 3.º). */
+const previasDeCuarto = (mapa) => new Set(mapa?.primera_calle_por_curso?.['4']?.previas_de_tercero || []);
 const TIPOS_DE_BARRA = ['parte-todo', 'comparacion', 'grupos-iguales'];
 const PIEZAS_DE_DIBUJO = ['grupo', 'entra', 'sale', 'repetido', 'cartel', 'interrogante'];
 const INTERPRETACIONES = ['exacto', 'llenas-y-sobran', 'hacen-falta'];
@@ -390,14 +403,17 @@ function comprobarEstructura(plantilla, datos, mapa, error) {
   if (operaciones.length !== plantilla.pasos) error('«pasos» no coincide con el número de operaciones');
   if ((plantilla.tipo === 'dos-pasos') !== (plantilla.pasos === 2)) error('solo las plantillas de tipo dos-pasos tienen dos pasos');
   if (plantilla.pasos === 2 && (!plantilla.pregunta_intermedia || !plantilla.respuesta?.intermedia)) error('a un problema de dos pasos le faltan la pregunta intermedia o su fórmula');
-  if (plantilla.tipo === 'dos-pasos' && plantilla.primera_calle) error('los problemas de dos pasos no salen en la primera calle');
+  if (plantilla.tipo === 'dos-pasos' && plantilla.primera_calle) error('en 3.º, los problemas de dos pasos no salen en la primera calle');
+  if (typeof plantilla.primera_calle_cuarto !== 'boolean') error('falta «primera_calle_cuarto» (true o false)');
+  if (!plantilla.destrezas_cuarto || typeof plantilla.destrezas_cuarto !== 'object') error('falta «destrezas_cuarto» (puede ser un objeto vacío)');
   if (!Array.isArray(plantilla.enunciado) || plantilla.enunciado.length < 1) error('el enunciado tiene que ser una lista de frases');
   for (const [nombre, hueco] of Object.entries(plantilla.huecos || {})) {
     if (esDerivado(hueco)) continue;
-    for (const e of ESCALONES) {
+    if (hueco[E4] && !plantilla.primera_calle_cuarto) error(`el hueco «${nombre}» trae rango de 4.º, pero la plantilla no sale en 4.º`);
+    for (const e of tamanosDe(plantilla)) {
       const rango = hueco[e];
       const vale = rango && (Array.isArray(rango.valores) ? rango.valores.length > 0 : Number.isInteger(rango.min) && Number.isInteger(rango.max) && rango.min <= rango.max);
-      if (!vale) error(`al hueco «${nombre}» le falta el rango del escalón ${e} o está mal escrito`);
+      if (!vale) error(e === E4 ? `al hueco «${nombre}» le falta el rango de 4.º (e4) o está mal escrito` : `al hueco «${nombre}» le falta el rango del escalón ${e} o está mal escrito`);
     }
   }
   if (mapa) {
@@ -408,6 +424,17 @@ function comprobarEstructura(plantilla, datos, mapa, error) {
       if (clave !== 'despues' && valor !== null && ![1, 2, 3].includes(valor)) error(`el escalón de «${clave}» tiene que ser 1, 2, 3 o null`);
     }
   }
+  if (mapa && plantilla.destrezas_cuarto) {
+    const deCuarto = new Set(problemasDeCuarto(mapa));
+    for (const [clave, valor] of Object.entries(plantilla.destrezas_cuarto)) {
+      if (!deCuarto.has(clave)) error(`«destrezas_cuarto» cita «${clave}», que no es una destreza de problemas de la lista de 4.º del mapa`);
+      if (valor !== null && ![1, 2, 3].includes(valor)) error(`en «destrezas_cuarto», el escalón de «${clave}» tiene que ser 1, 2, 3 o null`);
+    }
+    if (plantilla.pasos === 2 && plantilla.destrezas_cuarto['que-operacion-es']) error('un problema de dos pasos no cabe en una tarjeta de «¿Qué operación es?»');
+    if (plantilla.pasos === 1 && (plantilla.destrezas_cuarto['problema-de-dos-pasos'] || plantilla.destrezas_cuarto['problema-de-dos-pasos-guiado'])) error('un problema de un paso no puede salir en las destrezas de dos pasos');
+  }
+  const saleEnCuarto = Object.values(plantilla.destrezas_cuarto || {}).some((valor) => valor !== null);
+  if (plantilla.primera_calle_cuarto !== undefined && plantilla.primera_calle_cuarto !== saleEnCuarto) error(saleEnCuarto ? 'sale en una destreza de la lista de 4.º, pero «primera_calle_cuarto» es false' : 'dice que sale en 4.º, pero no sale en ninguna destreza de la lista de 4.º');
   const saleEnAlgo = Object.entries(plantilla.destrezas || {}).some(([clave, valor]) => clave !== 'despues' && valor !== null);
   if (plantilla.primera_calle && !saleEnAlgo) error('dice que sale en la primera calle, pero no sale en ninguna destreza de la calle');
   if (!plantilla.primera_calle && saleEnAlgo) error('sale en una destreza de la primera calle, pero «primera_calle» es false');
@@ -513,7 +540,7 @@ function comprobarTextoFijo(plantilla, datos, error) {
     const s = plantilla.sobrante;
     if (s.donde === 'texto') {
       if (!esUnaSolaFrase(s.frase) || !huecosDe(s.frase).includes('s') || huecosDe(s.frase).length !== 1) error('la frase del dato que sobra tiene que ser una frase con el hueco {s} y ningún otro');
-      if (!s.hueco || ESCALONES.some((e) => !s.hueco[e])) error('al dato que sobra le faltan los rangos de {s}');
+      if (!s.hueco || tamanosDe(plantilla).some((e) => !s.hueco[e])) error('al dato que sobra le faltan los rangos de {s}');
       if ('s' in plantilla.huecos) error('el hueco «s» está reservado para el dato que sobra');
     } else if (s.donde === 'dibujo') {
       if (!s.cartel || /\{/.test(s.cartel)) error('el cartel del dato que sobra tiene que ser un texto fijo');
@@ -523,7 +550,7 @@ function comprobarTextoFijo(plantilla, datos, error) {
 }
 
 /** Comprueba un caso ya fabricado. Devuelve la lista de fallos (vacía si todo está bien) y si el atajo acierta. */
-function comprobarCaso(plantilla, caso, datos, conSobrante) {
+function comprobarCaso(plantilla, caso, datos, conSobrante, escalon = 'e3') {
   const fallos = [];
   const reglas = datos.reglas;
   const { valores, respuesta, texto } = caso;
@@ -538,18 +565,25 @@ function comprobarCaso(plantilla, caso, datos, conSobrante) {
     if (!Number.isInteger(valor) || valor < 1 || valor > tope) fallos.push(`${nombre} = ${valor}: tiene que ser un entero entre 1 y ${tope}`);
   }
 
-  // 1 bis. El techo de las cuentas: ni multiplicar por dos cifras ni dividir entre dos cifras.
+  // 1 bis. El techo de las cuentas. En 3.º (e1 a e3): ni multiplicar por dos cifras ni dividir entre dos
+  // cifras. En 4.º (e4): multiplicar por dos cifras sí; dividir, entre una cifra, entre 10, entre 12 con
+  // cociente hasta 10 o entre una decena completa con cociente hasta 9 (se saca con la tabla).
+  const enCuarto = escalon === E4;
   const operaciones = [].concat(plantilla.operacion);
   const datosVisibles = huecosVisibles(plantilla, false).map((n) => valores[n]);
   if (operaciones.includes('multiplicacion')) {
     const factores = plantilla.pasos === 1 ? datosVisibles : datosVisibles.slice(0, 2);
-    if (Math.min(...factores) > 10) fallos.push(`multiplica ${factores.join(' por ')}: los dos números pasan de 10`);
+    if (!enCuarto && Math.min(...factores) > 10) fallos.push(`multiplica ${factores.join(' por ')}: los dos números pasan de 10`);
+    if (enCuarto && Math.min(...factores) > 99) fallos.push(`multiplica ${factores.join(' por ')}: los dos números pasan de dos cifras, y eso pasa del techo de 4.º`);
   }
   if (operaciones.includes('division')) {
     const dividendo = respuesta.intermedia ?? Math.max(...datosVisibles);
     const divisor = plantilla.pasos === 2 ? valores.k : Math.min(...datosVisibles);
     const cociente = Math.floor(dividendo / divisor);
-    if (divisor > 12 || divisor === 11 || (divisor === 12 && cociente > 10)) fallos.push(`divide ${dividendo} entre ${divisor}: pasa del techo de 3.º`);
+    const deTercero = divisor <= 10 || (divisor === 12 && cociente <= 10);
+    const deCuarto = deTercero || (divisor % 10 === 0 && divisor <= 90 && cociente <= 9);
+    if (!enCuarto && !deTercero) fallos.push(`divide ${dividendo} entre ${divisor}: pasa del techo de 3.º`);
+    if (enCuarto && !deCuarto) fallos.push(`divide ${dividendo} entre ${divisor}: pasa del techo de 4.º`);
   }
 
   // 2. Segundo camino: la relación inversa y el dibujo de barras correcto.
@@ -657,7 +691,7 @@ export function comprobarTodo(datos, { semilla = 20261129, casos = 200, mapa = n
     const ficha = { id: plantilla.id, casos: 0, descartes: 0, palabrasMax: 0, respuestaMin: Infinity, respuestaMax: 0, atajoAcierta: 0, conClave: 0, restoCero: 0, ejemplo: {}, porEscalon: {} };
     const variantes = plantilla.sobrante?.donde === 'texto' ? [false, true] : [false];
     const fallosVistos = new Set();
-    for (const escalon of ESCALONES) {
+    for (const escalon of tamanosDe(plantilla)) {
       const distintos = new Set();
       for (const conSobrante of variantes) {
         const azar = crearAzar(semillaDeTexto(`${semilla}|${plantilla.id}|${escalon}|${conSobrante}`));
@@ -669,7 +703,8 @@ export function comprobarTodo(datos, { semilla = 20261129, casos = 200, mapa = n
             error(`escalón ${escalon}${conSobrante ? ', con dato que sobra' : ''}: ${e.message}`);
             break;
           }
-          const fallos = comprobarCaso(plantilla, caso, datos, conSobrante);
+          const fallos = comprobarCaso(plantilla, caso, datos, conSobrante, escalon);
+          if (escalon === E4) ficha.casosCuarto = (ficha.casosCuarto || 0) + 1;
           for (const fallo of fallos) {
             if (fallosVistos.has(fallo.replace(/\d+/g, 'N'))) continue;
             fallosVistos.add(fallo.replace(/\d+/g, 'N'));
@@ -680,6 +715,7 @@ export function comprobarTodo(datos, { semilla = 20261129, casos = 200, mapa = n
           ficha.palabrasMax = Math.max(ficha.palabrasMax, caso.palabras);
           ficha.respuestaMin = Math.min(ficha.respuestaMin, caso.respuesta.principal);
           ficha.respuestaMax = Math.max(ficha.respuestaMax, caso.respuesta.principal);
+          if (escalon === E4) ficha.respuestaMaxCuarto = Math.max(ficha.respuestaMaxCuarto || 0, caso.respuesta.principal);
           if (caso.clave) ficha.conClave += 1;
           if (caso.atajoAcierta) ficha.atajoAcierta += 1;
           if (caso.resto === 0) ficha.restoCero += 1;
@@ -728,6 +764,14 @@ export function comprobarTodo(datos, { semilla = 20261129, casos = 200, mapa = n
   if (sinGemela.length) notas.push(`[conjunto] ${sinGemela.length} plantillas no tienen gemela de otro escenario (su revancha es la misma plantilla con otros números): ${sinGemela.join(', ')}`);
 
   const fichaDe = new Map(fichas.map((f) => [f.id, f]));
+  // ── La lista de 4.º: cada escalón de cada destreza de problemas tiene plantillas ──
+  const porDestrezaCuarto = {};
+  for (const id of problemasDeCuarto(mapa)) {
+    const suyas = todas.filter((p) => p.destrezas_cuarto?.[id]);
+    porDestrezaCuarto[id] = suyas.length;
+    if (!suyas.some((p) => p.destrezas_cuarto[id] === 1)) errores.push(`[conjunto 4.º] ninguna plantilla entra en el escalón 1 de «${id}»`);
+    for (const e of [2, 3]) if (!suyas.some((p) => p.destrezas_cuarto[id] <= e)) errores.push(`[conjunto 4.º] no hay plantillas para el escalón ${e} de «${id}»`);
+  }
   const cuentaAtajo = (lista) => {
     const conFicha = lista.filter((p) => fichaDe.has(p.id));
     const aciertan = conFicha.filter((p) => fichaDe.get(p.id).atajoAcierta === fichaDe.get(p.id).casos && fichaDe.get(p.id).casos > 0).length;
@@ -743,6 +787,18 @@ export function comprobarTodo(datos, { semilla = 20261129, casos = 200, mapa = n
     atajoPorEscalon[escalon] = disponibles;
     if (disponibles.total && (disponibles.total - disponibles.aciertan) * 3 < disponibles.total) {
       errores.push(`[conjunto] en el escalón ${escalon} de «problema de un paso» el atajo de la palabra clave acierta en ${disponibles.aciertan} de ${disponibles.total} plantillas: quedan menos de un tercio que no se dejan`);
+    }
+  }
+
+  // En las destrezas de problemas propias de 4.º (no las previas), al menos un tercio de lo disponible en
+  // cada escalón no se deja resolver con el atajo de la palabra clave.
+  const atajoCuarto = {};
+  for (const id of problemasDeCuarto(mapa).filter((x) => !previasDeCuarto(mapa).has(x) && x !== 'que-operacion-es')) {
+    atajoCuarto[id] = {};
+    for (const escalon of [1, 2, 3]) {
+      const disponibles = cuentaAtajo(todas.filter((p) => p.destrezas_cuarto?.[id] && p.destrezas_cuarto[id] <= escalon));
+      atajoCuarto[id][escalon] = disponibles;
+      if (disponibles.total && (disponibles.total - disponibles.aciertan) * 3 < disponibles.total) errores.push(`[conjunto 4.º] en el escalón ${escalon} de «${id}» el atajo de la palabra clave acierta en ${disponibles.aciertan} de ${disponibles.total} plantillas`);
     }
   }
 
@@ -772,7 +828,9 @@ export function comprobarTodo(datos, { semilla = 20261129, casos = 200, mapa = n
       for (const signo of datos.reglas.signos_prohibidos) if (texto.includes(signo)) error(`el texto lleva el signo «${signo}»`);
     }
     const ficha = { id: abierto.id, porEscalon: {} };
-    for (const escalon of ESCALONES) {
+    const tamanosAbierto = Object.values(abierto.huecos).some((h) => h[E4]) ? [...ESCALONES, E4] : ESCALONES;
+    for (const [nombre, hueco] of Object.entries(abierto.huecos)) if (!esDerivado(hueco) && tamanosAbierto.some((e) => !hueco[e])) error(`al hueco «${nombre}» le falta algún tamaño`);
+    for (const escalon of tamanosAbierto) {
       const azar = crearAzar(semillaDeTexto(`${semilla}|${abierto.id}|${escalon}`));
       let minimo = Infinity;
       let maximo = 0;
@@ -805,6 +863,11 @@ export function comprobarTodo(datos, { semilla = 20261129, casos = 200, mapa = n
     plantillas: todas.length,
     porTipo: Object.fromEntries(datos.tipos.map((t) => [t.id, todas.filter((p) => p.tipo === t.id).length])),
     primeraCalle: todas.filter((p) => p.primera_calle).length,
+    primeraCalleCuarto: todas.filter((p) => p.primera_calle_cuarto).length,
+    porDestrezaCuarto,
+    atajoCuarto,
+    casosCuarto: fichas.reduce((s, f) => s + (f.casosCuarto || 0), 0),
+    respuestaMaxCuarto: Math.max(0, ...fichas.map((f) => f.respuestaMaxCuarto || 0)),
     enUnPaso: enUnPaso.length,
     enQueOperacion: todas.filter((p) => p.destrezas?.['que-operacion-es']).length,
     enganan: todas.filter((p) => p.lenguaje_que_engana).length,
@@ -862,6 +925,15 @@ const ESTROPICIOS = [
   ['una división entre dos cifras', (d) => { const p = buscar(d, 'bolsas-de-molletes'); p.huecos.k.e3 = { valores: [15, 25] }; p.huecos.s.e3 = { min: 1, max: 9, paso: 1 }; }],
   ['una multiplicación por dos cifras', (d) => { buscar(d, 'filas-de-lechugas').huecos.f.e3 = { min: 12, max: 20, paso: 1 }; }],
   ['un identificador repetido', (d) => { d.plantillas[1].id = d.plantillas[0].id; }],
+  ['una plantilla de 4.º sin rango e4', (d) => { delete buscar(d, 'cuadernos-vendidos').huecos.b.e4; }],
+  ['un rango e4 que multiplica tres cifras por tres cifras (y pasa de 9 999)', (d) => { const p = buscar(d, 'precio-de-los-cuadernos'); p.huecos.p.e4 = { min: 100, max: 120, paso: 1 }; p.huecos.n.e4 = { min: 101, max: 130, paso: 1 }; }],
+  ['un rango e4 con una división entre dos cifras', (d) => { const p = buscar(d, 'cajas-para-todos'); p.huecos.k.e4 = { valores: [14, 15] }; }],
+  ['una división entre una decena con cociente mayor que 9', (d) => { const p = buscar(d, 'microbuses-de-la-excursion'); p.restricciones = p.restricciones.filter((r) => !r.includes('<= 9')); p.huecos.a.e4 = { min: 150, max: 200, paso: 1 }; }],
+  ['«destrezas_cuarto» con una destreza que no es de la lista de 4.º', (d) => { buscar(d, 'cuadernos-vendidos').destrezas_cuarto['pedido-abierto'] = 1; }],
+  ['una plantilla en 4.º marcada como que no sale en 4.º', (d) => { buscar(d, 'molletes-de-ayer').primera_calle_cuarto = false; }],
+  ['un problema de dos pasos en «¿Qué operación es?» de 4.º', (d) => { buscar(d, 'tizas-y-vuelta').destrezas_cuarto['que-operacion-es'] = 2; }],
+  ['un escalón de una destreza de 4.º sin plantillas', (d) => { for (const p of d.plantillas) delete p.destrezas_cuarto['problema-con-el-dato-escondido']; }],
+  ['un ejemplo del mapa de 4.º que ya no cabe en su plantilla', (d) => { buscar(d, 'folios-que-quedan').huecos.k.e4 = { valores: [25, 50, 100] }; }],
 ];
 
 function buscar(datos, id) {
@@ -890,6 +962,18 @@ function enseñarCaso(plantilla, caso) {
     ? `${escribirNumero(caso.respuesta.principal)} ${plantilla.respuesta.unidad}`
     : `${escribirNumero(caso.respuesta.principal)} ${plantilla.respuesta.unidad} y sobran ${caso.respuesta.segunda} ${plantilla.respuesta.segunda.unidad}`;
   return `${caso.texto.enunciado.join(' ')}\n      ${caso.texto.pregunta}\n      → ${respuesta}`;
+}
+
+function imprimirTablaCuarto(datos, fichas, mapa) {
+  const fichaDe = new Map(fichas.map((f) => [f.id, f]));
+  const ids = problemasDeCuarto(mapa);
+  console.log(`| Plantilla | ${ids.map((id) => `«${id}»`).join(' | ')} | Ejemplo con números de 4.º (e4) | Respuesta |`);
+  console.log(`|---|${ids.map(() => '---').join('|')}|---|---|`);
+  for (const p of datos.plantillas) {
+    const caso = fichaDe.get(p.id)?.ejemplo.e4;
+    const respuesta = !caso ? '—' : caso.respuesta.segunda === null ? `${escribirNumero(caso.respuesta.principal)} ${p.respuesta.unidad}` : `${escribirNumero(caso.respuesta.principal)} ${p.respuesta.unidad} y sobran ${caso.respuesta.segunda} ${p.respuesta.segunda.unidad}`;
+    console.log(`| \`${p.id}\` | ${ids.map((id) => (p.destrezas_cuarto?.[id] ? `escalón ${p.destrezas_cuarto[id]}` : '—')).join(' | ')} | ${caso ? `${caso.texto.enunciado.join(' ')} *${caso.texto.pregunta}*` : '—'} | ${respuesta} |`);
+  }
 }
 
 function imprimirTabla(datos, fichas) {
@@ -936,11 +1020,12 @@ function principal() {
   const { errores, notas, fichas, resumen } = comprobarTodo(datos, ajustes);
 
   if (opciones.tabla) { imprimirTabla(datos, fichas); process.exit(errores.length ? 1 : 0); }
+  if (opciones['tabla-cuarto']) { imprimirTablaCuarto(datos, fichas, mapa); process.exit(errores.length ? 1 : 0); }
 
   if (opciones.fichas) {
-    console.log('| Plantilla | Casos | Descartes | Casos distintos (e1 · e2 · e3) | Respuesta, de… a… | Palabras, como mucho |');
+    console.log('| Plantilla | Casos | Descartes | Casos distintos (e1 · e2 · e3 · e4) | Respuesta, de… a… | Palabras, como mucho |');
     console.log('|---|---|---|---|---|---|');
-    for (const f of fichas) console.log(`| \`${f.id}\` | ${f.casos} | ${f.descartes} | ${ESCALONES.map((e) => f.porEscalon[e]).join(' · ')} | ${escribirNumero(f.respuestaMin)} a ${escribirNumero(f.respuestaMax)} | ${f.palabrasMax} |`);
+    for (const f of fichas) console.log(`| \`${f.id}\` | ${f.casos} | ${f.descartes} | ${[...ESCALONES, E4].map((e) => f.porEscalon[e] ?? '—').join(' · ')} | ${escribirNumero(f.respuestaMin)} a ${escribirNumero(f.respuestaMax)} | ${f.palabrasMax} |`);
     console.log('');
   }
 
@@ -970,8 +1055,11 @@ function principal() {
   console.log(`El atajo de la palabra clave, en «¿qué operación es?»: ${frase(resumen.atajoEnQueOperacion)}.`);
   console.log(`Plantillas de «problema de un paso» que no se dejan resolver con el atajo, por escalón: ${[1, 2, 3].map((e) => `hasta el ${e}, ${resumen.atajoPorEscalon[e].total - resumen.atajoPorEscalon[e].aciertan} de ${resumen.atajoPorEscalon[e].total}`).join('; ')}.`);
   console.log(`Ejemplos ya escritos en el concepto, el mapa y los textos que salen de su plantilla: ${resumen.ejemplosDeReferencia}.`);
+  console.log(`En 4.º: salen ${resumen.primeraCalleCuarto} plantillas, con ${resumen.casosCuarto} casos fabricados en el tamaño e4 (techo de 4.º); respuesta mayor en e4: ${escribirNumero(resumen.respuestaMaxCuarto)}.`);
+  console.log(`En 4.º, plantillas por destreza: ${Object.entries(resumen.porDestrezaCuarto).map(([id, n]) => `${id} ${n}`).join(', ')}.`);
+  for (const [id, porEscalon] of Object.entries(resumen.atajoCuarto)) console.log(`En 4.º, «${id}»: no se dejan resolver con el atajo ${[1, 2, 3].map((e) => `hasta el ${e}, ${porEscalon[e].total - porEscalon[e].aciertan} de ${porEscalon[e].total}`).join('; ')}.`);
   for (const abierto of resumen.abiertos) {
-    console.log(`Pedido abierto «${abierto.id}»: ${ESCALONES.map((e) => `${e}: ${abierto.porEscalon[e].variantes} variantes, de ${abierto.porEscalon[e].solucionesMin} a ${abierto.porEscalon[e].solucionesMax} soluciones`).join(' · ')}.`);
+    console.log(`Pedido abierto «${abierto.id}»: ${Object.keys(abierto.porEscalon).map((e) => `${e}: ${abierto.porEscalon[e].variantes} variantes, de ${abierto.porEscalon[e].solucionesMin} a ${abierto.porEscalon[e].solucionesMax} soluciones`).join(' · ')}.`);
   }
   if (notas.length) { console.log(`\nNotas (${notas.length}):`); for (const nota of notas) console.log('  · ' + nota); }
   if (errores.length) {

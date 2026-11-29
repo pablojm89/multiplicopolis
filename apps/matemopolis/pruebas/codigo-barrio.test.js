@@ -52,7 +52,7 @@ function barrioAlAzar(dado) {
     c[`marcha${n}`] = puesto === undefined ? 0 : puesto + 1;
     if (puesto === undefined) c[`min${n}`] = 0; else c[`obra.${cb.OBRAS_DE_LA_CALLE_1[puesto]}`] = 0;
   }
-  if (cuantas < 2) c.franja = 0;
+  if (cuantas < 2 || c.min1 === 0 || c.min2 === 0) c.franja = 0;
   if (puestos.some((p) => cb.OBRAS_DE_LA_CALLE_1[p] === 'cole-2')) c['obra.cole-3'] = 0;
   if (c['obra.cole-3'] === 1) c['obra.cole-2'] = 1;
   const haySolar = c['obra.solar'] === 1 || puestos.some((p) => cb.OBRAS_DE_LA_CALLE_1[p] === 'solar');
@@ -292,6 +292,9 @@ describe('3. Ida y vuelta', () => {
     assert.throws(() => cb.codificar({ ...bueno, 'obra.cole-3': 1 }), /nivel 3/);
     assert.throws(() => cb.codificar({ ...bueno, solar: 2 }), /solar/);
     assert.throws(() => cb.codificar({ ...bueno, marcha2: bueno.marcha1 }), /obras en marcha/);
+    const dos = { ...bueno, marcha2: cb.OBRAS_DE_LA_CALLE_1.indexOf('porche') + 1, min2: 0, franja: 1 };
+    assert.throws(() => cb.codificar(dos), /ya está terminada/);
+    assert.doesNotThrow(() => cb.codificar({ ...dos, franja: 0 }));
   });
 });
 
@@ -641,6 +644,62 @@ describe('6. El puente con la partida de sim/economia.js', () => {
     assert.deepEqual(partida.adornos, { banco: 15, farola: 2 });
     assert.equal(partida.por_inaugurar.length, 2);
     assert.ok(['cancela', 'fuente', 'porche'].every((id) => partida.hechas.includes(id)));
+  });
+
+  // Dos casos que encontraron los alumnos robot (29-11-2026): el código señalaba en la franja una
+  // obra que llegaba terminada, y el mismo barrio daba dos códigos distintos al ir y volver.
+  it('la franja sigue a la obra que recibe las chispas, aunque la elegida termine al viajar o no haya elegida', () => {
+    const base = () => {
+      const p = eco.crearPartida(economia);
+      p.hechas.push('panaderia', 'papeleria', 'cancela', 'cole-2');
+      p.nivel_cole = 2;
+      p.primera_tienda = 'panaderia';
+      return p;
+    };
+    // a) La elegida (riego) tiene 20 segundos: llega terminada y las chispas pasan a la otra.
+    const a = base();
+    a.obras.push({ id: 'riego', restante_seg: 20, total_seg: 3900 }, { id: 'pizarra-nueva', restante_seg: 2380, total_seg: 3900 });
+    a.obra_elegida = 'riego';
+    const va = viaje(a);
+    assert.equal(va.campos.franja, 0);
+    assert.equal(eco.obraDeLaFranja(va.partida), 'pizarra-nueva');
+    assert.deepEqual(viaje(va.partida).campos, va.campos, 'el barrio que vuelve da el mismo código');
+    // b) Ninguna elegida, una en obras y otra por inaugurar.
+    const b = base();
+    b.hechas.push('fuente');
+    b.por_inaugurar.push('fuente');
+    b.obras.push({ id: 'porche', restante_seg: 452.5, total_seg: 600 });
+    const vb = viaje(b);
+    assert.equal(vb.campos.franja, 0);
+    assert.equal(eco.obraDeLaFranja(vb.partida), 'porche');
+    assert.deepEqual(vb.partida.por_inaugurar, ['fuente']);
+    assert.deepEqual(viaje(vb.partida).campos, vb.campos);
+    // c) Dos en obras y ninguna elegida: manda la primera que se compró, como en la economía.
+    const c = base();
+    c.obras.push({ id: 'porche', restante_seg: 500, total_seg: 600 }, { id: 'huerto', restante_seg: 900, total_seg: 1440 });
+    const vc = viaje(c);
+    assert.equal(vc.campos.franja, 1, 'el porche va detrás del huerto en la lista de obras');
+    assert.equal(eco.obraDeLaFranja(vc.partida), eco.obraDeLaFranja(c));
+  });
+
+  it('las partidas de los cinco alumnos robot, jornada a jornada, se codifican y vuelven con el mismo código', async () => {
+    const sim = await import('../herramientas/simular-economia.js');
+    let partidas = 0;
+    for (const robot of Object.values(sim.ROBOTS)) {
+      for (const escenario of [{ jornadas_por_semana: 1, respuestas: 30 }, { jornadas_por_semana: 3, respuestas: 30 }]) {
+        for (const semilla of [7919, 15838]) {
+          const dado = sim.crearAzar(semilla);
+          const estado = { partida: eco.crearPartida(economia), turno_en: 0, hueso: false, hueso_probado: false };
+          for (let j = 0; j < 12 * escenario.jornadas_por_semana; j += 1) {
+            sim.jugarJornada(economia, robot, escenario, estado, dado);
+            const { campos } = viaje(estado.partida);
+            assert.deepEqual(viaje(cb.partidaDesdeCampos(campos, economia)).campos, campos, `${robot.nombre}, jornada ${j + 1}`);
+            partidas += 1;
+          }
+        }
+      }
+    }
+    assert.equal(partidas, 5 * 2 * (12 + 36));
   });
 
   it('se niega con una obra que no es de la calle o con tres obras en marcha', () => {

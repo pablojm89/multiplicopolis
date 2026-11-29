@@ -10,7 +10,7 @@
 //   4. Hace de puente con la partida de sim/economia.js (camposDeLaPartida, partidaDesdeCampos).
 //
 // No toca la pantalla, ni el reloj, ni el azar, ni el guardado: son funciones puras.
-// La explicación para quien no programa está en diseno/08-tecnica.md, apartado 7.
+// La explicación para quien no programa está en diseno/08-tecnica.md, apartado 8.
 //
 // Aviso: el código del barrio no protege nada. La página es pública, así que cualquiera puede
 // fabricar uno; por eso el concepto (apartado 11.2, regla 7) dice que nunca vale para nota.
@@ -347,6 +347,10 @@ export function incoherencias(campos) {
   if (marcha2 === 0 && min2 !== 0) mal.push('La segunda obra en marcha está vacía y aun así tiene minutos.');
   if (marcha2 !== 0 && marcha2 <= marcha1) mal.push('Las dos obras en marcha no van en el orden de la lista o son la misma.');
   if (marcha2 === 0 && franja !== 0) mal.push('La franja señala una segunda obra que no existe.');
+  // Una obra con 0 minutos ya está terminada (falta cortar la cinta): no recibe chispas, así que
+  // la franja solo puede señalar a la segunda cuando las dos siguen en obras. Sin esta regla, el
+  // mismo barrio tendría dos códigos distintos.
+  if (franja !== 0 && (min1 === 0 || min2 === 0)) mal.push('La franja señala una obra que ya está terminada.');
   for (const m of [marcha1, marcha2]) {
     if (m > 0 && campos[`obra.${OBRAS_DE_LA_CALLE_1[m - 1]}`] === 1) mal.push('Una obra está a la vez hecha y en marcha.');
   }
@@ -522,7 +526,12 @@ export function camposDeLaPartida(partida) {
     campos[`marcha${n}`] = o ? o.puesto + 1 : 0;
     campos[`min${n}`] = o ? o.min : 0;
   }
-  campos.franja = enMarcha.length === 2 && enMarcha[1].id === partida.obra_elegida ? 1 : 0;
+  // La obra de la franja es la que dice sim/economia.js (obraDeLaFranja): la elegida si sigue en
+  // obras y, si no, la primera en marcha. Solo hace falta decirla cuando las dos siguen en obras.
+  const obras = partida.obras ?? [];
+  const deLaFranja = obras.some((o) => o.id === partida.obra_elegida) ? partida.obra_elegida : (obras[0]?.id ?? null);
+  const dosEnObras = enMarcha.length === 2 && enMarcha.every((o) => o.min > 0);
+  campos.franja = dosEnObras && enMarcha[1].id === deLaFranja ? 1 : 0;
   campos.ladrillos = tope(partida.ladrillos, 9999, 'ladrillos', recortes);
   campos.farol = tope(partida.chispas_farol, 6, 'chispas del farol', recortes);
   campos.estrellas = tope(partida.estrellas, 255, 'estrellas', recortes);

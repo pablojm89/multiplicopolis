@@ -1,8 +1,8 @@
 # Matemópolis · 09 · La entrega 0: el prototipo de cajas grises
 
-**Resumen.** Este es el plan para construir el prototipo sin dibujos y para la hora de clase en la que lo prueban diez alumnos. Son 21 tareas en orden, cada una con su criterio de «hecho». El prototipo mide solo y descarga un archivo anónimo por ordenador; el maestro solo mira lo que una máquina no ve, con una hoja de una página. Al detallar ha salido un problema: jugando desde cero, una sola sesión no deja medir dos de las siete cosas que pide el concepto (el Huerto no se llega a comprar y casi no hay decisiones). La salida que se propone es partir la sesión en dos: «el primer día», guiado, y «tres semanas después», con un barrio ya preparado igual para todos. El prototipo no está programado: aquí solo está el plan.
+**Resumen.** Este es el plan para construir el prototipo sin dibujos y para la hora de clase en la que lo prueban diez alumnos. Son 21 tareas en orden, cada una con su criterio de «hecho». El prototipo mide solo y descarga un archivo anónimo por ordenador; el maestro solo mira lo que una máquina no ve, con una hoja de una página. Al detallar han salido dos problemas. Jugando desde cero, una sola sesión no deja medir dos de las siete cosas que pide el concepto (el Huerto no se llega a comprar y casi no hay decisiones); la salida que se propone es partir la sesión en dos: «el primer día», guiado, y «tres semanas después», con un barrio ya preparado igual para todos. Y aun así, con una sola obra a la vez, el robot medio solo encuentra dos momentos con dos compras posibles, no los tres que pide el concepto: esa fila del piloto se leerá contra el robot, no contra el número a secas. El prototipo no está programado: aquí solo está el plan.
 
-Escrito el 29-11-2026. Fuente de verdad: `diseno/00-concepto.md`, apartados 2.4, 4.5 y 12.1. Lo técnico (contratos, registro, comprobaciones) está en `diseno/08-tecnica.md` y aquí solo se cita.
+Escrito el 29-11-2026 y repasado el mismo día en una segunda pasada, en la que se volvieron a hacer los dos ensayos con la economía de esa hora y se ajustó dónde sale cada destreza al mapa de destrezas. Fuente de verdad: `diseno/00-concepto.md`, apartados 2.4, 4.5 y 12.1. Lo técnico (contratos, registro, comprobaciones) está en `diseno/08-tecnica.md` y aquí solo se cita.
 
 ---
 
@@ -10,7 +10,7 @@ Escrito el 29-11-2026. Fuente de verdad: `diseno/00-concepto.md`, apartados 2.4,
 
 **«Comprobado»** quiere decir ejecutado o calculado en esta sesión. **«(supuesto)»** quiere decir decisión de plan sin probar. Nada de este documento lo ha visto un niño.
 
-Hay dos ensayos que se citan varias veces. Son cuentas hechas en esta sesión con las reglas de verdad de `sim/economia.js` y un robot sencillo que compra en cuanto puede, 200 partidas cada vez. Sirven para ver si el plan cabe en una hora; **no son el alumno robot definitivo** y sus cifras son órdenes de magnitud.
+Hay dos ensayos que se citan varias veces. Son cuentas hechas en esta sesión con las reglas de verdad de `sim/economia.js` y con los robots rápido, medio y lento de la sección 01 (`herramientas/simular-economia.js`, la función que juega una jornada), 200 partidas cada vez, sobre una copia de los datos recortada a lo que tiene el prototipo: sin Aula, sin tablón y sin papeles de Tachón, y con las llaves de cada parte. Sirven para ver si el plan cabe en una hora; **no son el alumno robot definitivo** (ese robot no responde cuentas fabricadas por un generador) y sus cifras son órdenes de magnitud.
 
 No se dan fechas. El ritmo lo marcan las pruebas con alumnado y los lotes de arte, no el código.
 
@@ -41,7 +41,8 @@ Lo fija el concepto (apartado 12.1), y aquí no se amplía:
 
 | Qué | Dónde | Para qué sirve aquí |
 |---|---|---|
-| Las reglas de la economía y del reloj, con 61 pruebas | `sim/economia.js`, `datos/economia.json` | Son las del prototipo, tal cual. No se escriben otras ni se inventa ningún precio |
+| Las reglas de la economía y del reloj, con 64 pruebas | `sim/economia.js`, `datos/economia.json` | Son las del prototipo, tal cual. No se escriben otras ni se inventa ningún precio |
+| El robot de la economía | `herramientas/simular-economia.js` | Juega jornadas con esas reglas. Es la base del robot del prototipo (tarea 10) |
 | Los textos de los primeros cinco minutos | `datos/textos-calle-1.json` | El guion de la primera parte |
 | Las maquetas de cajas grises y su hoja de estilos | `diseno/maquetas/` | La disposición de cada pantalla y las medidas mínimas |
 | Las cinco destrezas, con sus tres escalones y un ejemplo resuelto | `datos/mapa-destrezas.json` | Lo que tiene que fabricar cada generador |
@@ -56,27 +57,29 @@ Lo fija el concepto (apartado 12.1), y aquí no se amplía:
 
 El concepto describe el prototipo como una jornada. Al hacer las cuentas, una jornada jugada desde cero no deja medir lo que el piloto tiene que medir. Primer ensayo (comprobado: jornadas de 20 y de 25 minutos, empezando con los 80 ladrillos del concepto y con Panadería, Papelería, Huerto, cancela, fuente y porche):
 
-- **El Huerto no se compra nunca.** Cuesta 240 ladrillos y en una primera sesión no se reúnen: 0 de 200 partidas, con cualquiera de los robots.
-- **Casi no hay decisiones.** Después de la parte guiada, el robot medio y el lento encuentran una sola vez dos compras posibles a la vez; el rápido, dos. El concepto pide tres y dice que con menos «se añade gestión antes de dibujar»: el resultado estaría decidido antes de sentar a los niños.
-- **«La misma obra con ayuda y sin ella» no es la misma.** Cada niño compra cosas distintas en minutos distintos, y el lento casi nunca termina la tienda de 25 minutos dentro de la sesión (9 de 200 partidas con una jornada de 20 minutos y 69 de 200 con una de 25).
+- **El Huerto no se compra nunca.** Cuesta 240 ladrillos y en una primera sesión no se reúnen: 0 de 200 partidas, con cualquiera de los tres robots y con jornadas de 20 o de 25 minutos.
+- **Casi no hay decisiones.** Después de la parte guiada, el robot medio y el lento encuentran, en la mediana de sus partidas, una sola vez dos compras posibles a la vez; el rápido, una con 20 minutos y dos con 25. El concepto pide tres y dice que con menos «se añade gestión antes de dibujar»: el resultado estaría decidido antes de sentar a los niños.
+- **«La misma obra con ayuda y sin ella» no es la misma.** Cada niño compra cosas distintas en minutos distintos, y el lento casi nunca termina la segunda tienda, la de 25 minutos, dentro de la sesión (13 de 200 partidas con una jornada de 20 minutos y 64 de 200 con una de 25).
 
 La salida (supuesto): partir la sesión en dos partes que suman los 25 minutos de una jornada.
 
 | Parte | Qué es | Minutos |
 |---|---|---|
-| **A. «El primer día»** | Los primeros cinco minutos del concepto: el barrio dormido, la figurita, la primera tienda a elegir, el primer acierto, la cancela y la primera ronda con Reme. No hay alias ni carné, porque el prototipo no guarda entre semanas; en ese rato el niño elige el nombre del cole de la lista. Acaba cuando se abre la cancela, con un timbre corto | Unos 7 (el concepto dice 5; la sección 01 ya calculó que la cancela se abre hacia el 5:50, y el ensayo da entre 6 y 8 según el ritmo) |
-| **B. «Tres semanas después»** | El juego salta a un barrio preparado, **el mismo para todos**: las dos tiendas abiertas (la que el niño eligió primero sigue siendo «la primera»), la cancela hecha, 230 ladrillos y una caja de la noche de 50. Hay llaves nuevas: el Huerto, la fuente, el porche, el albero y los naranjos. Jornada libre, con campana y timbre | 18 |
+| **A. «El primer día»** | Los primeros cinco minutos del concepto: el barrio dormido, la figurita, la primera tienda a elegir, el primer acierto, la cancela y la primera ronda con Reme. No hay alias ni carné, porque el prototipo no guarda entre semanas; en ese rato el niño elige el nombre del cole de la lista. Acaba cuando se abre la cancela, con un timbre corto | Unos 7, con margen (supuesto). En la simulación de la sección 01, que juega esta parte con tiempos fijos, la cancela se abre en el minuto 4:48 para los tres robots (comprobado); la sección 01 la calculaba hacia el 5:50 con la jornada de Vera, y con niños de verdad, que leen y prueban botones, será más |
+| **B. «Tres semanas después»** | El juego salta a un barrio preparado, **el mismo para todos**: las dos tiendas abiertas (la que el niño eligió primero sigue siendo «la primera»), la cancela hecha, 230 ladrillos y una caja de la noche de 50 (la calcula sola la economía: 30 de los vecinos y 10 de cada tienda). Hay llaves nuevas: el Huerto, la fuente, el porche, el albero y los naranjos. Jornada libre, con campana y timbre | 18 |
 
-Es la situación de la tercera jornada de Vera en el concepto y la que la sección 01 usó para «la comprobación que importa». Segundo ensayo, con esa parte B (comprobado):
+Es la situación de la tercera jornada de Vera en el concepto y la que la sección 01 usó para «la comprobación que importa». Segundo ensayo, con esa parte B (comprobado; la compra del Huerto cae en el minuto 1:20, después de entrar, mirar la novedad y recoger la caja):
 
-| Quién | Si compra el Huerto en el minuto 1, lo inaugura en el minuto… | Veces que encuentra dos compras posibles |
-|---|---|---|
-| Mirando, sin echar una mano | No lo inaugura: al timbre le faltan 7 minutos | 1 |
-| Robot rápido | 7,5 (en el peor caso, 10,7) | 3 |
-| Robot medio | 7,6 (en el peor caso, 10,8) | 3 (en el peor caso, 2) |
-| Robot lento | 13,4 (en el peor caso, 17,3; lo inaugura en 199 de 200 partidas) | 2 (en el peor caso, 1) |
+| Quién | Inaugura el Huerto en el minuto… (mediana; peor caso) | Veces que encuentra dos compras posibles (mediana; peor caso) | Parte de la jornada con una tarea delante (mediana) |
+|---|---|---|---|
+| Mirando, sin echar una mano | No lo inaugura: al timbre le faltan 7 minutos | 1; 1 | 0 % |
+| Robot rápido | 6,0; 9,3 | 3; 2 | 43 % |
+| Robot medio | 7,8; 13,3 | **2; 2** | 54 % |
+| Robot lento | 10,4; 17,3. Lo inaugura en 196 de 200 partidas; en las otras cuatro le falta un minuto y pico | 2; 1 | 59 % |
 
-Con solo dos arreglos (fuente y porche), el robot medio se queda sin nada que comprar antes del timbre en 197 de 200 partidas; por eso la parte B lleva cuatro. Con 15 minutos en vez de 18, el lento deja de inaugurar el Huerto en 8 de cada 200.
+Con solo dos arreglos (fuente y porche), el robot medio se queda sin nada que comprar antes del timbre en 62 de 200 partidas; con los cuatro, en ninguna. Por eso la parte B lleva cuatro. Con 15 minutos en vez de 18, el lento deja de inaugurar el Huerto en 20 de cada 200.
+
+**Lo que este ensayo deja claro antes de empezar.** El robot medio encuentra dos momentos con dos compras posibles, no tres. Se ha probado a abrir además la pista pintada y el reloj de la fachada, y a empezar con 280 ladrillos en vez de 230: solo con 280 ladrillos y sin llaves nuevas la mediana sube a tres, y vuelve a dos en cuanto se abre también la pista (comprobado). Es un resultado que depende de un detalle, no algo en lo que apoyarse. La razón es de fondo: con una sola obra a la vez, en 18 minutos solo hay tres o cuatro momentos en que la cuadrilla está libre. No se ha tocado nada para forzarlo; está contado en el apartado 12.
 
 Lo que se gana: todos compran en las mismas condiciones, así que la obra es de verdad la misma; hay decisiones que tomar; y el prototipo enseña de paso el momento de «volver» (el recordatorio y la caja de la noche). Lo que se pierde: el barrio de la parte B no es el que el niño dejó en la parte A, salvo en la tienda que eligió primero.
 
@@ -98,17 +101,19 @@ Cada caja enseña su estado con palabras (DORMIDO, CON LLAVE, EN OBRAS con su re
 
 ### 4.3 Las cinco destrezas y dónde salen
 
-Son cinco de las diez principales del apartado 12.2 del concepto, con los identificadores del mapa:
+Son cinco de las diez principales del apartado 12.2 del concepto, con los identificadores del mapa. Dónde sale cada una es lo que dice el mapa de destrezas, quitando los sitios que el prototipo no tiene (el Aula y el Comedor):
 
 | Destreza | Forma de responder | Dónde sale |
 |---|---|---|
-| `filas-por-columnas` | Llenar bandejas; en el escalón alto, teclear | Panadería (bandejas) y Huerto (bancales) |
-| `tablas-del-2-5-y-10` | Teclear un número | Panadería, Papelería y ronda de obra |
+| `filas-por-columnas` | Llenar bandejas; en el escalón alto, teclear | Panadería (bandejas), Huerto (bancales) y el botón «Lo calculo yo» del Huerto («4 bancales con 6 lechugas cada uno») |
+| `tablas-del-2-5-y-10` | Teclear un número | Panadería y ronda de obra |
 | `tablas-del-3-4-y-6` | Teclear un número | Panadería, Papelería y ronda de obra |
-| `repartir-en-cajas-con-resto` | Llenar bandejas, con la segunda casilla para lo que sobra; en el escalón alto, teclear | Panadería (bolsas), Papelería (cajas) y Huerto (cestas) |
+| `repartir-en-cajas-con-resto` | Llenar bandejas, con la segunda casilla para lo que sobra; en el escalón alto, teclear | Panadería (bolsas), Papelería (cajas) y el botón «Lo calculo yo» de una obra (cajas de azulejos, bancos para que nadie se quede de pie) |
 | `sumar-y-restar-de-cabeza-hasta-100` | Teclear un número | Ronda de obra |
 
-Las cinco usan solo las dos formas del prototipo, y el dibujo de bandejas sirve también para los bancales del Huerto.
+Las cinco usan solo las dos formas del prototipo, y el dibujo de bandejas sirve también para los bancales del Huerto. El Huerto tiene una sola destreza en el prototipo; sus turnos alternan los escalones, no las destrezas. (Un primer borrador de este plan ponía el reparto en el Huerto y las tablas del 2, el 5 y el 10 en la Papelería; el mapa no lo dice y se ha seguido el mapa.)
+
+Los botones «Lo calculo yo» (supuesto) entran porque el concepto los pone en el bucle (apartado 4.1, tercera entrada), porque el registro ya prevé la «cuenta de gestión» y porque los robots de los ensayos los pulsan. Son optativos, como en el juego: si no se pulsan, la compra sigue igual. El apartado 12.1 del concepto no los nombra, así que son lo primero que se quita del prototipo si no cabe; quitarlos no deja sin medir ninguna de las siete preguntas.
 
 **Sin motor de dominio.** Cada destreza empieza en el escalón 1. Tres aciertos seguidos a la primera suben un escalón; dos fallos seguidos bajan uno (supuesto). En un turno, los clientes van alternando las destrezas de ese lugar. No se guarda ningún perfil.
 
@@ -194,7 +199,7 @@ Cada tarea está hecha cuando se cumple su criterio, no cuando «ya funciona». 
 | 7 | La regla fija de los escalones | `prototipo/escalones.js` | Tres aciertos seguidos suben, dos fallos bajan, y nunca se sale del 1 al 3 | Pregunta 1 |
 | 8 | El registro | `nucleo/registro.js` | De una sesión fabricada a mano salen los números del apartado 5, calculados por otro camino en la prueba; ningún suceso lleva alias | Las siete preguntas |
 | 9 | El hilo de la jornada | `sim/jornada.js` | Recibe acciones y devuelve la partida y los avisos para la pantalla. La regla que elige el escalón se le pasa desde fuera: hoy la fija, mañana el motor. Ninguna acción deja una partida que la economía rechace | Todo |
-| 10 | El robot del prototipo y sus cotas | `herramientas/robot-prototipo.js`, `pruebas/prototipo.test.js` | Pasan estas pruebas, con 200 partidas por robot: (a) parte A: primer acierto antes del minuto 1 y primera inauguración antes del minuto 2 con el robot medio; (b) parte B: quien compra el Huerto en el primer minuto y solo mira no lo inaugura; el rápido, el medio y el lento sí, en 19 de cada 20 partidas; (c) el robot medio encuentra, en la mediana de sus partidas, tres veces dos compras posibles; (d) nadie se queda sin nada que comprar antes del timbre; (e) el robot medio pasa entre el 55 y el 65 % del tiempo con una tarea delante; (f) un minuto de tarea adelanta la obra al menos el doble que un minuto mirando, también para el lento | Que la sesión pueda medir algo |
+| 10 | El robot del prototipo y sus cotas | `herramientas/robot-prototipo.js`, `pruebas/prototipo.test.js` | El robot juega por el hilo de la jornada (tarea 9), con cuentas fabricadas por los generadores. Pasan estas pruebas, con 200 partidas por robot: (a) parte A: primer acierto antes del minuto 1 y primera inauguración antes del minuto 2 con el robot medio; (b) parte B: quien compra el Huerto en el primer minuto y solo mira no lo inaugura; el rápido, el medio y el lento sí, en 19 de cada 20 partidas; (c) se apunta cuántas veces encuentra el robot medio dos compras posibles: es la línea de base de la fila 6 del apartado 10; (d) nadie se queda sin nada que comprar antes del timbre; (e) se apunta qué parte del tiempo pasa el robot medio con una tarea delante, y se avisa si sale del 55 al 65 %; (f) un minuto de tarea adelanta la obra al menos el doble que un minuto mirando, también para el lento. Hoy, con el robot de la economía, (b) y (d) se cumplen; (c) da 2; (e), un 54 %; y en (a) la primera inauguración cae en el 1:05, pero el primer acierto también, cinco segundos tarde: se arregla acortando lo que va antes de la primera compra, no cambiando el objetivo (apartado 12) | Que la sesión pueda medir algo |
 | 11 | Las pantallas de cajas | `prototipo/index.html`, `prototipo/ui/…` | Con solo ratón y con solo teclado se recorre una sesión entera; a 1366 × 768 y a 1024 × 600 no se corta ningún texto y nada que se pulse mide menos de 64 píxeles; la consola no enseña fallos | Todo |
 | 12 | La parte A, con «Lo siguiente» como datos | Dentro de `datos/prototipo.json` | Una persona que no lo ha visto llega sola a la primera inauguración; cada instrucción tiene doce palabras como mucho (lo comprueba una prueba) | Objetivos del apartado 2.4 del concepto |
 | 13 | El salto a la parte B | — | Tras el timbre corto: una línea de Reme, la caja de la noche y las llaves nuevas. La tienda elegida en la parte A sigue marcada como la primera | Preguntas 2, 3 y 6 |
@@ -312,7 +317,7 @@ Las siete filas y la última columna son las de la tabla del apartado 12.1 del c
 | 3 | Cuántos atienden un segundo turno sin que nadie se lo diga, en un rato sin consigna | Niños que en la parte B empiezan por su cuenta al menos una tarea (los turnos de la parte A son guiados y no cuentan). Se da también cuántos empiezan dos o más | Si él mismo ha dicho algo; si se copian entre vecinos | **Son menos de 6 de 10** | Se rehace el bucle |
 | 4 | Qué eligen tras el timbre cuando nada paga | Primera puerta elegida y segundos en cada una | Quién elige mirando al vecino | **Menos de un tercio elige las matemáticas:** 3 o menos de 10 | Se cambia la forma de pagar: se quitan las chispas por cuenta, se paga solo el turno entero y se dan más premios que no se anuncian (apartado 4.5 del concepto) |
 | 5 | Cuánto tarda en leer un enunciado el cuarto más lento | Segundos hasta la primera pulsación en los tres enunciados del final. Con diez niños, se mira el tercero más lento | Quién mueve los labios o pide que se lo lean | **Pasa de unos 40 segundos** | Se acortan todos los enunciados |
-| 6 | Cuántas decisiones con dos opciones posibles toman, y si la variante sin cuentas aburre | Compras hechas en la parte B cuando había dos o más obras que se podían pagar; se mira la mediana. En el rato final: acciones por minuto y segundos sin tocar nada, grupo por grupo | Las rayas del rato final, grupo por grupo | **La mediana es menor de tres.** Para «aburre» no hay cifra en el concepto; (supuesto) aburre si tres de los cinco sin cuentas tienen rayas de mirar a otro lado, o si ese grupo pasa quieto el doble de tiempo que el otro | Se añade gestión antes de dibujar |
+| 6 | Cuántas decisiones con dos opciones posibles toman, y si la variante sin cuentas aburre | Compras hechas en la parte B cuando había dos o más obras que se podían pagar; se mira la mediana, **al lado de la del robot medio** (hoy, 2). En el rato final: acciones por minuto y segundos sin tocar nada, grupo por grupo | Las rayas del rato final, grupo por grupo | **La mediana es menor de tres.** Ojo: el robot ya da dos, así que si los niños dan dos, el fallo es del prototipo con una sola cuadrilla y no dice nada de ellos; si dan menos que el robot, sí Para «aburre» no hay cifra en el concepto; (supuesto) aburre si tres de los cinco sin cuentas tienen rayas de mirar a otro lado, o si ese grupo pasa quieto el doble de tiempo que el otro | Se añade gestión antes de dibujar |
 | 7 | Clic frente a arrastre en el cajón de monedas | Segundos, monedas quitadas y monedas soltadas fuera, con cada manera | Las manos de los tres o cuatro que lo prueban | No tiene raya | Se elige con lo que se vea. El arrastre queda como opción si les sale bien |
 
 Tres cosas que no están en esa tabla y también se miran:
@@ -339,12 +344,14 @@ Tres cosas que no están en esa tabla y también se miran:
 
 1. **Lo que el piloto tiene que medir no cabe en lo que el prototipo tiene.** La tabla del apartado 12.1 pide medir el tiempo de lectura de un enunciado, qué se elige entre tres puertas (una es «¿Qué operación es?») y clic frente a arrastre en el cajón de monedas. El mismo apartado dice que el prototipo tiene dos formas de responder y cinco destrezas de cálculo. Salida: el juego se queda en lo que dice la lista y las tres medidas van en piezas sueltas, pequeñas y fuera del juego (apartado 6).
 2. **Una sola jornada desde cero no deja medir dos de las siete preguntas** (apartado 4.1, con sus cifras). Salida: dos partes que suman 25 minutos, la segunda con un barrio preparado igual para todos. No se ha tocado ningún precio ni ninguna duración.
-3. **«Tres lugares» y «tres decisiones».** Aun con el barrio preparado, el robot lento encuentra dos decisiones y no tres. La sección 01 llegó a lo mismo con la calle entera: tres momentos con dos compras posibles no caben siempre con una sola cuadrilla. Si los niños dan menos de tres, puede ser el juego y no ellos. Salida: se deja la raya del concepto y se avisa aquí de que el robot ya la roza.
+3. **«Una obra a la vez» y «tres decisiones».** Aun con el barrio preparado, el robot medio y el lento encuentran dos momentos con dos compras posibles y no tres (comprobado en la segunda pasada; en el primer borrador el medio daba tres). La sección 01 llegó a lo mismo con la calle entera: tres momentos con dos compras posibles no caben siempre con una sola cuadrilla, y el prototipo, por el concepto, tiene una sola obra a la vez. Si los niños dan menos de tres, puede ser el prototipo y no ellos. Salida: se deja la raya del concepto, se pone al lado el número del robot medio (fila 6 del apartado 10) y se avisa aquí de que el robot ya no la alcanza. No se ha añadido una segunda cuadrilla al prototipo, porque el concepto la deja fuera.
 4. **La variante sin cuentas no está definida en el concepto.** «Sin cuentas» a secas, con las reglas de «qué pasa sin matemáticas», deja al niño sin ladrillos a los tres minutos: aburriría por falta de cosas que hacer, no por falta de cuentas. Salida: los tenderos despachan solos al ritmo de un alumno medio (apartado 4.4).
 5. **«Un segundo turno» admite dos lecturas:** un turno más después del guiado, o dos por su cuenta. Salida: se decide con la primera y se da también la segunda.
 6. **La tercera pregunta a mano alzada («quién lo ha abierto en casa») no se puede hacer** en una primera y única sesión.
-7. **Los primeros cinco minutos duran entre seis y ocho** con las reglas actuales, según el ritmo del niño. La sección 01 ya lo había visto para la cancela. Y el objetivo de «primer acierto antes del minuto 1» va muy justo: siguiendo la tabla del propio concepto (compra en el 0:40, bocadillo en el 0:55), en el ensayo cae entre el 1:07 y el 1:31. Salida: el objetivo se deja como está en la tarea 10; si el robot no lo cumple, se acorta lo que va antes de la primera compra, no se cambia el objetivo.
+7. **Los primeros cinco minutos duran algo más de cinco.** En la simulación de la sección 01, que juega esa parte con tiempos fijos, la cancela se abre en el 4:48; la propia sección 01 la calculaba hacia el 5:50 siguiendo a Vera; y con niños que leen y prueban botones será más (supuesto). Por eso la parte A tiene siete minutos. Y el objetivo de «primer acierto antes del minuto 1» no se cumple ni en la simulación: siguiendo la tabla del propio concepto (compra en el 0:40, bocadillo en el 0:55) y sumando los veinte segundos que la simulación da para entrar, el primer acierto cae en el 1:05 (comprobado). Salida: el objetivo se deja como está en la tarea 10; como el robot no lo cumple, se acorta lo que va antes de la primera compra, no se cambia el objetivo.
 8. **El registro con los segundos de cada cuenta y la regla de privacidad** de que las respuestas con sus tiempos no salen del ordenador: se resuelve con un registro anónimo (sección 08, apartado 12.1).
+9. **El indicador del 60 % ya va justo en el robot.** En la parte B, el robot medio pasa el 54 % del tiempo con una tarea delante, el rápido el 43 % y el lento el 59 % (comprobado). El concepto pide entre el 55 y el 65 %. Con el rápido por debajo, la parte B tiene más espera de la que conviene; si los niños dan lo mismo, la regla del concepto es acortar las esperas, no recortar las inauguraciones. Salida: no se toca nada antes del piloto; la tarea 10 lo apunta y avisa.
+10. **Dónde sale cada destreza.** El primer borrador ponía el reparto con resto en el Huerto y las tablas del 2, el 5 y el 10 en la Papelería, y el mapa de destrezas no lo dice. Salida: se sigue el mapa (apartado 4.3), que es el archivo único del concepto. El Huerto se queda con una sola destreza.
 
 ---
 
@@ -356,3 +363,4 @@ Tres cosas que no están en esa tabla y también se miran:
 4. **¿Avisas a la dirección antes de la sesión?** El archivo no lleva alias ni nombres, solo el número de puesto, siempre que no apuntes quién se sienta dónde.
 5. **¿Te cabe la visita de la semana siguiente,** con tres niños cinco minutos para la prueba del código? Es lo único que puede decir si un código de doce grupos se puede teclear.
 6. **¿Quién elige a los diez?** Lo ideal es que haya de todo: dos o tres que calculan despacio y dos o tres que leen despacio. Si son los diez más rápidos, el piloto no dirá nada de lo que más importa.
+7. **¿Te vale que la fila de las decisiones se lea contra el robot?** El concepto dice «menos de tres decisiones, se añade gestión», pero con una sola obra a la vez el robot medio ya da dos. Si los niños dan dos, lo que falla es el prototipo; si dan menos que el robot, son ellos. La otra salida es dar al prototipo la segunda cuadrilla, que el concepto deja fuera.

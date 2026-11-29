@@ -204,6 +204,8 @@ kbd {
 .ilus.fig.chica { width: 2.4rem; height: 2.4rem; }
 .ilus.tira { width: 100%; height: 100%; }
 .ilus.a-color { background: var(--blanco); border: 0.3rem solid var(--acento); }
+/* El nombre del hueco va abajo cuando arriba hay un bocadillo encima */
+.ilus.pie { place-items: end center; padding-bottom: 0.3rem; }
 
 /* Bocadillo de un personaje */
 .bocadillo {
@@ -493,6 +495,7 @@ html[data-letra="grande"] .pantalla.mapa { grid-template-columns: minmax(0, 1fr)
 .teclado { display: grid; grid-template-columns: repeat(3, var(--pulsable)); gap: 0.4rem; }
 .teclado .boton { padding: 0; font-size: var(--t-enunciado); }
 .teclado .doble { grid-column: span 2; font-size: var(--t-texto); }
+.teclado .doble:has(kbd) { flex-direction: column; gap: 0.15rem; }
 
 /* Bandejas y molletes (dibujados por código) */
 .bandejas { display: grid; grid-template-columns: repeat(3, max-content); gap: 0.7rem; }
@@ -517,7 +520,7 @@ span.bandeja { cursor: default; }
 /* Monedas y billetes (dibujados por código) */
 .moneda {
   appearance: none; font: inherit; color: inherit;
-  width: 5rem; height: 5rem; border-radius: 50%;
+  width: calc(5rem * var(--letra)); height: calc(5rem * var(--letra)); border-radius: 50%;
   border: 0.2rem solid var(--tinta);
   background: var(--gris-1);
   display: inline-grid; place-items: center;
@@ -638,7 +641,8 @@ span.bandeja { cursor: default; }
 .caja-noche { padding: 1.5rem 2rem; gap: 1.2rem; align-self: center; }
 .suma { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.3rem 0; align-items: baseline; font-size: var(--t-enunciado); }
 .suma .numero { text-align: right; padding-left: 2rem; }
-.suma .total { border-top: 0.2rem solid var(--tinta); padding-top: 0.4rem; font-weight: 700; }
+.suma .total { border-top: 0.2rem solid var(--tinta); padding-top: 0.4rem; font-weight: 700; align-self: stretch; display: flex; align-items: flex-end; }
+.suma .numero.total { justify-content: flex-end; }
 .timbre .escena { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
 .resumen { padding: 1.5rem 1.8rem; gap: 1.1rem; }
 .resumen h1 { font-size: calc(2.6rem * var(--letra)); }

@@ -10,12 +10,17 @@
 //   node herramientas/simular-aprendizaje.js --semillas 10      menos repeticiones (más rápido)
 //   node herramientas/simular-aprendizaje.js --json sal.json    además guarda los números
 //   node herramientas/simular-aprendizaje.js --mapa-del-juego   usa datos/mapa-destrezas.json
+//   node herramientas/simular-aprendizaje.js --traza            solo la traza de Vera (un segundo)
+//   node herramientas/simular-aprendizaje.js --notas            solo la nota de cada robot al final del trimestre
 //
 // Qué imprime: el modelo de alumno; tres tablas (sin casa, con casa y «todo nuevo») con un,
 // dos y tres jornadas semanales de 15, 20 y 30 respuestas; la comprobación de las reglas; el
-// detalle de dos trimestres (respuestas por destreza y semana); el acierto por tipo de cuenta;
-// los falsos dominios; la comparación con el apartado 8 del concepto; qué pasa si se cambian
-// las reglas o el modelo; y la vuelta de septiembre.
+// detalle de dos trimestres (respuestas por destreza y semana); la traza de Vera (el ejemplo
+// del documento 04); el acierto por tipo de cuenta; los falsos dominios; la comparación con el
+// apartado 8 del concepto; qué pasa si se cambian las reglas o el modelo; si basta la
+// estimación para subir de escalón; los turnos cortos; los oros a mitad de trimestre; la
+// vuelta de septiembre; y la nota que propondría el juego a cada robot al acabar el trimestre
+// (decisión 10 de Pablo), sin día de revisión y con uno.
 //
 // AVISO. El motor es el de verdad; el alumno es inventado. Todo lo que aquí se llama
 // «saber», «aprender» y «olvidar» sale del modelo de alumno de más abajo, que no se ha
@@ -28,8 +33,12 @@ import path from 'node:path';
 import {
   DESTREZAS_DE_EJEMPLO, abrirJornada, adaptarMapaDelJuego, cerrarJornada, cerrarTanda,
   componerPedido, componerRonda, componerTanda, componerTurno, crearPerfil, informe,
-  misHuesos, prepararMapa, proponerLugares, registrarRespuesta,
+  misHuesos, papelEnElCurso, prepararMapa, proponerLugares, proponerNotas, registrarRespuesta,
 } from '../dominio/motor.js';
+
+/** El mapa de ejemplo sin escalones equivalentes, para ver qué aporta esa regla. */
+export const DESTREZAS_SIN_EQUIVALENCIA = Object.freeze(DESTREZAS_DE_EJEMPLO.map((d) => (Array.isArray(d.escalones)
+  ? Object.freeze({ ...d, escalones: d.escalones.map(() => ({})) }) : d)));
 
 // ---------------------------------------------------------------------------
 // 1. El modelo de alumno (inventado, sencillo y a la vista)
@@ -134,7 +143,7 @@ function saberReal(robot, d) {
   return (1 - MODELO.despiste) * sigmoide(robot.saber[d.id] - dificultadReal(robot, d, d.escalones.length));
 }
 
-function aprender(robot, mapa, d, factor, dia) {
+function aprenderUna(robot, mapa, d, factor, dia) {
   const flojo = d.prerrequisitos.some((id) => saberReal(robot, mapa.porId[id]) < MODELO.umbralDePasoPrevio);
   const sube = robot.r.aprende * factor * (flojo ? MODELO.frenoPorLaguna : 1);
   robot.saber[d.id] = Math.min(MODELO.saberMaximo, robot.saber[d.id] + sube);
@@ -165,7 +174,17 @@ function darClase(robot, mapa, semana, { partida, conClase }) {
 
 /** El robot responde una cuenta. Devuelve lo que la pantalla le pasaría al motor. */
 function responder(robot, mapa, c, dia, azar, { sinAdivinar = false } = {}) {
-  const d = mapa.porId[c.destreza];
+  // Un escalón que «equivale» al escalón alto de una destreza anterior es, para el robot, esa
+  // destreza anterior: acierta con lo que sabe de ella y es ella la que aprende.
+  // Practicarlo enseña también la destreza de arriba, de la que ese escalón es la base.
+  const propia = mapa.porId[c.destreza];
+  const equivale = propia.escalones[c.escalon - 1]?.equivale;
+  const d = equivale ? mapa.porId[equivale] : propia;
+  if (equivale) c = { ...c, escalon: d.escalones.length };
+  const aprender = (robotQueAprende, elMapa, destreza, factor, diaDeHoy) => {
+    aprenderUna(robotQueAprende, elMapa, destreza, factor, diaDeHoy);
+    if (equivale) aprenderUna(robotQueAprende, elMapa, propia, factor, diaDeHoy);
+  };
   const r = robot.r;
   const opciones = c.opciones ?? 0;
   const g = opciones >= 2 ? 1 / opciones : 0.03;
@@ -209,6 +228,55 @@ function contestar(robot, mapa, perfil, c, hoy, azar) {
     if (salida.cuenta) return { salida, precipitadas };
     precipitadas += 1;
   }
+}
+
+/**
+ * Un día de revisión (documento 06, apartado 8): doce ejercicios de dificultad fija, iguales
+ * para todos, sin ayudas y sin reloj. Por defecto, cuatro destrezas principales con tres
+ * ejercicios cada una: uno del escalón 2 y dos del escalón alto. Como en el mapa de ejemplo solo
+ * hay dos principales del 2.º trimestre, se completan con dos del 1.º (supuesto de esta prueba).
+ */
+export const DESTREZAS_DE_LA_REVISION = Object.freeze(['tablas-del-3-4-y-6', 'repartir-en-cajas-con-resto', 'dar-la-vuelta', 'problema-de-un-paso']);
+
+function hacerRevision(robot, mapa, perfil, azar, dia, destrezas = DESTREZAS_DE_LA_REVISION) {
+  const ejercicios = [];
+  for (const id of destrezas) {
+    const d = mapa.porId[id];
+    if (!d) continue;
+    const alto = d.escalones.length;
+    for (const escalon of [Math.max(1, alto - 1), alto, alto]) {
+      const opciones = d.opciones ?? 0;
+      let acierto;
+      if (azar() < robot.r.adivina) acierto = azar() < (opciones >= 2 ? 1 / opciones : 0.03);
+      else acierto = azar() < probabilidadReal(robot, d, escalon, { opciones });
+      ejercicios.push({ destreza: id, acierto });
+    }
+  }
+  const { curso, trimestre } = perfil.ajustes.plan;
+  return { dia, hoja: 'simulada', version: 1, curso, trimestre, ejercicios };
+}
+
+/**
+ * Lo que sabe de verdad el robot en cada criterio, en la misma escala de 10 y con los mismos
+ * pesos que la nota: acierto real en el escalón alto de las principales del curso que ya le
+ * tocan, por 10. Solo existe en la simulación (de un niño no se sabe) y sirve para ver si la
+ * nota ordena bien.
+ */
+function saberPorCriterio(robot, mapa, perfil) {
+  const { curso, trimestre } = perfil.ajustes.plan;
+  const P = mapa.parametros;
+  const suma = {};
+  const pesos = {};
+  for (const d of mapa.lista) {
+    const { papel, trimestre: t } = papelEnElCurso(d, curso);
+    if (papel !== 'principal' || t > trimestre) continue;
+    const peso = t === trimestre ? P.notaPesoDelTrimestre : P.notaPesoAnterior;
+    for (const c of d.criterios[curso]) {
+      suma[c] = (suma[c] ?? 0) + 10 * saberReal(robot, d) * peso;
+      pesos[c] = (pesos[c] ?? 0) + peso;
+    }
+  }
+  return Object.fromEntries(Object.keys(suma).map((c) => [c, suma[c] / pesos[c]]));
 }
 
 // ---------------------------------------------------------------------------
@@ -376,6 +444,16 @@ export function simular(opciones) {
   // Foto final.
   const ultimoDia = 20000 + semanas * 7;
   const estados = informe(perfil, mapa, { hoy: ultimoDia });
+  // La nota que propondría el juego (decisión 10), sin día de revisión y con uno en la última
+  // semana. La revisión no escribe en el perfil: el robot la contesta con lo que sabe ese día.
+  const revisionSimulada = hacerRevision(robot, mapa, perfil, azar, ultimoDia);
+  const notas = {
+    sinRevision: proponerNotas(perfil, mapa, { hoy: ultimoDia }),
+    conRevision: proponerNotas(perfil, mapa, { hoy: ultimoDia, revisiones: [revisionSimulada] }),
+    sinRevision06: proponerNotas(perfil, mapa, { hoy: ultimoDia, regla: 'documento-06' }),
+    conRevision06: proponerNotas(perfil, mapa, { hoy: ultimoDia, revisiones: [revisionSimulada], regla: 'documento-06' }),
+    saberPorCriterio: saberPorCriterio(robot, mapa, perfil),
+  };
   const cuenta = (f) => estados.filter(f).length;
   const conOro = estados.filter((e) => e.medalla === 'oro' || e.medalla === 'diamante');
   const falsosAlFinal = conOro.filter((e) => e.estado !== 'por-sacarle-brillo'
@@ -418,6 +496,7 @@ export function simular(opciones) {
     lagunas: m.lagunas,
     tandasEnCasa: m.tandasEnCasa,
     estados,
+    notas,
     saberFinal: Object.fromEntries(mapa.lista.map((d) => [d.id, saberReal(robot, d)])),
     perfil,
     mapa,
@@ -473,6 +552,7 @@ export function repetir(opciones, semillas) {
     maximoDeRepasosEnUnaJornada: Math.max(...tiradas.map((t) => t.maximoDeRepasosEnUnaJornada)),
     maximoEnAprendizaje: Math.max(...tiradas.map((t) => t.maximoEnAprendizaje)),
     jornadasCortas: media(tiradas.map((t) => t.jornadasCortas / t.jornadas)),
+    jornadasCortasMin: Math.min(...tiradas.map((t) => t.jornadasCortas / t.jornadas)),
     atascadas: media(tiradas.map((t) => t.atascadas)),
     lagunas: media(tiradas.map((t) => t.lagunas)),
   };
@@ -565,6 +645,135 @@ function imprimirDetalle(opciones) {
   }
 }
 
+/**
+ * Traza de una niña concreta (Vera, la del concepto) con respuestas elegidas a mano: una
+ * jornada por semana con un turno en la Panadería, una ronda de obra y un turno en la
+ * Papelería. Se sigue una destreza; lo demás lo responde siempre bien. Todo lo que no son sus
+ * respuestas lo decide el motor. Sirve para el ejemplo del documento 04.
+ */
+export function trazar({ destreza = 'tablas-del-3-4-y-6', guion = {}, jornadas = 10, destrezas = DESTREZAS_DE_EJEMPLO } = {}) {
+  const mapa = prepararMapa(destrezas);
+  const perfil = crearPerfil({ plan: { curso: 3, trimestre: 2 } });
+  const filas = [];
+  for (let k = 0; k < jornadas; k++) {
+    const hoy = 20000 + k * 7;
+    const j = abrirJornada(perfil, mapa, { hoy });
+    const fila = { jornada: k + 1, dia: hoy, enAprendizaje: [...j.enAprendizaje], cuentas: [], eventos: [], respuestas: 0 };
+    const respuestasDeHoy = guion[k + 1] ?? [];
+    let i = 0;
+    const actividades = [
+      () => componerTurno(perfil, mapa, { lugar: 'panaderia', hoy }),
+      () => componerRonda(perfil, mapa, { hoy }),
+      () => componerTurno(perfil, mapa, { lugar: 'papeleria', hoy }),
+    ];
+    for (const crear of actividades) {
+      const actividad = crear();
+      for (const c of actividad.cuentas) {
+        const esLaSeguida = c.destreza === destreza;
+        const resultado = esLaSeguida ? (respuestasDeHoy[i++] ?? 'primera') : 'primera';
+        const ms = mapa.porId[c.destreza].fluidez ? 4000 : 20000;
+        const salida = registrarRespuesta(perfil, mapa, { ...c, resultado, conAyuda: false, ms, hoy });
+        fila.respuestas += 1;
+        if (esLaSeguida) {
+          fila.cuentas.push({ escalon: c.escalon, apoyo: c.conApoyo, papel: c.papel, lugar: actividad.lugar, resultado });
+        }
+        for (const e of salida.eventos) if (e.destreza === destreza) fila.eventos.push(e);
+      }
+    }
+    const p = perfil.destrezas[destreza];
+    fila.despues = p ? { escalon: p.esc, medalla: MEDALLAS_TEXTO[p.medalla], fase: p.fase, n: p.n, prox: p.prox ? p.prox - 20000 : null } : null;
+    fila.resumen = cerrarJornada(perfil, mapa, { hoy });
+    filas.push(fila);
+  }
+  return filas;
+}
+
+const MEDALLAS_TEXTO = ['ninguna', 'bronce', 'plata', 'oro', 'diamante'];
+
+function imprimirTraza() {
+  // Las respuestas de Vera en «las tablas del 3, del 4 y del 6», por jornada y en el orden en
+  // que le salen. Lo que no está en el guion lo acierta a la primera.
+  const guion = { 1: ['primera', 'primera', 'primera', 'corregida'], 3: ['primera', 'primera', 'primera', 'primera', 'corregida'], 4: ['primera', 'primera', 'corregida'] };
+  const filas = trazar({ guion });
+  console.log('\nTRAZA DE VERA · «Las tablas del 3, del 4 y del 6», 1 jornada por semana (Panadería, ronda de obra, Papelería). Respuestas elegidas a mano;');
+  console.log('lo demás lo decide el motor. Cuentas: E = escalón; + = con apoyos (dibujo que deja contar); ✓ = a la primera; c = corregida.');
+  for (const f of filas) {
+    const cuentas = f.cuentas.map((c) => `E${c.escalon}${c.apoyo ? '+' : ''}${c.papel === 'aprendizaje' ? '' : ` (${c.papel})`} ${c.resultado === 'primera' ? '✓' : 'c'}`).join(', ') || '—';
+    const eventos = f.eventos.map((e) => (e.tipo === 'medalla' ? `medalla de ${e.medalla}` : e.tipo === 'criterios-cumplidos' ? `criterios del oro cumplidos (confirmar desde el día ${e.confirmarDesde - 20000})` : e.tipo)).join('; ') || '—';
+    const d = f.despues;
+    console.log(`J${f.jornada} (día ${f.dia - 20000}) · tres: ${f.enAprendizaje.join(', ')}`);
+    console.log(`     cuentas: ${cuentas}`);
+    console.log(`     el motor: ${eventos}. Queda en el escalón ${d?.escalon ?? '—'}, medalla ${d?.medalla ?? '—'}, ${d?.n ?? 0} respuestas válidas${d?.prox !== null && d?.prox !== undefined ? `, repaso vencido desde el día ${d.prox}` : ''}. Hueso del día: ${f.resumen.hueso ?? '—'}${f.resumen.huesoSuperado ? ' (y superó el de la jornada anterior)' : ''}.`);
+  }
+  return filas;
+}
+
+/**
+ * ¿Basta la estimación sola para subir de escalón? Un niño que acierta 95 de cada 100 en todos
+ * los escalones: cuántas respuestas tarda en pasar del 1 al 2 y del 2 al 3, con la racha de
+ * subida y sin ella.
+ */
+function imprimirSoloEstimacion(repeticiones) {
+  console.log(`\n¿BASTA LA ESTIMACIÓN PARA SUBIR DE ESCALÓN? · un niño que acierta 95 de cada 100 en cualquier escalón · ${repeticiones} repeticiones`);
+  const filas = [];
+  for (const [nombre, parametros] of [['Con la racha de 4 (como está)', {}], ['Solo con la estimación (sin racha)', { rachaParaSubir: 1e9 }]]) {
+    const mapa = prepararMapa(DESTREZAS_DE_EJEMPLO, parametros);
+    const id = 'repartir-en-cajas-con-resto';
+    const de1a2 = [];
+    const de2a3 = [];
+    for (let s = 1; s <= repeticiones; s++) {
+      const azar = crearAzar(s * 101 + 7);
+      const perfil = crearPerfil({ plan: { curso: 3, trimestre: 2 } });
+      let n = 0;
+      let subio2 = null;
+      while (n < 400) {
+        const p = perfil.destrezas[id];
+        const esc = p?.esc ?? 1;
+        if (esc === 3) break;
+        registrarRespuesta(perfil, mapa, { destreza: id, escalon: esc, papel: 'aprendizaje', modo: 'turno', resultado: azar() < 0.95 ? 'primera' : 'corregida', ms: 20000, hoy: 20000 + Math.floor(n / 5) * 7 });
+        n += 1;
+        if (subio2 === null && perfil.destrezas[id].esc >= 2) subio2 = n;
+      }
+      de1a2.push(subio2 ?? n);
+      de2a3.push(n - (subio2 ?? n));
+    }
+    const fila = { nombre, de1a2: media(de1a2), de2a3: media(de2a3) };
+    filas.push(fila);
+    console.log(`  ${pad(nombre, 40)} del 1 al 2: ${n1(fila.de1a2)} respuestas; del 2 al 3: ${n1(fila.de2a3)} más.`);
+  }
+  return filas;
+}
+
+/** Cuántos oros hay a mitad de trimestre (la primera evaluación), con una jornada semanal. */
+function imprimirMitadDeTrimestre(semillas, comun) {
+  console.log(`\nA MITAD DE TRIMESTRE · oros al acabar la semana 6, una jornada semanal · ${semillas} repeticiones`);
+  const filas = [];
+  for (const [robot, respuestasPorJornada] of [['medio', 15], ['medio', 20], ['medio', 30], ['lento', 20]]) {
+    const cuantos = [];
+    for (let s = 1; s <= semillas; s++) {
+      const t = simular({ robot, jornadasPorSemana: 1, respuestasPorJornada, semilla: s, ...comun });
+      cuantos.push(t.detalleDeOros.filter((o) => o.semana <= 6).length);
+    }
+    const fila = { robot, respuestasPorJornada, media: media(cuantos), ninguno: cuantos.filter((x) => x === 0).length / semillas, uno: cuantos.filter((x) => x === 1).length / semillas };
+    filas.push(fila);
+    console.log(`  ${pad(ROBOTS[robot].nombre, 7)} con ${respuestasPorJornada} respuestas: ${n1(fila.media)} oros de media; sin ninguno, el ${pc(fila.ninguno)}; con uno solo, el ${pc(fila.uno)}.`);
+  }
+  return filas;
+}
+
+/** Cuántas jornadas tiene cada robot con turnos cortos (tres clientes). */
+function imprimirTurnosCortos(semillas, comun) {
+  console.log('\nTURNOS CORTOS · proporción de jornadas con turnos de tres clientes (1 jornada por semana de 20 respuestas; 2 jornadas para comparar)');
+  const filas = [];
+  for (const robot of Object.keys(ROBOTS)) {
+    const una = repetir({ robot, jornadasPorSemana: 1, respuestasPorJornada: 20, ...comun }, semillas);
+    const dos = repetir({ robot, jornadasPorSemana: 2, respuestasPorJornada: 20, ...comun }, semillas);
+    filas.push({ robot, una: una.jornadasCortas, dos: dos.jornadasCortas, minUna: una.jornadasCortasMin, minDos: dos.jornadasCortasMin });
+    console.log(`  ${pad(ROBOTS[robot].nombre, 26)} ${padI(ROBOTS[robot].segundos, 3)} s por cliente   1 × 20: ${padI(pc(una.jornadasCortas), 5)} (la repetición más baja: ${pc(una.jornadasCortasMin)})   2 × 20: ${padI(pc(dos.jornadasCortas), 5)} (la más baja: ${pc(dos.jornadasCortasMin)})`);
+  }
+  return filas;
+}
+
 /** La vuelta de septiembre: un trimestre, 80 días de verano y cuatro jornadas. */
 function imprimirVerano(semillas) {
   const filas = [];
@@ -617,6 +826,95 @@ function imprimirVerano(semillas) {
   return filas;
 }
 
+/**
+ * La nota que propondría el juego a cada robot al acabar el trimestre, con una jornada semanal
+ * (decisión 3 de Pablo: es el caso de diseño), sin día de revisión y con uno en la última
+ * semana. Al lado, lo que el robot sabe de verdad en la misma escala, que solo se conoce en la
+ * simulación: sirve para ver si la nota ordena bien a los alumnos, no para predecir notas.
+ */
+const CRITERIOS_CON_JUEGO = ['1.1', '1.2', '2.2', '4.2', '5.1', '5.2', '6.1'];
+
+export function resumirNotas(tiradas, criterios = CRITERIOS_CON_JUEGO) {
+  const salida = {};
+  for (const cual of ['sinRevision', 'conRevision', 'sinRevision06', 'conRevision06']) {
+    salida[cual] = {};
+    for (const c of criterios) {
+      const filas = tiradas.map((t) => t.notas[cual].criterios.find((x) => x.criterio === c));
+      const conNota = filas.filter((f) => f && f.estado === 'con-nota');
+      const reparto = { IN: 0, SU: 0, BI: 0, NT: 0, SB: 0 };
+      for (const f of conNota) reparto[f.termino] += 1;
+      salida[cual][c] = {
+        conNota: conNota.length / tiradas.length,
+        media: conNota.length ? media(conNota.map((f) => f.nota)) : null,
+        min: conNota.length ? Math.min(...conNota.map((f) => f.nota)) : null,
+        max: conNota.length ? Math.max(...conNota.map((f) => f.nota)) : null,
+        reparto,
+        // Cuánto se aparta la nota de lo que el robot sabe de verdad (misma escala), repetición a repetición.
+        sesgo: media(tiradas.filter((t, i) => filas[i]?.estado === 'con-nota' && t.notas.saberPorCriterio[c] !== undefined)
+          .map((t) => t.notas[cual].criterios.find((x) => x.criterio === c).nota - t.notas.saberPorCriterio[c])),
+        distancia: media(tiradas.filter((t, i) => filas[i]?.estado === 'con-nota' && t.notas.saberPorCriterio[c] !== undefined)
+          .map((t) => Math.abs(t.notas[cual].criterios.find((x) => x.criterio === c).nota - t.notas.saberPorCriterio[c]))),
+      };
+    }
+  }
+  salida.saber = Object.fromEntries(criterios.map((c) => [c, media(tiradas.map((t) => t.notas.saberPorCriterio[c]).filter((x) => x !== undefined))]));
+  return salida;
+}
+
+function imprimirNotas(semillas, comun) {
+  const filas = [];
+  const celda = (x) => (x.media === null ? `—  (${pc(0)})` : `${n1(x.media)} (${pc(x.conNota)})`);
+  const casos = [];
+  for (const robot of Object.keys(ROBOTS)) for (const r of [15, 20, 30]) casos.push({ robot, respuestasPorJornada: r, partida: 'segundo-trimestre' });
+  for (const robot of ['rapido', 'medio', 'lento']) casos.push({ robot, respuestasPorJornada: 20, partida: 'todo-nuevo' });
+  for (const caso of casos) {
+    const tiradas = [];
+    for (let s = 1; s <= semillas; s++) tiradas.push(simular({ ...caso, jornadasPorSemana: 1, semilla: s, ...comun }));
+    filas.push({ ...caso, ...resumirNotas(tiradas) });
+  }
+  const cabecera = `${pad('Robot', 14)} ${padI('Resp/J', 6)} ${padI('Trim.', 5)} ${CRITERIOS_CON_JUEGO.map((c) => padI(c, 12)).join(' ')}`;
+  const trim = (f) => (f.partida === 'todo-nuevo' ? '1.º' : '2.º');
+  const revisionTexto = `con un día de revisión en la última semana (12 ejercicios: ${DESTREZAS_DE_LA_REVISION.join(', ')}; tres de cada una)`;
+  for (const [cual, titulo] of [
+    ['sinRevision', 'REGLA DEL CONCEPTO · sin día de revisión'],
+    ['conRevision', `REGLA DEL CONCEPTO · ${revisionTexto}`],
+    ['sinRevision06', 'REGLA DEL DOCUMENTO 06 · sin día de revisión'],
+    ['conRevision06', `REGLA DEL DOCUMENTO 06 · ${revisionTexto}`],
+  ]) {
+    console.log(`\nNOTA AL FINAL DEL TRIMESTRE · 1 jornada semanal · ${titulo} · ${semillas} repeticiones`);
+    console.log('Cada casilla: nota media de quienes tienen nota en ese criterio y, entre paréntesis, cuántos la tienen (el resto, «datos insuficientes»).');
+    console.log(cabecera);
+    console.log('-'.repeat(cabecera.length));
+    for (const f of filas) {
+      console.log(`${pad(ROBOTS[f.robot].nombre.slice(0, 14), 14)} ${padI(f.respuestasPorJornada, 6)} ${padI(trim(f), 5)} ${CRITERIOS_CON_JUEGO.map((c) => padI(celda(f[cual][c]), 12)).join(' ')}`);
+    }
+  }
+  console.log(`\nLO QUE SABE DE VERDAD EL ROBOT, EN LA MISMA ESCALA · acierto real en el escalón alto de las principales de cada criterio, por 10, con los mismos pesos (solo existe en la simulación)`);
+  console.log(cabecera);
+  for (const f of filas) {
+    console.log(`${pad(ROBOTS[f.robot].nombre.slice(0, 14), 14)} ${padI(f.respuestasPorJornada, 6)} ${padI(trim(f), 5)} ${CRITERIOS_CON_JUEGO.map((c) => padI(f.saber[c] ? n1(f.saber[c]) : '—', 12)).join(' ')}`);
+  }
+  const signo = (x) => `${x >= 0 ? '+' : ''}${n1(x)}`;
+  console.log('\nCUÁNTO SE APARTA LA NOTA DE LO QUE SABE DE VERDAD · 1.2 y 5.2, con día de revisión · nota menos saber real (media) y, entre paréntesis, distancia media, en puntos');
+  console.log(`${pad('', 46)} ${pad('Regla del concepto', 36)} Regla del documento 06`);
+  for (const f of filas) {
+    const texto = (cual) => ['1.2', '5.2'].map((c) => `${c}: ${f[cual][c].media === null ? '—' : `${signo(f[cual][c].sesgo)} (${n1(f[cual][c].distancia)})`}`).join('  ');
+    console.log(`  ${pad(ROBOTS[f.robot].nombre, 26)} ${padI(f.respuestasPorJornada, 2)} resp. ${trim(f)} trim.   ${pad(texto('conRevision'), 36)} ${texto('conRevision06')}`);
+  }
+  for (const [cual, nombre] of [['conRevision', 'REGLA DEL CONCEPTO'], ['conRevision06', 'REGLA DEL DOCUMENTO 06']]) {
+    console.log(`\nREPARTO DE TÉRMINOS EN 1.2 Y 5.2 · ${nombre} · 1 jornada semanal de 20 respuestas, 2.º trimestre, con día de revisión (sobre quienes tienen nota)`);
+    for (const f of filas.filter((x) => x.respuestasPorJornada === 20 && x.partida === 'segundo-trimestre')) {
+      const texto = ['1.2', '5.2'].map((c) => {
+        const r = f[cual][c].reparto;
+        const total = Object.values(r).reduce((a, b) => a + b, 0) || 1;
+        return `${c}: ${['IN', 'SU', 'BI', 'NT', 'SB'].map((k) => `${k} ${pc(r[k] / total)}`).join(' · ')}`;
+      }).join('    ');
+      console.log(`  ${pad(ROBOTS[f.robot].nombre, 26)} ${texto}`);
+    }
+  }
+  return filas;
+}
+
 function principal(argumentos) {
   const valor = (nombre, porDefecto) => {
     const i = argumentos.indexOf(nombre);
@@ -631,6 +929,12 @@ function principal(argumentos) {
     console.log(`Se usa el mapa del juego (${comun.destrezas.length} destrezas de la primera calle) en vez del mapa de ejemplo.`);
   }
 
+  if (argumentos.includes('--traza')) { imprimirTraza(); return; }
+  if (argumentos.includes('--notas')) {
+    const filas = imprimirNotas(semillas, comun);
+    if (rutaJson) writeFileSync(rutaJson, JSON.stringify(filas, null, 1));
+    return;
+  }
   console.log('MATEMÓPOLIS · SIMULACIÓN DEL APRENDIZAJE');
   console.log(`El motor es el de verdad (dominio/motor.js). Los alumnos son robots con un modelo inventado. ${semillas} repeticiones por fila.`);
   console.log('\nModelo de alumno (escala interna: escalón 1 = −1,5; escalón 2 = 0; escalón 3 = 1,5):');
@@ -678,6 +982,7 @@ function principal(argumentos) {
   console.log(`\nREGLAS · en ${todas.length * semillas} trimestres simulados: máximo de destrezas en aprendizaje en una jornada = ${maxAprendizaje}; máxima proporción de repasos en una jornada = ${pc(maxRepasos)}.`);
   resultados.reglas = { maxAprendizaje, maxRepasos };
 
+  resultados.traza = imprimirTraza();
   imprimirDetalle({ robot: 'medio', jornadasPorSemana: 1, respuestasPorJornada: 20, ...comun });
   imprimirDetalle({ robot: 'lento', jornadasPorSemana: 1, respuestasPorJornada: 15, ...comun });
 
@@ -787,6 +1092,13 @@ function principal(argumentos) {
     ['Lento, plata también en el escalón más bajo', { robot: 'lento', jornadasPorSemana: 2, parametros: { escalonMinimoDePlata: 1 } }],
     ['Lento, con acierto buscado del 90 %', { robot: 'lento', jornadasPorSemana: 2, ajustes: { aciertoAlto: true } }],
     ['Lento, en modo tranquilo', { robot: 'lento', jornadasPorSemana: 2, ajustes: { modoTranquilo: true } }],
+    ['Lento, racha de 3 para subir de escalón', { robot: 'lento', jornadasPorSemana: 2, parametros: { rachaParaSubir: 3 } }],
+    ['Lento, bajar de escalón más tarde (margen 0,2)', { robot: 'lento', jornadasPorSemana: 2, parametros: { margenParaBajar: 0.2 } }],
+    ['— Escalones que equivalen a una destreza anterior (con lagunas de 1.er ciclo) —', null],
+    ['Con lagunas, 1 × 20, como está (con equivalencia)', { robot: 'lagunas' }],
+    ['Con lagunas, 1 × 20, sin equivalencia', { robot: 'lagunas', destrezas: DESTREZAS_SIN_EQUIVALENCIA }],
+    ['Con lagunas, 2 × 20, como está (con equivalencia)', { robot: 'lagunas', jornadasPorSemana: 2 }],
+    ['Con lagunas, 2 × 20, sin equivalencia', { robot: 'lagunas', jornadasPorSemana: 2, destrezas: DESTREZAS_SIN_EQUIVALENCIA }],
   ];
   const sensibilidad = [];
   console.log(`${pad('Variante', 64)} ${padI('1.er oro', 9)} ${padI('con oro', 8)} ${padI('Oros', 5)} ${padI('nuevos', 6)} ${padI('Platas', 6)} ${padI('Aprend.', 8)} ${padI('Acierto', 8)} ${padI('Ac.apr.', 8)} ${padI('Falsos', 7)} ${padI('%falsos', 8)} ${padI('Insuf.', 6)}`);
@@ -798,7 +1110,11 @@ function principal(argumentos) {
   }
   resultados.sensibilidad = sensibilidad;
 
+  resultados.soloEstimacion = imprimirSoloEstimacion(Math.max(semillas, Math.min(300, semillas * 8)));
+  resultados.turnosCortos = imprimirTurnosCortos(semillas, comun);
+  resultados.mitadDeTrimestre = imprimirMitadDeTrimestre(Math.max(semillas, 100), comun);
   resultados.verano = imprimirVerano(Math.min(semillas, 30));
+  resultados.notas = imprimirNotas(semillas, comun);
 
   if (rutaJson) {
     const limpio = JSON.parse(JSON.stringify(resultados, (clave, v) => (['perfil', 'mapa', 'destrezas'].includes(clave) ? undefined : v)));

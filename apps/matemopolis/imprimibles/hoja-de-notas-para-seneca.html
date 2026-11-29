@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hoja de notas para Séneca · Matemópolis</title>
+<style>
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { font-family: Arial, Helvetica, "Liberation Sans", sans-serif; font-size: 10.5pt; line-height: 1.32; color: #111; }
+.hoja { width: 210mm; height: 297mm; padding: 12mm 14mm 14mm; position: relative; overflow: hidden; page-break-after: always; break-after: page; }
+.hoja:last-of-type { page-break-after: auto; break-after: auto; }
+.cabecera { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 0.6mm solid #111; padding-bottom: 1.2mm; margin-bottom: 3mm; }
+.cabecera .juego { font-size: 8.5pt; letter-spacing: 0.04em; text-transform: uppercase; color: #333; }
+.cabecera .para { font-size: 8.5pt; color: #333; }
+h1 { font-size: 17pt; line-height: 1.15; margin: 0 0 1.5mm; }
+h2 { font-size: 12pt; margin: 3.5mm 0 1.2mm; }
+h3 { font-size: 10.5pt; margin: 2mm 0 0.8mm; }
+p { margin: 0 0 1.6mm; }
+ul, ol { margin: 0 0 1.6mm; padding-left: 5mm; }
+li { margin-bottom: 0.7mm; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 0.3mm solid #333; padding: 1.2mm 1.6mm; vertical-align: top; text-align: left; }
+th { background: #e6e6e6; font-size: 9.5pt; }
+.entradilla { font-size: 10.5pt; color: #222; margin-bottom: 2.5mm; }
+.caja { border: 0.4mm solid #333; border-radius: 1.5mm; padding: 2mm 2.6mm; }
+.caja.gris { background: #efefef; }
+.caja h3 { margin-top: 0; }
+.dos { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
+.tres { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 3mm; }
+.pie { position: absolute; left: 14mm; right: 14mm; bottom: 6mm; font-size: 7.5pt; color: #444; display: flex; justify-content: space-between; border-top: 0.2mm solid #999; padding-top: 1mm; }
+.sol { color: #333; font-weight: bold; }
+.peq { font-size: 8.5pt; color: #333; }
+.raya { display: inline-block; border-bottom: 0.3mm solid #111; min-width: 20mm; height: 1em; vertical-align: baseline; }
+.corte { border: 0.3mm dashed #555; }
+.tit-borrador { display: flex; justify-content: space-between; align-items: center; }
+.borrador { border: 0.5mm solid #111; padding: 0.6mm 2.5mm; font-size: 9pt; font-weight: bold; letter-spacing: 0.08em; }
+.hueco { background: #e6e6e6; padding: 0 1mm; border-radius: 0.6mm; }
+@media screen {
+  body { background: #d9d9d9; }
+  .hoja { background: #fff; margin: 6mm auto; box-shadow: 0 0 3mm rgba(0,0,0,0.3); }
+  .aviso-pantalla { max-width: 210mm; margin: 4mm auto 0; padding: 2mm 3mm; background: #fffbe0; border: 0.3mm solid #b9a400; font-size: 10pt; }
+}
+@media print { .aviso-pantalla { display: none; } }
+/* Estilos propios de esta hoja */
+.notas{table-layout:fixed;margin-top:2mm}.notas th,.notas td{padding:0 1mm;height:6.6mm;font-size:9pt;text-align:center;vertical-align:middle}
+.notas th{height:auto;padding:1mm .6mm;font-size:8.5pt;line-height:1.15}.notas td.al{text-align:left}.notas th.pc{background:#bdbdbd}
+.notas tr:nth-child(5n+1) td{border-bottom-width:.6mm}.leyenda{font-size:8.5pt;line-height:1.25;margin:1.5mm 0 0}
+.campos{display:flex;gap:6mm;font-size:10pt;margin:1mm 0 2mm}.pasos{font-size:9.2pt;line-height:1.25}.pasos ol{margin:0;padding-left:4.6mm}.pasos li{margin-bottom:.5mm}
+</style>
+</head>
+<body>
+<p class="aviso-pantalla">Hoja para imprimir en A4, en vertical y a tamaño real (sin «ajustar a la página»). Este aviso no se imprime.</p>
+<section class="hoja">
+<div class="cuerpo">
+<div class="cabecera"><span class="juego">Matemópolis: el cole y su barrio</span><span class="para">Hoja para el maestro · se destruye cuando las notas estén en Séneca</span></div>
+<h1>Hoja de notas para Séneca · 3.º</h1>
+<div class="campos"><span>Trimestre: 1.º · 2.º · 3.º</span><span>Actividad en Séneca: <span class="raya" style="min-width:52mm"></span></span><span>Fecha: <span class="raya"></span></span></div>
+<div class="caja gris pasos">
+<ol>
+<li><b>En cada ordenador:</b> zona del maestro, «Fichas», «Ver sus notas». Si hubo revisión en papel, apunta antes sus aciertos. Mira la nota, cámbiala si quieres y pulsa «Marcar como copiada».</li>
+<li><b>Aquí:</b> escribe el alias en la fila de <b>su número de lista</b> (lo tienes en la lista de carnés) y copia cada nota con su término: «7 NT». Sin nota, una raya. <b>Nunca un 0.</b></li>
+<li><b>En Séneca:</b> la actividad «no diaria» del trimestre, «Calificar actividad criterial». Criterio a criterio: pulsa su indicador de logro y teclea esta columna de arriba abajo con «guardar y continuar». Si la actividad es con términos, teclea el término.</li>
+</ol>
+</div>
+<p class="leyenda"><span class="codigo">1.1</span> Comprender · <span class="codigo">1.2</span> Representar · <span class="codigo">2.1</span> Estrategias · <span class="codigo">2.2</span> Soluciones · <span class="codigo">3.1</span> Conjeturas · <span class="codigo">3.2</span> Inventar problemas · <span class="codigo">4.1</span> Paso a paso · <span class="codigo">4.2</span> Herramientas · <span class="codigo">5.1</span> Conectar · <span class="codigo">5.2</span> Vida diaria · <span class="codigo">6.1</span> Lenguaje. En gris, los que pueden tener nota con la primera calle: <span class="codigo">1.2</span>, <span class="codigo">2.2</span> (solo con el pedido abierto), <span class="codigo">5.2</span> y <span class="codigo">6.1</span>. Los criterios <span class="codigo">6.2</span>, <span class="codigo">7.1</span>, <span class="codigo">7.2</span>, <span class="codigo">8.1</span> y <span class="codigo">8.2</span> no salen del juego: los pones tú.</p>
+<table class="notas"><colgroup><col style="width:8mm"><col style="width:30mm"><col style="width:13.1mm"><col style="width:13.1mm"><col style="width:13.1mm"><col style="width:13.1mm"><col style="width:13.1mm"><col style="width:13.1mm"><col style="width:13.1mm"><col style="width:13.1mm"><col style="width:13.1mm"><col style="width:13.1mm"><col style="width:13.1mm"></colgroup>
+<tr><th>N.º</th><th>Alias</th><th class=""><span class="codigo">1.1.a</span></th><th class="pc"><span class="codigo">1.2.a</span></th><th class=""><span class="codigo">2.1.a</span></th><th class="pc"><span class="codigo">2.2.a</span></th><th class=""><span class="codigo">3.1.a</span></th><th class=""><span class="codigo">3.2.a</span></th><th class=""><span class="codigo">4.1.a</span></th><th class=""><span class="codigo">4.2.a</span></th><th class=""><span class="codigo">5.1.a</span></th><th class="pc"><span class="codigo">5.2.a</span></th><th class="pc"><span class="codigo">6.1.a</span></th></tr>
+<tr><td>1</td><td class="al"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>2</td><td class="al"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>3</td><td class="al"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>4</td><td class="al"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>5</td><td class="al"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>6</td><td class="al"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>7</td><td class="al"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>8</td><td class="al"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>9</td><td class="al"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>10</td><td class="al"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>11</td><td class="al"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>12</td><td class="al"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>13</td><td class="al"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>14</td><td class="al"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>15</td><td class="al"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>16</td><td class="al"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>17</td><td class="al"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>18</td><td class="al"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>19</td><td class="al"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>20</td><td class="al"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>21</td><td class="al"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>22</td><td class="al"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>23</td><td class="al"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>24</td><td class="al"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>25</td><td class="al"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>26</td><td class="al"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>27</td><td class="al"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>28</td><td class="al"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+</table>
+</div>
+<div class="pie"><span>Hoja de notas para Séneca · 3.º · lleva números de lista y notas: guárdala en el centro y rómpela cuando estén en Séneca</span><span></span></div>
+</section>
+<section class="hoja">
+<div class="cuerpo">
+<div class="cabecera"><span class="juego">Matemópolis: el cole y su barrio</span><span class="para">Hoja para el maestro · se destruye cuando las notas estén en Séneca</span></div>
+<h1>Hoja de notas para Séneca · 4.º</h1>
+<div class="campos"><span>Trimestre: 1.º · 2.º · 3.º</span><span>Actividad en Séneca: <span class="raya" style="min-width:52mm"></span></span><span>Fecha: <span class="raya"></span></span></div>
+<div class="caja gris pasos">
+<ol>
+<li><b>En cada ordenador:</b> zona del maestro, «Fichas», «Ver sus notas». Si hubo revisión en papel, apunta antes sus aciertos. Mira la nota, cámbiala si quieres y pulsa «Marcar como copiada».</li>
+<li><b>Aquí:</b> escribe el alias en la fila de <b>su número de lista</b> (lo tienes en la lista de carnés) y copia cada nota con su término: «7 NT». Sin nota, una raya. <b>Nunca un 0.</b></li>
+<li><b>En Séneca:</b> la actividad «no diaria» del trimestre, «Calificar actividad criterial». Criterio a criterio: pulsa su indicador de logro y teclea esta columna de arriba abajo con «guardar y continuar». Si la actividad es con términos, teclea el término.</li>
+</ol>
+</div>
+<p class="leyenda"><span class="codigo">1.1</span> Comprender · <span class="codigo">1.2</span> Representar · <span class="codigo">2.1</span> Estrategias · <span class="codigo">2.2</span> Soluciones · <span class="codigo">2.3</span> Comprobar · <span class="codigo">3.1</span> Conjeturas · <span class="codigo">3.2</span> Inventar problemas · <span class="codigo">4.1</span> Paso a paso · <span class="codigo">4.2</span> Herramientas · <span class="codigo">5.1</span> Conectar · <span class="codigo">5.2</span> Vida diaria · <span class="codigo">6.1</span> Lenguaje. En gris, los que pueden tener nota con la primera calle tal como está hoy: <span class="codigo">1.2</span> y <span class="codigo">5.2</span> (cambiará cuando la calle tenga su lista de 4.º). Los criterios <span class="codigo">6.2</span>, <span class="codigo">7.1</span>, <span class="codigo">7.2</span>, <span class="codigo">8.1</span> y <span class="codigo">8.2</span> no salen del juego: los pones tú.</p>
+<table class="notas"><colgroup><col style="width:8mm"><col style="width:30mm"><col style="width:12.0mm"><col style="width:12.0mm"><col style="width:12.0mm"><col style="width:12.0mm"><col style="width:12.0mm"><col style="width:12.0mm"><col style="width:12.0mm"><col style="width:12.0mm"><col style="width:12.0mm"><col style="width:12.0mm"><col style="width:12.0mm"><col style="width:12.0mm"></colgroup>
+<tr><th>N.º</th><th>Alias</th><th class=""><span class="codigo">1.1.b</span></th><th class="pc"><span class="codigo">1.2.b</span></th><th class=""><span class="codigo">2.1.b</span></th><th class=""><span class="codigo">2.2.b</span></th><th class=""><span class="codigo">2.3.b</span></th><th class=""><span class="codigo">3.1.b</span></th><th class=""><span class="codigo">3.2.b</span></th><th class=""><span class="codigo">4.1.b</span></th><th class=""><span class="codigo">4.2.b</span></th><th class=""><span class="codigo">5.1.b</span></th><th class="pc"><span class="codigo">5.2.b</span></th><th class=""><span class="codigo">6.1.b</span></th></tr>
+<tr><td>1</td><td class="al"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>2</td><td class="al"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>3</td><td class="al"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>4</td><td class="al"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>5</td><td class="al"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>6</td><td class="al"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>7</td><td class="al"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>8</td><td class="al"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>9</td><td class="al"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>10</td><td class="al"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>11</td><td class="al"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>12</td><td class="al"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>13</td><td class="al"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>14</td><td class="al"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>15</td><td class="al"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>16</td><td class="al"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>17</td><td class="al"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>18</td><td class="al"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>19</td><td class="al"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>20</td><td class="al"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>21</td><td class="al"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>22</td><td class="al"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>23</td><td class="al"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>24</td><td class="al"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>25</td><td class="al"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>26</td><td class="al"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>27</td><td class="al"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>28</td><td class="al"></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+</table>
+</div>
+<div class="pie"><span>Hoja de notas para Séneca · 4.º · lleva números de lista y notas: guárdala en el centro y rómpela cuando estén en Séneca</span><span></span></div>
+</section>
+</body>
+</html>

@@ -5,6 +5,7 @@
 //   node apps/matemopolis/herramientas/comprobar-mapa.js            comprueba y dice si todo cuadra
 //   node apps/matemopolis/herramientas/comprobar-mapa.js --tablas   además imprime las tablas de diseno/02-mapa-de-destrezas.md
 //   node apps/matemopolis/herramientas/comprobar-mapa.js --curriculo=/ruta/curriculo-primaria-andalucia.json
+//   node apps/matemopolis/herramientas/comprobar-mapa.js --mapa=/ruta/otro-mapa.json   comprueba otra copia del mapa
 //
 // El currículo oficial no se copia aquí: se lee del repositorio normativa-primaria-andalucia
 // (datos/curriculo-primaria-andalucia.json). Si no está junto a este repositorio, hay que dar la ruta
@@ -172,6 +173,15 @@ comprobar('Estructura del archivo', () => {
       if (d[campo] === undefined || d[campo] === '') error(`${quien}: falta «${campo}».`);
     }
     if (typeof d.primera_calle !== 'boolean') error(`${quien}: «primera_calle» debe ser true o false.`);
+    if (typeof d.primera_calle_cuarto !== 'boolean') error(`${quien}: «primera_calle_cuarto» debe ser true o false.`);
+    const pideEnCuarto = d.ciclo === 2 && d.plan?.curso === 3 && seCorrigeSola(d);
+    if (pideEnCuarto) {
+      const ec = d.en_cuarto;
+      const vuelve = d.plan.vuelve_en_cuarto;
+      if (!ec || !['principal', 'practica', 'previa'].includes(ec.papel)) error(`${quien}: es del plan de 3.º y le falta «en_cuarto» (papel principal, practica o previa).`);
+      else if (ec.papel === 'previa' && (vuelve !== undefined || ec.trimestre !== undefined)) error(`${quien}: «en_cuarto» dice que en 4.º es previa, pero vuelve en 4.º o trae trimestre.`);
+      else if (ec.papel !== 'previa' && (ec.papel !== d.tipo || ec.trimestre !== vuelve)) error(`${quien}: «en_cuarto» (${ec.papel}, trimestre ${ec.trimestre}) no coincide con su tipo y con «vuelve_en_cuarto» (${d.tipo}, ${vuelve}).`);
+    } else if (d.en_cuarto !== undefined) error(`${quien}: «en_cuarto» solo va en las destrezas del plan de 3.º que se corrigen solas.`);
     if (!bloques.has(d.bloque)) error(`${quien}: bloque desconocido «${d.bloque}».`);
     if (!tipos.has(d.tipo)) error(`${quien}: tipo desconocido «${d.tipo}».`);
     if (![1, 2].includes(d.ciclo)) error(`${quien}: el ciclo debe ser 1 o 2.`);
@@ -189,6 +199,11 @@ comprobar('Estructura del archivo', () => {
         if (!e.ejemplo?.[campo]) error(`${quien}, escalón ${k + 1}: al ejemplo le falta «${campo}».`);
       }
       if (!e.descripcion) error(`${quien}, escalón ${k + 1}: falta la descripción.`);
+      if (e.cuarto !== undefined) {
+        if (k !== 2) error(`${quien}: solo el escalón alto (el 3) puede traer números de 4.º («cuarto»).`);
+        if (!(d.plan.curso === 3 && d.plan.vuelve_en_cuarto)) error(`${quien}: trae números de 4.º, pero no vuelve en 4.º.`);
+        if (!e.cuarto.descripcion || !e.cuarto.ejemplo?.enunciado || !e.cuarto.ejemplo?.respuesta || !e.cuarto.ejemplo?.resolucion) error(`${quien}: al escalón de 4.º le falta la descripción o el ejemplo.`);
+      }
     });
   }
   const n = delCiclo.length;
@@ -342,7 +357,8 @@ comprobar('Prerrequisitos: existen, no forman ciclos y van antes', () => {
       if (momento(previa) > momento(d)) error(`${quien}: su prerrequisito «${p}» llega más tarde en el plan.`);
       if (previa.ciclo === 2 && previa.capitulo > d.capitulo) error(`${quien} (capítulo ${d.capitulo}): su prerrequisito «${p}» se entrega en un capítulo posterior (${previa.capitulo}).`);
       if (previa.ciclo === 1 && previa.capitulo > d.capitulo) previosSinProgramar.push(`${d.id} ← ${p}`);
-      if (d.primera_calle && previa.ciclo === 2 && !previa.primera_calle) error(`${quien} es de la primera calle, pero su prerrequisito «${p}» no lo es.`);
+      if (d.primera_calle && previa.ciclo === 2 && !previa.primera_calle) error(`${quien} es de la lista de 3.º de la primera calle, pero su prerrequisito «${p}» no lo es.`);
+      if (d.primera_calle_cuarto && previa.ciclo === 2 && !previa.primera_calle && !previa.primera_calle_cuarto) error(`${quien} es de la lista de 4.º de la primera calle, pero su prerrequisito «${p}» no está en ninguna de las dos listas.`);
     }
   }
   // Ciclos: recorrido en profundidad con tres colores.
@@ -370,8 +386,15 @@ comprobar('Cada destreza usa una forma de responder conocida', () => {
       const forma = formas.get(r);
       if (!forma) { error(`${quien}: forma de responder desconocida «${r}».`); continue; }
       usadas.add(r);
-      if (d.primera_calle && !forma.primera_calle) error(`${quien} es de la primera calle y pide «${r}», que no es una de sus seis formas de responder.`);
+      if (d.primera_calle && !forma.primera_calle) error(`${quien} es de la lista de 3.º de la primera calle y pide «${r}», que no es una de sus seis formas de responder.`);
+      if (d.primera_calle_cuarto && !forma.primera_calle) error(`${quien} es de la lista de 4.º de la primera calle y pide «${r}», que no es una de sus seis formas de responder.`);
       if (forma.capitulo > d.capitulo) error(`${quien} (capítulo ${d.capitulo}) pide «${r}», que es una pieza del capítulo ${forma.capitulo}.`);
+    }
+    for (const r of d.respuestas_mas_adelante || []) {
+      const forma = formas.get(r);
+      if (!forma) { error(`${quien}: «respuestas_mas_adelante» cita una forma desconocida «${r}».`); continue; }
+      usadas.add(r);
+      if (forma.capitulo <= d.capitulo) error(`${quien}: «${r}» ya existe en su capítulo; no es «más adelante».`);
     }
     if ((d.tipo === 'maestro') !== (d.respuesta === 'fuera-de-pantalla')) error(`${quien}: «fuera-de-pantalla» y el tipo «maestro» van juntos.`);
     if ((d.tipo === 'maestro') !== (d.entradas.join() === 'aula')) error(`${quien}: las destrezas del maestro, y solo ellas, entran únicamente por la capa de aula.`);
@@ -421,24 +444,94 @@ comprobar('Catálogo acción-cuenta del apartado 4.2: las 42 acciones tienen des
 // =====================================================================================
 // 9. La primera calle (apartado 12.2)
 // =====================================================================================
-comprobar('La primera calle: las 24 destrezas del apartado 12.2', () => {
-  const calle = destrezas.filter((d) => d.primera_calle);
-  const cuenta = (tipo) => calle.filter((d) => d.tipo === tipo).length;
-  if (calle.length !== 24) error(`La primera calle tiene ${calle.length} destrezas y deben ser 24.`);
-  if (cuenta('principal') !== 10) error(`Debe haber 10 principales y hay ${cuenta('principal')}.`);
-  if (cuenta('practica') !== 10) error(`Debe haber 10 de práctica y hay ${cuenta('practica')}.`);
-  if (cuenta('primer-ciclo') !== 4) error(`Debe haber 4 de 1.er ciclo y hay ${cuenta('primer-ciclo')}.`);
-  for (const d of calle) {
-    if (d.capitulo !== 1) error(`«${d.id}» es de la primera calle y no está en el capítulo 1.`);
-    if (d.plan.curso !== 3 || d.plan.trimestre > 2) error(`«${d.id}» es de la primera calle (un 3.º en el segundo trimestre), pero su plan la abre más tarde.`);
+const listas = mapa.primera_calle_por_curso || {};
+const lugaresCalle = new Set(mapa.lugares_de_la_primera_calle || []);
+/** Papel de una destreza en la lista de un curso: principal, practica, primer-ciclo (3.º) o previa (4.º). */
+function papelEnLaLista(d, curso) {
+  if (curso === 3) return d.tipo;
+  if (d.plan.curso === 4) return d.tipo;
+  return d.en_cuarto?.papel ?? 'previa';
+}
+function comprobarLista(curso, campo, reparto) {
+  const calle = destrezas.filter((d) => d[campo]);
+  const total = Object.values(reparto).reduce((s, n) => s + n, 0);
+  if (calle.length !== total) error(`La lista de ${curso}.º tiene ${calle.length} destrezas y deben ser ${total}.`);
+  for (const [papel, n] of Object.entries(reparto)) {
+    const hay = calle.filter((d) => papelEnLaLista(d, curso) === papel).length;
+    if (hay !== n) error(`En la lista de ${curso}.º debe haber ${n} de papel «${papel}» y hay ${hay}.`);
   }
+  // La lista escrita en la cabecera del mapa coincide con las marcas de cada destreza.
+  const escrita = listas[curso];
+  if (!escrita) error(`Falta «primera_calle_por_curso.${curso}».`);
+  else {
+    const claves = curso === 3 ? { principales: 'principal', practica: 'practica', primer_ciclo: 'primer-ciclo' } : { principales: 'principal', practica: 'practica', previas_de_tercero: 'previa' };
+    for (const [clave, papel] of Object.entries(claves)) {
+      const ids = escrita[clave] || [];
+      const marcadas = calle.filter((d) => papelEnLaLista(d, curso) === papel).map((d) => d.id);
+      for (const id of ids) if (!marcadas.includes(id)) error(`«primera_calle_por_curso.${curso}.${clave}» cita «${id}», que no está marcada así en su destreza.`);
+      for (const id of marcadas) if (!ids.includes(id)) error(`«${id}» está marcada como ${papel} de la lista de ${curso}.º y no sale en «primera_calle_por_curso.${curso}.${clave}».`);
+    }
+  }
+  for (const d of calle) {
+    const quien = `«${d.id}»`;
+    if (d.capitulo !== 1) error(`${quien} es de la lista de ${curso}.º de la primera calle y no está en el capítulo 1.`);
+    if (!d.lugares.some((l) => lugaresCalle.has(l))) error(`${quien} es de la lista de ${curso}.º y no tiene sitio en ningún lugar de la primera calle.`);
+    const papel = papelEnLaLista(d, curso);
+    if (curso === 3 && d.ciclo === 2 && (d.plan.curso !== 3 || d.plan.trimestre > 2)) error(`${quien} es de la lista de 3.º (hasta el segundo trimestre), pero su plan la abre más tarde.`);
+    if (curso === 4 && d.ciclo === 1) error(`${quien}: en 4.º el escalón previo es de 3.º, no de 1.er ciclo.`);
+    if (curso === 4 && papel !== 'previa') {
+      const trimestre = d.plan.curso === 4 ? d.plan.trimestre : d.plan.vuelve_en_cuarto;
+      if (!trimestre || trimestre > 2) error(`${quien} es ${papel} de la lista de 4.º, pero el plan de 4.º no la abre en el primer o el segundo trimestre.`);
+    }
+    if (curso === 4 && papel === 'previa' && d.plan.curso !== 3) error(`${quien}: una previa de 4.º tiene que ser del plan de 3.º.`);
+  }
+  return calle;
+}
+comprobar('La primera calle en 3.º: las 24 destrezas del apartado 12.2', () => {
+  comprobarLista(3, 'primera_calle', { principal: 10, practica: 10, 'primer-ciclo': 4 });
+  for (const l of lugaresCalle) if (!lugares.has(l) || lugares.get(l).capitulo !== 1) error(`«lugares_de_la_primera_calle» cita «${l}», que no es un lugar del capítulo 1.`);
   for (const d of destrezas) {
-    if (d.capitulo === 1 && !d.primera_calle && seCorrigeSola(d)) {
-      if (!d.nota) error(`«${d.id}» está en el capítulo 1, se corrige sola y no es de las 24: hay que explicarlo en «nota».`);
-      else notas.push(`«${d.id}» va en el capítulo 1 pero fuera de las 24: ${d.nota}`);
+    if (d.capitulo === 1 && !d.primera_calle && !d.primera_calle_cuarto && seCorrigeSola(d)) {
+      if (!d.nota) error(`«${d.id}» está en el capítulo 1, se corrige sola y no está en ninguna de las dos listas: hay que explicarlo en «nota».`);
+      else notas.push(`«${d.id}» va en el capítulo 1 pero fuera de las dos listas: ${d.nota}`);
     }
   }
   return '10 principales, 10 de práctica y 4 de 1.er ciclo';
+});
+
+let resumenCuarto = '';
+comprobar('La primera calle en 4.º: las 30 destrezas del apartado 12.2', () => {
+  const cuarto = comprobarLista(4, 'primera_calle_cuarto', { principal: 10, practica: 10, previa: 10 });
+  const tercero = destrezas.filter((d) => d.primera_calle);
+  const comunes = cuarto.filter((d) => d.primera_calle).length;
+  const juntas = new Set([...tercero, ...cuarto].map((d) => d.id)).size;
+  if (comunes !== 14) error(`El concepto dice que 14 de las 30 de 4.º ya están en la de 3.º, y son ${comunes}.`);
+  if (juntas !== 40) error(`El concepto dice que las dos listas suman 40 destrezas distintas, y son ${juntas}.`);
+  resumenCuarto = `${comunes} en las dos listas; ${juntas} distintas entre las dos`;
+  return `10 principales, 10 de práctica y 10 de 3.º como escalón previo; ${resumenCuarto}`;
+});
+
+// La nota automática: qué criterios pueden tener nota con la primera calle (concepto, apartado 9, punto 3).
+comprobar('La nota con la primera calle: criterios con destrezas bastantes en cada curso', () => {
+  const partes = [];
+  for (const [curso, campo] of [[3, 'primera_calle'], [4, 'primera_calle_cuarto']]) {
+    const cuentan = destrezas.filter((d) => d[campo] && ['principal', 'practica'].includes(papelEnLaLista(d, curso)));
+    const unaSola = [];
+    const sinPrincipal = [];
+    for (const n of numerosCriterio[curso]) {
+      if (soloMaestro.has(n)) continue;
+      const suyas = cuentan.filter((d) => d.criterios[curso].map(numeroDe).includes(n));
+      if (!suyas.length) continue;
+      if (suyas.length === 1) unaSola.push(`${n} (${suyas[0].id})`);
+      if (!suyas.some((d) => papelEnLaLista(d, curso) === 'principal')) sinPrincipal.push(n);
+    }
+    for (const d of destrezas.filter((x) => x[campo] && ['previa', 'primer-ciclo'].includes(papelEnLaLista(x, curso)))) {
+      if (curso === 3 && d.criterios[3].length) error(`«${d.id}» es de 1.er ciclo y da criterios de 3.º.`);
+    }
+    notas.push(`Nota con la primera calle en ${curso}.º. Criterios con una sola destreza que cuenta: ${unaSola.join('; ') || 'ninguno'}. Criterios sin ninguna principal: ${sinPrincipal.join(', ') || 'ninguno'}. En ellos, la nota sale solo del día de revisión (concepto, apartado 9).`);
+    partes.push(`${curso}.º: ${cuentan.length} destrezas que cuentan; ${unaSola.length} criterios con una sola y ${sinPrincipal.length} sin principal`);
+  }
+  return partes.join(' · ');
 });
 
 // =====================================================================================
@@ -447,10 +540,12 @@ comprobar('La primera calle: las 24 destrezas del apartado 12.2', () => {
 comprobar('Plan: no más de diez destrezas principales por trimestre', () => {
   const partes = [];
   for (const curso of [3, 4]) for (const trimestre of [1, 2, 3]) {
-    const n = delCiclo.filter((d) => d.tipo === 'principal' && d.plan.curso === curso && d.plan.trimestre === trimestre).length;
-    if (n > limites.principales_por_trimestre_maximo) error(`${curso}.º, trimestre ${trimestre}: ${n} principales, más de ${limites.principales_por_trimestre_maximo}.`);
-    if (n === 0) error(`${curso}.º, trimestre ${trimestre}: no hay ninguna destreza principal.`);
-    partes.push(`${curso}.º T${trimestre}: ${n}`);
+    const propias = delCiclo.filter((d) => d.tipo === 'principal' && d.plan.curso === curso && d.plan.trimestre === trimestre).length;
+    const vuelven = curso === 4 ? delCiclo.filter((d) => d.tipo === 'principal' && d.plan.curso === 3 && d.plan.vuelve_en_cuarto === trimestre).length : 0;
+    const n = propias + vuelven;
+    if (n > limites.principales_por_trimestre_maximo) error(`${curso}.º, trimestre ${trimestre}: ${n} principales (contando las de 3.º que vuelven), más de ${limites.principales_por_trimestre_maximo}.`);
+    if (propias === 0) error(`${curso}.º, trimestre ${trimestre}: no hay ninguna destreza principal.`);
+    partes.push(`${curso}.º T${trimestre}: ${propias}${vuelven ? ` (+${vuelven} que vuelven)` : ''}`);
   }
   return partes.join(' · ') + ` · total ${delCiclo.filter((d) => d.tipo === 'principal').length}`;
 });
@@ -470,6 +565,10 @@ comprobar('Ejemplos: ningún número mayor de 9 999, ningún decimal, fracciones
     for (const e of d.escalones) {
       revisar(e.descripcion, `escalón ${e.n}`);
       for (const campo of ['enunciado', 'respuesta', 'resolucion']) revisar(e.ejemplo[campo], `escalón ${e.n}, ${campo}`);
+      if (e.cuarto) {
+        revisar(e.cuarto.descripcion, `escalón ${e.n} de 4.º`);
+        for (const campo of ['enunciado', 'respuesta', 'resolucion']) revisar(e.cuarto.ejemplo[campo], `escalón ${e.n} de 4.º, ${campo}`);
+      }
     }
   }
   for (const x of mapa.saberes_del_ciclo || []) for (const f of fallosDeLimites(x.que_hace_el_nino, limites.numero_maximo, true)) error(`«saberes_del_ciclo», ${x.codigo}: ${f}.`);
@@ -482,7 +581,7 @@ comprobar('Ejemplos: las cuentas están bien hechas y la respuesta sale de ellas
   let cuentas = 0;
   for (const d of destrezas) {
     const tope = d.ciclo === 1 ? limites.numero_maximo_primer_ciclo : limites.numero_maximo;
-    for (const e of d.escalones) {
+    for (const e of d.escalones.flatMap((x) => (x.cuarto ? [x, { ...x.cuarto, n: `${x.n} de 4.º` }] : [x]))) {
       const donde = `«${d.id}», escalón ${e.n}`;
       if (e.se_comprueba === 'mirando') {
         mirando++;
@@ -509,6 +608,84 @@ comprobar('Ejemplos: las cuentas están bien hechas y la respuesta sale de ellas
     }
   }
   return `${conCuenta} ejemplos con ${cuentas} cuentas recalculadas; ${mirando} ejemplos sin números que calcular (se comprueban mirando)`;
+});
+
+// =====================================================================================
+// 12. Decisiones de Pablo del 29-11-2026 que tocan al mapa
+// =====================================================================================
+/** Todos los textos de una destreza, con dónde están. */
+function textosDe(d) {
+  const lista = [['nombre', d.nombre], ['nota', d.nota || '']];
+  for (const e of d.escalones) {
+    lista.push([`escalón ${e.n}`, e.descripcion]);
+    for (const campo of ['enunciado', 'respuesta', 'resolucion']) lista.push([`escalón ${e.n}, ${campo}`, e.ejemplo[campo]]);
+    if (e.cuarto) for (const campo of ['enunciado', 'respuesta', 'resolucion']) lista.push([`escalón ${e.n} de 4.º, ${campo}`, e.cuarto.ejemplo[campo]]);
+  }
+  return lista;
+}
+// Formatos de cálculo ABN que no deben salir en el ejemplo resuelto por defecto (el documento 03 los nombra).
+const MARCAS_ABN = [/\bABN\b/, /\ble paso\b/i, /\brejilla\b/i, /\bdetracci/i, /\bescalera\b/i, /\ble quito [^.;]* y quedan\b/i, /\bde [^.;]* a [^.;]* van [^.;]*; de [^.;]* a [^.;]* van\b/i];
+comprobar('El ejemplo resuelto va en estilo tradicional; el ABN es una opción del montaje', () => {
+  const ejemplo = mapa.ejemplo_resuelto || {};
+  if (ejemplo.estilo_por_defecto !== 'tradicional') error('«ejemplo_resuelto.estilo_por_defecto» tiene que ser «tradicional» (decisión de Pablo).');
+  if (ejemplo.opcion_del_montaje !== 'abn') error('«ejemplo_resuelto.opcion_del_montaje» tiene que ser «abn».');
+  if (ejemplo.abn_en_la_entrega_1a !== false) error('El ABN no entra en la primera calle: «abn_en_la_entrega_1a» tiene que ser false.');
+  let revisados = 0;
+  for (const d of destrezas) {
+    for (const e of d.escalones) {
+      for (const [donde, texto] of [[`escalón ${e.n}`, e.ejemplo.resolucion], [`escalón ${e.n} de 4.º`, e.cuarto?.ejemplo?.resolucion]]) {
+        if (!texto) continue;
+        revisados++;
+        for (const marca of MARCAS_ABN) if (marca.test(texto)) error(`«${d.id}», ${donde}: el ejemplo resuelto parece de estilo ABN («${texto.match(marca)[0]}»).`);
+      }
+    }
+  }
+  return `${revisados} ejemplos resueltos revisados`;
+});
+
+comprobar('«Cuarto y mitad»: tres cuartos de kilo (750 g), solo en la calle 2 y en gramos', () => {
+  const regla = limites.cuarto_y_mitad;
+  if (!regla) { error('Falta «limites.cuarto_y_mitad».'); return ''; }
+  if (regla.gramos !== 750) error(`«cuarto y mitad» vale ${regla.gramos} g en el mapa; la lectura de la respuesta de Pablo son 750 g.`);
+  if (regla.solo_en_el_capitulo !== 2 || regla.siempre_en_gramos !== true) error('«cuarto y mitad» va solo en la calle 2 y siempre en gramos.');
+  let veces = 0;
+  for (const d of destrezas) {
+    for (const [donde, texto] of textosDe(d)) {
+      if (!/cuarto y mitad/i.test(texto)) continue;
+      veces++;
+      if (!regla.confirmado) error(`«${d.id}», ${donde}: usa «cuarto y mitad» y Pablo aún no ha confirmado la cantidad; hasta entonces no se escribe ningún enunciado con esa expresión.`);
+      const enCalle2 = d.lugares.every((l) => lugares.get(l)?.capitulo === 2);
+      if (!enCalle2) error(`«${d.id}», ${donde}: «cuarto y mitad» solo puede salir en lugares de la calle 2.`);
+      if (/375/.test(juntarMiles(texto))) error(`«${d.id}», ${donde}: «cuarto y mitad» con 375 g; en la zona de Pablo son 750 g.`);
+      if (!/750\s*g/.test(juntarMiles(texto).replace(/(\d)\s+(\d)/g, '$1$2'))) error(`«${d.id}», ${donde}: «cuarto y mitad» tiene que ir dicho en gramos (750 g).`);
+      if (/\d+\/\d+/.test(texto)) error(`«${d.id}», ${donde}: «cuarto y mitad» nunca como suma de fracciones.`);
+    }
+  }
+  return `${regla.gramos} g, ${regla.confirmado ? 'confirmado' : 'sin confirmar'}; ${veces} textos la usan`;
+});
+
+const ROMANOS = { I: 1, V: 5, X: 10, L: 50, C: 100, D: 500, M: 1000 };
+function valorRomano(texto) {
+  let total = 0;
+  for (let i = 0; i < texto.length; i++) {
+    const v = ROMANOS[texto[i]];
+    const siguiente = ROMANOS[texto[i + 1]] || 0;
+    total += v < siguiente ? -v : v;
+  }
+  return total;
+}
+comprobar('Números romanos: solo hasta el XII', () => {
+  const d = porId.get('numeros-romanos');
+  if (!d) { error('No encuentro «numeros-romanos».'); return ''; }
+  let vistos = 0;
+  for (const [donde, texto] of textosDe(d)) {
+    for (const [romano] of texto.matchAll(/\b[IVXLCDM]{1,7}\b/g)) {
+      vistos++;
+      const v = valorRomano(romano);
+      if (v > 12) error(`«numeros-romanos», ${donde}: ${romano} vale ${v}; solo se reconocen hasta el XII.`);
+    }
+  }
+  return `${vistos} números romanos en los ejemplos`;
 });
 
 // =====================================================================================
@@ -632,9 +809,16 @@ function imprimirTablas() {
       if (d.sin_criterio) crit = 'sin criterio';
       if (d.ciclo === 1) crit = '—';
       if (d.practicado_en) crit += ` (+ ${d.practicado_en.join(', ')} practicado)`;
-      const nombre = (d.primera_calle ? '★ ' : '') + d.nombre + '<br>`' + d.id + '`';
+      const nombre = (d.primera_calle ? '★' : '') + (d.primera_calle_cuarto ? '◆' : '') + (d.primera_calle || d.primera_calle_cuarto ? ' ' : '') + d.nombre + '<br>`' + d.id + '`';
       console.log(fila(nombre, nombreTipo[d.tipo], plan, d.capitulo, d.lugares.join(', '), letras, nombreForma(d.respuesta), d.saberes.map(corto).join(', '), crit, d.prerrequisitos.map((p) => '`' + p + '`').join(', ') || '—'));
     }
+  }
+
+  titulo('las dos listas de la primera calle');
+  console.log(cabecera('Destreza', 'En 3.º', 'En 4.º', 'Lugares de la primera calle', 'Responde'));
+  const papelBonito = { principal: 'principal', practica: 'práctica', 'primer-ciclo': '1.er ciclo', previa: 'de 3.º, previa' };
+  for (const d of destrezas.filter((x) => x.primera_calle || x.primera_calle_cuarto)) {
+    console.log(fila(`${d.nombre}<br>\`${d.id}\``, d.primera_calle ? papelBonito[papelEnLaLista(d, 3)] : '—', d.primera_calle_cuarto ? papelBonito[papelEnLaLista(d, 4)] : '—', d.lugares.filter((l) => lugaresCalle.has(l)).join(', '), [d.respuesta, ...d.respuestas_alternativas].map(nombreForma).join(' · ')));
   }
 
   titulo('tres escalones de muestra');

@@ -1,10 +1,10 @@
 # Matemópolis: el cole y su barrio · Concepto del juego
 
-Documento del que saldrá toda la especificación. Escrito el 28-11-2026 a partir de la síntesis de la investigación, de cuatro propuestas de juego (A, B, C y D, guardadas en `diseno/propuestas/`), de la valoración de esas propuestas y de seis revisiones críticas de este mismo concepto.
+Documento del que saldrá toda la especificación. Escrito el 28-11-2026 a partir de la síntesis de la investigación, de cuatro propuestas de juego (A, B, C y D, guardadas en `diseno/propuestas/`), de la valoración de esas propuestas y de seis revisiones críticas de este mismo concepto. **Actualizado el 29-11-2026 con las respuestas de Pablo** (están, tal cual, en `BITACORA.md`): mandan sobre lo que aquí se proponía. Lo que cambian, en breve: la primera calle sirve para 3.º y para 4.º, porque el curso cambia cada año; el caso de diseño es una jornada semanal; las parejas son un caso normal; hay **nota automática** que sale de lo dominado y de los días de revisión, no del porcentaje; hay títulos por calle, reto con tiempo voluntario y taller recomendado a un alumno; y el ejemplo resuelto va en estilo tradicional.
 
-**Quién ha valorado qué.** Ni las propuestas ni este concepto los ha visto todavía ninguna persona. «El jurado» que se cita en el apartado 14 fueron cuatro revisores simulados: el mismo asistente, leyendo las propuestas con un papel asignado (maestra, especialista en aprendizaje, jugador y productor). Después, seis revisores simulados más (los cuatro anteriores, uno de currículo y uno que hacía de Pablo) buscaron los fallos del concepto. Sus textos están en `diseno/propuestas/jurado-y-criticas.md`; lo que cambiaron está incorporado aquí. Sirven para encontrar errores, no para saber qué opinará una clase.
+**Quién ha valorado qué.** Pablo ha visto un resumen de este concepto en una página y ha contestado sus preguntas; ningún alumno ha visto nada. «El jurado» que se cita en el apartado 14 fueron cuatro revisores simulados: el mismo asistente, leyendo las propuestas con un papel asignado (maestra, especialista en aprendizaje, jugador y productor). Después, seis revisores simulados más (los cuatro anteriores, uno de currículo y uno que hacía de Pablo) buscaron los fallos del concepto. Sus textos están en `diseno/propuestas/jurado-y-criticas.md`; lo que cambiaron está incorporado aquí. Sirven para encontrar errores, no para saber qué opinará una clase.
 
-**Sobre el nombre.** El nombre de trabajo era «Matépolis», pero ya existe una aplicación rumana de matemáticas llamada *Matepolis*, activa y en las mismas tiendas. Este documento usa **Matemópolis**, con el subtítulo «el cole y su barrio». La carpeta es `apps/matemopolis/` y se puede renombrar sin coste mientras no haya partidas guardadas; el registro de marcas no se ha podido consultar.
+**Sobre el nombre.** El nombre de trabajo era «Matépolis», pero ya existe una aplicación rumana de matemáticas llamada *Matepolis*, activa y en las mismas tiendas. Este documento usa **Matemópolis**, con el subtítulo «el cole y su barrio», y Pablo lo ha confirmado. La carpeta es `apps/matemopolis/` y se puede renombrar sin coste mientras no haya partidas guardadas; el registro de marcas no se ha podido consultar.
 
 **Cómo leer este documento.** «Comprobado» significa que consta en la investigación del repositorio con fuente o con prueba, o que es una cuenta repasada aquí. «(supuesto)» significa decisión de diseño sin medir: **todos los tiempos, precios y porcentajes lo son**, y nada se ha probado con alumnado. Palabras que se usan mucho:
 
@@ -32,9 +32,9 @@ Documento del que saldrá toda la especificación. Escrito el 28-11-2026 a parti
 
 **Lo que no está resuelto y manda sobre lo demás.** Todo «este barrio es mío» y todo el repaso con días de por medio dependen de que cada niño encuentre su partida en el ordenador en el que se sienta. Nadie lo ha comprobado. El apartado 11 dice qué juego sale según lo que se encuentre; hasta tener esa respuesta no se especifica el guardado ni nada que cuelgue de él. El prototipo sin dibujos sí puede empezar, porque no lo necesita.
 
-**Lo que tiene que decidir Pablo.** Está en el apartado 15, con opciones y una recomendada. Lo más urgente: qué curso da y cuándo lo probaría, cómo son los ordenadores, y si le vale que el «material» de obra sea un solo recurso (los ladrillos).
+**Lo que ha decidido Pablo y lo que queda.** Pablo ha contestado las preguntas del apartado 15: un solo recurso para construir (los ladrillos), la frutería en la calle 2, el nombre, Tachón pequeño, el dire con su avatar, cálculo tradicional, nota automática, un curso distinto cada año y una sesión semanal. Quedan dos dudas pequeñas (apartado 15) y, sobre todo, la comprobación de los ordenadores.
 
-**Lo que tiene que hacer Pablo.** Está contado en minutos en el apartado 12.4. Lo primero son dos visitas de cinco minutos a la sala de ordenadores, con una semana entre ellas.
+**Lo que tiene que hacer Pablo.** Está contado en minutos en el apartado 12.4. Lo primero son dos visitas de cinco minutos a la sala de ordenadores, con una semana entre ellas, entrando con el usuario de un alumno y probando ese mismo usuario en otro ordenador (apartado 11.1).
 
 ---
 
@@ -48,7 +48,7 @@ Documento del que saldrá toda la especificación. Escrito el 28-11-2026 a parti
 
 **Por qué es un solo juego y no una lista de funciones.** Hay un único ciclo (comprar, esperar, echar una mano, inaugurar), una única razón para hacer cuentas (son la forma rápida, y se ve) y una única regla de ausencia (el barrio duerme cuando no estás, así que nada se pierde).
 
-**Cuánta gestión hay, dicho claro.** Pablo pidió un juego de gestión clásico: comprar material, construir, obras que tardan, ciudadanos. Aquí hay compras, obras con reloj, tiendas que rinden más cuando se abren y se mejoran, dos cuadrillas que repartir y vecinos. No hay un segundo material que comprar aparte, ni nada que se estropee o haya que mantener. Es una gestión ligera a propósito, pensada para 25 minutos una vez por semana, y es la decisión que más se aparta de las palabras de Pablo: por eso va en las preguntas del apartado 15.
+**Cuánta gestión hay, dicho claro.** Pablo pidió un juego de gestión clásico: comprar material, construir, obras que tardan, ciudadanos. Aquí hay compras, obras con reloj, tiendas que rinden más cuando se abren y se mejoran, dos cuadrillas que repartir y vecinos. No hay un segundo material que comprar aparte, ni nada que se estropee o haya que mantener. Es una gestión ligera a propósito, pensada para 25 minutos una vez por semana, y es la decisión que más se aparta de las palabras de Pablo: por eso se le preguntó, y Pablo ha confirmado un solo recurso para construir, los ladrillos.
 
 ---
 
@@ -198,7 +198,7 @@ Construir tiene que cambiar algo más que el color. Con la llave, cada lugar tie
 
 El documento de referentes recoge, de wikis y análisis de diseño (solo llegó a abrir un juego), que los constructores con esperas comparten seis piezas. Se copian las seis: recurso corriente (ladrillos), recurso que salta esperas (chispas, ganadas y no compradas), almacén con tope, pocas obras a la vez (una cuadrilla; la segunda, al subir el cole a nivel 2), edificio llave (el cole) y tablón de pedidos. Se quita lo que sirve para vender o para obligar a volver: pagar, perder lo no recogido, ofertas con cuenta atrás, sobres de azar, premios por minutos conectado, calendario de siete días y clasificaciones.
 
-Se dejan fuera a propósito el segundo material de obra y la producción triple de dos minutos («a toda marcha»): un segundo almacén es ruido en 25 minutos semanales y una ventana de «ahora todo rinde el triple» mete prisa. El material sigue estando, pero como lista de la obra que se puede calcular (cuántos lotes de sillas, cuántos rollos de valla), no como algo que haya que comprar aparte. Es una pregunta abierta para Pablo.
+Se dejan fuera a propósito el segundo material de obra y la producción triple de dos minutos («a toda marcha»): un segundo almacén es ruido en 25 minutos semanales y una ventana de «ahora todo rinde el triple» mete prisa. El material sigue estando, pero como lista de la obra que se puede calcular (cuántos lotes de sillas, cuántos rollos de valla), no como algo que haya que comprar aparte. Pablo lo ha confirmado: un solo recurso.
 
 **Decisiones con renuncia.** Cada jornada tiene que ofrecer al menos tres momentos con dos o más compras posibles. Las decisiones que existen de verdad son: cuál de las dos llaves construyo primero; lugar nuevo, mejora o arreglos; a cuál de las dos obras le pongo las chispas (desde la segunda cuadrilla); qué pedido cojo de los tres; cuántas bandejas horneo hoy (la única cuenta que cambia lo que rinde un turno); qué dejo en marcha al irme; y, una vez por calle, qué pongo en el solar libre, cómo se llama mi tienda y de qué color son sus toldos. Cada llave abre a la vez dos lugares y dos arreglos de precio parecido, para que nunca haya un camino único. **Criterio para el piloto:** tras cuatro jornadas, dos niños tienen barrios distintos a simple vista y cada uno sabe contar una decisión que le salió bien.
 
@@ -307,13 +307,20 @@ Por eso el gusto se mide aparte, con una elección que no paga. En el piloto, de
 Las actividades extraescolares de un colegio andaluz van por la tarde; ese es el modo Entrenamiento. Aquí se dice sin disfraz: esto es practicar.
 
 - **Cómo se entra.** Por el edificio «Talleres de tarde» del mapa y por un botón fijo de la barra de arriba. Está abierto siempre, dentro y fuera de la jornada, y también cuando el barrio ya duerme. El juego lo ofrece sin insistir en tres momentos: tras dos fallos seguidos, mientras dura una obra larga y en el resumen del timbre.
-- **Qué se elige.** Una de cinco cosas: una destreza concreta («solo multiplicaciones», «la tabla del 7», «solo divisiones con resto», «solo dar la vuelta»), que es lo que pidió Pablo; un lugar («lo de la panadería»); «mis huesos» (las tres que peor lleva, que calcula el motor); un repaso mezclado de lo ya dominado; o el taller que el maestro recomiende a la clase, que aparece como un cartel en la puerta y no como una tarea pendiente.
+- **Qué se elige.** Una de cinco cosas: una destreza concreta («solo multiplicaciones», «la tabla del 7», «solo divisiones con resto», «solo dar la vuelta»), que es lo que pidió Pablo; un lugar («lo de la panadería»); «mis huesos» (las tres que peor lleva, que calcula el motor); un repaso mezclado de lo ya dominado; o el taller que el maestro recomiende, que aparece como un cartel en la puerta y no como una tarea pendiente. Además, para quien ya tiene alguna destreza en plata, el **reto con tiempo** (ver más abajo).
+- **El taller recomendado (decisión de Pablo).** El maestro puede recomendar un taller a toda la clase o **a un alumno concreto**. El de un alumno aparece como un cartel en la puerta de los talleres de ese niño y de nadie más: sin fecha, sin marca de «pendiente», sin tachón de «hecho» y sin aviso que insista. Lo pone y lo quita el maestro desde la hoja de ajustes de la ficha (apartado 9). El informe enseña lo que el niño ha entrenado, como siempre, pero no tiene una columna de «hizo o no hizo lo recomendado» (supuesto: así no se convierte en deberes). Si el alumno trabaja en otro ordenador, el cartel solo le sigue si le sigue la partida (apartado 11.1).
 - **Qué está abierto.** Las destrezas que ya existen en esa versión del juego y cuyos pasos previos el niño ya tiene. Las demás se ven como «todavía no», salvo que el maestro las abra. Así nadie de 3.º se mete en septiembre en «divisiones con resto» con un ejemplo resuelto como única enseñanza.
-- **Cómo es.** Tandas de 10 con la pantalla de trabajo limpia, sin clientes ni decorado: dos de calentamiento, seis a su nivel y dos finales de otra cosa, para no acostumbrarse al bloque. Si la destreza es nueva, empieza con un ejemplo resuelto. Sin ningún reloj.
+- **Cómo es.** Tandas de 10 con la pantalla de trabajo limpia, sin clientes ni decorado: dos de calentamiento, seis a su nivel y dos finales de otra cosa, para no acostumbrarse al bloque. Si la destreza es nueva, empieza con un ejemplo resuelto. Sin ningún reloj (la única excepción es el reto con tiempo, que se pide aparte).
 - **Los problemas no se entrenan por operación,** porque regalaría la decisión. Se entrenan por tipo de situación (juntar, quitar, comparar, repartir) o con el juego «¿Qué operación es?», en el que se decide sin calcular.
 - **Qué da, el mismo día.** Avance real en la destreza (es el mismo motor y el mismo perfil que el modo normal). Las medallas de **bronce y plata** se pueden ganar entrenando, con su sello en «Mi libreta». Cada tanda terminada enciende una ventana del edificio de los talleres. Una marca personal, privada y sin reloj («tu mejor tanda: 9 de 10»). Y al llegar a plata, **un vecino viene de visita**: se le ve en la plaza.
 - **Qué da después.** El vecino de visita se queda a vivir cuando la destreza llega a oro, y el oro se confirma otro día, fuera del taller: el motor pone esa confirmación como primer cliente del turno siguiente (o en una ronda o en el Aula, si la destreza no tiene tienda). *Trabajar trae ladrillos; entrenar prepara la llegada de un vecino.*
 - **Qué no da.** Ni ladrillos, ni chispas, ni estrellas de constancia. El barrio solo crece en las jornadas.
+- **El reto con tiempo (decisión de Pablo).** Es la única tarea del juego con un reloj a la vista, y por eso va con cinco cierres:
+  1. **Voluntario:** es una puerta más de los talleres. El juego nunca lo ofrece por su cuenta (ni tras un fallo, ni en el resumen del timbre).
+  2. **Solo sobre lo que ya se sabe:** se puede elegir una destreza que el niño tenga en plata o más. Las demás no salen en la lista.
+  3. **Contra uno mismo:** una tanda de 10 cuentas de esa destreza con un reloj que cuenta hacia arriba. La marca personal es el mejor tiempo con al menos 9 aciertos («tu mejor marca en la tabla del 4: 10 de 10 en 1 min 12 s») (supuesto). No hay clasificación, ni comparación con nadie, ni marca de otro que batir, y la marca no sale en el álbum ni en ninguna pantalla que vea otro.
+  4. **No cuenta para nada:** no escribe en el perfil de aprendizaje, así que nunca sube ni baja una medalla ni la nota, y no da ladrillos, chispas, estrellas ni vecinos.
+  5. **No existe para quien tiene marcado el «modo tranquilo»:** a ese niño no se le enseña la puerta.
 - **Relación con el modo normal.** El Entrenamiento sirve para aprender algo nuevo o que cojea, en bloque; el modo normal lo mezcla con todo lo demás y lo repasa con días de por medio.
 
 ---
@@ -343,6 +350,8 @@ Son dos cosas distintas y no van pegadas.
 
 **El plan de contenidos dice qué cuentas salen en cada momento del curso,** en cualquier calle. Cada lugar tiene cuentas de nivel de 3.º y de nivel de 4.º, y el plan por defecto da dos vueltas, una por curso, con el orden por trimestres que siguen casi todos los libros (comprobado en el documento de didáctica; cada editorial tiene variantes y el maestro puede reordenarlo). Hay un único ajuste inicial, **«curso: 3.º o 4.º»**. Un grupo de 4.º que empiece de cero juega la misma calle del Colegio con cuentas de 4.º.
 
+**La primera calle sirve para los dos cursos desde el principio (decisión de Pablo: «cada año uno distinto»).** No se puede saber de antemano si la primera clase que la juegue será de 3.º o de 4.º, así que la calle del Colegio se entrega con las dos listas de destrezas del apartado 12.2, una por curso, y el ajuste «curso» elige cuál se usa. Los lugares, la economía, los dibujos y el calendario de novedades son los mismos; cambian las cuentas que traen los clientes, los pedidos del tablón y las rondas. Lo que de la lista de 4.º necesita una pantalla de otra calle (las fracciones, que piden la pantalla de partes iguales del comedor) espera a esa calle y, mientras, queda para el maestro.
+
 | Trimestre | 3.º | 4.º |
 |---|---|---|
 | 1.º | Dos jornadas de repaso de 2.º; números hasta 9 999; suma y resta; primeras tablas; dinero sencillo; el reloj; problemas de juntar, quitar y comparar | Números a fondo y números romanos; suma, resta y multiplicación; estimar; problemas de dos pasos |
@@ -355,7 +364,7 @@ Son dos cosas distintas y no van pegadas.
 
 Con ese orden de entrega, cada criterio que se evalúa en 3.º tiene contenido en los capítulos 1 a 3. Por eso el capítulo 2 trae la capacidad (jarras del comedor) y un primer trozo de azar (la tómbola del mercadillo), y el 3 trae las órdenes con flechas (el circuito del gimnasio) y los números romanos (los tomos de la biblioteca). Queda por comprobar con un programa, igual que se hizo con los saberes.
 
-**Calendario de novedades del capítulo 1.** Un capítulo dura **12 jornadas** (una sola cifra, de la que salen precios y duraciones): un trimestre con una sesión semanal. Cada jornada tiene un estreno garantizado (supuesto; es la plantilla de los demás capítulos):
+**Calendario de novedades del capítulo 1.** Un capítulo dura **12 jornadas** (una sola cifra, de la que salen precios y duraciones): un trimestre con una sesión semanal, que es lo que Pablo tiene («normalmente una por semana de cada asignatura») y, por tanto, el caso de diseño. Cada jornada tiene un estreno garantizado (supuesto; es la plantilla de los demás capítulos):
 
 | Jornada | Estreno |
 |---|---|
@@ -413,20 +422,20 @@ Comprobado con un programa contra la lista oficial del repositorio de normativa:
 
 **Cuántas pantallas de trabajo son.** Contadas de una en una, el ciclo necesita unas veinte piezas de pantalla (balanza, jarra, cinta, simetría, flechas, itinerario, construir un gráfico…), no media docena. La primera calle usa **seis formas de responder**, y ninguna destreza puede pedir otra: (1) teclear un número, con una segunda casilla para el resto o los céntimos y la unidad elegida de una lista corta; (2) elegir entre opciones; (3) ordenar con clics; (4) poner monedas; (5) poner la hora; (6) llenar o marcar en un dibujo (bandejas, cajas, cuadrícula). Cada destreza declara cuál usa y una prueba automática lo vigila. Hay piezas nuevas en todos los capítulos, también del 4 en adelante.
 
-**Límites del ciclo que los generadores deben respetar.** Precio por kilo solo con kilos enteros, medios y cuartos y con precios que den céntimos exactos. «Cuarto y mitad» solo si Pablo confirma que en su zona se dice y qué significa, y siempre en gramos (250 g y la mitad de 250 g): como fracción sería sumar un cuarto y un octavo, que es de 3.er ciclo. Los números romanos solo se reconocen, hasta el XII y con la tabla delante. Ninguna tarea usa el color como único dato (la serie de farolillos va por formas): el rojo y el verde son la pareja que más se confunde con daltonismo.
+**Límites del ciclo que los generadores deben respetar.** Precio por kilo solo con kilos enteros, medios y cuartos y con precios que den céntimos exactos. «Cuarto y mitad» solo en la calle 2 y siempre en gramos, nunca como suma de fracciones. Pablo ha contestado «tres cuartos»; la lectura provisional, pendiente de que la confirme (apartado 15), es que en su zona se dice y son tres cuartos de kilo: 750 g, un cuarto (250 g) más medio (500 g). En otras zonas «cuarto y mitad» es un cuarto más la mitad de un cuarto (375 g), y por eso no se escribe ningún enunciado con esa expresión hasta tener la confirmación. Los números romanos solo se reconocen, hasta el XII y con la tabla delante. Ninguna tarea usa el color como único dato (la serie de farolillos va por formas): el rojo y el verde son la pareja que más se confunde con daltonismo.
 
 ### 6.4 Personajes
 
 Pocos, grandes, expresivos y con función. Nombres inventados; oficios repartidos sin tópicos.
 
 - **Reme, la conserje.** Jefa de obras y dueña del reloj, del farol y del timbre. Refranes arreglados a su manera («a quien echa una mano, la obra le cunde»).
-- **El dire.** Por defecto, el avatar del maestro, con un tratamiento elegido de una lista («el dire», «la dire», «la seño», «el profe»): el juego no admite nombres escritos. Entrega las llaves y aparece en las inauguraciones.
+- **El dire.** Es Pablo, con su avatar (lo ha confirmado); en otra clase, el avatar de su maestro, con un tratamiento elegido de una lista («el dire», «la dire», «la seño», «el profe»): el juego no admite nombres escritos. Entrega las llaves y aparece en las inauguraciones.
 - **La seño de apoyo.** Es el sistema de ayudas: trae las barras, la recta numérica y los bloques. Pedirle ayuda es lo normal y no resta.
 - **Los tenderos:** Rafa (panadería), Yoli (papelería), Carmela (frutería), Loli (carnicería), Encarni (ferretería y carpintería), Rocío (conductora del autobús). También se equivocan, a veces a favor del niño, y agradecen que se les corrija.
 - **Los vecinos con manía,** que son los clientes habituales y el repaso con cara: doña Angustias paga siempre con el billete más grande, las mellizas Vega lo piden todo doble, don Evaristo compra por docenas, el entrenador Quique lo quiere todo para once, doña Paca pide medios y cuartos. Son seis por calle, con dibujo propio. Cuando el niño lleva a oro la destreza de su manía, ese vecino pasa a ser **amigo** en el álbum y el lugar gana una placa («aquí se dan las vueltas mejor que en ningún sitio»). Solo traen cálculo y medida: un problema escrito nunca llega con un personaje que anuncie la operación.
 - **La población.** El resto de los vecinos son figuritas sencillas que se repiten, sin nombre: se ven en la calle y se cuentan en la placa del cole. Dependen de lo construido, no de lo que sabe cada uno, para que la placa no sirva para compararse. El álbum enseña lo conseguido y lo que está en marcha, sin siluetas ni huecos de «te falta».
 - **Céntimo, el gato de Reme.** No habla. Es el humor de las consecuencias: se cuela por donde falta valla y duerme en la obra que más prisa corre.
-- **Don Próspero Tachón,** de Megagrís S. L., que quiere comprar el barrio para hacer un aparcamiento. No da miedo y no es torpe con los números: **hace trampas a sabiendas** (ofertas, carteles, contratos), y el juego nunca se ríe de quien calcula mal. Es el hilo de cada calle: se encapricha de un solar concreto y, hacia el final del capítulo, se le desmonta el plan. Lo que diga el niño tiene una consecuencia que no castiga: si la trampa cuela, Tachón planta en el solar un cartel feo de «Próximamente: aparcamiento» hasta la jornada siguiente; si se le pilla, el cartel tachado va al álbum como trofeo. Entra pequeño y se puede quitar: si no hace gracia, las tareas de «¿cuela?» siguen con tiques y presupuestos de los vecinos.
+- **Don Próspero Tachón,** de Megagrís S. L., que quiere comprar el barrio para hacer un aparcamiento. No da miedo y no es torpe con los números: **hace trampas a sabiendas** (ofertas, carteles, contratos), y el juego nunca se ríe de quien calcula mal. Es el hilo de cada calle: se encapricha de un solar concreto y, hacia el final del capítulo, se le desmonta el plan. Lo que diga el niño tiene una consecuencia que no castiga: si la trampa cuela, Tachón planta en el solar un cartel feo de «Próximamente: aparcamiento» hasta la jornada siguiente; si se le pilla, el cartel tachado va al álbum como trofeo. Entra pequeño y se puede quitar: si no hace gracia, las tareas de «¿cuela?» siguen con tiques y presupuestos de los vecinos. Pablo lo ha confirmado así: entra pequeño y antes de escribir más se enseña a tres o cuatro alumnos.
 
 ### 6.5 Tono, y qué es «épico» aquí
 
@@ -491,7 +500,8 @@ Todo son órdenes de magnitud (supuesto). No se dan precios: se dan cotas que la
 - en cada jornada hay al menos tres momentos con dos o más compras posibles, y siempre algo asequible;
 - la compra más cara de una calle no pide más de dos jornadas de ahorro;
 - en la jornada 12 todavía queda algo que comprar y algo que inaugurar, y con tres jornadas por semana la calle no se agota antes de la semana 4;
-- las chispas escasean: el farol no pasa lleno más de un tercio de la jornada.
+- las chispas escasean: el farol no pasa lleno más de un tercio de la jornada;
+- con una jornada semanal, el alumno lento también abre todos los lugares de la calle, y gana su título (apartado 8), dentro de las 12 jornadas del capítulo.
 
 ---
 
@@ -509,18 +519,18 @@ Todo son órdenes de magnitud (supuesto). No se dan precios: se dan cotas que la
 - desde plata, el dibujo enseña la situación pero no deja contar la respuesta de uno en uno (una bandeja y «× 4», o bandejas tapadas);
 - en las tablas y el cálculo mental, respuesta ágil: el tiempo se registra en silencio y no se enseña nunca. Para quien el maestro marque en «modo tranquilo», se cambia por exactitud en más días.
 
-Nunca cuenta lo acertado con ayuda o después de ver la consecuencia, ni una pregunta de dos opciones sin su número. El método no se corrige nunca: solo el resultado, el resto y la unidad.
+Nunca cuenta lo acertado con ayuda o después de ver la consecuencia, ni una pregunta de dos opciones sin su número, ni nada del reto con tiempo (que no escribe en el perfil). El método no se corrige nunca: solo el resultado, el resto y la unidad.
 
 **La medalla no se quita, pero puede perder brillo.** Si falla los repasos, o después del verano, la medalla del niño queda «por sacarle brillo» hasta que supere un repaso; el informe del maestro usa el estado real. En septiembre, las dos primeras jornadas son de repaso.
 
 **La cuenta de las respuestas, sin adornos.** Cada destreza dominada pide unas 20 respuestas válidas y unas 5 de repaso. Con una jornada semanal de 30 respuestas, un trimestre da unas 360; con 15 respuestas por jornada, que puede ser lo real, la mitad. Eso alcanza para **entre cinco y diez destrezas con medalla de oro por trimestre**, no para veinte. La primera medalla de oro llega hacia la cuarta jornada si las respuestas son 30 y hacia la séptima si son 15. Consecuencias:
 
 - De las destrezas de cada trimestre, unas diez son **principales** y llevan medalla; el resto **se practican** sin medalla y se evalúan con los días de revisión del maestro.
-- Con una sola sesión semanal el juego es práctica y aplicación. El oro será raro en la primera evaluación y la nota no puede apoyarse en él.
-- El informe tiene el estado **«datos insuficientes»**, para que nunca parezca no sabido lo que no se ha preguntado bastante.
-- Lo recomendable son dos jornadas cortas por semana, o una jornada y las rutinas de pizarra como compromiso, no como adorno. Las rutinas de pizarra dan práctica pero no escriben en el perfil de nadie.
+- **Una jornada semanal es el caso de diseño,** porque es lo que tiene Pablo («normalmente una por semana de cada asignatura»). Con eso el juego es práctica y aplicación. El oro será raro en la primera evaluación, así que la nota automática (apartado 9) no puede apoyarse solo en él: cuenta también el bronce y la plata, y los días de revisión.
+- El informe tiene el estado **«datos insuficientes»**, para que nunca parezca no sabido lo que no se ha preguntado bastante. Con «datos insuficientes» no hay nota en ese criterio.
+- En los días de parejas cada niño responde la mitad (apartado 9), así que esos días suman la mitad a su perfil. Es un motivo más para las rutinas de pizarra como compromiso, no como adorno. Las rutinas de pizarra dan práctica pero no escriben en el perfil de nadie.
 
-El documento de ciencia del aprendizaje pide de tres a cinco sesiones por semana («mejor cuatro días de 10 minutos que uno de 40»). El juego no llega a eso solo.
+El documento de ciencia del aprendizaje pide de tres a cinco sesiones por semana («mejor cuatro días de 10 minutos que uno de 40»). El juego no llega a eso solo, y con una sesión semanal hay que decirlo así.
 
 **Lo que ve el niño: una sola cara.**
 
@@ -534,9 +544,10 @@ El documento de ciencia del aprendizaje pide de tres a cinco sesiones por semana
 - **Mi libreta:** sus destrezas agrupadas por lugar, con su medalla. Sin porcentajes, sin comparación con nadie, sin tiempo y sin casillas vacías.
 - **El resumen del timbre** nombra lo aprendido y un solo hueso, no lo cobrado.
 - **En el día:** un turno de cinco a la primera deja algo que se ve en la tienda (un rótulo, o un adorno que el tendero regala sin avisar).
-- No hay rangos que se lleven puestos, ni cinturones, ni multiplicador por nivel.
+- **Un título por calle terminada (decisión de Pablo).** Cuando están abiertos todos los lugares de una calle (en la primera, los cinco), aunque queden mejoras y arreglos, el dire le da un título con el nombre de esa calle: «Despertador de la calle del Colegio» (supuesto: el momento exacto y el texto se fijan en el guion). Se ve debajo del alias en la barra de arriba y en el carné, y todos los ganados se guardan en el álbum. No cambia la paga, ni el motor, ni la nota, y no dice nada de lo que el niño sabe: sale de lo construido, igual que la población.
+- No hay rangos que se lleven puestos, ni cinturones, ni multiplicador por nivel: el título de calle es lo único que se lleva puesto.
 
-**Un límite que hay que decir claro.** El perfil vive en un ordenador. Si el niño cambia de puesto, o juega en casa y en clase, el repaso se rompe y lo entrenado en un sitio no cuenta en el otro. Qué se hace en cada caso está en el apartado 11.
+**Un límite que hay que decir claro.** El perfil vive en el navegador de un ordenador y, como en el centro se entra con un usuario por niño, dentro de ese usuario. Si el niño cambia de puesto, se sienta en pareja con el usuario de otro, o juega en casa y en clase, el repaso se rompe y lo entrenado en un sitio no cuenta en el otro. Qué se hace en cada caso está en el apartado 11.
 
 ---
 
@@ -546,23 +557,23 @@ El documento de ciencia del aprendizaje pide de tres a cinco sesiones por semana
 
 **Qué configura.**
 
-- *El montaje, una vez por ordenador (unos diez minutos por sala la primera tarde, opcional):* el curso (3.º o 4.º), la fecha de inicio de la clase (de ella salen las llaves), los minutos por jornada y las jornadas por semana, si la clase calcula con ABN o de forma tradicional (solo cambia el ejemplo resuelto), el techo de contenidos, qué bloques grandes están abiertos, y el tratamiento y la figura del dire. Se pone en la zona del maestro de cada ordenador.
+- *El montaje, una vez por ordenador (unos diez minutos por sala la primera tarde, opcional):* el curso (3.º o 4.º; como Pablo cambia de curso cada año, es el ajuste que no conviene saltarse), la fecha de inicio de la clase (de ella salen las llaves), los minutos por jornada y las jornadas por semana, el estilo del ejemplo resuelto (tradicional por defecto, que es como se calcula en el centro de Pablo; ABN como opción cuando exista ese segundo estilo, que no entra en la primera calle), el techo de contenidos, qué bloques grandes están abiertos, y el tratamiento y la figura del dire. Se pone en la zona del maestro de cada ordenador.
 - *Cada semana:* el **tema de la semana** no viaja por ningún código. El maestro lo dice en clase o lo escribe en la pizarra («esta semana, en el Aula, la tabla del 4») y el niño lo elige entre los carteles de la puerta del Aula; el juego anota si lo eligió.
-- *Por alumno, cuando haga falta:* una **hoja de ajustes de su ficha**, que los compañeros no ven: acierto buscado del 90 %, turnos y pedidos cortos, letra grande, apoyos que tardan más en retirarse y modo tranquilo. Restablecer una ficha si el niño no la encuentra. O crear una **partida de rescate** para quien llega en enero o ha perdido la suya: empieza con los lugares que el calendario de la clase ya ha abierto, construidos en su primer nivel, con las estrellas que tendría quien ha jugado una jornada por semana y con dos jornadas de calentamiento para que el motor lo sitúe.
+- *Por alumno, cuando haga falta:* una **hoja de ajustes de su ficha**, que los compañeros no ven: acierto buscado del 90 %, turnos y pedidos cortos, letra grande, apoyos que tardan más en retirarse y modo tranquilo (que además esconde el reto con tiempo). Desde esa misma hoja, **recomendarle un taller** (apartado 5): sale como cartel en la puerta de sus talleres, sin fecha y sin marca de «pendiente», y nadie más lo ve. Restablecer una ficha si el niño no la encuentra. O crear una **partida de rescate** para quien llega en enero o ha perdido la suya: empieza con los lugares que el calendario de la clase ya ha abierto, construidos en su primer nivel, con las estrellas que tendría quien ha jugado una jornada por semana y con dos jornadas de calentamiento para que el motor lo sitúe.
 
 **Lo que no se promete: un código que lo lleve todo.** El documento de privacidad calcula un código de 7 caracteres, pero para algo mucho más pequeño (comprobado: bloques abiertos, número de jornada y misión). Lo que aquí haría falta (llavero, destrezas cerradas, tema, ajustes) no cabe; además, un tema que cambia cada semana obligaría a 25 niños a teclear un código cada lunes. Por eso la primera calle funciona sin ninguno. Hay dos formas de repartir ajustes que se prototipan antes de diseñar ninguna pantalla que dependa de ellas, con su tamaño calculado sobre el contenido real: un **código de la semana** de cuatro o cinco caracteres escrito en la pizarra, y un **archivo de ajustes de la clase** publicado junto al juego (solo ajustes, ningún dato de alumnos) que cada ordenador lee con una palabra de clase. Mientras no exista ninguna, lo que el maestro quiera cambiar lo cambia ordenador por ordenador.
 
-**Dónde está la raya con una plataforma de deberes.** El maestro puede abrir contenidos, decir el tema, recomendar un taller a la clase y convocar un día de revisión. No puede asignar tareas a un alumno, poner fechas de entrega, ver quién «no ha hecho lo de casa» ni bloquear el cole de nadie. (Poder recomendar un taller a un alumno concreto, sin fecha ni marca de «pendiente», es una pregunta para Pablo.)
+**Dónde está la raya con una plataforma de deberes.** El maestro puede abrir contenidos, decir el tema, recomendar un taller a la clase o a un alumno concreto (decisión de Pablo: como cartel, sin fecha ni marca de «pendiente») y convocar un día de revisión. No puede asignar tareas a un alumno, poner fechas de entrega, ver quién «no ha hecho lo de casa» o «no ha hecho lo recomendado», ni bloquear el cole de nadie.
 
 **Qué le llega, por entregas.** Dicho sin vender nada:
 
-- *Con la primera calle:* un **resguardo de salida** en papel. Al timbre, la pantalla da dos líneas para copiar en una tira («mi hueso de hoy» y, si lo hay, «pide ayuda con…» o «he apartado…») que el niño entrega al salir. No necesita red ni códigos, y avisa de una destreza atascada desde la segunda sesión. Evidencias por criterio, todavía no.
-- *Con la entrega del maestro:* el informe de cada alumno en su ordenador, descargable. Por alumno: destrezas por medalla y las que tienen datos insuficientes; las atascadas; los errores que más repite; en qué paso de los problemas falla (entender, elegir la operación, calcular o poner la unidad); si corrige tras el error; lo apartado; y las respuestas y los minutos con tarea. **Nunca ve ladrillos ni tamaño del barrio.**
-- *El panel de toda la clase* solo existirá si una prueba demuestra que el maestro recoge 25 informes en menos de cinco minutos (por carpeta del centro, por Moodle Centros o con un código QR leído desde su ordenador). Esa prueba se hace en la misma visita que la de los ordenadores. Si no sale, se dice por escrito que el juego no da evidencias de toda la clase y no se anuncia ningún «informe para Séneca».
+- *Con la primera calle:* un **resguardo de salida** en papel. Al timbre, la pantalla da dos líneas para copiar en una tira («mi hueso de hoy» y, si lo hay, «pide ayuda con…» o «he apartado…») que el niño entrega al salir. No necesita red ni códigos, y avisa de una destreza atascada desde la segunda sesión. La nota y las evidencias por criterio, todavía no: llegan con la entrega del maestro.
+- *Con la entrega del maestro:* el informe de cada alumno en su ordenador, descargable. Por alumno: destrezas por medalla y las que tienen datos insuficientes; las atascadas; los errores que más repite; en qué paso de los problemas falla (entender, elegir la operación, calcular o poner la unidad); si corrige tras el error; lo apartado; las respuestas y los minutos con tarea; y la **nota propuesta** por criterio y trimestre (punto 3 de más abajo), con aquello de lo que sale. **Nunca ve ladrillos ni tamaño del barrio.**
+- *El panel de toda la clase* solo existirá si una prueba demuestra que el maestro recoge 25 informes en menos de cinco minutos (por carpeta del centro, por Moodle Centros o con un código QR leído desde su ordenador). Esa prueba se hace en la misma visita que la de los ordenadores. Si no sale, se dice por escrito que el juego no da evidencias de toda la clase en un solo sitio: la nota de cada alumno se lee en la zona del maestro de su ordenador y se copia a mano en Séneca, y no se anuncia ningún «informe para Séneca».
 
 **Cómo evalúa por criterios.**
 
-1. **Evidencias, no nota automática,** y nunca el porcentaje de aciertos: con la dificultad ajustada sale parecido para todos.
+1. **Nota automática, que el maestro revisa (decisión de Pablo), y nunca sacada del porcentaje de aciertos:** con la dificultad ajustada a cada niño, ese porcentaje sale parecido para todos (alrededor de 85 de cada 100) y no distingue a nadie. La nota sale de lo que cada niño ha llegado a dominar en el escalón de su curso y de los días de revisión, que tienen dificultad fija. Cómo se calcula está en el punto 3.
 2. **Cada tipo de tarea se etiqueta con el criterio según lo que el niño hace,** a mano y revisado por Pablo; el saber oficial se guarda como dato aparte. Seguir sin más el vínculo entre saberes y criterios de la Orden daría absurdos. Comprobado en la tabla oficial: las tablas de multiplicar, la lectura de números y todos los gráficos cuelgan solo del criterio 6.2 (explicar), de modo que saberse la tabla del 4 aparecería como «explica ideas y procesos». La ficha guarda el curso, porque los criterios de 3.º y de 4.º no son iguales (16 y 17; el 2.3 solo existe en 4.º; los de 3.º dicen «comenzar a…»).
 
 | Criterio | Lo que hace el niño en el juego y sirve de evidencia | Lo que queda para el maestro | Desde |
@@ -585,8 +596,16 @@ El documento de ciencia del aprendizaje pide de tres a cinco sesiones por semana
 
 Según el documento de didáctica, el juego solo puede dar evidencia fiable de los criterios 1.1, 1.2, 2.2, 5.2 y 6.1; del resto, media o ninguna.
 
-3. **Cuándo se propone un grado (supuesto, para revisar con Pablo).** Si un criterio no tiene al menos dos tipos de tarea con diez respuestas válidas cada uno, el informe dice «sin datos bastantes» y no propone nada. Si los tiene, enseña el recuento (cuántas en oro, cuántas con ayuda, qué errores) y propone uno de cuatro grados que el maestro confirma, cambia y traduce a su escala: «todavía no», «con apoyo», «lo hace» y «lo hace con soltura». Lo trabajado a nivel de 1.er ciclo se marca aparte y no cuenta como evidencia de criterios de 2.º ciclo; con adaptación significativa, el informe orienta pero los criterios los pone el maestro.
-4. **Días de revisión.** Cuando quiera un resultado comparable: unos doce ejercicios de dificultad fija, del mismo tipo para todos pero con números distintos en cada pantalla, para que no se copie; o impresos. Sin ayudas, sin reloj y sin premio. No se disfrazan de combate final ni van pegados a una fiesta, y solo cuentan si él lo decide.
+3. **Cómo se calcula la nota (la regla es de Pablo; los números son un supuesto que hay que calibrar con el piloto).** Una nota por criterio y por trimestre, en la escala de Séneca: de 1 a 4, insuficiente (IN); 5, suficiente (SU); 6, bien (BI); 7 y 8, notable (NT); 9 y 10, sobresaliente (SB). Se calcula así:
+   - **Lo que ha llegado a dominar.** Cuentan solo las destrezas **principales del curso del niño** que dan evidencia de ese criterio, según el archivo único de destrezas. Cada una vale por su medalla en su estado real (la que está «por sacarle brillo» vale como la anterior): todavía sin bronce, 2; bronce, 4; plata, 6; oro, 8; diamante, 10. Las principales **del trimestre** pesan el doble que las de trimestres anteriores del mismo curso. Si el motor ha tenido que bajar a destrezas anteriores porque esta no salía, cuenta como «todavía sin bronce», no como si no hubiera datos. Las destrezas de práctica no tienen medalla y entran solo por los días de revisión.
+   - **Los días de revisión** (punto 4). Aquí el porcentaje sí sirve, porque la dificultad es la misma para todos: la nota es los aciertos de los ejercicios de ese criterio por 10, entre el número de esos ejercicios.
+   - **Cómo se juntan.** Si hay día de revisión con al menos cinco ejercicios de ese criterio, mitad y mitad; si no, solo lo dominado, y el informe lo avisa. Se redondea al entero (el medio, hacia arriba) y se traduce a la escala.
+   - **Cuándo no hay nota.** La parte de lo dominado solo se calcula si el criterio tiene al menos dos destrezas del curso (principales o de práctica, como pedía la regla de los «dos tipos de tarea») con diez respuestas válidas cada una, o con bajada del motor, y al menos una de ellas es principal. Si no se calcula y tampoco hay un día de revisión con cinco ejercicios del criterio, el informe dice **«datos insuficientes»** y no pone nota. Comprobado con un programa sobre las dos listas del apartado 12.2: en 3.º, los criterios 1.1 y 2.2 tienen una sola destreza, y el 4.2 y el 5.1 ninguna principal; en 4.º, el 1.1 y el 2.1 tienen una sola, y el 2.3 y el 4.2 ninguna principal. En esos criterios, con la primera calle, la nota sale solo del día de revisión. Tampoco la pone en los criterios en los que el juego no da evidencia (6.2, 7.1, 7.2, 8.1 y 8.2, y los que la tabla deja para «más adelante» mientras no tengan actividad): esos los pone el maestro.
+   - **Lo que no cuenta nunca.** Lo hecho en casa (es otra partida); el reto con tiempo; lo corregido o resuelto con ayuda (ya no cuenta para la medalla); lo trabajado a nivel de 1.er ciclo, que se marca aparte y no sube la nota de 2.º ciclo; y, en 4.º, las destrezas de 3.º que el niño repasa como escalón previo. Las medallas que lleguen por un código tecleado tampoco (apartado 11.2).
+   - **El maestro decide.** Junto a cada nota se ve de qué sale (qué medallas, qué día de revisión, cuántas respuestas), y el maestro la puede cambiar antes de copiarla a Séneca; el informe guarda las dos, la propuesta y la suya. Con adaptación curricular significativa, la nota orienta pero la pone el maestro.
+   - **Un ejemplo, con la cuenta hecha.** Criterio 5.2 de un niño de 3.º en el segundo trimestre. Del trimestre: tablas del 3, 4 y 6 en plata (6) y repartir con resto en bronce (4), que pesan dos cada una; de antes: tablas del 2, 5 y 10 en oro (8) y dar la vuelta en plata (6), que pesan uno. Lo dominado da 34 entre 6, unos 5,7. En el día de revisión acierta 9 de 12: 7,5. La media es 6,6, que se redondea a 7: **notable**. Sin día de revisión habría sido un 6, **bien**.
+   - **Lo que hay que saber de esta regla.** Con una jornada semanal, en el primer trimestre casi nadie pasará de plata, así que sin día de revisión la nota de casi todos se quedará en 6 o por debajo (supuesto, sacado de la cuenta de respuestas del apartado 8). Por eso conviene un día de revisión por trimestre como mínimo. Y los días de parejas cuentan la mitad de respuestas para cada uno.
+4. **Días de revisión.** Cuando quiera un resultado comparable: unos doce ejercicios de dificultad fija, del mismo tipo para todos pero con números distintos en cada pantalla, para que no se copie; o impresos. Sin ayudas, sin reloj y sin premio. No se disfrazan de combate final ni van pegados a una fiesta. Entran en la nota del punto 3 solo los que él activa en el juego; los impresos los corrige y los cuenta él.
 5. **Papel de verdad.** Cuaderno y lápiz están siempre en la mesa: las cuentas largas se hacen ahí y en pantalla solo se escribe el resultado. El juego imprime tiques, presupuestos y horarios con los mismos formatos de la pantalla y tarjetas de «ponerle nombre» («lo del autobús se llama división con resto»), además de una hoja para dibujar figuras con regla y escuadra, que ninguna pantalla sustituye. El maestro pone su sello, que premia y no bloquea.
 
 **Las rutinas de pizarra.** Cuatro rutinas de cinco minutos para los días sin ordenadores. Con la primera calle van en una hoja de papel; con la entrega del maestro, en una página para proyectar, sin partida y sin códigos, que reutiliza los generadores y nunca enseña resultados individuales.
@@ -606,9 +625,9 @@ Además, una hoja con el **guion de una sesión de 40 minutos:** 5 de apertura c
 |---|---|
 | El maestro (hay sustituto) | Se juega una jornada normal con el plan por defecto |
 | El proyector | Las rutinas se hacen con la hoja de papel |
-| Los ajustes de montaje | Cada ordenador sigue el plan de 3.º y cuenta las llaves desde su primera jornada |
+| Los ajustes de montaje | Cada ordenador sigue el plan de 3.º y cuenta las llaves desde su primera jornada. Si el grupo es de 4.º, el curso hay que ponerlo |
 | Tiempo: la sesión se corta | La jornada se retoma donde quedó; nada se pierde |
-| Un ordenador por niño | Modo de parejas: dos fichas abiertas que se turnan, turno a turno, cada una con sus cuentas y su perfil, sobre un barrio que es de la pareja. La dosis de cada uno se parte por dos |
+| Un ordenador por niño (hay días así: Pablo dice que «depende del día») | **Modo de parejas, que es un caso normal desde la primera calle y no una excepción.** Cada niño conserva su barrio y su perfil: los dos abren su ficha en el mismo ordenador, se turnan turno a turno y cada uno juega en su propio barrio con sus propias cuentas. La dosis de cada uno se parte por dos. Con un usuario por niño, la ficha del que no ha entrado con su usuario vive en el del compañero: lo que eso obliga está en el apartado 11.1 |
 | El mismo ordenador de siempre | Depende de la comprobación del apartado 11; mientras no se resuelva, partida de rescate |
 | Ordenador en casa | Nada: lo de casa es otra partida, voluntaria, y no cuenta |
 
@@ -620,7 +639,7 @@ Además, una hoja con el **guion de una sesión de 40 minutos:** 5 de apertura c
 
 | Zona | Qué hay |
 |---|---|
-| Barra de arriba | Figurita y alias; ladrillos, chispas y estrellas; **la campana de la jornada,** que se va llenando hasta el timbre; «Tocar el timbre ya»; botones de talleres y de «Mi libreta» |
+| Barra de arriba | Figurita y alias, con el título de calle debajo si lo tiene; ladrillos, chispas y estrellas; **la campana de la jornada,** que se va llenando hasta el timbre; «Tocar el timbre ya»; botones de talleres y de «Mi libreta» |
 | Centro | El mapa: el cole en el centro y la calle alrededor, con los solares fijos. Sobre cada lugar, su estado, su precio o su reloj. Los personajes que tienen algo llevan un bocadillo. El farol de Reme enseña las chispas guardadas |
 | Columna derecha | «Lo siguiente»: tres cosas que se pueden hacer, sin barras que vengan ya empezadas; y el panel del lugar pulsado, con sus botones «Lo calculo yo» |
 | Durante una tarea | Arriba, la franja con la obra en curso, quieta, y sin campana; en el centro, la pantalla de trabajo; a la derecha, «Ayuda», «Enséñame uno» y, cuando toca, «Esto aún no lo hemos dado» |
@@ -656,25 +675,31 @@ Es la única parte del arte que se lanza ya: no depende del código. Las ilustra
 
 ### 11.1 El guardado: lo primero que hay que saber
 
-El juego guarda en la memoria del navegador del propio ordenador. Eso solo vale si el niño vuelve al mismo ordenador y este conserva lo guardado. Pablo decidió sesiones «en clase, en la sala de ordenadores o en casa»: pueden ser dos o tres ordenadores por niño. Nadie ha comprobado cómo se comportan los del centro.
+El juego guarda en la memoria del navegador del propio ordenador, y el navegador la guarda dentro del usuario con el que se ha entrado. Eso solo vale si el niño vuelve al mismo ordenador, con su usuario, y este conserva lo guardado. Pablo decidió sesiones «en clase, en la sala de ordenadores o en casa»: pueden ser dos o tres ordenadores por niño. Nadie ha comprobado cómo se comportan los del centro.
 
-**La comprobación (dos visitas de cinco minutos, con una semana entre ellas).** Una página de prueba que guarda una fecha y descarga un archivo, en tres ordenadores. Y estas preguntas, que solo Pablo puede contestar:
+**Lo que Pablo ya ha contestado.** Ordenadores: «un ordenador por alumno o por parejas: depende del día». ¿Cada niño se sienta siempre en el mismo?: «no lo sé». Usuario: «uno por niño». ¿Carpeta de red o Moodle Centros al alcance del alumnado?: «no lo sé». De ahí salen tres consecuencias:
 
-1. A la semana, ¿sigue la fecha guardada? ¿Y el archivo en la carpeta de descargas?
-2. ¿Hay un ordenador por alumno o se sientan por parejas?
-3. ¿Cada niño puede sentarse siempre en el mismo? ¿Los del aula y los de la sala son equipos distintos?
-4. ¿Con qué usuario se entra: uno común, uno por niño, invitado?
-5. ¿Hay una carpeta de red o Moodle Centros al alcance del alumnado?
-6. ¿Se reinstalan los equipos en verano?
-7. ¿Tiene cámara el ordenador del maestro (para leer un código QR de otra pantalla)?
+- **El modo de parejas es normal** y tiene que estar en la primera calle (apartado 9).
+- **Con un usuario por niño, la partida podría seguir al niño sola.** Si el centro guarda en un servidor la carpeta personal de cada usuario (lo que se suele llamar perfil de usuario en red), lo que el navegador guarda podría ir con ella a cualquier ordenador del centro. Depende del navegador y de cómo esté montada la red, y solo se sabe probándolo (supuesto).
+- **Las parejas chocan con el usuario por niño.** Si la pareja entra con el usuario de uno, la ficha del otro queda guardada en el usuario del compañero. El día siguiente que se siente solo, con su usuario, no la encontrará, salvo que la partida pueda viajar (salidas 2 y 4 de la tabla). No hay todavía una salida buena y hay que decidirla antes de la primera calle, con lo que diga la comprobación. Las que hay: que el centro deje entrar a la pareja con un usuario de la clase, común, en el que estén las fichas de todos (hay que preguntarlo); que la ficha del segundo viaje como en la salida 2; o que, en los días de parejas, el segundo niño juegue en una ficha aparte que no es su barrio y que no cuenta para su perfil. Ninguna se da por buena sin probarla.
 
-**Qué juego sale según la respuesta.** Las tres salidas quedan escritas ya; la especificación del guardado, de la noche y de los repasos espera a saber en cuál se está.
+**La comprobación (dos visitas de cinco minutos, con una semana entre ellas).** Una página de prueba que guarda una fecha y descarga un archivo, en tres ordenadores, **entrando con el usuario de un alumno**, no con el del maestro. En la segunda visita se mira en los mismos tres ordenadores con el mismo usuario y, además, **se entra con ese mismo usuario en un cuarto ordenador** que no se haya usado: si allí aparece la fecha, el perfil viaja por la red. Quedan estas preguntas, que solo se contestan así o preguntando en el centro:
+
+1. A la semana, ¿sigue la fecha guardada con el usuario del alumno? ¿Y el archivo en su carpeta de descargas?
+2. Con ese mismo usuario en otro ordenador, ¿aparece la fecha? ¿Y el archivo?
+3. ¿Los del aula y los de la sala son equipos distintos? ¿Se puede pedir que cada niño se siente siempre en el mismo?
+4. ¿Hay una carpeta de red o Moodle Centros al alcance del alumnado? (Se pregunta al coordinador TIC del centro.)
+5. ¿Se reinstalan los equipos en verano? ¿Se borran los perfiles de usuario?
+6. ¿Tiene cámara el ordenador del maestro (para leer un código QR de otra pantalla)?
+
+**Qué juego sale según la respuesta.** Las cuatro salidas quedan escritas ya; la especificación del guardado, de la noche y de los repasos espera a saber en cuál se está. Se conservan los números 1 a 3 que ya usan otros documentos; la 4 es nueva y es la mejor.
 
 | Lo que se encuentre | Qué se hace | Qué se pierde |
 |---|---|---|
 | **1. Se conserva y cada niño tiene puesto fijo** | El diseño vale como está. El carné de papel (alias, figurita y número de ordenador) fija el puesto de cada uno. Copia en archivo al cerrar cada capítulo | Nada. Si los equipos se reinstalan en verano, el barrio de 3.º no llega a 4.º salvo por la salida 2 |
 | **2. Se conserva, pero los niños rotan** (o usan aula y sala) | La partida tiene que viajar. Por orden de preferencia, según lo que haya: carpeta de red o Moodle Centros (un archivo, con autorización de la dirección); código QR si hay cámaras; o un **código del barrio** de unos 16 a 20 caracteres que el niño copia en su carné y teclea al llegar | Con el código del barrio viajan el barrio y las medallas, no el detalle fino del perfil: el motor tiene que volver a situar al niño y los repasos por días se vuelven aproximados |
 | **3. No se conserva nada** | La partida tiene que viajar en cada sesión. Con carpeta de red o Moodle, guardar ahí pasa a ser obligatorio desde la primera calle. Sin ellas, queda teclear el código del barrio cada vez (alrededor de un minuto por niño; hay que probarlo) | Si tampoco eso funciona, sale **otro juego:** jornadas que se cierran en sí mismas, Entrenamiento y pizarra, sin barrio que crece ni medallas, y el repaso lo lleva el maestro. O se enciende la nube desde el principio, con sus trámites. En los dos casos, la decisión de Pablo de «nube opcional» deja de sostenerse y hay que decírselo así |
+| **4. El perfil del usuario viaja por la red** (la fecha aparece en otro ordenador con el mismo usuario; la mejor) | La partida sigue al niño sola, se siente donde se siente, sin códigos ni archivos. El diseño vale como está; el carné de papel ya no necesita el número de ordenador. Copia en archivo al cerrar cada capítulo, por si el centro borra los perfiles. En los días de parejas sigue el problema de arriba: la ficha del que no entra con su usuario no está en el usuario del compañero | Nada, mientras el centro no borre los perfiles. Si lo hace en verano, el barrio de 3.º no llega a 4.º salvo por la copia en archivo |
 
 No se confía en que 25 niños de 8 años descarguen y vuelvan a cargar un archivo a mano cada semana: el documento de privacidad ya avisa de que son «varios pasos para un niño de 8 años», de que el archivo «se queda en Descargas de un equipo compartido» y de que hace falta algo que lo transporte (comprobado). El código del barrio es un cálculo, no un prototipo: el barrio de una calle ocupa unos 70 u 80 bits (estimación sin probar) y la partida completa con su perfil no cabe en nada que se teclee (474 caracteres, según el documento de privacidad). Lo que no cuesta casi nada si se decide ahora: guardar el barrio en formato compacto desde el primer guardado.
 
@@ -690,7 +715,7 @@ Un alias con resultados es dato personal mientras el maestro sepa de quién es (
 4. Sin fotos, voz ni cámara del alumnado.
 5. En pantalla proyectada, solo datos de clase.
 6. Todo se puede borrar: la partida propia y, desde la zona del maestro, las de una clase a fin de curso. Una prueba automática lo vigila.
-7. Ningún código tecleado vale para nota. Si acaba existiendo el código del barrio, llevará ladrillos y medallas, y se acepta que alguien pueda falsificarlo, precisamente porque no cuenta para nada que evalúe el maestro.
+7. Ningún código tecleado vale para nota. Si acaba existiendo el código del barrio, llevará ladrillos y medallas, y se acepta que alguien pueda falsificarlo, precisamente porque no cuenta para nada que evalúe el maestro: las medallas que lleguen por un código se ven en «Mi libreta», pero la nota automática (apartado 9) solo usa lo que el perfil ha registrado jugando, y los días de revisión.
 8. Los datos de la clase se miran solo en un ordenador del centro. Es una norma de uso que el maestro asume, con un aviso en pantalla; una página web no puede comprobar dónde está. La clave de la zona del maestro disuade, no protege. En el ordenador del alumno se guarda lo justo y el detalle se genera al exportar.
 
 ### 11.3 Tres niveles de intercambio
@@ -718,10 +743,10 @@ Todo lo que este documento describe para la primera calle suma unas treinta pant
 | Entrega | Qué tiene | Qué no tiene |
 |---|---|---|
 | **0. Prototipo de cajas grises** | Un mapa de cajas con tres lugares; ladrillos y chispas; una obra a la vez; campana y timbre; dos formas de responder (teclear un número y llenar bandejas); cinco destrezas de cálculo en tres escalones. Una variante sin cuentas, para ver si la gestión entretiene sola. Registra segundos por cuenta, turnos y decisiones, y lo descarga en un archivo | Motor de dominio, maestro, dibujos, guardado entre semanas |
-| **1a. La calle jugable** | Los cinco lugares, el tablón y los talleres; las destrezas del trimestre en su paquete mínimo; motor de dominio; turnos y pedidos cortos; segunda cuadrilla, solar libre, toldos; un pedido abierto por jornada; Tachón; resumen del timbre y resguardo; carné; hoja con las rutinas y el guion | Informe, página de pizarra, día de revisión, cualquier código, nube |
-| **1b. La parte del maestro** | Informe por alumno, evidencias por criterio, página de pizarra, día de revisión imprimible, hoja de ajustes por ficha | Panel de toda la clase, salvo que su prueba salga bien |
+| **1a. La calle jugable** | Los cinco lugares, el tablón y los talleres; las destrezas de las dos listas del apartado 12.2 (3.º y 4.º) en su paquete mínimo, y el ajuste «curso»; motor de dominio; turnos y pedidos cortos; **modo de parejas**; segunda cuadrilla, solar libre, toldos; un pedido abierto por jornada; Tachón; título de la calle; resumen del timbre y resguardo; carné; hoja con las rutinas y el guion | Informe, nota, página de pizarra, día de revisión, cualquier código, nube |
+| **1b. La parte del maestro** | Informe por alumno, **nota automática por criterio y trimestre** que el maestro revisa, día de revisión en pantalla e imprimible, página de pizarra, hoja de ajustes por ficha (con el taller recomendado a un alumno y el modo tranquilo), reto con tiempo | Panel de toda la clase, salvo que su prueba salga bien |
 
-La 1b solo empieza cuando la 1a lleve dos semanas en clase.
+La 1b solo empieza cuando la 1a lleve dos semanas en clase. El reto con tiempo va en la 1b y no antes porque depende del modo tranquilo, que está en la hoja de ajustes por ficha (supuesto de orden, no de importancia).
 
 **Qué debe decir el piloto del prototipo (una sesión de sala con diez alumnos; el juego mide solo), y qué se hace con cada resultado:**
 
@@ -737,15 +762,25 @@ La 1b solo empieza cuando la 1a lleve dos semanas en clase.
 
 ### 12.2 Las destrezas de la primera calle y lo que cuesta cada una
 
-La lista se cierra cuando Pablo diga qué curso da y en qué mes se prueba (apartado 15). Por defecto, para un 3.º en el segundo trimestre, son 24:
+Pablo da un curso distinto cada año, así que la primera calle sale con **dos listas, una para 3.º y otra para 4.º**, y el ajuste «curso» elige cuál se usa (apartado 6.2). Las dos están pensadas para jugar la calle en cualquier momento hasta el segundo trimestre de su curso; lo que el plan aún no ha abierto espera en los talleres.
+
+**Para 3.º son 24:**
 
 - **Diez principales, con medalla:** leer y descomponer números hasta 9 999; sumar y restar de cabeza hasta 100; resta con llevadas hasta 999; tablas del 2, 5 y 10; tablas del 3, 4 y 6; filas por columnas en bandejas; repartir en cajas, con resto; dar la vuelta; «¿qué operación es?»; y problema de un paso.
 - **Diez de práctica, sin medalla:** comparar y ordenar; completar a 100 y a 1 000; suma con llevadas hasta 999; «¿me llega?»; juntar una cantidad con monedas; leer el reloj y duraciones sencillas; perímetro en cuadrícula; igualdad con hueco; leer un gráfico de barras; y «¿cuela?» sobre cuentas ya dominadas.
 - **Cuatro de 1.er ciclo,** para quien las necesita: sumas y restas sin llevadas, euros enteros, reloj en punto y media, dobles y mitades.
 
-**Paquete mínimo por destreza en la entrega 1a:** tres escalones; la respuesta comprobada por un segundo camino; una pista; los dos errores más frecuentes, solo donde se puedan calcular; y un ejemplo resuelto en un solo estilo (el que diga Pablo). Quedan fuera: el borrador en pantalla (se calcula en el cuaderno), el segundo estilo de cálculo y la ampliación. Los problemas salen de una lista cerrada de unas doce plantillas escritas a mano (el documento de didáctica trae 28 ambientadas en el colegio), no de un generador general, y la ayuda de barras empieza por elegir entre dos dibujos; montarlas uno mismo llega después de medir.
+**Para 4.º son 30,** sacadas del archivo único de destrezas (`datos/mapa-destrezas.json`) con tres condiciones: que el plan de 4.º las abra en el primer o el segundo trimestre, o que vuelvan en 4.º en su escalón alto (cuatro de ellas, dar la vuelta, comparar y ordenar, multiplicar por 10, 100 y 1 000 y leer el reloj, el archivo aún no las marca como «vuelve en 4.º», y aquí se proponen así porque los mostradores de la calle las necesitan); que tengan sitio en un lugar de la primera calle (la Conserjería, el Aula, el Huerto, la Panadería, la Papelería, el tablón, la ronda de obra o los papeles con trampa) y que usen una de las seis formas de responder de esta calle:
 
-Nadie ha medido lo que cuesta una destreza completa. El prototipo mide las horas reales de las cinco primeras, y con ese número se rehace la cuenta del ciclo antes de prometer «todas las matemáticas».
+- **Diez principales, con medalla:** leer y descomponer números hasta 9 999, en su escalón alto; sumas y restas con números de cuatro cifras; las tablas del 7, del 8 y del 9; multiplicar por una cifra; multiplicar por dos cifras; dividir entre una cifra; dar la vuelta, con billetes grandes; «¿qué operación es?»; problema de dos pasos, sin ayuda; y problema con el dato escondido.
+- **Diez de práctica, sin medalla:** comparar y ordenar; redondear a la decena, a la centena y al millar; estimar antes de calcular; sumar y restar 9, 11, 19 y 99 de cabeza; multiplicar por 10, por 100 y por 1 000; leer números romanos hasta el XII (en el reloj de la plaza, con la tabla delante); leer el reloj y duraciones; igualdad con hueco; «¿cuela?» sobre cuentas; y comprobar una división.
+- **Diez de 3.º, como escalón previo,** para quien las necesita (hacen en 4.º el papel que en 3.º hacen las de 1.er ciclo y no suben la nota de 4.º): las tablas del 2, 5 y 10 y del 3, 4 y 6; sumar y restar decenas, centenas y millares completos; resta con llevadas hasta 999; repartir en cajas, con resto; filas por columnas; perímetro en cuadrícula; problema de un paso; problema de repartir y de hacer grupos; y problema de dos pasos con pregunta intermedia.
+
+Comprobado con un programa sobre el archivo de destrezas: las 30 usan alguna de las seis formas de responder de la primera calle; 28 ya tienen en el archivo algún lugar de la primera calle, y las otras dos se proponen aquí en ella: redondear, en la Papelería (a cuántos cientos se parece un pedido), y los números romanos, en el reloj de la plaza y en las llaves numeradas de la Conserjería (supuesto); ninguna destreza de 2.º ciclo de las dos listas tiene un paso previo de 2.º ciclo que no esté en alguna de ellas; y, juntas, las dos listas suman 40 destrezas distintas, **16 más que la lista de 3.º sola**. Catorce de las 30 de 4.º ya están en la de 3.º. Quedan fuera las fracciones de 4.º, que necesitan la pantalla de partes iguales del comedor (calle 2), y los problemas de 4.º necesitan su propia tanda de plantillas escritas a mano, además de las unas doce de 3.º.
+
+**Paquete mínimo por destreza en la entrega 1a:** tres escalones; la respuesta comprobada por un segundo camino; una pista; los dos errores más frecuentes, solo donde se puedan calcular; y un ejemplo resuelto en estilo tradicional, que es como se calcula en el centro de Pablo (el ABN queda como opción del montaje para más adelante). Quedan fuera: el borrador en pantalla (se calcula en el cuaderno), el segundo estilo de cálculo y la ampliación. Los problemas salen de una lista cerrada de unas doce plantillas escritas a mano (el documento de didáctica trae 28 ambientadas en el colegio), no de un generador general, y la ayuda de barras empieza por elegir entre dos dibujos; montarlas uno mismo llega después de medir.
+
+Nadie ha medido lo que cuesta una destreza completa. El prototipo mide las horas reales de las cinco primeras, y con ese número se rehace la cuenta del ciclo antes de prometer «todas las matemáticas». Servir a los dos cursos sube la calle jugable de 24 a 40 destrezas: si esa cuenta no cabe, lo primero que se recorta son las de práctica de 4.º, nunca una de las dos listas entera (supuesto).
 
 ### 12.3 Las ilustraciones, contadas pieza a pieza
 
@@ -771,19 +806,19 @@ Con un lote por semana, unas 30 imágenes por lote y hasta dos rondas de correcc
 
 | Cuándo | Qué | Cuánto (estimado) |
 |---|---|---|
-| Esta semana | La página de prueba en tres ordenadores y las siete preguntas del apartado 11.1 | Dos visitas de 5 a 10 minutos |
-| Esta semana | Contestar el apartado 15 | 15 minutos |
+| Esta semana | La página de prueba en tres ordenadores, entrando con el usuario de un alumno, y ese mismo usuario en un cuarto ordenador; las seis preguntas del apartado 11.1 | Dos visitas de 5 a 10 minutos |
+| Esta semana | Las dos dudas que quedan del apartado 15 (el repositorio y «tres cuartos») | 2 minutos |
 | Mientras se programa el prototipo | Pasar por ChatGPT el lote de prueba y elegir estilo y tono | Tres ratos de 20 minutos |
 | Con el prototipo | Una sesión de sala con diez alumnos. En esa misma hora: enseñar estilos y a Tachón a tres o cuatro, y las tres preguntas a mano alzada | Una hora de clase |
 | Antes de la calle jugable | Pasar los lotes de arte; avisar a la dirección; nota a las familias (hay borrador) | Un rato semanal durante 4 a 6 semanas; 30 minutos |
 | Con la calle en clase | Decir el tema, recoger resguardos, dos rutinas de pizarra | Unos 15 minutos por semana |
 | A las cuatro semanas de clase | Una prueba corta en papel que compare destrezas practicadas en el juego con otras del mismo trimestre que el juego aún no tiene | Una sesión |
 
-Lo que no tiene que hacer: cronometrar (el juego mide solo); una prueba en papel en el piloto de una sola sesión (con una sesión el efecto esperable es casi nulo, según la síntesis); ni buscar el nombre en el registro de marcas, que intenta el asistente. Jugar Hay Day o Township en un móvil sigue pendiente y el asistente no puede hacerlo: o Pablo les dedica veinte minutos, o se acepta por escrito que la gestión se ha diseñado sin jugarlos.
+Lo que no tiene que hacer: cronometrar (el juego mide solo); una prueba en papel en el piloto de una sola sesión (con una sesión el efecto esperable es casi nulo, según la síntesis); ni buscar el nombre en el registro de marcas, que intenta el asistente. Jugar Hay Day o Township en un móvil no se le llegó a preguntar en el formulario; queda la opción recomendada: se acepta por escrito que la gestión se ha diseñado sin jugarlos.
 
 ### 12.5 El orden y el calendario
 
-1. Comprobar los ordenadores (decide el guardado) y contestar las preguntas.
+1. Comprobar los ordenadores (decide el guardado) y aclarar las dos dudas que quedan.
 2. Lanzar el lote de prueba de arte.
 3. Prototipo de cajas grises, midiendo las horas de las cinco primeras destrezas, y las dos simulaciones.
 4. Piloto con diez alumnos.
@@ -803,18 +838,18 @@ El motor lee un «perfil de ciclo» (hasta qué número, qué operaciones, qué 
 
 | N.º | Decisión | Elección | Motivo | ¿La confirma Pablo? |
 |---|---|---|---|---|
-| 1 | Cómo entran las matemáticas | El oficio por delante: turnos con un juego propio por lugar, pedidos del tablón, botones optativos de gestión y la ronda de obra. Un minuto de trabajo adelanta la obra al menos el doble que un minuto mirando. Indicador del 60 % | Es lo que pidió Pablo (acelerar resolviendo), y solo se cumple si la cota está escrita y se vigila | **Sí:** viéndolo en el prototipo |
-| 2 | Reloj y sesión | Dos relojes: la campana (minutos reales) y el de las obras, que cuenta a favor mientras se piensa. Jornada que se retoma si se corta. Caja de la noche y adelanto de Reme. Nada en tiempo real | Sesiones sueltas, nada que castigue la ausencia y ninguna prisa al final | **Sí:** minutos y sesiones reales por semana |
-| 3 | Quién decide el contenido | El maestro acota (curso, plan por trimestres, lo que abre); las llaves son de la clase y van por calendario; el motor lleva tres destrezas por niño; el lugar pone el escenario; los problemas, al tablón; el Aula es el comodín | Coincide con cómo se dan 3.º y 4.º, y el juego arranca sin maestro | **Sí:** curso, mes de la prueba y libro |
-| 4 | Forma de la economía | Casi lineal y por debajo de 9 999; un solo recurso para construir, los ladrillos; euros y céntimos solo en los mostradores; tiendas que rinden más al abrirlas y mejorarlas; hucha de la fiesta | Cada precio debe poder leerse y restarse en 3.º; construir tiene que cambiar algo | **Sí:** si quiere un material aparte, y el nombre «ladrillos» |
-| 5 | Sin matemáticas, al fallar y al entrenar | Lento dentro del nivel e imposible entre niveles; fallar no quita nada; lo corregido no cuenta para el dominio; se paga el turno y no la velocidad; el Entrenamiento da bronce, plata y un vecino de visita, nunca ladrillos ni chispas | Nadie se queda en blanco, nadie avanza sin trabajar y quien va despacio no cobra la mitad | No |
+| 1 | Cómo entran las matemáticas | El oficio por delante: turnos con un juego propio por lugar, pedidos del tablón, botones optativos de gestión y la ronda de obra. Un minuto de trabajo adelanta la obra al menos el doble que un minuto mirando. Indicador del 60 % | Es lo que pidió Pablo (acelerar resolviendo), y solo se cumple si la cota está escrita y se vigila | **Pendiente de verlo** en el prototipo |
+| 2 | Reloj y sesión | Dos relojes: la campana (minutos reales) y el de las obras, que cuenta a favor mientras se piensa. Jornada que se retoma si se corta. Caja de la noche y adelanto de Reme. Nada en tiempo real. **Una jornada semanal es el caso de diseño** | Sesiones sueltas, nada que castigue la ausencia y ninguna prisa al final | **Contestado:** «normalmente una por semana de cada asignatura». Los minutos reales se medirán en el piloto |
+| 3 | Quién decide el contenido | El maestro acota (curso, plan por trimestres, lo que abre); las llaves son de la clase y van por calendario; el motor lleva tres destrezas por niño; el lugar pone el escenario; los problemas, al tablón; el Aula es el comodín. **La primera calle sirve para 3.º y para 4.º** según el ajuste «curso» | Coincide con cómo se dan 3.º y 4.º, el juego arranca sin maestro y Pablo cambia de curso cada año | **Contestado:** «cada año uno distinto». Mes de la prueba y libro, sin respuesta: se sigue el orden por trimestres de casi todos los libros |
+| 4 | Forma de la economía | Casi lineal y por debajo de 9 999; un solo recurso para construir, los ladrillos; euros y céntimos solo en los mostradores; tiendas que rinden más al abrirlas y mejorarlas; hucha de la fiesta | Cada precio debe poder leerse y restarse en 3.º; construir tiene que cambiar algo | **Confirmado:** un solo recurso, los ladrillos |
+| 5 | Sin matemáticas, al fallar y al entrenar | Lento dentro del nivel e imposible entre niveles; fallar no quita nada; lo corregido no cuenta para el dominio; se paga el turno y no la velocidad; el Entrenamiento da bronce, plata y un vecino de visita, nunca ladrillos ni chispas; el maestro puede recomendar un taller a un alumno, como cartel sin fecha | Nadie se queda en blanco, nadie avanza sin trabajar y quien va despacio no cobra la mitad | No hacía falta. **Contestado** lo del taller recomendado a un alumno: sí |
 | 6 | Vista y pantalla | Solares fijos y un solar libre por calle; una cámara; **solo apaisado;** clic por defecto y arrastre a prueba; seis formas de responder en la primera calle | Pablo ya decidió ordenador; una sola maquetación; tope de piezas que programar | No; el arrastre se decide en el piloto |
-| 7 | Estilo y tono | Lote de prueba con tres estilos y dos tonos, visto por Pablo y por alumnos; barrio andaluz con humor de vecinos; Tachón como hilo de cada calle, con consecuencias que no castigan | Ni el estilo ni el tono se deciden leyendo | **Sí:** estilo, tono, Tachón y el dire |
-| 8 | Alcance | Colegio y barrio juntos desde el primer minuto; gestión ligera; tres entregas; una calle este curso y el ciclo en dos cursos | Lo pequeño y probado enseña más que lo grande y pensado | **Sí:** es lo que más se aparta de su encargo |
-| 9 | Guardado, nube y unidad de juego | Un barrio por alumno en su ordenador si la comprobación lo permite; tres salidas escritas si no; parejas si faltan ordenadores; nube apagada; obra común en papel | Es lo único sin trámites, pero nadie ha comprobado que funcione en el centro | **Sí, y manda sobre lo demás:** la comprobación de los ordenadores |
-| 10 | Dominio y progreso visible | Un solo motor; cuatro medallas con definición completa (escalón, variantes, agilidad); unas diez destrezas principales por trimestre y el resto de práctica; medallas que pierden brillo pero no se quitan | Evita el falso dominio y no promete más de lo que da una sesión semanal | No |
-| 11 | Evaluación y capa de aula | Evidencias etiquetadas por lo que hace el niño, que el maestro confirma; resguardo en papel con la primera calle e informe después; días de revisión aparte; rutinas de pizarra primero en papel | La nota por porcentaje no distingue a nadie y el vínculo oficial entre saberes y criterios da absurdos | **Sí:** qué cuenta para nota, y la tabla de criterios |
-| 12 | Cálculo, techo y tiempo | Se corrige el resultado, nunca el método; ejemplo resuelto en el estilo que diga Pablo; techo del currículo por defecto; ninguna cuenta lleva tiempo y el timbre no hace perder nada | Conviven dos formas de calcular en Andalucía; nada debe meter prisa | **Sí:** ABN o tradicional, y si quiere reto con tiempo |
+| 7 | Estilo y tono | Lote de prueba con tres estilos y dos tonos, visto por Pablo y por alumnos; barrio andaluz con humor de vecinos; Tachón como hilo de cada calle, con consecuencias que no castigan; el dire es Pablo con su avatar | Ni el estilo ni el tono se deciden leyendo | **Confirmados** Tachón (pequeño, y antes se enseña a tres o cuatro alumnos) y el dire. Estilo y tono, viendo el lote de prueba |
+| 8 | Alcance | Colegio y barrio juntos desde el primer minuto; gestión ligera; tres entregas; una calle este curso y el ciclo en dos cursos; la frutería abre la calle 2 | Lo pequeño y probado enseña más que lo grande y pensado | **Confirmado** el nombre, el recurso único y la frutería en la calle 2 |
+| 9 | Guardado, nube y unidad de juego | Un barrio por alumno si la comprobación lo permite; cuatro salidas escritas (la mejor, que el perfil del usuario viaje por la red); **modo de parejas como caso normal**; nube apagada; obra común en papel | Es lo único sin trámites, pero nadie ha comprobado que funcione en el centro | **Contestado en parte:** parejas «según el día», un usuario por niño, puesto fijo y carpeta de red «no lo sé». **Manda sobre lo demás:** la comprobación de los ordenadores |
+| 10 | Dominio y progreso visible | Un solo motor; cuatro medallas con definición completa (escalón, variantes, agilidad); unas diez destrezas principales por trimestre y el resto de práctica; medallas que pierden brillo pero no se quitan; un título por calle terminada, que no cambia la paga | Evita el falso dominio y no promete más de lo que da una sesión semanal | **Contestado** lo de los títulos: uno por calle terminada |
+| 11 | Evaluación y capa de aula | **Nota automática** por criterio y trimestre en la escala de Séneca, que sale de las medallas de las destrezas principales de su curso y de los días de revisión, nunca del porcentaje; «datos insuficientes» sin nota; el maestro la corrige antes de copiarla; no cuentan casa ni 1.er ciclo. Resguardo en papel con la primera calle; informe y nota después; rutinas de pizarra primero en papel | Con la dificultad ajustada, el porcentaje no distingue a nadie, y el vínculo oficial entre saberes y criterios da absurdos | **Contestado:** «quiero una nota automática». Queda que revise la tabla de criterios y los números de la regla con el piloto |
+| 12 | Cálculo, techo y tiempo | Se corrige el resultado, nunca el método; ejemplo resuelto en estilo tradicional (ABN, opción del montaje); techo del currículo por defecto; ninguna cuenta lleva tiempo salvo el **reto con tiempo,** voluntario, privado, solo sobre destrezas en plata o más y fuera del dominio y de la nota; el timbre no hace perder nada | Conviven dos formas de calcular en Andalucía; nada obligatorio debe meter prisa | **Contestado:** cálculo tradicional y sí al reto con tiempo |
 
 ---
 
@@ -863,27 +898,36 @@ El motor lee un «perfil de ciclo» (hasta qué número, qué operaciones, qué 
 
 ## 15. Preguntas para Pablo
 
-Por orden de importancia. La opción recomendada va en negrita. Si no hay respuesta se toma la recomendada y el trabajo sigue, **salvo en la primera,** que no tiene opción por defecto.
+Pablo contestó el formulario del concepto; sus respuestas, tal cual, están en `BITACORA.md`. Aquí queda cada pregunta con lo que contestó y lo que cambia. Solo quedan dos pendientes, al final, y ninguna frena el trabajo.
 
-| N.º | Pregunta | Opciones |
+**Contestadas**
+
+| N.º | Pregunta | Respuesta de Pablo | Qué cambia |
+|---|---|---|---|
+| 1 | ¿Cómo son los ordenadores? | Un ordenador por alumno o por parejas: «depende del día». ¿Siempre el mismo?: «no lo sé». Usuario: «uno por niño». ¿Carpeta de red o Moodle?: «no lo sé» | Parejas como caso normal; la comprobación se hace con el usuario de un alumno y en otro ordenador; cuarta salida en el apartado 11.1. **La comprobación sigue por hacer** (apartado 12.4) y sin ella no se especifica el guardado |
+| 2 | ¿Qué curso das, con cuántos alumnos, en qué mes lo probarías, qué libro? | «Cada año uno distinto» | La primera calle sirve para 3.º y para 4.º, con dos listas (apartado 12.2). Mes y libro, sin respuesta: se toma la recomendada |
+| 3 | ¿Cuántas sesiones con ordenadores por semana? | «Normalmente una por semana de cada asignatura» | Una jornada semanal es el caso de diseño (apartados 6.2 y 8) |
+| 4 | ¿Un solo recurso para construir? | Sí, un solo recurso | Ninguno: los ladrillos |
+| 5 | ¿Entra ya la frutería? | No: es la primera de la calle 2, porque necesita la balanza | Ninguno |
+| 6 | ¿«Matemópolis: el cole y su barrio»? ¿Y «ladrillos»? | Sí | Ninguno |
+| 7 | ¿Entra Tachón? | Sí, pequeño, y se enseña antes a tres o cuatro alumnos | Ninguno |
+| 8 | ¿Qué tono quieres? | No se le preguntó en el formulario | Se sigue decidiendo viendo las dos muestras del lote de prueba |
+| 9 | ¿El dire eres tú, con tu avatar? | Sí | Ninguno |
+| 10 | ¿Cómo se calcula en tu centro? | Tradicional | El ejemplo resuelto va en estilo tradicional; el ABN queda como opción del montaje |
+| 11 | ¿Qué cuenta para nota? | «Quiero una nota automática» | Nota por criterio y trimestre en la escala de Séneca, sacada de lo dominado y de los días de revisión, nunca del porcentaje (apartado 9). La revisión de la tabla de criterios queda para cuando vea el informe |
+| 12 | ¿Recomendar un taller a un alumno concreto? | Sí, como cartel en su puerta, sin fecha | Cartel solo para ese niño, sin marca de «pendiente» (apartados 5 y 9) |
+| 13 | ¿Rangos o títulos que se vean? | Un título por calle terminada | Título que no cambia la paga (apartado 8) |
+| 14 | ¿Reto con tiempo, voluntario y privado? | Sí | Reto con tiempo solo sobre destrezas en plata o más, fuera del dominio y de la nota, y sin él en el modo tranquilo (apartado 5) |
+| 15 | ¿Seguir en casa el barrio de clase? ¿Tope de jornadas? | No: en casa es otra partida, que no cuenta | Ninguno. El tope de tres por semana no se le preguntó aparte: se toma el recomendado |
+| 16 | ¿Se dice «cuarto y mitad» y qué cantidad es? | «Tres cuartos» | Lectura provisional: 750 g, siempre en gramos y solo en la calle 2 (apartado 6.3). Falta confirmarla |
+| 17 | ¿Jugar Hay Day o Township? | No se le preguntó en el formulario | Se toma la recomendada: se acepta por escrito que la gestión se ha diseñado sin jugarlos |
+
+**Pendientes (dos; ninguna frena el trabajo)**
+
+| N.º | Pregunta | Por qué |
 |---|---|---|
-| 1 | ¿Cómo son los ordenadores? (La página de prueba y las siete preguntas del apartado 11.1.) | Sin esta respuesta no se especifica el guardado. El prototipo sí puede empezar |
-| 2 | ¿Qué curso das este año, con cuántos alumnos, y cuál darás el que viene? ¿En qué mes lo probarías? ¿Qué libro usáis? | **Un 3.º, de enero a marzo:** las destrezas del apartado 12.2. Si es un 4.º u otro trimestre, se cambia la lista |
-| 3 | ¿Cuántas sesiones con ordenadores tienes por semana y de cuántos minutos? | **Una de 25 minutos más dos rutinas de pizarra.** Lo que de verdad convendría son dos jornadas cortas |
-| 4 | He quitado el material de obra: se construye solo con ladrillos y el material es una lista que se puede calcular. ¿Te vale? | **A) Un solo recurso.** B) Un segundo recurso: cajas de obra que se compran en las tiendas del barrio. C) Además, averías que llegan como encargos de Reme |
-| 5 | De las tres tiendas que nombraste, en la primera calle solo está la panadería. ¿Entra ya la frutería? | **A) No: panadería y papelería; la frutería es la primera del capítulo 2, porque necesita la balanza.** B) Sí, sin balanza (piezas y precio por unidad): dos dibujos y un lugar más |
-| 6 | ¿Te vale «Matemópolis: el cole y su barrio»? ¿Y que lo que se gana para construir se llame «ladrillos»? | **Sí a las dos;** si prefieres otro nombre, se renombra la carpeta antes del primer guardado |
-| 7 | ¿Entra Tachón, el tramposo de los números, como hilo de cada calle? | **A) Sí, pequeño, y se enseña a tres o cuatro alumnos antes de escribir más.** B) No: las trampas las traen los vecinos |
-| 8 | ¿Qué tono quieres? | **Se decide viendo dos muestras** en el lote de prueba: vecindario amable, o más actual y con más tensión |
-| 9 | ¿El dire eres tú, con tu avatar, como en La Lupa? | **Sí** |
-| 10 | ¿Cómo se calcula en tu centro: ABN, tradicional o las dos? | Se corrige solo el resultado; **el ejemplo resuelto, en tradicional** hasta que lo digas |
-| 11 | ¿Qué quieres que cuente para nota? ¿Revisas la tabla de criterios del apartado 9? | **Nada automático:** evidencias que tú confirmas y días de revisión que tú activas; solo lo hecho en clase |
-| 12 | ¿Quieres poder recomendar un taller a un alumno concreto? | **A) No: solo a la clase, para no convertirlo en deberes.** B) Sí, como cartel en su puerta, sin fecha y sin marca de «pendiente» |
-| 13 | ¿Quieres rangos o títulos que se vean? | **A) No.** B) Un título por calle terminada, que no cambia la paga |
-| 14 | ¿Quieres un reto con tiempo, voluntario y privado, sobre lo que ya se sabe? | **No** |
-| 15 | ¿Es imprescindible seguir en casa el barrio de clase? ¿Cuántas jornadas por semana como mucho? | **No: en casa es otra partida, que no cuenta. Tope de tres por semana,** que la familia puede bajar |
-| 16 | ¿Se dice «cuarto y mitad» en tu zona, y qué cantidad es? | **Si no lo confirmas, se quita** |
-| 17 | ¿Dedicas veinte minutos a jugar Hay Day o Township en un móvil? | **No hace falta:** se acepta por escrito que la gestión se ha diseñado sin jugarlos |
+| A | Cuando dices «Otro · Matemopolis» para el repositorio, ¿es el repositorio de este juego nuevo o el del juego de multiplicar? | La pregunta era el nombre del repositorio del juego de multiplicar, pero «Matemopolis» es el nombre de este juego. No se decide hasta que lo aclare |
+| B | Con «tres cuartos», ¿quieres decir que en tu zona se dice «cuarto y mitad» y son 750 g (un cuarto más medio kilo)? | En otras zonas son 375 g. Solo afecta a la calle 2; hasta confirmarlo no se escribe ningún enunciado con esa expresión |
 
 ---
 
@@ -891,7 +935,7 @@ Por orden de importancia. La opción recomendada va en negrita. Si no hay respue
 
 | N.º | Riesgo | Cómo se vigila |
 |---|---|---|
-| 1 | **La partida no se conserva** en los ordenadores del centro o el niño cambia de puesto. Todo «esto es mío» depende de eso | Es la primera comprobación. Las tres salidas están escritas en el apartado 11.1, incluida la de que salga otro juego |
+| 1 | **La partida no se conserva** en los ordenadores del centro o el niño cambia de puesto. Todo «esto es mío» depende de eso | Es la primera comprobación, con el usuario de un alumno y en otro ordenador. Las cuatro salidas están escritas en el apartado 11.1, incluida la de que salga otro juego. Los días de parejas chocan con el usuario por niño y no tienen todavía salida buena |
 | 2 | **Echar una mano no acelera de verdad,** o solo a quien calcula rápido | Cota escrita y prueba automática con el alumno robot; en el piloto, minuto de inauguración con ayuda y sin ella |
 | 3 | **Sigue siendo un peaje, mejor disimulado,** y pagar las cuentas les quita interés | La elección sin premio tras el timbre, la pregunta en papel y el umbral del apartado 4.5, escritos antes del piloto |
 | 4 | **La gestión no divierte por sí sola.** Además, los referentes más parecidos siguen sin jugarse | La variante sin cuentas del prototipo; al menos tres momentos por jornada con dos compras posibles; dos barrios distintos a simple vista tras cuatro jornadas |
@@ -906,6 +950,8 @@ Por orden de importancia. La opción recomendada va en negrita. Si no hay respue
 | 13 | **La capa de aula expone al que va mal** o se abandona por complicada | Mismas bombillas para todos, nada individual proyectado; cada pieza funciona por separado y el juego está entero sin ninguna |
 | 14 | **El trabajo de Pablo no cabe** en la vida de un maestro en activo | La tabla del apartado 12.4, reducida a lo imprescindible y juntando pruebas en una misma sesión |
 | 15 | **Privacidad:** el informe con alias es dato personal en cuanto el maestro sabe de quién es | Reglas del apartado 11.2; aviso a la dirección antes de recoger informes; la nube, apagada |
+| 16 | **La nota automática parece más exacta de lo que es,** o deja a casi todos en el mismo número porque con una jornada semanal casi nadie pasa de plata | La nota nunca sale del porcentaje; enseña siempre de qué sale y el maestro la corrige antes de copiarla; «datos insuficientes» sin nota; días de revisión de dificultad fija; los números de la regla se calibran con el piloto antes de usarla para una evaluación |
+| 17 | **Servir a 3.º y a 4.º a la vez** sube la calle jugable de 24 a 40 destrezas | Medir en el prototipo lo que cuesta una destreza; si no cabe, se recortan primero las de práctica de 4.º |
 
 Todas las cifras de este documento (segundos por cuenta, 85 % de acierto, 60 % de tiempo con tarea, valor de las chispas, duración de las obras, ritmo de dominio, número de ilustraciones, plazos) son supuestos hasta que pasen el prototipo y el piloto.
 

@@ -12,7 +12,9 @@ import {
   componerPedido, componerRevancha, componerRonda, componerTanda, componerTurno, crearPerfil,
   elegirEnAprendizaje, informe, libreta, misHuesos, prepararMapa, probabilidadDeAcierto,
   proponerLugares, puedeApartar, registrarRespuesta, repasosVencidos, talleresAbiertos,
-  tamanoDePedido, tamanoDeTurno, vaDespacio,
+  tamanoDePedido, tamanoDeTurno, vaDespacio, componerReto, cerrarReto, destrezasDelReto, erroresFrecuentes,
+  puertasDeLosTalleres, recomendarTaller, proponerNotas, corregirNota, notaParaSeneca, terminoDeSeneca,
+  redondearNota, papelEnElCurso, notaDelTrimestre, gradoDeLaNota,
 } from '../dominio/motor.js';
 import { simular } from '../herramientas/simular-aprendizaje.js';
 
@@ -977,3 +979,585 @@ test('el mapa de verdad del juego, si ya existe, se puede cargar y jugar', (t) =
   const turno = componerTurno(perfil, delJuego, { lugar: 'panaderia', hoy: DIA });
   assert.ok(turno.cuentas.length >= 1);
 });
+
+// ---------------------------------------------------------------------------
+// Añadidos de la segunda pasada: chispas, escalones equivalentes, taller recomendado
+// y los recuentos que pide el informe del maestro (documento 06)
+// ---------------------------------------------------------------------------
+
+test('las chispas solo salen de un acierto a la primera y sin ayuda; lo corregido cobra a medias', () => {
+  const perfil = crearPerfil();
+  const id = 'leer-y-descomponer-hasta-9999';
+  const limpia = responder(perfil, id);
+  assert.equal(limpia.paga, 'entera');
+  assert.equal(limpia.chispas, true);
+  const corregida = responder(perfil, id, { resultado: 'corregida' });
+  assert.equal(corregida.paga, 'media');
+  assert.equal(corregida.chispas, false);
+  const conAyuda = responder(perfil, id, { conAyuda: true });
+  assert.equal(conAyuda.chispas, false, 'lo resuelto con ayuda no da chispas: las recupera la revancha');
+  const fallo = responder(perfil, id, { resultado: 'fallo' });
+  assert.equal(fallo.paga, 'nada');
+  assert.equal(fallo.chispas, false);
+});
+
+test('lo hecho en un escalón bajo cuenta para la destreza anterior a la que equivale, con su propia medalla', () => {
+  const perfil = crearPerfil({ plan: { curso: 3, trimestre: 2 } });
+  const anterior = 'sumas-y-restas-sin-llevadas';
+  const id = 'sumar-y-restar-de-cabeza-hasta-100';
+  assert.equal(mapa.porId[id].escalones[0].equivale, anterior);
+  abrirJornada(perfil, mapa, { hoy: DIA });
+  // La anterior es una laguna: falló al situarla y está en aprendizaje.
+  responder(perfil, anterior, { papel: 'aprendizaje', resultado: 'fallo' });
+  const antes = { ...perfil.destrezas[anterior], dondeRespondio: { ...perfil.destrezas[anterior].dondeRespondio } };
+  const respuestasDeLaJornada = perfil.jornada.respuestas;
+  for (let i = 0; i < 4; i++) responder(perfil, id, { escalon: 1, variante: i % 2 ? 'resta' : 'suma' });
+  const pa = perfil.destrezas[anterior];
+  assert.equal(pa.n, antes.n + 4, 'cuentan como respuestas de la anterior');
+  assert.equal(pa.ult10.filter((x) => x === 1).length, 4, 'y como aciertos en su escalón alto');
+  assert.equal(pa.dondeRespondio.equivalente, 4);
+  assert.equal(medalla(perfil, anterior), 'bronce', 'con su propia medalla');
+  assert.equal(perfil.jornada.respuestas, respuestasDeLaJornada + 4, 'en la jornada cuentan una sola vez');
+  assert.equal(perfil.destrezas[id].ult10.length, 0, 'para la destreza de arriba no cuentan para el oro');
+});
+
+test('un escalón equivalente no crea la ficha de la anterior ni toca una que ya está dominada', () => {
+  const perfil = crearPerfil({ plan: { curso: 3, trimestre: 2 } });
+  const anterior = 'sumas-y-restas-sin-llevadas';
+  const id = 'sumar-y-restar-de-cabeza-hasta-100';
+  responder(perfil, id, { escalon: 1 });
+  assert.equal(perfil.destrezas[anterior], undefined, 'sin ficha, se sigue suponiendo sabida de antes');
+  const otro = crearPerfil({ plan: { curso: 3, trimestre: 2 } });
+  llevarAOro(otro, anterior);
+  const congelada = JSON.stringify(otro.destrezas[anterior]);
+  responder(otro, id, { escalon: 1, hoy: DIA + 5 });
+  assert.equal(JSON.stringify(otro.destrezas[anterior]), congelada);
+});
+
+test('el taller recomendado (a la clase o a un niño) es un cartel: se abre aunque falten pasos previos y no lleva fecha ni «pendiente»', () => {
+  const id = 'repartir-en-cajas-con-resto';
+  const perfil = crearPerfil({ plan: { curso: 3, trimestre: 1 }, tallerRecomendado: id });
+  const t = talleresAbiertos(perfil, mapa).find((x) => x.id === id);
+  assert.equal(t.recomendado, 'a-ti');
+  assert.equal(t.abierta, true);
+  const deClase = talleresAbiertos(crearPerfil(), mapa, { recomendadoALaClase: id }).find((x) => x.id === id);
+  assert.equal(deClase.recomendado, 'a-la-clase');
+  assert.equal(deClase.abierta, true);
+  for (const clave of ['fecha', 'pendiente', 'hecho', 'plazo']) assert.ok(!(clave in t), `sin «${clave}»`);
+  const sinCartel = talleresAbiertos(crearPerfil({ plan: { curso: 3, trimestre: 1 } }), mapa).find((x) => x.id === id);
+  assert.equal(sinCartel.abierta, false, 'sin cartel, en septiembre sigue en «todavía no»');
+  const tanda = componerTanda(perfil, mapa, { eleccion: { tipo: 'recomendado', id } });
+  assert.equal(tanda.cuentas.length, 10);
+});
+
+test('el informe lleva dónde se respondió, cómo se pidió ayuda, el tema elegido y los dos errores que más repite', () => {
+  const perfil = crearPerfil({ plan: { curso: 3, trimestre: 2 } });
+  const id = 'tablas-del-2-5-y-10';
+  abrirJornada(perfil, mapa, { hoy: DIA });
+  responder(perfil, id, { escalon: 1 });
+  responder(perfil, id, { escalon: 1, enPareja: true });
+  responder(perfil, id, { escalon: 1, modo: 'taller', papel: 'taller' });
+  responder(perfil, id, { escalon: 1, conAyuda: true });
+  responder(perfil, id, { escalon: 1, resultado: 'corregida', ayudaTrasIntentar: true, error: 'MUL_VECINA' });
+  responder(perfil, id, { escalon: 1, resultado: 'corregida', error: 'MUL_VECINA' });
+  responder(perfil, id, { escalon: 1, resultado: 'corregida', error: 'MUL_SUMA' });
+  responder(perfil, id, { escalon: 1, resultado: 'corregida', error: 'MUL_CERO_UNO' });
+  responder(perfil, id, { escalon: 1, resultado: 'corregida', error: 'MUL_SUMA' });
+  componerTurno(perfil, mapa, { lugar: 'aula', hoy: DIA, cartel: id });
+  const fila = informe(perfil, mapa, { hoy: DIA }).find((x) => x.id === id);
+  assert.deepEqual(fila.dondeRespondio, { normal: 7, taller: 1, pareja: 1, equivalente: 0 });
+  assert.deepEqual(fila.ayudas, { sinIntentar: 1, trasIntentar: 1 });
+  assert.equal(fila.vecesTema, 1);
+  assert.deepEqual(erroresFrecuentes(perfil, id), ['MUL_SUMA', 'MUL_VECINA']);
+  assert.deepEqual(fila.errores, ['MUL_SUMA', 'MUL_VECINA']);
+  const resumen = cerrarJornada(perfil, mapa, { hoy: DIA });
+  assert.deepEqual(resumen.temasElegidos, [id]);
+  assert.equal(resumen.resguardo.hoyNoHeHechoCuentas, false);
+});
+
+test('una jornada sin ninguna cuenta deja la línea «Hoy no he hecho cuentas» en el resguardo', () => {
+  const perfil = crearPerfil();
+  abrirJornada(perfil, mapa, { hoy: DIA });
+  const resumen = cerrarJornada(perfil, mapa, { hoy: DIA });
+  assert.equal(resumen.resguardo.hoyNoHeHechoCuentas, true);
+  assert.equal(resumen.hueso, null);
+});
+
+test('una ficha guardada con la versión anterior del motor recibe los recuentos nuevos sin perder nada', () => {
+  const perfil = crearPerfil();
+  const id = 'leer-y-descomponer-hasta-9999';
+  aciertos(perfil, id, 3);
+  delete perfil.destrezas[id].dondeRespondio;
+  delete perfil.destrezas[id].ayudas;
+  const medallaAntes = perfil.destrezas[id].medalla;
+  responder(perfil, id);
+  assert.equal(perfil.destrezas[id].dondeRespondio.normal, 1);
+  assert.equal(perfil.destrezas[id].medalla, medallaAntes);
+  assert.ok(informe(perfil, mapa, { hoy: DIA }).every((x) => x.dondeRespondio && x.ayudas));
+});
+
+// ---------------------------------------------------------------------------
+// El reto con tiempo (decisión 13 de Pablo): tanda opcional de los talleres
+// ---------------------------------------------------------------------------
+
+/** Todo el perfil salvo la marca del reto, para comprobar que el reto no toca nada más. */
+const sinRetos = (perfil) => JSON.stringify({ ...perfil, retos: undefined });
+
+test('el reto solo ofrece destrezas que el niño tiene en plata o más, y nunca problemas escritos', () => {
+  const perfil = crearPerfil({ plan: { curso: 3, trimestre: 2 } });
+  assert.deepEqual(destrezasDelReto(perfil, mapa), [], 'sin nada en plata, no hay reto');
+  assert.equal(componerReto(perfil, mapa, { destreza: 'tablas-del-2-5-y-10' }).motivo, 'aun-no-hay-nada-en-plata');
+  aciertos(perfil, 'dar-la-vuelta', 3);
+  assert.equal(medalla(perfil, 'dar-la-vuelta'), 'bronce');
+  assert.deepEqual(destrezasDelReto(perfil, mapa), [], 'el bronce no basta');
+  aciertos(perfil, 'dar-la-vuelta', 6);
+  assert.equal(medalla(perfil, 'dar-la-vuelta'), 'plata');
+  llevarAOro(perfil, 'tablas-del-2-5-y-10');
+  llevarAOro(perfil, 'problema-de-un-paso'); // del tablón: leer deprisa no puede ser la barrera
+  aciertos(perfil, 'juntar-una-cantidad-con-monedas', 12); // de práctica: no tiene medalla
+  assert.deepEqual(destrezasDelReto(perfil, mapa).sort(), ['dar-la-vuelta', 'tablas-del-2-5-y-10']);
+  assert.equal(componerReto(perfil, mapa, { destreza: 'problema-de-un-paso' }).motivo, 'todavia-no');
+  assert.equal(componerReto(perfil, mapa, { destreza: 'repartir-en-cajas-con-resto' }).motivo, 'todavia-no');
+  assert.equal(componerReto(perfil, mapa).motivo, 'falta-elegir-la-destreza');
+  const reto = componerTanda(perfil, mapa, { eleccion: { tipo: 'reto', id: 'dar-la-vuelta' } });
+  assert.equal(reto.cuentas.length, 10, 'una tanda de diez');
+  assert.equal(reto.reloj, 'hacia-arriba');
+  assert.ok(reto.cuentas.every((c) => c.modo === 'reto' && c.papel === 'reto' && c.destreza === 'dar-la-vuelta'
+    && c.escalon === 3 && !c.conApoyo && c.sinContar));
+  assert.deepEqual([...new Set(reto.cuentas.map((c) => c.variante))].sort(), ['pasando-de-un-euro', 'sin-pasar-de-un-euro']);
+});
+
+test('el reto nunca escribe en el dominio: ni medallas, ni repasos, ni jornada, ni ritmo, ni nota', () => {
+  const perfil = crearPerfil({ plan: { curso: 3, trimestre: 2 } });
+  const { diaOro } = llevarAOro(perfil, 'tablas-del-2-5-y-10');
+  const hoy = diaOro + 3; // con el repaso de los 7 días todavía sin vencer y otro vencido mañana
+  abrirJornada(perfil, mapa, { hoy });
+  const antes = sinRetos(perfil);
+  const notasAntes = JSON.stringify(proponerNotas(perfil, mapa, { hoy }));
+  const informeAntes = JSON.stringify(informe(perfil, mapa, { hoy }));
+  const reto = componerReto(perfil, mapa, { destreza: 'tablas-del-2-5-y-10' });
+  const formas = [
+    { resultado: 'fallo', ms: 2500 }, { resultado: 'fallo', ms: 400 }, { resultado: 'corregida', ms: 3000 },
+    { resultado: 'primera', ms: 900 }, { resultado: 'primera', ms: 2000, conAyuda: true },
+  ];
+  reto.cuentas.forEach((c, i) => {
+    const salida = registrarRespuesta(perfil, mapa, { ...c, ...formas[i % formas.length], hoy });
+    assert.equal(salida.cuenta, false);
+    assert.equal(salida.cuentaParaMedalla, false);
+    assert.equal(salida.chispas, false);
+    assert.equal(salida.paga, 'nada');
+    assert.deepEqual(salida.eventos, []);
+  });
+  // Aunque la pantalla se olvide del modo, el papel «reto» basta para que no se apunte.
+  registrarRespuesta(perfil, mapa, { ...reto.cuentas[0], modo: 'taller', resultado: 'fallo', ms: 3000, hoy });
+  cerrarReto(perfil, mapa, { destreza: 'tablas-del-2-5-y-10', aciertos: 10, ms: 50000 });
+  assert.equal(sinRetos(perfil), antes, 'el perfil de aprendizaje queda idéntico');
+  assert.equal(JSON.stringify(proponerNotas(perfil, mapa, { hoy })), notasAntes, 'la nota no cambia');
+  assert.equal(JSON.stringify(informe(perfil, mapa, { hoy })), informeAntes, 'el informe no cambia');
+});
+
+test('el reto no existe para quien tiene el modo tranquilo: ni puerta, ni lista, ni tanda, ni marca', () => {
+  const tranquilo = crearPerfil({ plan: { curso: 3, trimestre: 2 }, modoTranquilo: true });
+  llevarAOro(tranquilo, 'dar-la-vuelta');
+  assert.deepEqual(destrezasDelReto(tranquilo, mapa), []);
+  assert.equal(componerReto(tranquilo, mapa, { destreza: 'dar-la-vuelta' }).motivo, 'modo-tranquilo');
+  assert.equal(componerTanda(tranquilo, mapa, { eleccion: { tipo: 'reto', id: 'dar-la-vuelta' } }).cuentas.length, 0);
+  assert.ok(!puertasDeLosTalleres(tranquilo, mapa).some((p) => p.tipo === 'reto'), 'a ese niño no se le enseña la puerta');
+  assert.equal(cerrarReto(tranquilo, mapa, { destreza: 'dar-la-vuelta', aciertos: 10, ms: 40000 }).guardado, false);
+  assert.deepEqual(tranquilo.retos, {});
+  // La misma ficha sin modo tranquilo sí tiene la puerta, salvo en pareja o con el reto apagado en el montaje.
+  tranquilo.ajustes.modoTranquilo = false;
+  assert.ok(puertasDeLosTalleres(tranquilo, mapa).some((p) => p.tipo === 'reto'));
+  assert.ok(!puertasDeLosTalleres(tranquilo, mapa, { enPareja: true }).some((p) => p.tipo === 'reto'), 'en pareja, lo privado no se enseña');
+  assert.ok(!puertasDeLosTalleres(tranquilo, mapa, { retoEncendido: false }).some((p) => p.tipo === 'reto'));
+});
+
+test('la marca del reto es el mejor tiempo con al menos 9 de 10, contra uno mismo y sin premios', () => {
+  const perfil = crearPerfil({ plan: { curso: 3, trimestre: 2 } });
+  llevarAOro(perfil, 'tablas-del-2-5-y-10');
+  const id = 'tablas-del-2-5-y-10';
+  const ocho = cerrarReto(perfil, mapa, { destreza: id, aciertos: 8, ms: 30000 });
+  assert.equal(ocho.esMarca, false, 'con 8 de 10 no hay marca, por rápido que sea');
+  assert.equal(ocho.marca.ms, null);
+  const primera = cerrarReto(perfil, mapa, { destreza: id, aciertos: 9, ms: 80000 });
+  assert.equal(primera.esMarca, true);
+  assert.equal(primera.primeraMarca, true);
+  assert.equal(cerrarReto(perfil, mapa, { destreza: id, aciertos: 10, ms: 90000 }).esMarca, false, 'más lento no mejora la marca');
+  const mejor = cerrarReto(perfil, mapa, { destreza: id, aciertos: 10, ms: 72000 });
+  assert.equal(mejor.esMarca, true);
+  assert.equal(mejor.primeraMarca, false);
+  assert.deepEqual(perfil.retos[id], { veces: 4, ms: 72000, aciertos: 10 });
+  assert.equal(componerReto(perfil, mapa, { destreza: id }).marca.ms, 72000, 'la tanda trae su propia marca, no la de nadie');
+  for (const premio of ['ladrillos', 'chispas', 'estrellas', 'vecinos']) assert.equal(mejor[premio], 0, `sin ${premio}`);
+});
+
+test('el motor nunca ofrece el reto por su cuenta y su marca no sale en ninguna pantalla que vea otro', () => {
+  const perfil = crearPerfil({ plan: { curso: 3, trimestre: 2 } });
+  const { diaOro } = llevarAOro(perfil, 'dar-la-vuelta');
+  cerrarReto(perfil, mapa, { destreza: 'dar-la-vuelta', aciertos: 10, ms: 61000 });
+  const hoy = diaOro + 1;
+  abrirJornada(perfil, mapa, { hoy });
+  jugar(perfil, componerTurno(perfil, mapa, { lugar: 'panaderia', hoy }), hoy, () => ({ resultado: 'fallo', ms: 4000 }));
+  assert.ok(proponerLugares(perfil, mapa, { hoy }).every((x) => x.lugar !== 'talleres'));
+  const resumen = cerrarJornada(perfil, mapa, { hoy });
+  const texto = JSON.stringify(resumen);
+  assert.ok(!/reto|61000/.test(texto), 'ni el resumen del timbre ni el resguardo lo nombran');
+  for (const vista of [informe(perfil, mapa, { hoy }), libreta(perfil, mapa), proponerNotas(perfil, mapa, { hoy })]) {
+    assert.ok(!/reto|61000/.test(JSON.stringify(vista)), 'ni el informe, ni la libreta, ni la nota');
+  }
+});
+
+// ---------------------------------------------------------------------------
+// El taller recomendado por el maestro a un alumno (decisión 11)
+// ---------------------------------------------------------------------------
+
+test('el taller recomendado a un niño es la primera entrada de su puerta, sin fecha, y nadie más lo ve', () => {
+  const id = 'repartir-en-cajas-con-resto';
+  const perfil = crearPerfil({ plan: { curso: 3, trimestre: 2 } });
+  const otro = crearPerfil({ plan: { curso: 3, trimestre: 2 } });
+  assert.equal(recomendarTaller(perfil, mapa, 'no-existe'), false);
+  assert.equal(recomendarTaller(perfil, mapa, id), true);
+  const puertas = puertasDeLosTalleres(perfil, mapa);
+  assert.deepEqual(puertas[0], { tipo: 'recomendado', a: 'a-ti', id, nombre: mapa.porId[id].nombre });
+  assert.deepEqual(puertas.map((p) => p.tipo).slice(1), ['destreza', 'lugar', 'huesos', 'repaso-mezclado'], 'las cinco cosas que se eligen (sin reto: no tiene nada en plata)');
+  assert.ok(!puertasDeLosTalleres(otro, mapa).some((p) => p.tipo === 'recomendado'), 'el de al lado no lo ve');
+  assert.ok(!puertasDeLosTalleres(perfil, mapa, { enPareja: true }).some((p) => p.tipo === 'recomendado'), 'en pareja no se enseña');
+  // Con cartel a la clase y a él, salen los dos.
+  const dos = puertasDeLosTalleres(perfil, mapa, { recomendadoALaClase: 'tablas-del-3-4-y-6' }).filter((p) => p.tipo === 'recomendado');
+  assert.deepEqual(dos.map((p) => p.a).sort(), ['a-la-clase', 'a-ti']);
+  // No es una tarea: no hay nada que la haga parecer pendiente o hecha, ni fuera de su puerta.
+  const tanda = componerTanda(perfil, mapa, { eleccion: { tipo: 'recomendado', id } });
+  assert.equal(tanda.cuentas.length, 10);
+  for (const c of tanda.cuentas) registrarRespuesta(perfil, mapa, { ...c, resultado: 'primera', ms: 5000, hoy: DIA });
+  cerrarTanda(perfil, mapa, { eleccion: tanda.eleccion, aciertos: 10 });
+  for (const vista of [puertas, informe(perfil, mapa, { hoy: DIA }), libreta(perfil, mapa), proponerNotas(perfil, mapa, { hoy: DIA })]) {
+    const texto = JSON.stringify(vista);
+    for (const palabra of ['fecha', 'pendiente', 'hecho', 'plazo', 'recomendad"', 'tallerRecomendado']) {
+      assert.ok(!texto.includes(palabra), `sin «${palabra}»`);
+    }
+  }
+  assert.ok(!JSON.stringify(informe(perfil, mapa, { hoy: DIA })).includes('recomend'), 'el informe no dice si hizo lo recomendado');
+});
+
+test('el taller recomendado no cambia lo que el motor elige en el modo normal', () => {
+  const con = crearPerfil({ plan: { curso: 3, trimestre: 2 } });
+  const sin = crearPerfil({ plan: { curso: 3, trimestre: 2 } });
+  recomendarTaller(con, mapa, 'repartir-en-cajas-con-resto');
+  for (let k = 0; k < 4; k++) {
+    const hoy = DIA + 7 * k;
+    const a = abrirJornada(con, mapa, { hoy });
+    const b = abrirJornada(sin, mapa, { hoy });
+    assert.deepEqual(a.enAprendizaje, b.enAprendizaje);
+    for (const lugar of ['panaderia', 'papeleria']) {
+      const ta = componerTurno(con, mapa, { lugar, hoy });
+      const tb = componerTurno(sin, mapa, { lugar, hoy });
+      assert.deepEqual(ta.cuentas, tb.cuentas);
+      jugar(con, ta, hoy);
+      jugar(sin, tb, hoy);
+    }
+    cerrarJornada(con, mapa, { hoy });
+    cerrarJornada(sin, mapa, { hoy });
+  }
+});
+
+test('el cartel deja de verse cuando la destreza llega a plata, y el maestro lo quita cuando quiere', () => {
+  const id = 'dar-la-vuelta';
+  const perfil = crearPerfil({ plan: { curso: 3, trimestre: 2 } });
+  recomendarTaller(perfil, mapa, id);
+  aciertos(perfil, id, 3);
+  assert.ok(puertasDeLosTalleres(perfil, mapa).some((p) => p.tipo === 'recomendado'), 'en bronce sigue');
+  aciertos(perfil, id, 6);
+  assert.equal(medalla(perfil, id), 'plata');
+  assert.ok(!puertasDeLosTalleres(perfil, mapa).some((p) => p.tipo === 'recomendado'), 'en plata ya no se ve');
+  assert.equal(perfil.ajustes.tallerRecomendado, id, 'el ajuste sigue: lo quita el maestro');
+  recomendarTaller(perfil, mapa, null);
+  assert.equal(perfil.ajustes.tallerRecomendado, null);
+});
+
+// ---------------------------------------------------------------------------
+// La nota que propone el juego (decisión 10)
+// ---------------------------------------------------------------------------
+
+/**
+ * Pone una destreza en un estado concreto sin jugar cuenta a cuenta: crea la ficha con una
+ * respuesta y fija lo que importa para la nota. Sirve para comprobar la regla de la nota sola.
+ */
+function fijar(perfil, id, { n = 12, limpios = n, esc = 3, medalla: m = 0, brillo = true, fase = 'aprendiendo', atascos = 0 } = {}) {
+  responder(perfil, id);
+  Object.assign(perfil.destrezas[id], { n, limpios, esc, medalla: m, brillo, fase, atascos });
+  return perfil.destrezas[id];
+}
+const fila = (notas, criterio) => notas.criterios.find((c) => c.criterio === criterio);
+const revision = (aciertosDe, curso = 3, trimestre = 2) => ({
+  dia: DIA + 80, hoja: 'A', version: 1, curso, trimestre,
+  ejercicios: aciertosDe.flatMap(([destreza, bien, total]) => Array.from({ length: total }, (_, i) => ({ destreza, acierto: i < bien }))),
+});
+
+test('la nota del ejemplo del concepto: 34 entre 6 y 9 de 12 en la revisión dan un 7 (notable); sin revisión, un 6 (bien)', () => {
+  const perfil = crearPerfil({ plan: { curso: 3, trimestre: 2 } });
+  fijar(perfil, 'tablas-del-3-4-y-6', { medalla: 2 }); // del trimestre, plata: 6 × 2
+  fijar(perfil, 'repartir-en-cajas-con-resto', { medalla: 1 }); // del trimestre, bronce: 4 × 2
+  fijar(perfil, 'tablas-del-2-5-y-10', { medalla: 3, fase: 'dominada' }); // de antes, oro: 8 × 1
+  fijar(perfil, 'dar-la-vuelta', { medalla: 2 }); // de antes, plata: 6 × 1
+  const sinRevision = fila(proponerNotas(perfil, mapa, { hoy: DIA }), '5.2');
+  assert.equal(sinRevision.deLoDominado.valor, 34 / 6);
+  assert.equal(sinRevision.nota, 6);
+  assert.equal(sinRevision.termino, 'BI');
+  assert.ok(sinRevision.avisos.includes('sin-dia-de-revision'));
+  const rev = revision([['tablas-del-3-4-y-6', 5, 6], ['dar-la-vuelta', 4, 6]]);
+  const conRevision = fila(proponerNotas(perfil, mapa, { hoy: DIA, revisiones: [rev] }), '5.2');
+  assert.deepEqual(conRevision.deLaRevision, { valor: 7.5, aciertos: 9, ejercicios: 12 });
+  assert.equal(conRevision.valor, 6.58);
+  assert.equal(conRevision.nota, 7);
+  assert.equal(conRevision.termino, 'NT');
+  assert.deepEqual(conRevision.deLoDominado.destrezas.map((d) => [d.id, d.puntos, d.peso]).sort(), [
+    ['dar-la-vuelta', 6, 1], ['repartir-en-cajas-con-resto', 4, 2], ['tablas-del-2-5-y-10', 8, 1], ['tablas-del-3-4-y-6', 6, 2],
+  ]);
+});
+
+test('la escala de Séneca y el redondeo: el medio sube, y nunca hay un cero', () => {
+  assert.deepEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(terminoDeSeneca), ['IN', 'IN', 'IN', 'IN', 'SU', 'BI', 'NT', 'NT', 'SB', 'SB']);
+  assert.throws(() => terminoDeSeneca(0));
+  assert.throws(() => terminoDeSeneca(6.5));
+  assert.equal(redondearNota(6.5), 7);
+  assert.equal(redondearNota(4.5), 5);
+  assert.equal(redondearNota(5.49), 5);
+  assert.equal(redondearNota(0.2), 1);
+  assert.equal(redondearNota(10.4), 10);
+});
+
+test('sin datos bastantes no hay nota, y los criterios que el juego no evalúa los pone el maestro', () => {
+  const nuevo = proponerNotas(crearPerfil({ plan: { curso: 3, trimestre: 2 } }), mapa, { hoy: DIA });
+  assert.equal(nuevo.criterios.length, 16, 'los 16 criterios de 3.º');
+  assert.ok(nuevo.criterios.every((c) => c.nota === null && c.estado === 'sin-nota'), 'una ficha nueva no tiene ninguna nota, ni un cero');
+  for (const c of ['6.2', '7.1', '7.2', '8.1', '8.2']) assert.equal(fila(nuevo, c).motivo, 'no-lo-puntua-el-juego');
+  assert.equal(fila(nuevo, '2.1').motivo, 'sin-contenido-en-esta-version');
+  assert.equal(fila(nuevo, '5.2').motivo, 'datos-insuficientes');
+  // El 1.1 solo tiene una destreza en la primera calle: aunque esté en oro, sin revisión no hay nota.
+  const perfil = crearPerfil({ plan: { curso: 3, trimestre: 2 } });
+  fijar(perfil, 'que-operacion-es', { n: 30, medalla: 3, fase: 'dominada' });
+  assert.equal(fila(proponerNotas(perfil, mapa, { hoy: DIA }), '1.1').motivo, 'datos-insuficientes');
+  const soloRevision = fila(proponerNotas(perfil, mapa, { hoy: DIA, revisiones: [revision([['que-operacion-es', 5, 6]])] }), '1.1');
+  assert.equal(soloRevision.nota, 8);
+  assert.ok(soloRevision.avisos.includes('solo-del-dia-de-revision'));
+  // Con menos de cinco ejercicios del criterio, la revisión no basta.
+  const poca = fila(proponerNotas(perfil, mapa, { hoy: DIA, revisiones: [revision([['que-operacion-es', 4, 4]])] }), '1.1');
+  assert.equal(poca.motivo, 'datos-insuficientes');
+  assert.ok(poca.avisos.includes('revision-con-menos-de-cinco-ejercicios'));
+  // Dos destrezas con diez respuestas, pero ninguna principal: el 4.2 (solo «¿cuela?») no la tiene.
+  // Y una principal con nueve respuestas todavía no cuenta.
+  const casi = crearPerfil({ plan: { curso: 3, trimestre: 2 } });
+  fijar(casi, 'tablas-del-3-4-y-6', { n: 9, medalla: 2 });
+  fijar(casi, 'me-llega', { n: 15, fase: 'sabida' });
+  assert.equal(fila(proponerNotas(casi, mapa, { hoy: DIA }), '5.2').motivo, 'datos-insuficientes');
+  fijar(casi, 'tablas-del-3-4-y-6', { n: 10, medalla: 2 });
+  assert.equal(fila(proponerNotas(casi, mapa, { hoy: DIA }), '5.2').nota, 6, 'una principal y una de práctica: ya hay nota, y la de práctica no suma puntos');
+});
+
+test('la nota no sale del porcentaje de aciertos: con las mismas medallas, la misma nota', () => {
+  const rapido = crearPerfil({ plan: { curso: 3, trimestre: 2 } });
+  const tropieza = crearPerfil({ plan: { curso: 3, trimestre: 2 } });
+  for (const p of [rapido, tropieza]) {
+    llevarAOro(p, 'tablas-del-2-5-y-10');
+    aciertos(p, 'dar-la-vuelta', 12);
+  }
+  // El segundo falla y corrige muchas más veces, y además en pareja: su porcentaje es mucho peor.
+  for (let i = 0; i < 20; i++) responder(tropieza, 'dar-la-vuelta', { resultado: 'corregida', enPareja: true, hoy: DIA + 20 });
+  aciertos(tropieza, 'dar-la-vuelta', 8, { hoy: DIA + 21 });
+  assert.equal(medalla(rapido, 'dar-la-vuelta'), medalla(tropieza, 'dar-la-vuelta'));
+  const a = fila(proponerNotas(rapido, mapa, { hoy: DIA + 30 }), '5.2');
+  const b = fila(proponerNotas(tropieza, mapa, { hoy: DIA + 30 }), '5.2');
+  assert.equal(a.nota, b.nota);
+  // Y quien domina más tiene más nota que quien solo ha llegado a bronce.
+  const flojo = crearPerfil({ plan: { curso: 3, trimestre: 2 } });
+  fijar(flojo, 'tablas-del-2-5-y-10', { n: 14, medalla: 1 });
+  fijar(flojo, 'dar-la-vuelta', { n: 14, medalla: 1 });
+  assert.ok(fila(proponerNotas(flojo, mapa, { hoy: DIA }), '5.2').nota < a.nota);
+});
+
+test('lo de 1.er ciclo no sube la nota, y en 4.º lo de 3.º que es escalón previo tampoco', () => {
+  const perfil = crearPerfil({ plan: { curso: 3, trimestre: 2 } });
+  fijar(perfil, 'tablas-del-3-4-y-6', { medalla: 1 });
+  fijar(perfil, 'dar-la-vuelta', { medalla: 1 });
+  const antes = fila(proponerNotas(perfil, mapa, { hoy: DIA }), '5.2').nota;
+  for (const id of ['euros-enteros', 'dobles-y-mitades', 'sumas-y-restas-sin-llevadas', 'reloj-en-punto-y-media']) {
+    fijar(perfil, id, { n: 40, medalla: 4, fase: 'dominada' });
+  }
+  const despues = proponerNotas(perfil, mapa, { hoy: DIA, revisiones: [revision([['euros-enteros', 6, 6]])] });
+  assert.equal(fila(despues, '5.2').nota, antes, 'cuatro diamantes de 1.er ciclo no mueven la nota');
+  assert.ok(despues.avisos.includes('trabaja-sobre-todo-primer-ciclo'), 'y el informe avisa de que trabaja sobre todo 1.er ciclo');
+  // 4.º: las tablas del 2, 5 y 10 son escalón previo; dar la vuelta vuelve en su escalón alto.
+  const cuarto = crearPerfil({ plan: { curso: 4, trimestre: 1 } });
+  assert.equal(papelEnElCurso(mapa.porId['tablas-del-2-5-y-10'], 4).papel, 'previa');
+  assert.deepEqual(papelEnElCurso(mapa.porId['dar-la-vuelta'], 4), { papel: 'principal', trimestre: 1 });
+  assert.equal(papelEnElCurso(mapa.porId['euros-enteros'], 4).papel, 'primer-ciclo');
+  fijar(cuarto, 'tablas-del-2-5-y-10', { n: 30, medalla: 4, fase: 'dominada' });
+  fijar(cuarto, 'dar-la-vuelta', { n: 12, medalla: 1 });
+  fijar(cuarto, 'leer-el-reloj-y-duraciones', { n: 12, fase: 'sabida' });
+  const n4 = fila(proponerNotas(cuarto, mapa, { hoy: DIA }), '5.2');
+  assert.equal(proponerNotas(cuarto, mapa, { hoy: DIA }).criterios.length, 17, 'los 17 criterios de 4.º');
+  assert.deepEqual(n4.deLoDominado.destrezas.map((d) => d.id), ['dar-la-vuelta'], 'el diamante de 3.º no cuenta en 4.º');
+  assert.equal(n4.nota, 4);
+  assert.equal(n4.codigo, 'MAT.4.5.2');
+});
+
+test('la medalla por sacarle brillo vale como la anterior, y la bajada del motor cuenta como «todavía sin bronce»', () => {
+  const perfil = crearPerfil({ plan: { curso: 3, trimestre: 2 } });
+  fijar(perfil, 'tablas-del-2-5-y-10', { n: 30, medalla: 3, fase: 'dominada', brillo: false });
+  fijar(perfil, 'dar-la-vuelta', { n: 30, medalla: 4, fase: 'dominada', brillo: false });
+  const f = fila(proponerNotas(perfil, mapa, { hoy: DIA }), '5.2');
+  assert.deepEqual(f.deLoDominado.destrezas.map((d) => [d.id, d.puntos, d.porSacarleBrillo]).sort(), [
+    ['dar-la-vuelta', 8, true], ['tablas-del-2-5-y-10', 6, true],
+  ]);
+  // Repartir no salía y quedó atascada: con solo cinco respuestas cuenta, y vale 2.
+  fijar(perfil, 'repartir-en-cajas-con-resto', { n: 5, medalla: 0, atascos: 1 });
+  const g = fila(proponerNotas(perfil, mapa, { hoy: DIA }), '5.2');
+  const repartir = g.deLoDominado.destrezas.find((d) => d.id === 'repartir-en-cajas-con-resto');
+  assert.deepEqual([repartir.puntos, repartir.peso, repartir.bajada], [2, 2, true]);
+  assert.equal(g.nota, redondearNota((6 + 8 + 2 * 2) / 4));
+  // Lo del 3.er trimestre todavía no cuenta, aunque se haya entrenado en un taller.
+  const delTercero = crearPerfil({ plan: { curso: 3, trimestre: 1 } });
+  fijar(delTercero, 'tablas-del-3-4-y-6', { n: 20, medalla: 2 });
+  fijar(delTercero, 'dar-la-vuelta', { n: 20, medalla: 2 });
+  assert.equal(fila(proponerNotas(delTercero, mapa, { hoy: DIA }), '5.2').motivo, 'datos-insuficientes', 'en el 1.er trimestre, las tablas del 3, 4 y 6 aún no le tocan');
+});
+
+test('la partida de casa no propone nota, y las revisiones de otro trimestre no cuentan', () => {
+  const casa = crearPerfil({ plan: { curso: 3, trimestre: 2 }, partidaDeCasa: true });
+  fijar(casa, 'tablas-del-3-4-y-6', { medalla: 2 });
+  fijar(casa, 'dar-la-vuelta', { medalla: 2 });
+  const notas = proponerNotas(casa, mapa, { hoy: DIA });
+  assert.equal(notas.sinNota, 'ordenador-que-no-es-del-centro');
+  assert.ok(notas.criterios.every((c) => c.nota === null && c.motivo === 'ordenador-que-no-es-del-centro'));
+  const fuera = crearPerfil({ plan: { curso: 3, trimestre: 2 } });
+  fijar(fuera, 'tablas-del-3-4-y-6', { medalla: 2 });
+  fijar(fuera, 'dar-la-vuelta', { medalla: 2 });
+  assert.equal(fila(proponerNotas(fuera, mapa, { hoy: DIA }), '5.2').nota, 6);
+  assert.equal(fila(proponerNotas(fuera, mapa, { hoy: DIA, delCentro: false }), '5.2').nota, null, 'en un ordenador que no es del centro, tampoco');
+  const perfil = crearPerfil({ plan: { curso: 3, trimestre: 2 } });
+  const otraVez = proponerNotas(perfil, mapa, { hoy: DIA, revisiones: [revision([['dar-la-vuelta', 6, 6]], 3, 1)] });
+  assert.equal(fila(otraVez, '5.2').motivo, 'datos-insuficientes', 'la revisión del 1.er trimestre no entra en la nota del 2.º');
+});
+
+test('el maestro cambia la nota antes de copiarla: se guardan las dos', () => {
+  const perfil = crearPerfil({ plan: { curso: 3, trimestre: 2 } });
+  fijar(perfil, 'tablas-del-3-4-y-6', { medalla: 2 });
+  fijar(perfil, 'dar-la-vuelta', { medalla: 2 });
+  const notas = proponerNotas(perfil, mapa, { hoy: DIA });
+  assert.deepEqual(notaParaSeneca(fila(notas, '5.2')), { nota: 6, termino: 'BI', de: 'juego' });
+  assert.equal(corregirNota(notas, '5.2', 7), true);
+  assert.equal(fila(notas, '5.2').nota, 6, 'la propuesta no se toca');
+  assert.deepEqual(notaParaSeneca(fila(notas, '5.2')), { nota: 7, termino: 'NT', de: 'maestro' });
+  assert.throws(() => corregirNota(notas, '5.2', 11));
+  corregirNota(notas, '5.2', null);
+  assert.equal(notaParaSeneca(fila(notas, '5.2')).de, 'juego');
+  // Puede ponerla también donde el juego no la propone.
+  corregirNota(notas, '7.1', 8);
+  assert.deepEqual(notaParaSeneca(fila(notas, '7.1')), { nota: 8, termino: 'NT', de: 'maestro' });
+  assert.deepEqual(notaParaSeneca(fila(notas, '2.1')), { nota: null, termino: null, de: null });
+});
+
+test('la nota con el motor de verdad: dominar más da más nota, y el atasco cuenta aunque haya pocas respuestas', () => {
+  const perfil = crearPerfil({ plan: { curso: 3, trimestre: 2 } });
+  aciertos(perfil, 'dar-la-vuelta', 12);
+  aciertos(perfil, 'tablas-del-3-4-y-6', 12);
+  const plata = fila(proponerNotas(perfil, mapa, { hoy: DIA }), '5.2').nota;
+  llevarAOro(perfil, 'tablas-del-2-5-y-10');
+  const conOro = fila(proponerNotas(perfil, mapa, { hoy: DIA + 3 }), '5.2').nota;
+  assert.ok(conOro >= plata);
+  // Atasco de verdad: dos jornadas flojas en el escalón 1, en una de las tres que elige el motor.
+  const atascado = crearPerfil({ plan: { curso: 3, trimestre: 2 } });
+  for (let k = 0; k < 2; k++) {
+    const hoy = DIA + 7 * k;
+    assert.ok(abrirJornada(atascado, mapa, { hoy }).enAprendizaje.includes('tablas-del-3-4-y-6'));
+    for (let i = 0; i < 4; i++) responder(atascado, 'tablas-del-3-4-y-6', { escalon: 1, resultado: 'fallo', hoy, ms: 9000 });
+    cerrarJornada(atascado, mapa, { hoy });
+  }
+  assert.equal(atascado.destrezas['tablas-del-3-4-y-6'].atascos, 1);
+  fijar(atascado, 'dar-la-vuelta', { medalla: 2 });
+  const f = fila(proponerNotas(atascado, mapa, { hoy: DIA + 8 }), '5.2');
+  assert.ok(f.deLoDominado.destrezas.some((d) => d.id === 'tablas-del-3-4-y-6' && d.bajada && d.puntos === 2));
+});
+
+test('los criterios del mapa de ejemplo son los del mapa del juego', () => {
+  const ruta = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'datos', 'mapa-destrezas.json');
+  const json = JSON.parse(readFileSync(ruta, 'utf8'));
+  const porId = Object.fromEntries(json.destrezas.map((x) => [x.id, x]));
+  for (const d of mapa.lista) {
+    for (const curso of [3, 4]) {
+      const delJuego = porId[d.id].criterios[curso].map((c) => c.replace(/^MAT\.\d\./, ''));
+      assert.deepEqual(d.criterios[curso], delJuego, `${d.id}, ${curso}.º`);
+    }
+  }
+  // Y el adaptador del mapa del juego trae los criterios y la vuelta en 4.º.
+  const delJuego = prepararMapa(adaptarMapaDelJuego(json));
+  assert.deepEqual(delJuego.porId['cuela-cuentas'].criterios[4], ['2.3', '4.2']);
+  assert.deepEqual(delJuego.porId['tablas-del-7-8-y-9'].enCuarto, { papel: 'principal', trimestre: 1 });
+  assert.equal(proponerNotas(crearPerfil({ plan: { curso: 4, trimestre: 2 } }), delJuego, { hoy: DIA }).criterios.length, 17);
+});
+
+test('la regla del documento 06 da los números de su ejemplo: Lince 7, 6,67 en el 5.2 y 6,33 en el 1.2', () => {
+  // El perfil de Lince 7 tal como lo escribe el documento 06 (apartado 7.4).
+  const lince = crearPerfil({ plan: { curso: 3, trimestre: 2 } });
+  fijar(lince, 'tablas-del-3-4-y-6', { medalla: 2, esc: 3 }); // plata en el escalón 3 → 7
+  fijar(lince, 'repartir-en-cajas-con-resto', { medalla: 1, esc: 2 }); // aprendiendo en el escalón 2 → 4
+  fijar(lince, 'tablas-del-2-5-y-10', { n: 20, medalla: 3, fase: 'dominada' }); // oro → 9
+  fijar(lince, 'dar-la-vuelta', { medalla: 2, esc: 2 }); // plata en el escalón 2 → 6
+  fijar(lince, 'me-llega', { fase: 'sabida' }); // le sale → 7
+  fijar(lince, 'leer-el-reloj-y-duraciones', { n: 4 });
+  fijar(lince, 'juntar-una-cantidad-con-monedas', { n: 7 });
+  fijar(lince, 'leer-y-descomponer-hasta-9999', { n: 20, medalla: 3, fase: 'dominada' }); // oro → 9
+  fijar(lince, 'filas-por-columnas', { medalla: 2, esc: 3 }); // plata en el escalón 3 → 7
+  fijar(lince, 'problema-de-un-paso', { medalla: 2, esc: 3 }); // plata en el escalón 3 → 7
+  fijar(lince, 'que-operacion-es', { medalla: 2, esc: 3 });
+  fijar(lince, 'comparar-y-ordenar-hasta-9999', { n: 6 });
+  const papel = { dia: DIA + 80, hoja: 'A', version: 1, curso: 3, trimestre: 2, destrezas: [
+    { destreza: 'tablas-del-3-4-y-6', aciertos: 3, ejercicios: 3 },
+    { destreza: 'repartir-en-cajas-con-resto', aciertos: 1, ejercicios: 3 },
+    { destreza: 'dar-la-vuelta', aciertos: 2, ejercicios: 3 },
+    { destreza: 'problema-de-un-paso', aciertos: 2, ejercicios: 3 },
+  ] };
+  const notas = notaDelTrimestre({ perfil: lince, mapaMotor: mapa, revisiones: [papel], regla: 'documento-06', hoy: DIA });
+  assert.equal(notas.regla, 'documento-06');
+  const n52 = fila(notas, '5.2');
+  assert.equal(n52.valor, 6.67);
+  assert.deepEqual([n52.nota, n52.termino, n52.grado], [7, 'NT', 'lo-hace']);
+  assert.deepEqual(n52.destrezas.map((d) => [d.id, d.puntos, d.peso]).sort(), [
+    ['dar-la-vuelta', 6, 2], ['me-llega', 7, 1], ['repartir-en-cajas-con-resto', 4, 3], ['tablas-del-2-5-y-10', 9, 2], ['tablas-del-3-4-y-6', 7, 3],
+  ]);
+  const n12 = fila(notas, '1.2');
+  assert.equal(n12.valor, 6.33);
+  assert.deepEqual([n12.nota, n12.termino], [6, 'BI']);
+  assert.equal(fila(notas, '6.1').motivo, 'datos-insuficientes', 'solo leer y descomponer tiene datos');
+  // Con la regla del concepto, el mismo perfil y la misma revisión.
+  const delConcepto = proponerNotas(lince, mapa, { revisiones: [papel], hoy: DIA });
+  assert.equal(delConcepto.regla, 'concepto');
+  assert.equal(fila(delConcepto, '5.2').deLoDominado.valor, (6 * 2 + 4 * 2 + 8 + 6) / 6);
+  assert.deepEqual(fila(delConcepto, '5.2').deLaRevision, { valor: 60 / 9, aciertos: 6, ejercicios: 9 }, 'los ejercicios del 5.2 son los de tablas, repartir y dar la vuelta, no los del problema');
+});
+
+test('la regla del documento 06 no da nota si casi todo es de 1.er ciclo, y en las dos las apartadas no entran', () => {
+  const perfil = crearPerfil({ plan: { curso: 3, trimestre: 2 } });
+  fijar(perfil, 'tablas-del-3-4-y-6', { medalla: 2 });
+  fijar(perfil, 'dar-la-vuelta', { medalla: 2 });
+  fijar(perfil, 'euros-enteros', { n: 40, medalla: 3, fase: 'dominada' });
+  assert.equal(proponerNotas(perfil, mapa, { hoy: DIA, regla: 'documento-06' }).sinNota, 'trabaja-sobre-todo-primer-ciclo');
+  const concepto = proponerNotas(perfil, mapa, { hoy: DIA });
+  assert.deepEqual(concepto.avisos, ['trabaja-sobre-todo-primer-ciclo'], 'la del concepto avisa y la propone igual');
+  assert.equal(fila(concepto, '5.2').nota, 6);
+  perfil.destrezas['dar-la-vuelta'].apartadaHasta = DIA + 10;
+  assert.equal(fila(proponerNotas(perfil, mapa, { hoy: DIA }), '5.2').motivo, 'datos-insuficientes', 'la apartada no cuenta');
+  assert.throws(() => proponerNotas(perfil, mapa, { regla: 'otra' }));
+});
+
+test('el grado en palabras es la franja de la nota, y la nota avisa si casi todo se respondió en pareja', () => {
+  assert.deepEqual([1, 2, 3, 5, 6, 8, 9, 10].map(gradoDeLaNota),
+    ['todavia-no', 'todavia-no', 'con-apoyo', 'con-apoyo', 'lo-hace', 'lo-hace', 'lo-hace-con-soltura', 'lo-hace-con-soltura']);
+  const perfil = crearPerfil({ plan: { curso: 3, trimestre: 2 } });
+  aciertos(perfil, 'dar-la-vuelta', 12, { enPareja: true });
+  aciertos(perfil, 'tablas-del-3-4-y-6', 12, { enPareja: true });
+  const f = fila(proponerNotas(perfil, mapa, { hoy: DIA }), '5.2');
+  assert.equal(f.estado, 'con-nota');
+  assert.equal(f.muchoEnPareja, true, 'se avisa, sin rebajar la nota');
+});
+

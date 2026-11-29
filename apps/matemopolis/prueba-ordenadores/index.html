@@ -218,6 +218,25 @@
     .numeros { grid-template-columns: repeat(5, 1fr); }
     .numeros span { height: 2.75rem; }
   }
+
+  /* ---------- En papel: el resultado y las siete preguntas, con casillas para marcar a mano ---------- */
+  .titulo-preguntas { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+  @media print {
+    html { font-size: 11pt; }
+    body { background: #fff; }
+    .cabecera { background: #fff; color: #000; border-bottom: 1pt solid #000; padding: 0 0 4pt; }
+    main { max-width: none; padding: 6pt 0 0; }
+    button, .boton, .codigo-banda .botones, .pie, #mirando, #vista-inicio, #vista-hecho .dos .tarjeta:last-child { display: none !important; }
+    .tarjeta, .veredicto { border: 1pt solid #000; break-inside: avoid; }
+    .veredicto h1 { font-size: 20pt; }
+    .codigo-banda { background: #fff; color: #000; border: 1pt solid #000; }
+    .preguntas { break-before: page; }
+    .preguntas > ol > li { break-inside: avoid; }
+    .preguntas > ol > li::before { background: #fff; color: #000; border: 1pt solid #000; }
+    .opciones span, .opciones input:checked + span { background: #fff; color: #000; border: 0; padding: 0 0.6rem 0 0; min-height: 0; font-weight: 400; }
+    .opciones span::before { content: "☐ "; white-space: pre; font-size: 1.2em; }
+    .opciones input:checked + span::before { content: "☒ "; }
+  }
 </style>
 </head>
 <body>
@@ -345,8 +364,11 @@
 
   <!-- ============ Las siete preguntas ============ -->
   <section id="vista-preguntas" class="tarjeta preguntas" style="margin-top:1rem" hidden>
-    <h2>Las siete preguntas</h2>
-    <p class="pequeno">Márcalas aquí o apúntalas en un papel. Se contestan una sola vez, no en cada ordenador. Se copian con el botón «Copiar el resultado».</p>
+    <div class="titulo-preguntas">
+      <h2>Las siete preguntas</h2>
+      <button type="button" class="discreto" id="boton-imprimir">Imprimir para marcar a mano</button>
+    </div>
+    <p class="pequeno">Márcalas aquí o en papel. Se contestan una sola vez, no en cada ordenador. Se copian con el botón «Copiar el resultado».</p>
     <ol id="lista-preguntas"></ol>
   </section>
 
@@ -807,6 +829,7 @@
       titulo = 'DE MOMENTO SE CONSERVA';
       desde = 'Ordenador n.º ' + r.ordenador + ' · guardado el ' + fechaLarga(r.fecha) + ' · ' + haceCuanto(r.fecha, ahora());
       significa = (ahora() - r.fecha < -60000) ? 'La fecha guardada es posterior a la de hoy: mira la fecha y la hora de este ordenador.'
+        : estado.mismo === 'N' ? 'Lo guardado en el ordenador n.º ' + r.ordenador + ' ha llegado hasta aquí con el usuario: es buena noticia. No borres la prueba; para probar este ordenador, entra con otro usuario de alumno.'
         : 'Todavía es pronto. La prueba de verdad es volver cuando haya pasado una semana: a partir del ' + fechaCorta(r.fecha + 7 * 86400000) + '.';
     } else if (tipo === 'si') {
       caja.className = 'veredicto si';
@@ -1058,6 +1081,7 @@
       borrarTodo().then(function () { desarmarBorrar(); verInicio(); mostrar('aviso-borrado', true); window.scrollTo(0, 0); });
     });
     el('boton-no-borrar').addEventListener('click', desarmarBorrar);
+    el('boton-imprimir').addEventListener('click', function () { try { window.print(); } catch (e) { /* sin impresora */ } });
     window.addEventListener('resize', function () {
       if (!el('vista-resultado').hidden) pintarResultado(); else pintarOrdenador('filas-ordenador-suelto');
     });

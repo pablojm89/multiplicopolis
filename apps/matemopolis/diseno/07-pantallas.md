@@ -1,8 +1,8 @@
 # Matemópolis · 07 · Las pantallas
 
-**Resumen.** Hay trece maquetas de cajas grises que se pueden abrir (`diseno/maquetas/index.html`) y 31 capturas, una por cada estado. Enseñan dónde va cada cosa, qué dice y qué tecla hace qué, con los textos de la jornada de Vera. El juego usa solo **tres disposiciones** (el mapa, la pantalla de trabajo y la pantalla entera) y toda la pantalla crece o encoge a la vez con la ventana, así que nada se descoloca entre 1024 × 600 y 1920 × 1080 (comprobado con un programa en cinco tamaños). Ninguna letra baja de 16 píxeles a 1366 × 768 y todo lo que se pulsa mide al menos 64 píxeles de lado (comprobado en las 31 capturas). Lo que queda flojo: a 1024 × 600 la letra más pequeña mide 2,6 mm, con «letra grande» el mapa va muy justo, y faltan por dibujar las pantallas que salen de las respuestas de Pablo posteriores al concepto (parejas, título por calle, reto con tiempo).
+**Resumen.** Hay trece maquetas de cajas grises que se pueden abrir (`diseno/maquetas/index.html`) y 31 capturas, una por cada estado. Enseñan dónde va cada cosa, qué dice y qué tecla hace qué, con los textos de la jornada de Vera. El juego usa solo **tres disposiciones** (el mapa, la pantalla de trabajo y la pantalla entera) y toda la pantalla crece o encoge a la vez con la ventana, así que nada se descoloca entre 1024 × 600 y 1920 × 1080 (comprobado con un programa en cinco tamaños). Ninguna letra baja de 16 píxeles a 1366 × 768 y todo lo que se pulsa mide al menos 64 píxeles de lado (comprobado en los 31 estados). Lo que queda flojo: a 1024 × 600 la letra más pequeña mide 2,6 mm; con «letra grande» y una letra del sistema más ancha que la de aquí, el mapa no cabe; y faltan por dibujar las pantallas que salen de las respuestas de Pablo posteriores al concepto (parejas, título por calle, reto con tiempo).
 
-Escrito el 29-11-2026. Fuente de verdad: `diseno/00-concepto.md` (apartados 2, 4.1, 10 y 12.1). Los textos de pantalla salen de `datos/textos-calle-1.json` cuando existen allí.
+Escrito el 29-11-2026 y repasado el mismo día en una segunda pasada (apartado 10.1: qué se corrigió al mirar otra vez cada captura). Fuente de verdad: `diseno/00-concepto.md` (apartados 2, 4.1, 10 y 12.1). Los textos de pantalla salen de `datos/textos-calle-1.json` cuando existen allí.
 
 **Cómo leerlo.** «Comprobado» significa que se ha ejecutado o calculado en esta sesión (el apartado 10 dice cómo). «(supuesto)» es una decisión de diseño sin probar con alumnado. Ninguna maqueta la ha visto todavía una persona.
 
@@ -17,7 +17,7 @@ Escrito el 29-11-2026. Fuente de verdad: `diseno/00-concepto.md` (apartados 2, 4
 | Las maquetas (HTML y una hoja de estilos común) | `apps/matemopolis/diseno/maquetas/` · se empieza por `index.html` |
 | Las capturas a 1366 × 768 | `apps/matemopolis/diseno/maquetas/capturas/` (31 imágenes) |
 | Las mismas a 1024 × 600 | `apps/matemopolis/diseno/maquetas/capturas/1024x600/` |
-| Las herramientas que hacen las capturas y miden | `apps/matemopolis/diseno/maquetas/herramientas/` |
+| Las herramientas que hacen las capturas y miden | `apps/matemopolis/diseno/maquetas/herramientas/`: `capturar.js` (capturas), `comprobar.js` (letra, zonas, contraste, nada cortado) y `recorrer.js` (enlaces, tabulador, abrir sin servidor y móvil). Se ejecutan con `node`; necesitan Playwright, que no es parte del juego |
 
 **Para verlas.** Desde el móvil, lo más cómodo son las capturas de este documento. Las maquetas también se abren en el móvil: la pantalla sale encogida arriba (se amplía con dos dedos) y debajo hay una tira oscura, que no es parte del juego, con los estados de esa maqueta y un botón de «letra grande» (comprobado en un móvil simulado de 360 × 760). En un ordenador basta con abrir `index.html` con doble clic, o con `node .claude/serve.js` y la dirección `http://localhost:4321/apps/matemopolis/diseno/maquetas/`.
 
@@ -79,6 +79,25 @@ El concepto calcula «unas treinta pantallas». Contadas una a una, con sus capa
 | 42 | Aviso de móvil tumbado, con «Verlo igualmente» | Entera | — |
 
 ### 2.2 Qué pantalla lleva a cuál
+
+El dibujo resume el camino de una jornada; la tabla de debajo lo dice entero. Las flechas son botones que pulsa el niño, salvo las dos marcadas «solo», que llegan sin pulsar nada (el timbre, cuando se llena la campana, y la inauguración que esperaba a que acabara una tarea).
+
+```
+PORTADA ── Empezar / su ficha ──► inauguración pendiente ──► CAJA DE LA NOCHE ──► MAPA
+   ├── Talleres · Mi libreta · Mirar mi barrio   (con el barrio dormido)
+   └── Zona del maestro
+
+MAPA ── bocadillo o «Echar una mano» ──► TURNO ──► revancha y caja ──► MAPA
+     ── Tablón ──► TRES PEDIDOS ──► PROBLEMAS ──► paga y estrella ──► MAPA
+     ── «Échale una mano a Reme» ──► RONDA DE OBRA ──► MAPA
+     ── «Lo calculo yo» ──► UNA CUENTA ──► MAPA
+     ── Talleres ──► CINCO PUERTAS ──► TANDA ──► TALLERES
+     ── Mi libreta ──► LIBRETA ──► ÁLBUM
+
+al acabar cualquier tarea, si una obra terminó ── (solo) ──► INAUGURACIÓN ──► MAPA
+campana llena ── (solo) ──┐
+«Tocar el timbre ya» ─────┴──► TIMBRE ── Salir ──► PORTADA (barrio dormido)
+```
 
 | Desde | Qué hace el niño | Llega a |
 |---|---|---|
@@ -201,17 +220,17 @@ Se ofrecen seis bandejas y hacen falta cuatro, para que el número de bandejas d
 
 ![Turno, después de acertar](maquetas/capturas/03-turno-bandejas-e2.png)
 
-**Después de acertar** la franja da un salto: de 22 a 19 minutos. El trozo ganado se ve con otra trama y una etiqueta («3 minutos menos»). Es el único efecto, dura menos de un segundo y no hay confeti, ni «¡Correcto!», ni suma de puntos.
+**Después de acertar** la franja da un salto: de 22 a 19 minutos (uno que ha pasado mientras pensaba y dos de las chispas). El trozo ganado se ve con otra trama y una etiqueta («3 minutos menos»). Es el único efecto, dura menos de un segundo y no hay confeti, ni «¡Correcto!», ni suma de puntos.
 
 ![Turno, un fallo se ve en las bandejas](maquetas/capturas/03-turno-bandejas-e3.png)
 
-**Después de fallar** (cuarto cliente: «3 bandejas de 6 molletes: ¿cuántos van?», y Vera teclea 16) no sale ningún cartel rojo. Las tres bandejas se ven con sus filas, Rafa dice «Cuéntalos por filas.», la primera respuesta queda a un lado, en gris, y hay una casilla nueva. Las cuentas que se teclean llevan siempre un teclado de números en pantalla, además del teclado de verdad.
+**Después de fallar** (cuarto cliente: «3 bandejas de 6 molletes: ¿cuántos van?», y Vera teclea 16) no sale ningún cartel rojo. Las tres bandejas se ven con sus filas, Rafa dice «Cuéntalos por filas.», la primera respuesta queda a un lado, en gris, y hay una casilla nueva. Las cuentas que se teclean llevan siempre un teclado de números en pantalla, además del teclado de verdad; su tecla «Borrar» enseña debajo la tecla Retroceso.
 
 ### 4.4 La vuelta con monedas (maqueta 04)
 
 ![La vuelta, poniendo monedas](maquetas/capturas/04-vuelta-monedas-e1.png)
 
-Doña Angustias debe 1 € 60 cts y paga con 5 €. A la izquierda, el papel con lo que debe y el billete, dibujado. En el centro, arriba, las monedas que Vera lleva puestas; debajo, el cajón, con seis monedas que se pulsan (cada una enseña su tecla, del 1 al 6). El dinero va siempre en dos unidades, sin coma: «1 € 60 cts».
+Doña Angustias debe 1 € 60 cts y paga con 5 €. A la izquierda, el papel con lo que debe y el billete, dibujado. Abajo, Rafa comenta al cliente («Doña Angustias, con su billete de siempre.»): a mitad de turno nadie vuelve a pedir «¿me echas una mano?». En el centro, arriba, las monedas que Vera lleva puestas; debajo, el cajón, con seis monedas que se pulsan (cada una enseña su tecla, del 1 al 6). El dinero va siempre en dos unidades, sin coma: «1 € 60 cts».
 
 La pantalla **no suma** lo que lleva puesto (supuesto: la cuenta es del niño; se podría enseñar el total como apoyo en bronce, y está en las preguntas).
 
@@ -223,7 +242,7 @@ La misma pantalla sirve en la Papelería. Tras un fallo (debe 70 cts, paga con 2
 
 ![El tablón de la plaza](maquetas/capturas/05-pedido-tablon-e1.png)
 
-El tablón enseña tres pedidos con su premio a la vista. Como todavía no hay ninguna cuenta delante, se ve la barra de arriba entera. Solo el primer título es del concepto («El desayuno del viernes»); los otros dos están inventados para la maqueta.
+El tablón enseña tres pedidos con su premio a la vista. Como todavía no hay ninguna cuenta delante, se ve la barra de arriba entera. Solo el primer título es del concepto («El desayuno del viernes»); los otros dos («Cuadernos para la clase» y «La valla del huerto») están inventados para la maqueta, y ninguno nombra un curso, porque la misma calle sirve para 3.º y para 4.º.
 
 ![Un problema con dos dibujos de barras](maquetas/capturas/05-pedido-tablon-e2.png)
 
@@ -239,7 +258,7 @@ Nadie anuncia la operación: ni el título, ni un personaje, ni el lugar. La ayu
 
 ![Un problema, tras un fallo](maquetas/capturas/05-pedido-tablon-e3.png)
 
-Tras un fallo («Yoli tenía 120 cuadernos y ha vendido 45»; Vera teclea 85) aparecen las barras con los mismos datos y la seño de apoyo dice lo del concepto: «A 120 le quitas 40 y son 80. ¿Y si quitas 5 más?». En la franja se ve que el Huerto ha terminado mientras tanto: la inauguración espera a que acabe el pedido.
+Tras un fallo («Yoli tenía 120 cuadernos y ha vendido 45»; Vera teclea 85) aparecen las barras con los mismos datos y la seño de apoyo dice lo del concepto: «A 120 le quitas 40 y son 80. ¿Y si quitas 5 más?». En la franja se ve que el Huerto ha terminado mientras tanto («El Huerto, terminado · Espera la cinta»): la inauguración espera a que acabe el pedido.
 
 ### 4.6 Ronda de obra (maqueta 06)
 
@@ -249,7 +268,7 @@ Tras un fallo («Yoli tenía 120 cuadernos y ha vendido 45»; Vera teclea 85) ap
 
 ![Ronda de obra, hecha](maquetas/capturas/06-ronda-obra-e2.png)
 
-Al terminar, la franja dice «Obra terminada» y el botón principal lleva a la inauguración. La cuenta corregida se ve con otro punto (gris y de rayas), sin rojo.
+Al terminar, la franja dice «El Aula, terminada · Espera la cinta», Reme dice «Ronda hecha. ¡El Aula ya está!» y el botón principal lleva a la inauguración. La cuenta corregida se ve con otro punto (gris y de rayas), sin rojo.
 
 ### 4.7 Inauguración (maqueta 07)
 
@@ -259,11 +278,11 @@ Pantalla entera. La fachada, todavía en gris, con la cinta; Reme recuerda dónd
 
 ![Inauguración, la ola de color](maquetas/capturas/07-inauguracion-e2.png)
 
-El color sale de la puerta y recorre la fachada: es la única animación hecha a medida de la primera calle. A la izquierda queda dicho, en tres líneas, **qué cambia** al abrir (turno de 50 ladrillos en vez de 30, 10 ladrillos cada noche y 3 vecinos). Aquí no se pregunta nada.
+El color sale de la puerta y recorre la fachada: es la única animación hecha a medida de la primera calle. A la izquierda queda dicho **qué cambia** al abrir (turno de 50 ladrillos en vez de 30 y 10 ladrillos cada noche) y llegan 3 vecinos. Aquí no se pregunta nada.
 
 ![La caja de la noche](maquetas/capturas/07-inauguracion-e3.png)
 
-La caja de la noche enseña la suma escrita (30 + 10 + 10 = 50) y «Tenías 230 ladrillos. Ahora tienes 280». Es matemática que se ve y que nadie pregunta. A la izquierda, las llaves nuevas.
+La caja de la noche enseña la suma escrita (30 + 10 + 10 = 50) y «Tenías 230 ladrillos. Ahora tienes 280». Es matemática que se ve y que nadie pregunta. A la izquierda, las llaves nuevas, como en la jornada de Vera: el Aula, el Huerto, la fuente y el porche, «Tú eliges el orden».
 
 ### 4.8 El timbre: resumen y resguardo (maqueta 08)
 
@@ -285,21 +304,21 @@ El segundo estado es el de quien lleva dos sesiones atascado: la segunda línea 
 
 ![Talleres, las cinco puertas](maquetas/capturas/09-talleres-e1.png)
 
-A la izquierda, el edificio, con una ventana encendida por cada tanda terminada, y dicho sin disfraz: «Aquí se practica. No da ladrillos ni chispas.». A la derecha, las cinco puertas del concepto: una destreza concreta, lo de un lugar, mis huesos, repaso mezclado y el cartel de la puerta. El cartel dice «No es obligatorio» y no lleva fecha ni marca de pendiente.
+A la izquierda, el edificio, con una ventana encendida por cada tanda terminada, y dicho sin disfraz: «Aquí se practica. No da ladrillos ni chispas.». A la derecha, las cinco puertas del concepto: una destreza concreta, lo de un lugar, mis huesos, repaso mezclado y el cartel de la puerta. El cartel dice «Lo recomienda el dire. No es obligatorio.» y no lleva fecha ni marca de pendiente.
 
 ![Talleres, una destreza concreta](maquetas/capturas/09-talleres-e2.png)
 
-Cada destreza enseña su medalla. Las tablas dejan elegir «todas o una sola» (es lo que pidió Pablo: «solo la tabla del 7»). Lo que aún no toca se ve apagado, con la etiqueta «TODAVÍA NO» y el motivo debajo.
+Cada destreza enseña su medalla. Las tablas dejan elegir «todas o una sola» (es lo que pidió Pablo: «solo la tabla del 7»). En la maqueta está elegido «Todas». Practicar una sola tabla cuenta para la destreza, pero la medalla es de la destreza entera, las tres tablas juntas (supuesto: así lo agrupa el apartado 12.2 del concepto). Lo que aún no toca se ve apagado, con la etiqueta «TODAVÍA NO» y el motivo debajo.
 
 ### 4.10 Una tanda (maqueta 10)
 
 ![Tanda, cuenta 4 de 10](maquetas/capturas/10-tanda-e1.png)
 
-Pantalla limpia: sin clientes, sin decorado, sin obra y sin reloj. Arriba, qué se practica y diez puntos numerados. En el centro, la cuenta, la casilla y el teclado.
+Pantalla limpia: sin clientes, sin decorado, sin obra y sin reloj. Arriba, qué se practica («Las tablas del 3, del 4 y del 6») y diez puntos numerados. En el centro, la cuenta, la casilla y el teclado.
 
 ![Tanda terminada](maquetas/capturas/10-tanda-e2.png)
 
-Al terminar: cuántas a la primera y cuántas corregidas, la marca personal (privada), la medalla si la hay, la ventana que se enciende y el vecino de visita. El botón principal vuelve a los talleres.
+Al terminar: cuántas a la primera y cuántas corregidas, la marca personal (privada), la medalla si la hay (aquí, plata en las tablas del 3, del 4 y del 6), la ventana que se enciende y el vecino de visita. El botón principal vuelve a los talleres.
 
 ### 4.11 Mi libreta (maqueta 11)
 
@@ -454,7 +473,7 @@ Milímetros calculados para un portátil de 11,6 pulgadas a 1366 × 768 (0,188 m
 | El número que se teclea | 2,5 | 40 px · 7,5 mm | 30 px · 6,5 mm |
 | La cuenta de una tanda («4 × 6 =») | 4,5 | 72 px · 13,5 mm | 54 px · 11,7 mm |
 
-- **«Letra grande»** (hoja de ajustes de una ficha) multiplica todo por 1,2: el mínimo pasa a 19 px a 1366 × 768.
+- **«Letra grande»** (hoja de ajustes de una ficha) multiplica la letra por 1,2: el mínimo pasa a 19 px a 1366 × 768. Las monedas crecen con la letra, para que «50 cts» siga cabiendo dentro.
 - El estado de un lugar va en mayúsculas («ABIERTO»). El resto, en minúsculas y con frases completas.
 - No se usa ninguna tipografía de fuera: la del sistema de cada ordenador.
 
@@ -503,18 +522,18 @@ La investigación técnica pedía 12 mm en cualquier control y 20 mm en lo princ
 | 13 | Los dibujos de barras | La parte que se quita lleva trama; la que se busca, borde discontinuo y «?» | Sí (a ojo) |
 | 14 | Ninguna tarea usa el color como dato | Series por formas, no por colores | Falta: depende de cada generador |
 | **Letra y lectura** | | | |
-| 15 | Tamaño mínimo | 1 unidad (16 px a 1366 × 768) | Sí (programa): 1 217 textos |
+| 15 | Tamaño mínimo | 1 unidad (16 px a 1366 × 768) | Sí (programa): 1 221 textos |
 | 16 | Enunciados | 1,5 unidades, tres frases como mucho y la pregunta en línea aparte | Sí (a ojo) en los cinco enunciados de las maquetas |
-| 17 | Letra grande | Todo ×1,2 sin que nada se corte | Sí (programa) con la letra del sistema, a 1366 × 768 y a 1024 × 600. **No** con una letra más ancha: fallan 8 de 31 estados |
+| 17 | Letra grande | Todo ×1,2 sin que nada se corte | Sí (programa) con la letra de aquí, a 1366 × 768 y a 1024 × 600. **No** con una letra más ancha: fallan 6 de 31 estados |
 | 18 | Texto sin justificar y sin mayúsculas en frases | — | Sí (a ojo) |
 | 19 | Nada se corta ni se sale de su caja | — | Sí (programa) en cinco tamaños de ventana |
 | **Ratón y teclado** | | | |
 | 20 | Tamaño de lo que se pulsa | 4 × 4 unidades | Sí (programa): 322 zonas |
 | 21 | Dos zonas que se pulsan no se pisan | — | Sí (programa) |
 | 22 | Nada exige arrastrar ni doble clic | Un clic y otro clic | Sí (a ojo) |
-| 23 | Todo se alcanza con el tabulador | — | A medias: comprobado en el mapa (21 paradas). El colegio y la Frutería no se pulsan en la maqueta y sí en el juego |
+| 23 | Todo se alcanza con el tabulador | — | A medias: comprobado en el mapa (`recorrer.js`: el tabulador pasa por las 21 cosas que se pulsan). El colegio y la Frutería no se pulsan en la maqueta y sí en el juego |
 | 24 | El foco se ve | Borde grueso | Sí (en la hoja de estilos); falta mirarlo jugando |
-| 25 | Cada botón enseña su tecla | — | Sí (a ojo). No la llevan, adrede, «Tocar el timbre ya» y «Zona del maestro» |
+| 25 | Cada botón enseña su tecla | — | Sí (a ojo), también «Borrar» del teclado de números (Retroceso). No la llevan, adrede, «Tocar el timbre ya» y «Zona del maestro» |
 | 26 | Cada botón dice con texto qué hace | — | Sí (programa) |
 | **Movimiento, sonido y tiempo** | | | |
 | 27 | Nada parpadea ni se mueve con una cuenta delante | Solo el cursor de la casilla | Sí en la maqueta; falta en el juego |
@@ -530,16 +549,35 @@ La investigación técnica pedía 12 mm en cualquier control y 20 mm en lo princ
 
 ## 10. Qué se ha comprobado y qué es supuesto
 
-**Comprobado en esta sesión (ejecutado o calculado):**
+**Comprobado (ejecutado o calculado en la segunda pasada del 29-11-2026, después de las correcciones de 10.1):**
 
-- Las trece maquetas existen, el índice enlaza las trece y sus 31 estados, y ninguno de los 209 enlaces a archivos está roto.
-- Las 31 capturas a 1366 × 768 se han hecho con un navegador manejado por programa (un píxel de pantalla por píxel de imagen) y **se han mirado una a una**. Lo corregido al mirarlas: solares que se descolocaban por culpa del bocadillo, etiquetas de estado que no cabían en el solar, el nombre de una moneda que se partía en dos líneas, los dibujos de barras encogidos, un formulario del maestro que se salía por abajo y un botón que tapaba un rótulo de la portada.
-- La comprobación automática (`comprobar.js`) no da ningún fallo a 1366 × 768, 1024 × 600, 1366 × 650, 1920 × 1080 y 1280 × 1024: 1 217 textos y 322 zonas que se pulsan; letra mínima de 1 unidad; zona mínima de 4 × 4 unidades; contraste mínimo de 5,81 a 1.
-- Con «letra grande» tampoco da fallos a 1366 × 768 ni a 1024 × 600, con la letra del sistema.
-- Con una letra más ancha que la del sistema (DejaVu Sans) no da fallos a 1366 × 768 ni a 1024 × 600 con letra normal. **Con esa letra ancha y «letra grande» a la vez, fallan 8 de los 31 estados** (los cuatro del mapa, uno de las bandejas, los dos de las monedas y el montaje).
-- En un móvil simulado de 360 × 760, de pie, la maqueta se ve entera y encogida, con la tira de estados debajo; el índice se lee sin ampliar.
-- Abiertas desde la carpeta, sin servidor, las maquetas cambian de estado al pulsar un solar.
-- Los milímetros y los contrastes de los apartados 8 y 9 están calculados con un programa.
+- Las trece maquetas existen y el índice enlaza las trece y sus 31 estados. `recorrer.js` mira los 341 enlaces e imágenes de las 14 páginas (las trece maquetas y el índice) y ninguno lleva a un archivo que no exista.
+- Las 31 capturas a 1366 × 768 y las 31 a 1024 × 600 se han hecho con un navegador manejado por programa (un píxel de pantalla por píxel de imagen) y **se han mirado**: las 31 de 1366 × 768 una a una, y de las de 1024 × 600, el mapa, un problema del tablón, las bandejas tras un fallo y el montaje del maestro.
+- La comprobación automática (`comprobar.js`) no da ningún fallo a 1366 × 768, 1024 × 600, 1366 × 650, 1920 × 1080 y 1280 × 1024: 1 221 textos y 322 zonas que se pulsan; letra mínima de 1 unidad; zona mínima de 4 × 4 unidades; contraste mínimo de 5,81 a 1.
+- Con «letra grande» tampoco da fallos, a 1366 × 768 ni a 1024 × 600, con la letra que pone el navegador de pruebas (Inter).
+- Con una letra más ancha (DejaVu Sans) no da fallos a 1366 × 768 ni a 1024 × 600 con letra normal. **Con esa letra ancha y «letra grande» a la vez, fallan 6 de los 31 estados** (los cuatro del mapa, las bandejas tras acertar y el montaje): la barra de arriba del mapa y la franja no caben en una línea.
+- En un móvil simulado de 360 × 760, de pie, la maqueta del mapa se ve entera y encogida, con la tira de estados empezando justo debajo; el índice se lee sin ampliar (capturas miradas).
+- Abierta desde la carpeta, sin servidor, la maqueta del mapa cambia de estado al pulsar el Aula y abre su panel.
+- En el mapa, el tabulador pasa por las 21 cosas que se pulsan; empieza por «Tocar el timbre ya».
+- Los milímetros (0,188 mm por píxel en 11,6 pulgadas a 1366 × 768; 0,216 en 10,1 pulgadas a 1024 × 600) y los contrastes de los apartados 8 y 9 (17,4; 13,6; 10,9; 9,1 y 5,81 a 1) están calculados con un programa.
+
+**Qué letra usa de verdad cada ordenador no está comprobado.** El navegador de pruebas pinta con Inter; los ordenadores del centro usarán la suya (Ubuntu en EducaAndOS, Segoe UI en Windows, Roboto en ChromeOS). Por eso se prueba también con DejaVu Sans, que es más ancha que todas ellas (supuesto).
+
+### 10.1 Lo corregido en la segunda pasada
+
+Al mirar otra vez cada captura junto al concepto se cambió esto (todo en las maquetas; ninguna decisión del concepto):
+
+1. **El bocadillo de Rafa tapaba a medias el rótulo de su dibujo** en el mapa (se veía «Rafa» cortado a 1024 × 600). El rótulo del hueco va ahora abajo.
+2. **La tecla «Borrar» del teclado de números no enseñaba su tecla.** Ahora lleva «Retroceso» debajo, como el resto de botones.
+3. **A mitad de turno, Rafa volvía a decir «¿Me echas una mano?»** en la vuelta con monedas. Ahora comenta al cliente.
+4. **Un pedido del tablón se llamaba «Cuadernos para 3.º»,** y la calle es la misma para 3.º y 4.º. Ahora, «Cuadernos para la clase».
+5. **La franja decía «Obra en curso: el Huerto · Obra terminada»** y Reme, «Al Aula le quedan 0 minutos». Ahora: «El Huerto, terminado · Espera la cinta» y «Ronda hecha. ¡El Aula ya está!».
+6. **La inauguración repetía los vecinos** («y trae 3 vecinos» y, debajo, «Llegan 3 vecinos»). Queda solo lo segundo.
+7. **Las llaves nuevas no nombraban los arreglos.** La jornada de Vera dice que la llave abre el Huerto, el Aula, la fuente y el porche; ahora lo dice Reme.
+8. **La raya de la suma de la caja de la noche salía en dos alturas.** Ahora es una sola.
+9. **La tanda era de «la tabla del 4» y daba la medalla de plata de las tablas del 3, del 4 y del 6.** Una sola tabla no puede certificar las tres. Ahora la tanda es de las tres tablas («Todas», elegido en los talleres).
+10. **El cartel de la puerta de los talleres decía «Lo recomienda tu clase».** Lo recomienda el maestro, que en el juego es el dire: «Lo recomienda el dire».
+11. **Con «letra grande», «50 cts» no cabía dentro de la moneda** con una letra ancha. Las monedas crecen ahora con la letra.
 
 **Supuesto (decidido aquí, sin probar con nadie):** todo lo marcado así en el texto y, además: que la barra sin números de la campana no meta prisa; que seis bandejas basten para no delatar la respuesta; que un niño de ocho años entienda «ELEGIDO» y la marca de visto; que 12 mm basten para el dedo; que la columna de ayudas a la derecha no moleste a los zurdos; y que la tira de resguardo con el alias le sirva al maestro.
 
@@ -568,6 +606,9 @@ La investigación técnica pedía 12 mm en cualquier control y 20 mm en lo princ
 | 15 | La «cuenta de gestión» («Lo calculo yo») se abre en la pantalla de trabajo y vuelve al mapa | El concepto pone el botón en el panel pero no dice dónde aparece la cuenta |
 | 16 | El timbre tiene un solo botón y el resguardo, dos líneas, como en `05-mundo-y-guion.md`. Aquí se añade el alias encima de las dos líneas | Para que el maestro sepa de quién es la tira sin que nadie escriba un nombre en el juego |
 | 17 | El pequeño programa de los estados (`estados.js`) es un guion corriente, no un módulo | Tiene que cargarse antes de pintar y funcionar con doble clic desde una carpeta. Las herramientas sí son módulos |
+| 18 | Practicar una sola tabla en los talleres cuenta para la destreza, pero la medalla es de la destreza entera (las tres tablas) | Una tanda de la tabla del 4 no puede certificar las del 3 y del 6; el apartado 12.2 del concepto agrupa las tablas de tres en tres |
+| 19 | El teclado de números enseña también la tecla de «Borrar» (Retroceso), debajo del texto | «Cada botón enseña su tecla» (apartado 10 del concepto); al lado no cabía a 1024 × 600 |
+| 20 | Las monedas crecen con «letra grande» | El valor va escrito dentro de la moneda y tiene que seguir cabiendo |
 
 ---
 
@@ -581,12 +622,13 @@ La investigación técnica pedía 12 mm en cualquier control y 20 mm en lo princ
 6. **«Que no se rompa desde 1024 × 600»** se cumple, pero la letra más pequeña queda en 2,6 mm, y con las barras del navegador una pantalla de 1366 × 768 se queda en el 85 %. El concepto no dice que el juego se abra a pantalla completa.
 7. **«Letra grande» no tiene tamaño en el concepto.** Con ×1,2 el mapa va muy justo y, si el ordenador tiene una letra ancha, no cabe. Para más de ×1,2 haría falta otro mapa, con menos cosas a la vista.
 8. **El bocadillo de la seño de apoyo del concepto tiene 14 palabras** («A 120 le quitas 40 y son 80. ¿Y si quitas 5 más?») y el tope de `05-mundo-y-guion.md` es de 12. Se ha dejado como está en el concepto.
-9. **Las respuestas de Pablo posteriores al concepto piden pantallas que el concepto no tiene** (están en `BITACORA.md`). No se han dibujado, porque la fuente de esta sección es el concepto:
-   - *Parejas según el día:* hace falta elegir dos fichas en la portada y una pantalla de «le toca a…» entre turno y turno. La barra de arriba tendría dos figuritas.
-   - *Un título por calle terminada:* tendría su sitio en la libreta y en el carné.
-   - *Un reto con tiempo, voluntario y privado:* sería una sexta puerta de los talleres y la única pantalla del juego con un reloj.
-   - *Recomendar un taller a un alumno concreto:* cabe en el mismo «cartel de la puerta» de la maqueta 09, cambiando la frase.
-   - *Una nota automática:* es de la parte del maestro (entrega 1b) y no toca estas pantallas.
+9. **«La tabla del 7» como destreza de los talleres choca con las destrezas agrupadas.** El apartado 5 pone «la tabla del 7» como ejemplo de destreza concreta que se entrena, y el 12.2 hace una sola destreza con medalla de «las tablas del 3, 4 y 6». Salida: los talleres dejan practicar una sola tabla, pero la medalla es de la destreza entera. Quien escriba el motor de dominio tiene que decir si cada tabla lleva su propia cuenta por debajo.
+10. **Las respuestas de Pablo posteriores al concepto piden pantallas que el concepto no tiene** (están en `BITACORA.md`). No se han dibujado, porque la fuente de esta sección es el concepto:
+    - *Parejas según el día:* hace falta elegir dos fichas en la portada y una pantalla de «le toca a…» entre turno y turno. La barra de arriba tendría dos figuritas.
+    - *Un título por calle terminada:* tendría su sitio en la libreta y en el carné.
+    - *Un reto con tiempo, voluntario y privado:* sería una sexta puerta de los talleres y la única pantalla del juego con un reloj.
+    - *Recomendar un taller a un alumno concreto:* cabe en el mismo «cartel de la puerta» de la maqueta 09, cambiando la frase.
+    - *Una nota automática:* es de la parte del maestro (entrega 1b) y no toca estas pantallas.
 
 ---
 

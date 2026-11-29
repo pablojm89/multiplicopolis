@@ -12,6 +12,9 @@
 // - Las funciones modifican el perfil que reciben y devuelven lo que ha pasado.
 // - Las destrezas se le pasan como datos (ver «prepararMapa»). Al final del archivo hay
 //   un mapa de ejemplo de 24 destrezas, las del apartado 12.2 del concepto.
+// - Lleva también tres cosas que pidió Pablo el 29-11-2026: el reto con tiempo (decisión 13,
+//   apartado 11 bis), el taller recomendado a un alumno (decisión 11, apartado 11) y la nota
+//   que propone el juego por criterio y trimestre (decisión 10, apartado 12 bis).
 //
 // La explicación para quien no programa está en diseno/04-motor-de-dominio.md.
 
@@ -107,11 +110,39 @@ export const PARAMETROS = Object.freeze({
   diasDeParonLargo: 45,
   jornadasDeRepasoTrasElParon: 2,
 
-  // --- Reto con tiempo (respuesta de Pablo: sí, voluntario, privado y sobre lo ya sabido) ---
-  retoSegundos: 60, // lo que dura; la pantalla lleva el reloj, el motor no
-  retoCuentas: 30, // cuentas preparadas: más de las que caben en un minuto
-  retoAciertosRecientes: 9, // de las últimas 10 en el escalón alto, si aún no tiene oro
+  // --- Reto con tiempo (decisión 13 de Pablo: voluntario, privado, solo sobre lo que ya se
+  // tiene en plata o más, contra uno mismo, fuera del dominio y de la nota, y nunca en modo
+  // tranquilo). La pantalla lleva el reloj, que cuenta hacia arriba; el motor no.
+  retoCuentas: 10, // una tanda de diez cuentas de una sola destreza (concepto, apartado 5)
+  retoAciertosParaMarca: 9, // la marca es el mejor tiempo con al menos 9 de 10 bien
+  retoMedallaMinima: 2, // plata
+
+  // --- Taller recomendado por el maestro (decisión 11) ---
+  ocultarRecomendadoDesdePlata: true, // documento 06, apartado 3.5: el cartel deja de verse en plata
+
+  // --- Nota que propone el juego (decisión 10). Los números son supuestos que hay que
+  // calibrar con el piloto; la regla es la de Pablo y la del concepto (apartado 9, punto 3).
+  // Regla del concepto (por defecto):
+  notaPuntosPorMedalla: [2, 4, 6, 8, 10], // todavía sin bronce, bronce, plata, oro, diamante
+  notaPesoDelTrimestre: 2, // las principales del trimestre pesan el doble…
+  notaPesoAnterior: 1, // …que las de trimestres anteriores del mismo curso
+  notaRespuestasPorDestreza: 10, // para que una destreza cuente en la nota (o «bajada del motor»)
+  notaDestrezasMinimas: 2, // por criterio (en la regla del concepto, con al menos una principal)
+  notaEjerciciosDeRevisionMinimos: 5, // por criterio, en los días de revisión del trimestre
+  notaRegla: 'concepto', // o 'documento-06': la del apartado 7.2 de ese documento
+  nota06Pesos: Object.freeze({ delTrimestre: 3, anterior: 2, practica: 1 }),
+  nota06PesoRevision: 0.4,
+  nota06EjerciciosSinPuntos: 3, // una destreza sin diez respuestas entra solo con tres de revisión
 });
+
+/** Criterios de evaluación de Matemáticas de 2.º ciclo (Orden de 30 de mayo de 2023, Anexo II). */
+export const CRITERIOS_DEL_CURSO = Object.freeze({
+  3: Object.freeze(['1.1', '1.2', '2.1', '2.2', '3.1', '3.2', '4.1', '4.2', '5.1', '5.2', '6.1', '6.2', '7.1', '7.2', '8.1', '8.2']),
+  4: Object.freeze(['1.1', '1.2', '2.1', '2.2', '2.3', '3.1', '3.2', '4.1', '4.2', '5.1', '5.2', '6.1', '6.2', '7.1', '7.2', '8.1', '8.2']),
+});
+
+/** Criterios de los que el juego no da evidencia: los pone siempre el maestro (concepto, apartado 9). */
+export const CRITERIOS_DEL_MAESTRO = Object.freeze(['6.2', '7.1', '7.2', '8.1', '8.2']);
 
 // ---------------------------------------------------------------------------
 // 2. Utilidades pequeñas
@@ -169,10 +200,27 @@ export function pasoDeAjuste(n, P = PARAMETROS) {
 //                   vez para el oro: ['con-resto', 'sin-resto'], ['directa', 'inversa']…
 //   fluidez         (opcional) true en tablas y cálculo mental: el oro pide respuesta ágil
 //   opciones        (opcional) si se responde eligiendo, cuántas opciones hay
+//   criterios       (opcional, para la nota) { 3: ['5.2', …], 4: [...] }: criterios de los que da
+//                   evidencia en cada curso. Vale también el código largo («MAT.3.5.2»).
+//   enCuarto        (opcional, para la nota) qué papel tiene en 4.º una destreza del plan de 3.º:
+//                   { papel: 'principal' | 'practica', trimestre } si vuelve en 4.º en su escalón
+//                   alto, o { papel: 'previa' } si en 4.º es solo escalón previo. Si falta, se
+//                   deduce de `vuelveEnCuarto` (el campo «vuelve_en_cuarto» del mapa del juego).
 //
 // El orden de la lista importa: es el orden en que el motor va cogiendo destrezas nuevas.
 
 const LUGARES_SIN_TIENDA = new Set(['obra', 'aula', 'mapa', 'tablon']);
+
+/** «MAT.3.5.2» → «5.2». Devuelve { 3: [...], 4: [...] } sin repetidos. */
+function normalizarCriterios(criterios) {
+  const salida = { 3: [], 4: [] };
+  if (!criterios) return salida;
+  for (const curso of [3, 4]) {
+    const lista = criterios[curso] ?? criterios[String(curso)] ?? [];
+    salida[curso] = [...new Set(lista.map((c) => String(c).replace(/^MAT\.\d\./, '')))];
+  }
+  return salida;
+}
 
 export function prepararMapa(destrezas, parametros = {}) {
   const P = Object.freeze({ ...PARAMETROS, ...parametros });
@@ -206,6 +254,8 @@ export function prepararMapa(destrezas, parametros = {}) {
       variantes: origen.variantes?.length ? [...origen.variantes] : ['unica'],
       fluidez: Boolean(origen.fluidez),
       opciones: origen.opciones ?? 0,
+      criterios: normalizarCriterios(origen.criterios),
+      enCuarto: origen.enCuarto ?? (origen.vuelveEnCuarto ? { papel: origen.tipo, trimestre: origen.vuelveEnCuarto } : null),
       orden: lista.length,
     };
     if (porId[d.id]) avisos.push(`La destreza «${d.id}» está repetida.`);
@@ -274,7 +324,8 @@ function encaja(d, lugar, paraRepaso = false) {
  *   apoyosLargos                 los apoyos tardan más en retirarse
  *   abiertas                     destrezas que el maestro abre antes de que toquen por el plan
  *   tallerRecomendado            id de una destreza: cartel en su puerta de los talleres, sin
- *                                fecha y sin marca de «pendiente» ni de «hecho» (Pablo, pregunta 14)
+ *                                fecha y sin marca de «pendiente» ni de «hecho» (decisión 11)
+ *   partidaDeCasa                es la partida de casa: no propone nota (decisión 14)
  */
 export function crearPerfil(ajustes = {}) {
   return {
@@ -288,9 +339,12 @@ export function crearPerfil(ajustes = {}) {
       apoyosLargos: false,
       abiertas: [],
       tallerRecomendado: null,
+      partidaDeCasa: false,
       ...ajustes,
     },
-    reto: { mejor: 0, veces: 0 }, // el reto con tiempo: solo la marca propia, privada
+    // El reto con tiempo: solo la marca propia de cada destreza, privada. Va aparte de
+    // «destrezas» a propósito: el reto no escribe en el perfil de aprendizaje.
+    retos: {},
     temasElegidos: {}, // destreza → veces que el niño la eligió en un cartel del Aula
     destrezas: {},
     enAprendizaje: [], // las del motor: como mucho tres
@@ -345,6 +399,7 @@ function nuevaDestreza(d, P) {
     // ha pedido ayuda. No intervienen en ninguna regla.
     dondeRespondio: { normal: 0, taller: 0, pareja: 0, equivalente: 0 },
     ayudas: { sinIntentar: 0, trasIntentar: 0 },
+    atascos: 0, // veces que ha quedado atascada: para la nota es «bajada del motor»
   };
 }
 
@@ -352,6 +407,7 @@ function nuevaDestreza(d, P) {
 function completarFicha(p) {
   p.dondeRespondio ??= { normal: 0, taller: 0, pareja: 0, equivalente: 0 };
   p.ayudas ??= { sinIntentar: 0, trasIntentar: 0 };
+  p.atascos ??= 0;
   return p;
 }
 
@@ -439,13 +495,14 @@ function prerrequisitosCumplidos(d, perfil, mapa, optimista = true) {
  * las recupera). «eventos» lleva las medallas, los repasos superados o fallados y lo que
  * tenga que saber el resto del juego.
  *
- * Las cuentas del reto con tiempo (modo 'reto') no se apuntan: el perfil no cambia.
+ * Las cuentas del reto con tiempo (modo o papel 'reto') no se apuntan: el perfil no cambia
+ * en nada, ni la ficha de la destreza, ni la jornada, ni el ritmo (decisión 13).
  */
 export function registrarRespuesta(perfil, mapa, respuesta) {
-  if (respuesta.modo === 'reto') {
+  if (respuesta.modo === 'reto' || respuesta.papel === 'reto') {
     // El reto mete prisa: lo que se responda ahí no dice nada fiable de lo que se sabe.
     const limpio = respuesta.resultado === 'primera' && !respuesta.conAyuda;
-    return { cuenta: false, paga: 'nada', chispas: false, limpio, precipitada: false, reto: true, eventos: [] };
+    return { cuenta: false, paga: 'nada', chispas: false, limpio, precipitada: false, reto: true, cuentaParaMedalla: false, eventos: [] };
   }
   const salida = apuntar(perfil, mapa, respuesta);
   salida.chispas = salida.limpio;
@@ -951,6 +1008,7 @@ export function cerrarJornada(perfil, mapa, { hoy }) {
       if (p.jornadasFlojas >= P.atascoJornadas) {
         p.atascadaHasta = hoy + P.diasAtascada;
         p.jornadasFlojas = 0;
+        completarFicha(p).atascos += 1;
         atascadas.push(id);
       }
     }
@@ -1542,13 +1600,14 @@ export function ponerseAlDia(perfil, mapa, { hoy }) {
  * Qué talleres están abiertos: las destrezas cuyos pasos previos el niño ya tiene. Las
  * demás se ven como «todavía no», salvo que el maestro las abra.
  */
-export function talleresAbiertos(perfil, mapa, { recomendadoALaClase = null } = {}) {
+export function talleresAbiertos(perfil, mapa, { recomendadoALaClase = null, enPareja = false } = {}) {
+  const aTi = recomendadoAEsteNino(perfil, mapa, { enPareja });
   return mapa.lista.map((d) => {
     // Un taller recomendado (a la clase en el montaje, o a este niño en su ficha) se abre
     // aunque falten pasos previos: lo ha abierto el maestro. Es un cartel en la puerta y nada
     // más: no lleva fecha ni marca de «pendiente» o «hecho».
     const recomendado = d.id === recomendadoALaClase ? 'a-la-clase'
-      : d.id === perfil.ajustes.tallerRecomendado ? 'a-ti' : null;
+      : d.id === aTi ? 'a-ti' : null;
     const abiertaPorMaestro = perfil.ajustes.abiertas.includes(d.id) || Boolean(recomendado);
     const abierta = abiertaPorMaestro || prerrequisitosCumplidos(d, perfil, mapa);
     return {
@@ -1561,6 +1620,58 @@ export function talleresAbiertos(perfil, mapa, { recomendadoALaClase = null } = 
       recomendado,
     };
   });
+}
+
+/**
+ * El taller que el maestro recomienda a este niño, si hay que enseñarlo (decisión 11). No se
+ * enseña en el modo de parejas, para que no lo vea el compañero (documento 06, apartado 10.3),
+ * ni cuando esa destreza ya le sale sin apoyos (documento 06, apartado 3.5). El ajuste sigue
+ * puesto hasta que el maestro lo quite: lo que deja de verse es el cartel.
+ */
+function recomendadoAEsteNino(perfil, mapa, { enPareja = false } = {}) {
+  const id = perfil.ajustes.tallerRecomendado;
+  if (!id || !mapa.porId[id] || enPareja) return null;
+  const p = perfil.destrezas[id];
+  if (mapa.parametros.ocultarRecomendadoDesdePlata && p
+      && (p.medalla >= PLATA || ['sabida', 'practicada', 'dominada', 'pendiente'].includes(p.fase))) return null;
+  return id;
+}
+
+/**
+ * El maestro recomienda un taller a este niño desde la hoja de ajustes de su ficha, o lo quita
+ * (id = null). Solo se guarda la destreza: ni fecha, ni quién lo puso, ni si se ha hecho.
+ */
+export function recomendarTaller(perfil, mapa, id) {
+  if (id !== null && !mapa.porId[id]) return false;
+  perfil.ajustes.tallerRecomendado = id;
+  return true;
+}
+
+/**
+ * Las puertas de los talleres de tarde, en el orden en que se enseñan: las cinco cosas que se
+ * pueden elegir (concepto, apartado 5) y, aparte, el reto con tiempo. Los carteles del taller
+ * recomendado son una entrada más del selector, sin fecha ni marca de «pendiente» o «hecho».
+ * opciones = { recomendadoALaClase, enPareja, retoEncendido }
+ *   enPareja: en el modo de parejas no se enseña lo privado (documento 06, apartado 10.3): ni el
+ *             cartel recomendado a uno de los dos ni la puerta del reto. El de la clase, sí.
+ *   retoEncendido: el interruptor del montaje (documento 06, apartado 3.2), encendido por defecto.
+ */
+export function puertasDeLosTalleres(perfil, mapa, { recomendadoALaClase = null, enPareja = false, retoEncendido = true } = {}) {
+  const talleres = talleresAbiertos(perfil, mapa, { recomendadoALaClase, enPareja });
+  const puertas = [];
+  // Los carteles van delante: son lo primero que se ve al llegar a la puerta.
+  for (const t of talleres) {
+    if (t.recomendado) puertas.push({ tipo: 'recomendado', a: t.recomendado, id: t.id, nombre: t.nombre });
+  }
+  puertas.push({ tipo: 'destreza', talleres: talleres.map(({ id, nombre, abierta, faltan, nueva }) => ({ id, nombre, abierta, faltan, nueva })) });
+  const lugares = [...new Set(mapa.lista.flatMap((d) => d.lugares).filter((l) => !LUGARES_SIN_TIENDA.has(l)))];
+  puertas.push({ tipo: 'lugar', lugares });
+  puertas.push({ tipo: 'huesos', disponible: misHuesos(perfil, mapa).length > 0 });
+  puertas.push({ tipo: 'repaso-mezclado', disponible: mapa.lista.some((d) => { const p = perfil.destrezas[d.id]; return p && (p.medalla >= PLATA || ['sabida', 'situada', 'dominada', 'pendiente'].includes(p.fase)); }) });
+  // El reto solo es una puerta si hay algo en plata o más y la ficha no está en modo tranquilo.
+  const delReto = retoEncendido && !enPareja ? destrezasDelReto(perfil, mapa) : [];
+  if (delReto.length) puertas.push({ tipo: 'reto', destrezas: delReto });
+  return puertas;
 }
 
 /** «Mis huesos»: las tres que peor lleva de entre las que ha trabajado. */
@@ -1584,12 +1695,14 @@ export function misHuesos(perfil, mapa, cuantas = 3) {
  *
  * eleccion = { tipo: 'destreza', id } | { tipo: 'lugar', lugar } | { tipo: 'huesos' }
  *          | { tipo: 'repaso-mezclado' } | { tipo: 'recomendado', id }
+ *          | { tipo: 'reto', id }   la tanda opcional con reloj: ver componerReto
  *
  * Funciona con jornada abierta o sin ella (también cuando el barrio duerme). No da
  * ladrillos ni chispas; puede dar bronce y plata. Nunca da oro: el oro se confirma otro
  * día, fuera del taller.
  */
 export function componerTanda(perfil, mapa, { eleccion }) {
+  if (eleccion.tipo === 'reto') return componerReto(perfil, mapa, { destreza: eleccion.id });
   const P = mapa.parametros;
   const abiertos = new Map(talleresAbiertos(perfil, mapa).map((t) => [t.id, t]));
   const total = P.tanda.calentamiento + P.tanda.aSuNivel + P.tanda.otraCosa;
@@ -1699,57 +1812,82 @@ export function cerrarTanda(perfil, mapa, { eleccion, aciertos }) {
 }
 
 // ---------------------------------------------------------------------------
-// 11 bis. El reto con tiempo (Pablo, pregunta 16: sí, voluntario, privado y solo sobre lo
-// que ya se sabe). Es una puerta más de los talleres, la única con reloj.
+// 11 bis. El reto con tiempo (decisión 13 de Pablo). Es una tanda opcional de los talleres,
+// la única tarea del juego con un reloj a la vista.
 // ---------------------------------------------------------------------------
 //
-// Reglas (ciencia del aprendizaje, apartado 5): solo hechos que ya salen con exactitud (tablas
-// y cálculo mental con oro, o con 9 de las últimas 10 en el escalón alto); nunca en «modo
-// tranquilo»; solo se compara con la marca propia; no da ladrillos, chispas ni estrellas; y lo
-// que se responde con prisa no se apunta en el perfil (registrarRespuesta lo ignora).
+// Los cinco cierres del concepto (apartado 5), uno a uno:
+//   1. Voluntario: es una puerta más de los talleres. El motor nunca lo propone: no sale en
+//      «Lo siguiente», ni en el resumen del timbre, ni tras un fallo.
+//   2. Solo sobre lo que ya se sabe: destrezas con medalla que el niño tiene en plata o más.
+//      Las de problemas escritos (las del tablón) no entran: leer deprisa no puede ser la
+//      barrera (concepto, apartado 4.1, regla 8). Es una salida prudente de esta sección.
+//   3. Contra uno mismo: diez cuentas de esa destreza; la marca es el mejor tiempo con al
+//      menos 9 bien. Se guarda en «perfil.retos», aparte, y no sale en el informe, ni en la
+//      nota, ni en «Mi libreta», ni en ninguna pantalla que vea otro.
+//   4. No cuenta para nada: registrarRespuesta ignora sus respuestas (ni medallas, ni
+//      repasos, ni nota) y cerrarReto no da ladrillos, chispas, estrellas ni vecinos.
+//   5. No existe en «modo tranquilo»: ni la puerta, ni la lista, ni la tanda.
 
 function entraEnElReto(d, p, P) {
-  if (!d.fluidez || !p || !llevaMedalla(d)) return false;
-  if (p.medalla >= ORO) return p.brillo;
-  return p.medalla >= PLATA && p.ult10.length >= P.oroVentana && suma(p.ult10) >= P.retoAciertosRecientes;
+  if (!p || !llevaMedalla(d)) return false;
+  if (claseDeLugar(d) === 'pedido') return false; // problemas escritos: nunca con reloj
+  return p.medalla >= P.retoMedallaMinima;
 }
 
-/** Las destrezas que pueden entrar en el reto. Vacía en modo tranquilo o si aún no sabe ninguna. */
+/** Las destrezas que el niño puede elegir para el reto. Vacía en modo tranquilo o si aún no tiene ninguna en plata. */
 export function destrezasDelReto(perfil, mapa) {
   if (perfil.ajustes.modoTranquilo) return [];
   return mapa.lista.filter((d) => entraEnElReto(d, perfil.destrezas[d.id], mapa.parametros)).map((d) => d.id);
 }
 
 /**
- * Compone un reto: una lista de cuentas mezcladas de lo que ya sabe, en su escalón alto y sin
- * apoyos. La pantalla las va sacando hasta que se acaba el minuto.
+ * Compone un reto: diez cuentas de la destreza elegida, en su escalón alto, sin apoyos y con
+ * el dibujo que no deja contar. Las variantes van rotando. La pantalla pone el reloj, que
+ * cuenta hacia arriba, y le devuelve a cerrarReto los aciertos y el tiempo.
+ * opciones = { destreza }
  */
-export function componerReto(perfil, mapa) {
+export function componerReto(perfil, mapa, { destreza = null } = {}) {
   const P = mapa.parametros;
-  const ids = destrezasDelReto(perfil, mapa);
-  if (!ids.length) {
-    return { modo: 'reto', cuentas: [], vacio: true, motivo: perfil.ajustes.modoTranquilo ? 'modo-tranquilo' : 'aun-no-hay-nada-sabido' };
-  }
+  const vacio = (motivo) => ({ modo: 'reto', destreza, cuentas: [], vacio: true, motivo });
+  if (perfil.ajustes.modoTranquilo) return vacio('modo-tranquilo');
+  const posibles = destrezasDelReto(perfil, mapa);
+  if (!posibles.length) return vacio('aun-no-hay-nada-en-plata');
+  if (!destreza) return vacio('falta-elegir-la-destreza');
+  if (!posibles.includes(destreza)) return vacio('todavia-no');
+  const d = mapa.porId[destreza];
+  const p = perfil.destrezas[destreza];
+  const alto = escalonAlto(d);
   const cuentas = [];
   for (let i = 0; i < P.retoCuentas; i++) {
-    const d = mapa.porId[ids[i % ids.length]];
-    const p = perfil.destrezas[d.id];
-    const alto = escalonAlto(d);
     cuentas.push({
-      ...cuenta(d, p, { escalon: alto, variante: d.variantes[Math.floor(i / ids.length) % d.variantes.length], papel: 'reto', sinContar: true }),
+      ...cuenta(d, p, { escalon: alto, variante: d.variantes[i % d.variantes.length], papel: 'reto', conApoyo: false, sinContar: true }),
       modo: 'reto', lugar: 'talleres',
     });
   }
-  return { modo: 'reto', segundos: P.retoSegundos, cuentas: alternar(cuentas), destrezas: ids, mejor: perfil.reto?.mejor ?? 0 };
+  perfil.retos ??= {};
+  const marca = perfil.retos[destreza] ? { ...perfil.retos[destreza] } : null;
+  return { modo: 'reto', destreza, reloj: 'hacia-arriba', cuentas, aciertosParaMarca: P.retoAciertosParaMarca, marca };
 }
 
-/** Cierra el reto: solo guarda la marca propia («tu mejor reto: 14»), privada. */
-export function cerrarReto(perfil, { correctas }) {
-  perfil.reto ??= { mejor: 0, veces: 0 };
-  const esMarca = correctas > perfil.reto.mejor && perfil.reto.veces > 0;
-  perfil.reto.mejor = Math.max(perfil.reto.mejor, correctas);
-  perfil.reto.veces += 1;
-  return { mejor: perfil.reto.mejor, esMarca, ladrillos: 0, chispas: 0, estrellas: 0 };
+/**
+ * Cierra un reto. Solo guarda la marca propia de esa destreza: el mejor tiempo con al menos
+ * 9 de 10 bien («tu mejor marca en la tabla del 4: 10 de 10 en 1 min 12 s»). No toca nada más
+ * del perfil. opciones = { destreza, aciertos, ms }
+ */
+export function cerrarReto(perfil, mapa, { destreza, aciertos, ms }) {
+  const P = mapa.parametros;
+  const nada = { ladrillos: 0, chispas: 0, estrellas: 0, vecinos: 0 };
+  if (perfil.ajustes.modoTranquilo || !mapa.porId[destreza]) return { ...nada, guardado: false, marca: null, esMarca: false };
+  perfil.retos ??= {};
+  const antes = perfil.retos[destreza] ?? null;
+  const valeParaMarca = aciertos >= P.retoAciertosParaMarca && Number.isFinite(ms) && ms > 0;
+  const esMarca = valeParaMarca && (!antes || !antes.ms || ms < antes.ms);
+  const ahora = { veces: (antes?.veces ?? 0) + 1, ms: antes?.ms ?? null, aciertos: antes?.aciertos ?? null };
+  if (esMarca) { ahora.ms = ms; ahora.aciertos = aciertos; }
+  perfil.retos[destreza] = ahora;
+  // «Primera marca» y «marca mejorada» se dicen distinto en la pantalla.
+  return { ...nada, guardado: true, valeParaMarca, esMarca, primeraMarca: esMarca && !antes?.ms, marca: { ...ahora } };
 }
 
 // ---------------------------------------------------------------------------
@@ -1795,18 +1933,366 @@ export function informe(perfil, mapa, { hoy }) {
     else if (p.medalla >= PLATA) estado = 'le-sale-sin-apoyos';
     else if (p.fase === 'practicada') estado = 'practicada-sin-soltura';
     else estado = 'aprendiendo';
+    if (p) completarFicha(p);
     return {
       id: d.id,
       nombre: d.nombre,
+      nombreCorto: d.nombreCorto,
       tipo: d.tipo,
       ciclo: d.ciclo,
       estado,
       medalla: llevaMedalla(d) ? MEDALLAS[p?.medalla ?? 0] : null,
       respuestas: p?.n ?? 0,
       escalon: p?.esc ?? null,
-      errores: p ? Object.entries(p.errores).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([codigo]) => codigo) : [],
+      errores: erroresFrecuentes(perfil, d.id),
+      dondeRespondio: p ? { ...p.dondeRespondio } : { normal: 0, taller: 0, pareja: 0, equivalente: 0 },
+      ayudas: p ? { ...p.ayudas } : { sinIntentar: 0, trasIntentar: 0 },
+      vecesTema: perfil.temasElegidos?.[d.id] ?? 0,
     };
   });
+}
+
+/**
+ * Los dos errores que más repite en una destreza (los códigos que le pasa el generador). La
+ * pantalla los usa para elegir la pista; el informe, para el maestro.
+ */
+export function erroresFrecuentes(perfil, id, cuantos = 2) {
+  const p = perfil.destrezas[id];
+  if (!p) return [];
+  return Object.entries(p.errores).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, cuantos).map(([codigo]) => codigo);
+}
+
+// ---------------------------------------------------------------------------
+// 12 bis. La nota que propone el juego (decisión 10 de Pablo)
+// ---------------------------------------------------------------------------
+//
+// Una nota por criterio y por trimestre, en la escala de Séneca, que el maestro ve y puede
+// cambiar antes de copiarla. Nunca sale del porcentaje de aciertos: con la dificultad ajustada
+// a cada niño, ese porcentaje sale parecido para todos. Sale de lo que cada niño ha llegado a
+// dominar en las destrezas de su curso y de los días de revisión, que son iguales para todos.
+//
+// Hay dos reglas, porque el concepto y el documento 06 no dicen lo mismo (documento 04,
+// apartado 4.8). Se elige con `regla`:
+//
+// 'concepto' (por defecto; concepto, apartado 9, punto 3):
+//   - Lo dominado: las principales de su curso que dan evidencia del criterio, cada una por su
+//     medalla en su estado real (la que está «por sacarle brillo» vale como la anterior):
+//     todavía sin bronce 2, bronce 4, plata 6, oro 8, diamante 10. Las del trimestre pesan el
+//     doble que las de trimestres anteriores. Solo se calcula si el criterio tiene al menos dos
+//     destrezas del curso (principales o de práctica) con diez respuestas o con «bajada del
+//     motor», y al menos una es principal. Las de práctica no suman puntos.
+//   - La revisión: aciertos por 10 entre ejercicios del criterio, si son al menos cinco.
+//   - Con las dos partes, mitad y mitad; con una, esa; con ninguna, sin nota.
+//
+// 'documento-06' (documento 06, apartado 7.2): puntos por estado y escalón (del 2 al 10),
+//   pesos 3, 2 y 1 (principal del trimestre, principal anterior, de práctica), la revisión
+//   mezclada destreza a destreza (60 % juego y 40 % revisión), al menos dos destrezas con valor,
+//   y sin nota en ningún criterio si más de la mitad de lo respondido es de 1.er ciclo.
+//
+// En las dos: se redondea al entero (el medio, hacia arriba) y queda entre 1 y 10. Lo que no
+// cuenta nunca: lo de casa (`delCentro: false`, o una ficha con `partidaDeCasa`), el reto con
+// tiempo (no escribe en el perfil), lo corregido o con ayuda (no mueve la medalla), lo de
+// 1.er ciclo, lo de un trimestre posterior y, en 4.º, lo de 3.º que es solo escalón previo. Las
+// destrezas apartadas no entran. Las medallas que llegaran por un código tecleado tienen que
+// guardarse fuera de «perfil.destrezas» (concepto, apartado 11.2, regla 7): esto solo lee ese campo.
+//
+// La salida usa los nombres del documento 06 (apartados 3.12 y 5, parte H, y su anexo):
+//   { formato: 'matemopolis-notas', version: 1, regla, curso, trimestre, dia, avisos, sinNota,
+//     criterios: [{ criterio: '5.2', codigo: 'MAT.3.5.2', trimestre, estado: 'con-nota' | 'sin-nota',
+//       motivo, valor, nota, termino, grado, destrezas, deLoDominado, deLaRevision, avisos,
+//       muchoEnPareja, notaDelMaestro, terminoDelMaestro }] }
+//   motivo de «sin nota»: 'datos-insuficientes' | 'sin-contenido-en-esta-version' |
+//     'no-lo-puntua-el-juego' | 'trabaja-sobre-todo-primer-ciclo' | 'ordenador-que-no-es-del-centro'
+
+export const TERMINOS = Object.freeze({
+  IN: 'Insuficiente', SU: 'Suficiente', BI: 'Bien', NT: 'Notable', SB: 'Sobresaliente',
+});
+
+/** De 1 a 4, IN; 5, SU; 6, BI; 7 y 8, NT; 9 y 10, SB (Orden de 30 de mayo de 2023, art. 12.6). */
+export function terminoDeSeneca(nota) {
+  if (!Number.isInteger(nota) || nota < 1 || nota > 10) throw new Error(`Nota fuera de la escala: ${nota}`);
+  if (nota <= 4) return 'IN';
+  if (nota === 5) return 'SU';
+  if (nota === 6) return 'BI';
+  if (nota <= 8) return 'NT';
+  return 'SB';
+}
+
+/** El grado en palabras es la franja en la que cae la nota (documento 06, apartado 7.1). */
+export function gradoDeLaNota(nota) {
+  if (nota <= 2) return 'todavia-no';
+  if (nota <= 5) return 'con-apoyo';
+  if (nota <= 8) return 'lo-hace';
+  return 'lo-hace-con-soltura';
+}
+
+/** Al entero más cercano; el medio, hacia arriba. Nunca por debajo de 1 ni por encima de 10. */
+export function redondearNota(x) {
+  return acotar(Math.floor(x + 0.5 + 1e-9), 1, 10);
+}
+
+/**
+ * Qué papel tiene una destreza en un curso: 'principal' o 'practica' (con el trimestre en que
+ * toca), 'previa' (en 4.º, lo de 3.º que solo es escalón previo), 'primer-ciclo' o 'fuera' (de
+ * un curso posterior). Solo las principales y las de práctica del curso cuentan para la nota.
+ */
+export function papelEnElCurso(d, curso) {
+  if (d.ciclo < 2 || d.tipo === 'primer-ciclo') return { papel: 'primer-ciclo', trimestre: null };
+  if (!d.plan) return { papel: d.tipo, trimestre: 1 };
+  if (d.plan.curso === curso) return { papel: d.tipo, trimestre: d.plan.trimestre };
+  if (d.plan.curso < curso) {
+    if (d.enCuarto && d.enCuarto.papel !== 'previa') return { papel: d.enCuarto.papel, trimestre: d.enCuarto.trimestre ?? 1 };
+    return { papel: 'previa', trimestre: null };
+  }
+  return { papel: 'fuera', trimestre: null };
+}
+
+/** Regla del concepto: los puntos salen de la medalla en su estado real. */
+function puntosDeLaMedalla(p, P) {
+  const m = p ? p.medalla : 0;
+  const real = p && m >= ORO && !p.brillo ? m - 1 : m; // «por sacarle brillo» vale como la anterior
+  return P.notaPuntosPorMedalla[real];
+}
+
+/**
+ * Regla del documento 06 (apartado 7.2, paso 2): los puntos salen del estado y del escalón.
+ * Devuelve null si no hay datos (menos de diez respuestas y sin atasco).
+ */
+function puntosDelEstado(d, p, perfil, mapa, hoy) {
+  if (!p) return null;
+  if (estaAtascada(p, hoy)) return 2;
+  if (p.n < mapa.parametros.notaRespuestasPorDestreza) return null;
+  if (p.limpios / p.n < 0.5) return 2;
+  if (p.fase === 'dominada') return !p.brillo ? 7 : p.medalla >= DIAMANTE ? 10 : 9;
+  if (p.fase === 'pendiente') return 8;
+  if (llevaMedalla(d) && p.medalla >= PLATA) {
+    // «La nota nunca pide rapidez»: la plata que cumpliría el oro sin la respuesta ágil vale 8.
+    const sinPrisa = { ajustes: { ...perfil.ajustes, modoTranquilo: true } };
+    if (cumpleCriteriosDeOro(p, d, sinPrisa, mapa.parametros)) return 8;
+    return p.esc >= escalonAlto(d) ? 7 : 6;
+  }
+  if (['sabida', 'situada'].includes(p.fase)) return 7; // «le sale»
+  return [3, 4, 5][acotar(p.esc, 1, 3) - 1]; // aprendiendo o practicada sin soltura
+}
+
+/**
+ * «Bajada del motor»: esta destreza no salía y el motor ha tenido que trabajar las anteriores.
+ * Cuenta como «todavía sin bronce», no como si no hubiera datos (concepto, apartado 9). En el
+ * motor eso es el atasco (dos jornadas flojas en el escalón más bajo: sus pasos previos pasan
+ * delante). Se lee en sentido estrecho a propósito: una lectura más ancha («tiene algún paso
+ * previo a medias») metía en la nota, con 2 puntos, destrezas con una o dos respuestas
+ * (documento 04, apartado 4.8).
+ */
+function bajadaDelMotor(d, perfil, mapa, hoy) {
+  const p = perfil.destrezas[d.id];
+  if (!p) return false;
+  return (p.atascos ?? 0) > 0 || estaAtascada(p, hoy);
+}
+
+/** Las revisiones del trimestre, como lista de ejercicios { destreza, acierto }. */
+function ejerciciosDeRevision(revisiones, curso, trimestre) {
+  const lista = [];
+  for (const r of revisiones) {
+    if ((r.curso ?? curso) !== curso || (r.trimestre ?? trimestre) !== trimestre) continue;
+    for (const e of r.ejercicios ?? []) lista.push({ destreza: e.destreza, acierto: Boolean(e.acierto) });
+    // También vale el formato de la revisión de papel apuntada con botones: aciertos de cada destreza.
+    for (const x of r.destrezas ?? []) {
+      for (let i = 0; i < x.ejercicios; i++) lista.push({ destreza: x.destreza, acierto: i < x.aciertos });
+    }
+  }
+  return lista;
+}
+
+/**
+ * Propone la nota de cada criterio del curso para el trimestre.
+ * opciones = { hoy, curso, trimestre, revisiones, regla, pesoRevision, delCentro }
+ *   curso y trimestre: por defecto, los del plan de la ficha.
+ *   revisiones: los días de revisión del trimestre, que no escriben en el perfil. Cada una:
+ *     { dia, hoja, version, curso, trimestre, ejercicios: [{ destreza, acierto }] }, o con
+ *     destrezas: [{ destreza, aciertos, ejercicios }] si es de papel y la apuntó el maestro.
+ *   regla: 'concepto' (por defecto) o 'documento-06'.
+ *   pesoRevision: solo en la regla del documento 06 (0,4 por defecto).
+ *   delCentro: false en un ordenador que no es del centro (o en casa): no hay nota.
+ */
+export function proponerNotas(perfil, mapa, {
+  hoy = null, curso = null, trimestre = null, revisiones = [], regla = null, pesoRevision = null, delCentro = true,
+} = {}) {
+  const P = mapa.parametros;
+  const plan = perfil.ajustes.plan ?? {};
+  curso ??= plan.curso ?? 3;
+  trimestre ??= plan.trimestre ?? 1;
+  regla ??= P.notaRegla;
+  pesoRevision ??= P.nota06PesoRevision;
+  const lista = CRITERIOS_DEL_CURSO[curso];
+  if (!lista) throw new Error(`No hay criterios para el curso ${curso}.`);
+  if (!['concepto', 'documento-06'].includes(regla)) throw new Error(`Regla de nota desconocida: ${regla}`);
+  const hoyN = hoy ?? 0;
+
+  const filaVacia = (criterio) => ({
+    criterio, codigo: `MAT.${curso}.${criterio}`, trimestre, estado: 'sin-nota', motivo: null,
+    valor: null, nota: null, termino: null, grado: null, destrezas: [], deLoDominado: null, deLaRevision: null,
+    avisos: [], muchoEnPareja: false, notaDelMaestro: null, terminoDelMaestro: null,
+  });
+  const cabecera = { formato: 'matemopolis-notas', version: 1, regla, curso, trimestre, dia: hoy, avisos: [], sinNota: null };
+  const todoSinNota = (motivo) => ({ ...cabecera, sinNota: motivo, criterios: lista.map((c) => ({ ...filaVacia(c), motivo })) });
+  if (!delCentro || perfil.ajustes.partidaDeCasa) return todoSinNota('ordenador-que-no-es-del-centro');
+
+  // Lo de 1.er ciclo no sube la nota de 2.º ciclo. Si es más de la mitad de lo respondido, la
+  // nota la pone el maestro (regla del 06) o el informe lo avisa (regla del concepto).
+  let deCicloUno = 0;
+  let total = 0;
+  for (const d of mapa.lista) {
+    const n = perfil.destrezas[d.id]?.n ?? 0;
+    total += n;
+    if (d.ciclo < 2) deCicloUno += n;
+  }
+  const casiTodoPrimerCiclo = total > 0 && deCicloUno * 2 > total;
+  if (casiTodoPrimerCiclo && regla === 'documento-06') return todoSinNota('trabaja-sobre-todo-primer-ciclo');
+  const avisos = casiTodoPrimerCiclo ? ['trabaja-sobre-todo-primer-ciclo'] : [];
+
+  // Las destrezas del curso del niño que ya le tocan por el plan, sin las apartadas.
+  const delCurso = [];
+  for (const d of mapa.lista) {
+    const { papel, trimestre: t } = papelEnElCurso(d, curso);
+    if (papel !== 'principal' && papel !== 'practica') continue;
+    if (t > trimestre) continue; // lo de un trimestre posterior no entra aunque se haya entrenado
+    if (estaApartada(perfil.destrezas[d.id], hoyN)) continue;
+    delCurso.push({ d, papel, delTrimestre: t === trimestre, p: perfil.destrezas[d.id] });
+  }
+  const ejercicios = ejerciciosDeRevision(revisiones, curso, trimestre);
+
+  const criterios = lista.map((criterio) => {
+    const fila = filaVacia(criterio);
+    if (CRITERIOS_DEL_MAESTRO.includes(criterio)) return { ...fila, motivo: 'no-lo-puntua-el-juego' };
+    const aqui = delCurso.filter((x) => x.d.criterios[curso].includes(criterio));
+    const ejerciciosAqui = ejercicios.filter((e) => {
+      const d = mapa.porId[e.destreza];
+      return d && d.ciclo >= 2 && d.criterios[curso].includes(criterio);
+    });
+    if (!aqui.length && !ejerciciosAqui.length) return { ...fila, motivo: 'sin-contenido-en-esta-version' };
+    const calculo = regla === 'concepto'
+      ? notaDeCriterioConcepto(aqui, ejerciciosAqui, perfil, mapa, hoyN)
+      : notaDeCriterioDel06(aqui, ejerciciosAqui, perfil, mapa, hoyN, pesoRevision);
+    Object.assign(fila, calculo.campos);
+    // «Mucho en pareja»: más de la mitad de las respuestas que la sostienen, en el modo de parejas.
+    const sostienen = fila.destrezas.map((x) => perfil.destrezas[x.id]).filter(Boolean).map(completarFicha);
+    const enPareja = suma(sostienen.map((p) => p.dondeRespondio.pareja));
+    const todas = suma(sostienen.map((p) => p.dondeRespondio.normal + p.dondeRespondio.pareja + p.dondeRespondio.taller));
+    fila.muchoEnPareja = todas > 0 && enPareja * 2 > todas;
+    if (calculo.valor === null) return { ...fila, motivo: 'datos-insuficientes' };
+    const nota = redondearNota(calculo.valor);
+    return { ...fila, estado: 'con-nota', valor: Math.round(calculo.valor * 100) / 100, nota, termino: terminoDeSeneca(nota), grado: gradoDeLaNota(nota) };
+  });
+  return { ...cabecera, avisos, criterios };
+}
+
+function notaDeCriterioConcepto(aqui, ejerciciosAqui, perfil, mapa, hoy) {
+  const P = mapa.parametros;
+  const campos = { avisos: [] };
+  const cuentan = aqui.map((x) => {
+    const bajada = bajadaDelMotor(x.d, perfil, mapa, hoy);
+    const n = x.p?.n ?? 0;
+    return { ...x, n, bajada, cuenta: n >= P.notaRespuestasPorDestreza || bajada };
+  }).filter((x) => x.cuenta);
+  if (cuentan.length >= P.notaDestrezasMinimas && cuentan.some((x) => x.papel === 'principal')) {
+    let sumaPuntos = 0;
+    let pesos = 0;
+    const destrezas = [];
+    for (const x of cuentan.filter((y) => y.papel === 'principal')) {
+      const puntos = puntosDeLaMedalla(x.p, P);
+      const peso = x.delTrimestre ? P.notaPesoDelTrimestre : P.notaPesoAnterior;
+      sumaPuntos += puntos * peso;
+      pesos += peso;
+      destrezas.push({
+        id: x.d.id, nombre: x.d.nombre, papel: x.papel, medalla: MEDALLAS[x.p?.medalla ?? 0],
+        porSacarleBrillo: Boolean(x.p && x.p.medalla >= ORO && !x.p.brillo), escalon: x.p?.esc ?? null,
+        puntos, peso, delTrimestre: x.delTrimestre, respuestas: x.n, bajada: x.bajada,
+      });
+    }
+    campos.destrezas = destrezas;
+    campos.deLoDominado = {
+      valor: sumaPuntos / pesos,
+      destrezas,
+      // Las de práctica no tienen medalla: solo cuentan para saber si hay datos bastantes.
+      dePractica: cuentan.filter((y) => y.papel === 'practica').map((y) => ({ id: y.d.id, respuestas: y.n })),
+    };
+  }
+  if (ejerciciosAqui.length >= P.notaEjerciciosDeRevisionMinimos) {
+    const bien = ejerciciosAqui.filter((e) => e.acierto).length;
+    campos.deLaRevision = { valor: (bien * 10) / ejerciciosAqui.length, aciertos: bien, ejercicios: ejerciciosAqui.length };
+  } else if (ejerciciosAqui.length) {
+    campos.avisos.push('revision-con-menos-de-cinco-ejercicios');
+  }
+  let valor = null;
+  if (campos.deLoDominado && campos.deLaRevision) valor = (campos.deLoDominado.valor + campos.deLaRevision.valor) / 2;
+  else if (campos.deLoDominado) { valor = campos.deLoDominado.valor; campos.avisos.push('sin-dia-de-revision'); }
+  else if (campos.deLaRevision) { valor = campos.deLaRevision.valor; campos.avisos.push('solo-del-dia-de-revision'); }
+  return { valor, campos };
+}
+
+function notaDeCriterioDel06(aqui, ejerciciosAqui, perfil, mapa, hoy, pesoRevision) {
+  const P = mapa.parametros;
+  const pesos = P.nota06Pesos;
+  const destrezas = [];
+  let sumaValores = 0;
+  let sumaPesos = 0;
+  for (const x of aqui) {
+    const puntos = puntosDelEstado(x.d, x.p, perfil, mapa, hoy);
+    const propios = ejerciciosAqui.filter((e) => e.destreza === x.d.id);
+    const bien = propios.filter((e) => e.acierto).length;
+    const revision = propios.length ? Math.max(1, (10 * bien) / propios.length) : null;
+    let valor = null;
+    if (puntos !== null && revision !== null) valor = (1 - pesoRevision) * puntos + pesoRevision * revision;
+    else if (puntos !== null) valor = puntos;
+    else if (revision !== null && propios.length >= P.nota06EjerciciosSinPuntos) valor = revision;
+    if (valor === null) continue;
+    const peso = x.papel === 'practica' ? pesos.practica : x.delTrimestre ? pesos.delTrimestre : pesos.anterior;
+    sumaValores += valor * peso;
+    sumaPesos += peso;
+    destrezas.push({
+      id: x.d.id, nombre: x.d.nombre, papel: x.papel, medalla: llevaMedalla(x.d) ? MEDALLAS[x.p?.medalla ?? 0] : null,
+      escalon: x.p?.esc ?? null, puntos, revision: propios.length ? { aciertos: bien, ejercicios: propios.length, valor: revision } : null,
+      valorFinal: valor, peso, delTrimestre: x.delTrimestre, respuestas: x.p?.n ?? 0,
+    });
+  }
+  const campos = { destrezas, avisos: [] };
+  if (destrezas.length < P.notaDestrezasMinimas) return { valor: null, campos };
+  return { valor: sumaValores / sumaPesos, campos };
+}
+
+/**
+ * La misma función con la firma que pide el documento 06 (anexo): un solo objeto. `estados` y
+ * `mapa` (el del juego, sin preparar) no hacen falta: el motor lee el perfil y su propio mapa.
+ */
+export function notaDelTrimestre({ perfil, mapaMotor, curso, trimestre, revisiones = [], pesoRevision = null, delCentro = true, regla = null, hoy = null }) {
+  return proponerNotas(perfil, mapaMotor, { hoy, curso, trimestre, revisiones, regla, pesoRevision, delCentro });
+}
+
+/**
+ * El maestro cambia la nota de un criterio antes de copiarla a Séneca: a otro número del 1 al
+ * 10 o a 'sin-nota'. Se guardan las dos: la propuesta no se toca. Con null se deshace el cambio.
+ */
+export function corregirNota(notas, criterio, nota) {
+  const fila = notas.criterios.find((c) => c.criterio === criterio);
+  if (!fila) return false;
+  if (nota === null || nota === 'sin-nota') {
+    fila.notaDelMaestro = nota;
+    fila.terminoDelMaestro = null;
+    return true;
+  }
+  fila.terminoDelMaestro = terminoDeSeneca(nota);
+  fila.notaDelMaestro = nota;
+  return true;
+}
+
+/** La que se copia a Séneca: la del maestro si la ha cambiado; si no, la propuesta (o ninguna). */
+export function notaParaSeneca(fila) {
+  if (fila.notaDelMaestro === 'sin-nota') return { nota: null, termino: null, de: 'maestro' };
+  if (fila.notaDelMaestro !== null && fila.notaDelMaestro !== undefined) {
+    return { nota: fila.notaDelMaestro, termino: fila.terminoDelMaestro, de: 'maestro' };
+  }
+  if (fila.nota !== null) return { nota: fila.nota, termino: fila.termino, de: 'juego' };
+  return { nota: null, termino: null, de: null };
 }
 
 // ---------------------------------------------------------------------------
@@ -1816,37 +2302,42 @@ export function informe(perfil, mapa, { hoy }) {
 // Sirve para las pruebas y para la simulación. El mapa de verdad es datos/mapa-destrezas.json;
 // «adaptarMapaDelJuego» lo convierte al formato de arriba. Los lugares, los prerrequisitos y
 // las variantes de este ejemplo son una simplificación razonable, no una decisión.
+// Los criterios son los del mapa del juego, copiados tal cual (una prueba vigila que no se
+// descuadren). El papel en 4.º («enCuarto») sigue las dos listas del apartado 12.2 del
+// concepto, que no coinciden del todo con «vuelve_en_cuarto» del mapa del juego (documento 04,
+// apartado 9).
 
 const T1 = { curso: 3, trimestre: 1 };
 const T2 = { curso: 3, trimestre: 2 };
 
 export const DESTREZAS_DE_EJEMPLO = Object.freeze([
   // Cuatro de 1.er ciclo, para quien las necesita.
-  { id: 'sumas-y-restas-sin-llevadas', nombre: 'Sumar y restar sin llevadas', tipo: 'primer-ciclo', ciclo: 1, lugares: ['obra', 'aula'], prerrequisitos: [], variantes: ['suma', 'resta'] },
-  { id: 'dobles-y-mitades', nombre: 'Dobles y mitades', tipo: 'primer-ciclo', ciclo: 1, lugares: ['panaderia', 'obra'], prerrequisitos: [], variantes: ['doble', 'mitad'], fluidez: true },
-  { id: 'euros-enteros', nombre: 'Pagar y dar la vuelta con euros enteros', tipo: 'primer-ciclo', ciclo: 1, lugares: ['panaderia', 'papeleria'], prerrequisitos: ['sumas-y-restas-sin-llevadas'], variantes: ['pagar', 'vuelta'] },
-  { id: 'reloj-en-punto-y-media', nombre: 'El reloj: en punto y media', tipo: 'primer-ciclo', ciclo: 1, lugares: ['conserjeria'], prerrequisitos: [], variantes: ['en-punto', 'y-media'] },
+  { id: 'sumas-y-restas-sin-llevadas', nombre: 'Sumar y restar sin llevadas', tipo: 'primer-ciclo', ciclo: 1, lugares: ['obra', 'aula'], prerrequisitos: [], variantes: ['suma', 'resta'], criterios: { 3: [], 4: [] } },
+  { id: 'dobles-y-mitades', nombre: 'Dobles y mitades', tipo: 'primer-ciclo', ciclo: 1, lugares: ['panaderia', 'obra'], prerrequisitos: [], variantes: ['doble', 'mitad'], fluidez: true, criterios: { 3: [], 4: [] } },
+  { id: 'euros-enteros', nombre: 'Pagar y dar la vuelta con euros enteros', tipo: 'primer-ciclo', ciclo: 1, lugares: ['panaderia', 'papeleria'], prerrequisitos: ['sumas-y-restas-sin-llevadas'], variantes: ['pagar', 'vuelta'], criterios: { 3: [], 4: [] } },
+  { id: 'reloj-en-punto-y-media', nombre: 'El reloj: en punto y media', tipo: 'primer-ciclo', ciclo: 1, lugares: ['conserjeria'], prerrequisitos: [], variantes: ['en-punto', 'y-media'], criterios: { 3: [], 4: [] } },
   // Diez principales (con medalla) y diez de práctica, en el orden en que el motor las coge.
-  { id: 'sumar-y-restar-de-cabeza-hasta-100', nombre: 'Sumar y restar de cabeza hasta 100', tipo: 'principal', ciclo: 2, plan: T1, lugares: ['obra', 'aula'], prerrequisitos: ['sumas-y-restas-sin-llevadas'], variantes: ['suma', 'resta'], fluidez: true },
-  { id: 'leer-y-descomponer-hasta-9999', nombre: 'Leer y descomponer números hasta 9 999', tipo: 'principal', ciclo: 2, plan: T1, lugares: ['papeleria'], prerrequisitos: [], variantes: ['sin-cero', 'con-cero', 'componer'] },
-  { id: 'que-operacion-es', nombre: '¿Qué operación es?', tipo: 'principal', ciclo: 2, plan: T1, lugares: ['tablon'], prerrequisitos: [], variantes: ['juntar', 'quitar', 'comparar', 'repartir'], opciones: 4 },
-  { id: 'filas-por-columnas', nombre: 'Filas por columnas: las bandejas y los bancales', tipo: 'principal', ciclo: 2, plan: T1, lugares: ['panaderia', 'huerto', 'mapa'], prerrequisitos: ['sumas-y-restas-sin-llevadas'], variantes: ['cuantos-hay', 'cuantas-filas'] },
-  { id: 'completar-a-100-y-a-1000', nombre: 'Lo que falta hasta 100 y hasta 1 000', tipo: 'practica', ciclo: 2, plan: T1, lugares: ['obra', 'aula', 'mapa'], prerrequisitos: ['sumar-y-restar-de-cabeza-hasta-100'], variantes: ['hasta-100', 'hasta-1000'] },
-  { id: 'juntar-una-cantidad-con-monedas', nombre: 'Juntar una cantidad con monedas', tipo: 'practica', ciclo: 2, plan: T1, lugares: ['panaderia', 'papeleria'], prerrequisitos: ['euros-enteros'] },
-  { id: 'tablas-del-2-5-y-10', nombre: 'Las tablas del 2, del 5 y del 10', tipo: 'principal', ciclo: 2, plan: T1, lugares: ['panaderia', 'aula', 'obra'], prerrequisitos: ['filas-por-columnas', 'dobles-y-mitades'], variantes: ['directa', 'inversa'], fluidez: true },
-  { id: 'problema-de-un-paso', nombre: 'Problema de un paso', tipo: 'principal', ciclo: 2, plan: T1, lugares: ['tablon'], prerrequisitos: ['que-operacion-es', 'sumar-y-restar-de-cabeza-hasta-100'], variantes: ['juntar', 'quitar', 'comparar'] },
-  { id: 'dar-la-vuelta', nombre: 'Dar la vuelta', tipo: 'principal', ciclo: 2, plan: T1, lugares: ['panaderia', 'papeleria'], prerrequisitos: ['juntar-una-cantidad-con-monedas', 'completar-a-100-y-a-1000'], variantes: ['sin-pasar-de-un-euro', 'pasando-de-un-euro'] },
-  { id: 'comparar-y-ordenar-hasta-9999', nombre: 'Comparar y ordenar números', tipo: 'practica', ciclo: 2, plan: T1, lugares: ['papeleria', 'mapa'], prerrequisitos: ['leer-y-descomponer-hasta-9999'] },
-  { id: 'suma-con-llevadas-hasta-999', nombre: 'Suma con llevadas hasta 999', tipo: 'practica', ciclo: 2, plan: T1, lugares: ['aula', 'obra'], prerrequisitos: ['sumar-y-restar-de-cabeza-hasta-100'] },
-  { id: 'resta-con-llevadas-hasta-999', nombre: 'Resta con llevadas hasta 999', tipo: 'principal', ciclo: 2, plan: T1, lugares: ['aula', 'obra'], prerrequisitos: ['suma-con-llevadas-hasta-999'], variantes: ['una-llevada', 'con-cero'] },
-  { id: 'leer-el-reloj-y-duraciones', nombre: 'Leer el reloj y duraciones sencillas', tipo: 'practica', ciclo: 2, plan: T1, lugares: ['conserjeria', 'mapa'], prerrequisitos: ['reloj-en-punto-y-media'] },
-  { id: 'me-llega', nombre: '¿Me llega?', tipo: 'practica', ciclo: 2, plan: T1, lugares: ['mapa', 'papeleria'], prerrequisitos: ['sumar-y-restar-de-cabeza-hasta-100'] },
-  { id: 'tablas-del-3-4-y-6', nombre: 'Las tablas del 3, del 4 y del 6', tipo: 'principal', ciclo: 2, plan: T2, lugares: ['panaderia', 'papeleria', 'aula', 'obra'], prerrequisitos: ['tablas-del-2-5-y-10'], variantes: ['directa', 'inversa'], fluidez: true },
-  { id: 'repartir-en-cajas-con-resto', nombre: 'Repartir en cajas y bolsas, con lo que sobra', tipo: 'principal', ciclo: 2, plan: T2, lugares: ['panaderia', 'papeleria', 'mapa'], prerrequisitos: ['tablas-del-2-5-y-10', 'filas-por-columnas'], variantes: ['sin-resto', 'con-resto'] },
-  { id: 'igualdad-con-hueco', nombre: 'Igualdad con hueco', tipo: 'practica', ciclo: 2, plan: T2, lugares: ['aula', 'obra'], prerrequisitos: ['sumar-y-restar-de-cabeza-hasta-100'] },
-  { id: 'perimetro-en-cuadricula', nombre: 'Vallar el huerto: el borde en la cuadrícula', tipo: 'practica', ciclo: 2, plan: T2, lugares: ['huerto', 'mapa'], prerrequisitos: ['sumar-y-restar-de-cabeza-hasta-100'] },
-  { id: 'leer-un-grafico-de-barras', nombre: 'Leer un gráfico de barras', tipo: 'practica', ciclo: 2, plan: T2, lugares: ['panaderia', 'mapa'], prerrequisitos: ['sumar-y-restar-de-cabeza-hasta-100'] },
-  { id: 'cuela-cuentas', nombre: '¿Cuela? Revisar una cuenta', tipo: 'practica', ciclo: 2, plan: T2, lugares: ['mapa', 'aula'], prerrequisitos: ['sumar-y-restar-de-cabeza-hasta-100'] },
+  // Su escalón 1 («sin pasar de decena», 56 + 3) es el escalón alto de «sumar y restar sin llevadas».
+  { id: 'sumar-y-restar-de-cabeza-hasta-100', nombre: 'Sumar y restar de cabeza hasta 100', tipo: 'principal', ciclo: 2, plan: T1, lugares: ['obra', 'aula'], prerrequisitos: ['sumas-y-restas-sin-llevadas'], variantes: ['suma', 'resta'], fluidez: true, escalones: [{ equivale: 'sumas-y-restas-sin-llevadas' }, {}, {}], criterios: { 3: [], 4: [] }, enCuarto: { papel: 'previa' } },
+  { id: 'leer-y-descomponer-hasta-9999', nombre: 'Leer y descomponer números hasta 9 999', tipo: 'principal', ciclo: 2, plan: T1, lugares: ['papeleria'], prerrequisitos: [], variantes: ['sin-cero', 'con-cero', 'componer'], criterios: { 3: ['6.1', '1.2'], 4: ['6.1', '1.2'] }, enCuarto: { papel: 'principal', trimestre: 1 } },
+  { id: 'que-operacion-es', nombre: '¿Qué operación es?', tipo: 'principal', ciclo: 2, plan: T1, lugares: ['tablon'], prerrequisitos: [], variantes: ['juntar', 'quitar', 'comparar', 'repartir'], opciones: 4, criterios: { 3: ['1.1'], 4: ['1.1'] }, enCuarto: { papel: 'principal', trimestre: 2 } },
+  { id: 'filas-por-columnas', nombre: 'Filas por columnas: las bandejas y los bancales', tipo: 'principal', ciclo: 2, plan: T1, lugares: ['panaderia', 'huerto', 'mapa'], prerrequisitos: ['sumas-y-restas-sin-llevadas'], variantes: ['cuantos-hay', 'cuantas-filas'], criterios: { 3: ['1.2'], 4: ['1.2'] }, enCuarto: { papel: 'previa' } },
+  { id: 'completar-a-100-y-a-1000', nombre: 'Lo que falta hasta 100 y hasta 1 000', tipo: 'practica', ciclo: 2, plan: T1, lugares: ['obra', 'aula', 'mapa'], prerrequisitos: ['sumar-y-restar-de-cabeza-hasta-100'], variantes: ['hasta-100', 'hasta-1000'], criterios: { 3: [], 4: [] }, enCuarto: { papel: 'previa' } },
+  { id: 'juntar-una-cantidad-con-monedas', nombre: 'Juntar una cantidad con monedas', tipo: 'practica', ciclo: 2, plan: T1, lugares: ['panaderia', 'papeleria'], prerrequisitos: ['euros-enteros'], criterios: { 3: ['5.2'], 4: ['5.2'] }, enCuarto: { papel: 'previa' } },
+  { id: 'tablas-del-2-5-y-10', nombre: 'Las tablas del 2, del 5 y del 10', tipo: 'principal', ciclo: 2, plan: T1, lugares: ['panaderia', 'aula', 'obra'], prerrequisitos: ['filas-por-columnas', 'dobles-y-mitades'], variantes: ['directa', 'inversa'], fluidez: true, criterios: { 3: ['5.2'], 4: ['5.2'] }, enCuarto: { papel: 'previa' } },
+  { id: 'problema-de-un-paso', nombre: 'Problema de un paso', tipo: 'principal', ciclo: 2, plan: T1, lugares: ['tablon'], prerrequisitos: ['que-operacion-es', 'sumar-y-restar-de-cabeza-hasta-100'], variantes: ['juntar', 'quitar', 'comparar'], criterios: { 3: ['2.2', '1.2'], 4: ['2.2', '1.2'] }, enCuarto: { papel: 'previa' } },
+  { id: 'dar-la-vuelta', nombre: 'Dar la vuelta', tipo: 'principal', ciclo: 2, plan: T1, lugares: ['panaderia', 'papeleria'], prerrequisitos: ['juntar-una-cantidad-con-monedas', 'completar-a-100-y-a-1000'], variantes: ['sin-pasar-de-un-euro', 'pasando-de-un-euro'], criterios: { 3: ['5.2'], 4: ['5.2'] }, enCuarto: { papel: 'principal', trimestre: 1 } },
+  { id: 'comparar-y-ordenar-hasta-9999', nombre: 'Comparar y ordenar números', tipo: 'practica', ciclo: 2, plan: T1, lugares: ['papeleria', 'mapa'], prerrequisitos: ['leer-y-descomponer-hasta-9999'], criterios: { 3: ['6.1'], 4: ['6.1'] }, enCuarto: { papel: 'practica', trimestre: 1 } },
+  { id: 'suma-con-llevadas-hasta-999', nombre: 'Suma con llevadas hasta 999', tipo: 'practica', ciclo: 2, plan: T1, lugares: ['aula', 'obra'], prerrequisitos: ['sumar-y-restar-de-cabeza-hasta-100'], criterios: { 3: [], 4: [] }, enCuarto: { papel: 'previa' } },
+  { id: 'resta-con-llevadas-hasta-999', nombre: 'Resta con llevadas hasta 999', tipo: 'principal', ciclo: 2, plan: T1, lugares: ['aula', 'obra'], prerrequisitos: ['suma-con-llevadas-hasta-999'], variantes: ['una-llevada', 'con-cero'], criterios: { 3: [], 4: [] }, enCuarto: { papel: 'previa' } },
+  { id: 'leer-el-reloj-y-duraciones', nombre: 'Leer el reloj y duraciones sencillas', tipo: 'practica', ciclo: 2, plan: T1, lugares: ['conserjeria', 'mapa'], prerrequisitos: ['reloj-en-punto-y-media'], criterios: { 3: ['5.2'], 4: ['5.2'] }, enCuarto: { papel: 'practica', trimestre: 1 } },
+  { id: 'me-llega', nombre: '¿Me llega?', tipo: 'practica', ciclo: 2, plan: T1, lugares: ['mapa', 'papeleria'], prerrequisitos: ['sumar-y-restar-de-cabeza-hasta-100'], criterios: { 3: ['5.2'], 4: ['5.2'] }, enCuarto: { papel: 'previa' } },
+  { id: 'tablas-del-3-4-y-6', nombre: 'Las tablas del 3, del 4 y del 6', tipo: 'principal', ciclo: 2, plan: T2, lugares: ['panaderia', 'papeleria', 'aula', 'obra'], prerrequisitos: ['tablas-del-2-5-y-10'], variantes: ['directa', 'inversa'], fluidez: true, criterios: { 3: ['5.2'], 4: ['5.2'] }, enCuarto: { papel: 'previa' } },
+  { id: 'repartir-en-cajas-con-resto', nombre: 'Repartir en cajas y bolsas, con lo que sobra', tipo: 'principal', ciclo: 2, plan: T2, lugares: ['panaderia', 'papeleria', 'mapa'], prerrequisitos: ['tablas-del-2-5-y-10', 'filas-por-columnas'], variantes: ['sin-resto', 'con-resto'], criterios: { 3: ['5.2', '1.2'], 4: ['5.2', '1.2'] }, enCuarto: { papel: 'previa' } },
+  { id: 'igualdad-con-hueco', nombre: 'Igualdad con hueco', tipo: 'practica', ciclo: 2, plan: T2, lugares: ['aula', 'obra'], prerrequisitos: ['sumar-y-restar-de-cabeza-hasta-100'], criterios: { 3: ['6.1'], 4: ['6.1'] }, enCuarto: { papel: 'practica', trimestre: 2 } },
+  { id: 'perimetro-en-cuadricula', nombre: 'Vallar el huerto: el borde en la cuadrícula', tipo: 'practica', ciclo: 2, plan: T2, lugares: ['huerto', 'mapa'], prerrequisitos: ['sumar-y-restar-de-cabeza-hasta-100'], criterios: { 3: ['5.1'], 4: ['5.1'] }, enCuarto: { papel: 'previa' } },
+  { id: 'leer-un-grafico-de-barras', nombre: 'Leer un gráfico de barras', tipo: 'practica', ciclo: 2, plan: T2, lugares: ['panaderia', 'mapa'], prerrequisitos: ['sumar-y-restar-de-cabeza-hasta-100'], criterios: { 3: ['5.2'], 4: ['5.2'] }, enCuarto: { papel: 'practica', trimestre: 3 } },
+  { id: 'cuela-cuentas', nombre: '¿Cuela? Revisar una cuenta', tipo: 'practica', ciclo: 2, plan: T2, lugares: ['mapa', 'aula'], prerrequisitos: ['sumar-y-restar-de-cabeza-hasta-100'], criterios: { 3: ['4.2'], 4: ['2.3', '4.2'] }, enCuarto: { papel: 'practica', trimestre: 1 } },
 ].map((d) => Object.freeze({ escalones: 3, ...d })));
 
 /**
@@ -1866,9 +2357,13 @@ export function adaptarMapaDelJuego(json, { soloPrimeraCalle = false } = {}) {
     plan: x.plan ? { curso: x.plan.curso, trimestre: x.plan.trimestre } : null,
     lugares: x.lugares,
     prerrequisitos: (x.prerrequisitos ?? []).filter((id) => dentro.has(id)),
-    escalones: (x.escalones ?? [1, 2, 3]).map((e, i) => ({ n: i + 1, d: typeof e?.d === 'number' ? e.d : undefined })),
+    nombreCorto: x.nombre_corto ?? x.nombreCorto ?? undefined,
+    escalones: (x.escalones ?? [1, 2, 3]).map((e, i) => ({ n: i + 1, d: typeof e?.d === 'number' ? e.d : undefined, equivale: e?.equivale })),
     variantes: x.variantes ?? undefined,
     fluidez: x.fluidez ?? (/^tablas-|de-cabeza|dobles-y-mitades/.test(x.id)),
     opciones: x.opciones ?? (x.respuesta === 'elegir-opcion' ? 3 : 0),
+    criterios: x.criterios,
+    vuelveEnCuarto: x.plan?.vuelve_en_cuarto ?? undefined,
+    enCuarto: x.en_cuarto ?? undefined,
   }));
 }
