@@ -1600,8 +1600,8 @@
           "n": 3,
           "descripcion": "Al millar.",
           "ejemplo": {
-            "enunciado": "La almazara ha llenado 4 620 botellas. Redondea al millar.",
-            "respuesta": "5 000 botellas",
+            "enunciado": "Yoli ha recibido 4 620 folios. Redondea al millar.",
+            "respuesta": "5 000 folios",
             "resolucion": "5 000 − 4 620 = 380; 4 620 − 4 000 = 620; 380 < 620."
           },
           "se_comprueba": "con cuenta",
@@ -1868,9 +1868,9 @@
           "n": 1,
           "descripcion": "Suma con llevadas.",
           "ejemplo": {
-            "enunciado": "La hucha del cole tenía 2 468 € e ingresan 1 375 €. ¿Cuánto hay?",
-            "respuesta": "3 843 €",
-            "resolucion": "2 468 + 1 375 = 3 843."
+            "enunciado": "En el almacén de Yoli había 2 468 folios y llegan 1 375. ¿Cuántos hay?",
+            "respuesta": "3 843 folios",
+            "resolucion": "En columna: 8 + 5 = 13, escribo 3 y llevo 1; 6 + 7 + 1 = 14, escribo 4 y llevo 1; 4 + 3 + 1 = 8; 2 + 1 = 3. Son 3 843."
           },
           "se_comprueba": "con cuenta",
           "comprobacion": ["2468+1375=3843"]
@@ -1879,9 +1879,9 @@
           "n": 2,
           "descripcion": "Resta con llevadas.",
           "ejemplo": {
-            "enunciado": "Había 5 234 € y se pagan 1 876 € de la excursión. ¿Cuánto queda?",
-            "respuesta": "3 358 €",
-            "resolucion": "5 234 − 1 876 = 3 358."
+            "enunciado": "Había 5 234 folios y se llevan 1 876 al cole. ¿Cuántos quedan?",
+            "respuesta": "3 358 folios",
+            "resolucion": "En columna: de 6 a 14 van 8, y me llevo una; 7 y 1 son 8, de 8 a 13 van 5, y me llevo una; 8 y 1 son 9, de 9 a 12 van 3, y me llevo una; 1 y 1 son 2, de 2 a 5 van 3. Son 3 358."
           },
           "se_comprueba": "con cuenta",
           "comprobacion": ["5234-1876=3358"]
@@ -1889,7 +1889,11 @@
         {
           "n": 3,
           "descripcion": "Resta con ceros.",
-          "ejemplo": { "enunciado": "Había 6 000 € y se gastan 2 475 €. ¿Cuánto queda?", "respuesta": "3 525 €", "resolucion": "6 000 − 2 475 = 3 525." },
+          "ejemplo": {
+            "enunciado": "Había 6 000 folios y se gastan 2 475. ¿Cuántos quedan?",
+            "respuesta": "3 525 folios",
+            "resolucion": "En columna: de 5 a 10 van 5, y me llevo una; 7 y 1 son 8, de 8 a 10 van 2, y me llevo una; 4 y 1 son 5, de 5 a 10 van 5, y me llevo una; 2 y 1 son 3, de 3 a 6 van 3. Son 3 525."
+          },
           "se_comprueba": "con cuenta",
           "comprobacion": ["6000-2475=3525"]
         }
@@ -1976,7 +1980,7 @@
           "n": 2,
           "descripcion": "Elegir el tamaño del resultado de una multiplicación.",
           "ejemplo": {
-            "enunciado": "6 cajas de 48 yogures: ¿son unos 30, unos 300 o unos 3 000?",
+            "enunciado": "6 cajas de 48 lápices: ¿son unos 30, unos 300 o unos 3 000?",
             "respuesta": "Unos 300",
             "resolucion": "6 × 50 = 300; 6 × 48 = 288."
           },
@@ -2232,22 +2236,22 @@
       "escalones": [
         {
           "n": 1,
-          "descripcion": "Con las mesas a la vista.",
-          "ejemplo": { "enunciado": "2 mesas de 8 comensales: ¿cuántos comensales?", "respuesta": "16 comensales", "resolucion": "2 × 8 = 16." },
+          "descripcion": "Con las bandejas a la vista.",
+          "ejemplo": { "enunciado": "2 bandejas de 8 magdalenas: ¿cuántas magdalenas?", "respuesta": "16 magdalenas", "resolucion": "2 × 8 = 16." },
           "se_comprueba": "con cuenta",
           "comprobacion": ["2*8=16"]
         },
         {
           "n": 2,
           "descripcion": "Sin dibujo que deje contar.",
-          "ejemplo": { "enunciado": "7 mesas de 8 comensales: ¿cuántos comensales?", "respuesta": "56 comensales", "resolucion": "7 × 8 = 56." },
+          "ejemplo": { "enunciado": "7 bandejas de 8 magdalenas: ¿cuántas magdalenas?", "respuesta": "56 magdalenas", "resolucion": "7 × 8 = 56." },
           "se_comprueba": "con cuenta",
           "comprobacion": ["7*8=56"]
         },
         {
           "n": 3,
           "descripcion": "Al revés: de la tabla a la división.",
-          "ejemplo": { "enunciado": "72 croquetas en platos de 9: ¿cuántos platos?", "respuesta": "8 platos", "resolucion": "72 ÷ 9 = 8; 8 × 9 = 72." },
+          "ejemplo": { "enunciado": "72 magdalenas en bandejas de 9: ¿cuántas bandejas?", "respuesta": "8 bandejas", "resolucion": "72 ÷ 9 = 8; 8 × 9 = 72." },
           "se_comprueba": "con cuenta",
           "comprobacion": ["72/9=8", "8*9=72"]
         }
@@ -2329,7 +2333,7 @@
         },
         {
           "n": 2,
-          "descripcion": "Por 100.",
+          "descripcion": "Por 100 y por 1 000.",
           "ejemplo": { "enunciado": "24 paquetes de 100 folios: ¿cuántos folios?", "respuesta": "2 400 folios", "resolucion": "24 × 100 = 2 400." },
           "se_comprueba": "con cuenta",
           "comprobacion": ["24*100=2400"]
@@ -2417,9 +2421,9 @@
           "n": 1,
           "descripcion": "Por decenas completas.",
           "ejemplo": {
-            "enunciado": "20 cajas de 34 botes: ¿cuántos botes?",
-            "respuesta": "680 botes",
-            "resolucion": "34 × 2 = 68; 68 × 10 = 680; 20 × 34 = 680."
+            "enunciado": "20 cajas de 34 rotuladores: ¿cuántos rotuladores?",
+            "respuesta": "680 rotuladores",
+            "resolucion": "34 × 2 = 68 y se añade el cero de las decenas: 680."
           },
           "se_comprueba": "con cuenta",
           "comprobacion": ["34*2=68", "68*10=680", "20*34=680"]
@@ -2430,21 +2434,21 @@
           "ejemplo": {
             "enunciado": "12 bandejas de 23 pasteles: ¿cuántos pasteles?",
             "respuesta": "276 pasteles",
-            "resolucion": "23 × 10 = 230; 23 × 2 = 46; 230 + 46 = 276; 12 × 23 = 276."
+            "resolucion": "En columna: 23 × 2 = 46; 23 × 1 = 23, que se escribe corrido un lugar (230); 46 + 230 = 276."
           },
           "se_comprueba": "con cuenta",
-          "comprobacion": ["23*10=230", "23*2=46", "230+46=276", "12*23=276"]
+          "comprobacion": ["23*2=46", "23*10=230", "46+230=276", "12*23=276"]
         },
         {
           "n": 3,
           "descripcion": "Tres cifras por dos cifras, sin pasar de 9 999.",
           "ejemplo": {
-            "enunciado": "34 cajas de 126 latas: ¿cuántas latas?",
-            "respuesta": "4 284 latas",
-            "resolucion": "126 × 30 = 3 780; 126 × 4 = 504; 3 780 + 504 = 4 284; 34 × 126 = 4 284."
+            "enunciado": "34 paquetes de 126 pegatinas: ¿cuántas pegatinas?",
+            "respuesta": "4 284 pegatinas",
+            "resolucion": "En columna: 126 × 4 = 504; 126 × 3 = 378, que se escribe corrido un lugar (3 780); 504 + 3 780 = 4 284."
           },
           "se_comprueba": "con cuenta",
-          "comprobacion": ["126*30=3780", "126*4=504", "3780+504=4284", "34*126=4284"]
+          "comprobacion": ["126*4=504", "126*30=3780", "504+3780=4284", "34*126=4284"]
         }
       ]
     },
@@ -2573,7 +2577,11 @@
         {
           "n": 1,
           "descripcion": "Dos cifras entre una, exacta.",
-          "ejemplo": { "enunciado": "84 sillas en 4 filas iguales: ¿cuántas sillas por fila?", "respuesta": "21 sillas", "resolucion": "84 ÷ 4 = 21." },
+          "ejemplo": {
+            "enunciado": "84 molletes en 4 cestas iguales: ¿cuántos molletes en cada cesta?",
+            "respuesta": "21 molletes",
+            "resolucion": "84 ÷ 4: 8 entre 4 a 2, y 4 entre 4 a 1. Son 21."
+          },
           "se_comprueba": "con cuenta",
           "comprobacion": ["84/4=21"]
         },
@@ -2581,9 +2589,9 @@
           "n": 2,
           "descripcion": "Tres cifras entre una, con resto.",
           "ejemplo": {
-            "enunciado": "175 comensales en mesas de 6: ¿cuántas mesas se llenan y cuántos comensales sobran?",
-            "respuesta": "29 mesas llenas y sobra 1 comensal",
-            "resolucion": "175 ÷ 6 = 29 y sobran 1; 29 × 6 + 1 = 175."
+            "enunciado": "175 molletes en bolsas de 6: ¿cuántas bolsas se llenan y cuántos molletes sobran?",
+            "respuesta": "29 bolsas llenas y sobra 1 mollete",
+            "resolucion": "175 ÷ 6: 17 entre 6 a 2, y sobran 5; 55 entre 6 a 9, y sobra 1. Son 29 y sobra 1; la prueba: 29 × 6 + 1 = 175."
           },
           "se_comprueba": "con cuenta",
           "comprobacion": ["175//6=29", "175%6=1", "29*6+1=175"]
@@ -2591,7 +2599,11 @@
         {
           "n": 3,
           "descripcion": "Con un cero en el cociente.",
-          "ejemplo": { "enunciado": "824 platos en 4 pilas iguales: ¿cuántos platos por pila?", "respuesta": "206 platos", "resolucion": "824 ÷ 4 = 206." },
+          "ejemplo": {
+            "enunciado": "824 picos en 4 sacos iguales: ¿cuántos picos en cada saco?",
+            "respuesta": "206 picos",
+            "resolucion": "824 ÷ 4: 8 entre 4 a 2; 2 entre 4 a 0; 24 entre 4 a 6. Son 206."
+          },
           "se_comprueba": "con cuenta",
           "comprobacion": ["824/4=206"]
         }
@@ -3275,8 +3287,8 @@
           "n": 1,
           "descripcion": "Repartir a partes iguales.",
           "ejemplo": {
-            "enunciado": "En el comedor se reparten 48 croquetas a partes iguales entre 6 mesas. ¿Cuántas croquetas van a cada mesa?",
-            "respuesta": "8 croquetas",
+            "enunciado": "Rafa reparte 48 molletes a partes iguales entre 6 mesas. ¿Cuántos molletes van a cada mesa?",
+            "respuesta": "8 molletes",
             "resolucion": "48 ÷ 6 = 8."
           },
           "se_comprueba": "con cuenta",
@@ -3439,7 +3451,7 @@
           "n": 1,
           "descripcion": "Dos pasos de sumar y restar.",
           "ejemplo": {
-            "enunciado": "El lunes había 340 libros en la biblioteca. Se prestan 125 y se devuelven 60. ¿Cuántos libros hay ahora?",
+            "enunciado": "El lunes había 340 libros en la biblioteca del cole. Se prestan 125 y se devuelven 60. ¿Cuántos libros hay ahora?",
             "respuesta": "275 libros",
             "resolucion": "340 − 125 = 215; 215 + 60 = 275."
           },
@@ -3448,7 +3460,7 @@
         },
         {
           "n": 2,
-          "descripcion": "Sumar y después hacer grupos, con resto.",
+          "descripcion": "Juntar y después hacer grupos, justos o con resto.",
           "ejemplo": {
             "enunciado": "Van de excursión 56 alumnos y 5 maestras. Los microbuses tienen 20 plazas. ¿Cuántos microbuses hacen falta para que vayan todos?",
             "respuesta": "4 microbuses",
@@ -3507,9 +3519,9 @@
           "n": 2,
           "descripcion": "Se sabe el cambio y cómo acaba; se busca cómo empezó.",
           "ejemplo": {
-            "enunciado": "La clase ha ganado 85 € en el mercadillo y ahora tiene 240 €. ¿Cuánto tenía antes?",
+            "enunciado": "La clase ha ganado 85 € con el teatro y ahora tiene 240 €. ¿Cuánto tenía antes?",
             "respuesta": "155 €",
-            "resolucion": "240 − 85 = 155; 155 + 85 = 240."
+            "resolucion": "240 − 85 = 155; la prueba: 155 + 85 = 240."
           },
           "se_comprueba": "con cuenta",
           "comprobacion": ["240-85=155", "155+85=240"]

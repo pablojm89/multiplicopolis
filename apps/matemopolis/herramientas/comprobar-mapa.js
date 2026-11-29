@@ -827,7 +827,10 @@ function imprimirTablas() {
     if (!d) continue;
     console.log(`\n**${d.nombre}** (\`${d.id}\`)\n`);
     console.log(cabecera('Escalón', 'Qué cambia', 'Ejemplo', 'Respuesta', 'Cómo se resuelve'));
-    for (const e of d.escalones) console.log(fila(e.n, e.descripcion, e.ejemplo.enunciado, e.ejemplo.respuesta, e.ejemplo.resolucion));
+    for (const e of d.escalones) {
+      console.log(fila(e.n, e.descripcion, e.ejemplo.enunciado, e.ejemplo.respuesta, e.ejemplo.resolucion));
+      if (e.cuarto) console.log(fila(`${e.n}, en 4.º`, e.cuarto.descripcion, e.cuarto.ejemplo.enunciado, e.cuarto.ejemplo.respuesta, e.cuarto.ejemplo.resolucion));
+    }
   }
 }
 

@@ -716,6 +716,7 @@ export function comprobarTodo(datos, { semilla = 20261129, casos = 200, mapa = n
           ficha.respuestaMin = Math.min(ficha.respuestaMin, caso.respuesta.principal);
           ficha.respuestaMax = Math.max(ficha.respuestaMax, caso.respuesta.principal);
           if (escalon === E4) ficha.respuestaMaxCuarto = Math.max(ficha.respuestaMaxCuarto || 0, caso.respuesta.principal);
+          else ficha.respuestaMaxTercero = Math.max(ficha.respuestaMaxTercero || 0, caso.respuesta.principal);
           if (caso.clave) ficha.conClave += 1;
           if (caso.atajoAcierta) ficha.atajoAcierta += 1;
           if (caso.resto === 0) ficha.restoCero += 1;
@@ -868,6 +869,7 @@ export function comprobarTodo(datos, { semilla = 20261129, casos = 200, mapa = n
     atajoCuarto,
     casosCuarto: fichas.reduce((s, f) => s + (f.casosCuarto || 0), 0),
     respuestaMaxCuarto: Math.max(0, ...fichas.map((f) => f.respuestaMaxCuarto || 0)),
+    respuestaMaxTercero: Math.max(0, ...fichas.map((f) => f.respuestaMaxTercero || 0)),
     enUnPaso: enUnPaso.length,
     enQueOperacion: todas.filter((p) => p.destrezas?.['que-operacion-es']).length,
     enganan: todas.filter((p) => p.lenguaje_que_engana).length,
@@ -1049,7 +1051,7 @@ function principal() {
   console.log(`Salen con la primera calle: ${resumen.primeraCalle}. En «problema de un paso»: ${resumen.enUnPaso}. En «¿qué operación es?»: ${resumen.enQueOperacion}.`);
   console.log(`Con lenguaje que engaña: ${resumen.enganan}. Admiten dato que sobra: ${resumen.conSobrante} (${resumen.sobranteEnDibujo} en el dibujo y ${resumen.sobranteEnTexto} en el texto).`);
   console.log(`Casos fabricados y comprobados: ${resumen.casos} (${ajustes.casos} por plantilla, escalón y variante; semilla ${ajustes.semilla}). Descartados y vueltos a sacar: ${resumen.descartes}.`);
-  console.log(`Enunciado más largo: ${resumen.palabrasMax} palabras. Respuesta mayor: ${escribirNumero(resumen.respuestaMax)}.`);
+  console.log(`Enunciado más largo: ${resumen.palabrasMax} palabras. Respuesta mayor: ${escribirNumero(resumen.respuestaMax)} (en los tamaños de 3.º, ${escribirNumero(resumen.respuestaMaxTercero)}).`);
   const frase = (a) => `acierta siempre en ${a.aciertan}, falla siempre en ${a.fallan} y no encuentra palabra en ${a.sinClave}, de ${a.total}`;
   console.log(`El atajo de la palabra clave, en «problema de un paso»: ${frase(resumen.atajoEnUnPaso)}.`);
   console.log(`El atajo de la palabra clave, en «¿qué operación es?»: ${frase(resumen.atajoEnQueOperacion)}.`);

@@ -9,9 +9,14 @@
 <!--
   Matemópolis · página de prueba de los ordenadores del centro (concepto, apartados 11.1 y 12.4).
 
-  Qué hace: guarda una fecha y un número de ordenador por los caminos que usaría el juego y,
-  al volver, dice qué se ha conservado. Una sola página, sin dependencias y sin peticiones a
-  ningún sitio. Las instrucciones para el maestro están en LEEME.md.
+  Qué hace: guarda una fecha, el número del ordenador y un número de prueba (que el maestro apunta
+  en papel junto al usuario del alumno con el que ha entrado) por los caminos que usaría el juego.
+  Al volver, en el mismo ordenador o en otro con el mismo usuario, dice qué se ha conservado y cuál
+  de los cuatro resultados sale. Una sola página, sin dependencias y sin peticiones a ningún sitio.
+  Las instrucciones para el maestro están en LEEME.md.
+
+  La página no puede saber con qué usuario del sistema se ha entrado: por eso lo comprueba el
+  maestro escribiendo en la segunda visita el número de prueba que apuntó en la primera.
 
   Nombres técnicos de lo que la pantalla llama de otra manera:
     «memoria principal del navegador»  = localStorage   (clave matemopolis-prueba-ordenadores)
@@ -27,6 +32,7 @@
     --gris: #555555;
     --tinta: #1a1a1a;
     --acento: #1f4b73;
+    --acento-fondo: #e6eef6;
     --si: #17603a;
     --si-fondo: #e3f3ea;
     --no: #9b1c1c;
@@ -38,7 +44,7 @@
   html { font-size: 16px; }
   /* En ordenador, toda la página crece o encoge con la ventana, para que el resultado quepa en una pantalla. */
   @media (min-width: 900px) {
-    html { font-size: clamp(13.5px, min(1.3vw, 2.36vh), 20px); }
+    html { font-size: clamp(12.5px, min(1.3vw, 2.15vh), 20px); }
   }
   body {
     margin: 0;
@@ -75,7 +81,7 @@
     background: var(--blanco); color: var(--acento);
   }
   button:hover, .boton:hover { background: #eaf1f7; }
-  button:focus-visible, .boton:focus-visible, input:focus-visible + label, input:focus-visible + span {
+  button:focus-visible, .boton:focus-visible, input:focus-visible + label, input:focus-visible + span, .numero:focus-visible {
     outline: 0.2rem solid #f0a400; outline-offset: 0.15rem;
   }
   .principal {
@@ -87,8 +93,18 @@
   .peligro { border-color: var(--no); color: var(--no); }
   .peligro:hover { background: var(--no-fondo); }
 
+  /* Casilla para escribir el número de prueba: solo admite cifras. */
+  .numero {
+    font: inherit; font-size: 1.75rem; font-weight: 700; text-align: center;
+    width: 4.5rem; min-height: 3rem; padding: 0.1rem 0.3rem;
+    border: 0.15rem solid var(--acento); border-radius: 0.5rem; background: var(--blanco); color: var(--tinta);
+  }
+  .numero.chico { font-size: 1.375rem; width: 3.8rem; min-height: 2.5rem; }
+
   /* ---------- Primera visita ---------- */
-  .aviso-inicio { font-size: 1.75rem; font-weight: 700; margin-bottom: 0.75rem; }
+  .aviso-inicio { font-size: 1.75rem; font-weight: 700; margin-bottom: 0.25rem; }
+  .sub-inicio { font-size: 1.25rem; margin-bottom: 0.75rem; }
+  .pasos { display: grid; grid-template-columns: 1.55fr 1fr; gap: 0.5rem 2rem; align-items: start; }
   .paso { font-size: 1.375rem; font-weight: 700; margin: 0.25rem 0 0.5rem; }
   .numeros { display: grid; grid-template-columns: repeat(10, 1fr); gap: 0.4rem; margin: 0; padding: 0; border: 0; }
   .numeros label { position: relative; display: block; }
@@ -102,13 +118,14 @@
     background: var(--acento); border-color: var(--acento); color: var(--blanco);
     box-shadow: 0 0 0 0.2rem var(--blanco), 0 0 0 0.35rem var(--acento);
   }
-  .fila-boton { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; margin-top: 0.9rem; }
+  .fila-numero { display: flex; align-items: center; gap: 0.9rem; }
+  .fila-boton { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; margin-top: 0.4rem; }
   .falta { color: var(--no); font-weight: 700; }
-  .secundaria { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; }
-  .secundaria div { flex: 1 1 24rem; }
+  .segunda .fila { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.5rem; margin-top: 0.6rem; }
+  .segunda label.en-linea { display: inline-flex; align-items: center; gap: 0.6rem; font-weight: 700; }
 
   /* ---------- Hecho ---------- */
-  .hecho { text-align: center; padding: 1.5rem 1.25rem; border-color: var(--si); border-width: 0.25rem; }
+  .hecho { text-align: center; padding: 1.25rem 1.25rem; border-color: var(--si); border-width: 0.25rem; }
   .hecho.mal { border-color: var(--no); }
   .hecho.regular { border-color: var(--ojo); }
   .hecho h1 { font-size: 4.5rem; line-height: 1; color: var(--si); }
@@ -116,16 +133,18 @@
   .hecho.regular h1 { color: var(--ojo); font-size: 3.5rem; }
   .hecho .vuelve { font-size: 2.5rem; font-weight: 700; line-height: 1.15; margin-top: 0.6rem; }
   .hecho .cuando { font-size: 1.375rem; margin-top: 0.8rem; }
+  .apunta { font-size: 1.25rem; }
+  .apunta strong { font-size: 1.5rem; }
 
   /* ---------- Filas de sí / no ---------- */
   .filas { list-style: none; margin: 0; padding: 0; }
   .filas li {
     display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
-    min-height: 2.75rem; padding: 0.3rem 0; border-top: 0.0625rem solid var(--raya);
+    min-height: 2.55rem; padding: 0.25rem 0; border-top: 0.0625rem solid var(--raya);
   }
   .filas li:first-child { border-top: 0; }
   .filas .dato { font-weight: 700; text-align: right; }
-  .filas .nota { display: block; font-size: 0.95rem; color: var(--gris); font-weight: 400; }
+  .filas .nota, .nota { display: block; font-size: 0.95rem; color: var(--gris); font-weight: 400; }
   .marca {
     display: inline-block; min-width: 4.2rem; text-align: center; white-space: nowrap; flex-shrink: 0;
     padding: 0.15rem 0.6rem; border-radius: 0.4rem; font-weight: 700; border: 0.125rem solid;
@@ -140,38 +159,72 @@
 
   /* ---------- Resultado ---------- */
   .veredicto {
-    border: 0.25rem solid; border-radius: 0.75rem; padding: 0.8rem 1.25rem; background: var(--blanco);
+    border: 0.25rem solid; border-radius: 0.75rem; padding: 0.7rem 1.25rem; background: var(--blanco);
   }
-  .veredicto h1 { font-size: 3rem; line-height: 1.05; letter-spacing: 0.01em; }
-  .veredicto .desde { font-size: 1.375rem; font-weight: 700; margin-top: 0.35rem; }
-  .veredicto .significa { font-size: 1.0625rem; margin-top: 0.25rem; }
+  .veredicto h1 { font-size: 2.6rem; line-height: 1.05; letter-spacing: 0.01em; }
+  .veredicto .desde { font-size: 1.3rem; font-weight: 700; margin-top: 0.3rem; }
+  .veredicto .significa { font-size: 1.0625rem; margin-top: 0.2rem; }
   .veredicto.si { border-color: var(--si); background: var(--si-fondo); }
   .veredicto.si h1 { color: var(--si); }
   .veredicto.no { border-color: var(--no); background: var(--no-fondo); }
   .veredicto.no h1 { color: var(--no); }
   .veredicto.parte, .veredicto.pronto { border-color: var(--ojo); background: var(--ojo-fondo); }
   .veredicto.parte h1, .veredicto.pronto h1 { color: var(--ojo); }
+  .veredicto.falta, .veredicto.otro { border-color: var(--acento); background: var(--acento-fondo); }
+  .veredicto.falta h1, .veredicto.otro h1 { color: var(--acento); }
 
-  .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem; }
-  .dos .tarjeta { margin-top: 0; padding: 0.7rem 1.25rem; }
+  .comprueba {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem 1.5rem; align-items: center;
+    margin-top: 0.75rem; padding: 0.55rem 1.25rem;
+    border: 0.2rem solid var(--acento); border-radius: 0.75rem; background: var(--blanco);
+  }
+  .comprueba.pide { box-shadow: 0 0 0 0.3rem #f0a40066; }
+  .comprueba > div { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.75rem; }
+  .comprueba .rotulo { font-weight: 700; }
+  .comprueba .linea { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; }
+  .comprueba button { min-height: 2.5rem; padding: 0.2rem 0.8rem; font-size: 1rem; }
+
+  .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 0.75rem; }
+  .dos .tarjeta { margin-top: 0; padding: 0.6rem 1.25rem; }
   .dos h2 { font-size: 1.25rem; margin-bottom: 0.2rem; }
 
   .codigo-banda {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem 1.5rem;
-    margin-top: 1rem; padding: 0.7rem 1.25rem;
+    margin-top: 0.75rem; padding: 0.6rem 1.25rem;
     background: var(--tinta); color: var(--blanco); border-radius: 0.75rem;
   }
   .codigo-banda .rotulo { font-size: 1rem; opacity: 0.9; display: block; }
   .codigo {
     font-family: ui-monospace, "DejaVu Sans Mono", "Liberation Mono", Menlo, Consolas, monospace;
-    font-size: 2.25rem; font-weight: 700; letter-spacing: 0.06em; line-height: 1.1;
+    font-size: 2.1rem; font-weight: 700; letter-spacing: 0.05em; line-height: 1.1;
     user-select: all; -webkit-user-select: all; overflow-wrap: anywhere;
   }
   .codigo-banda .botones { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
   .codigo-banda button { border-color: var(--blanco); }
   .codigo-banda .copiado { font-weight: 700; }
 
-  /* ---------- Las siete preguntas ---------- */
+  /* ---------- Juntar los ordenadores: los cuatro resultados ---------- */
+  .juntar-filas { list-style: none; margin: 0.4rem 0 0; padding: 0; }
+  .juntar-filas li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.3rem 1rem; padding: 0.45rem 0; border-top: 0.0625rem solid var(--raya); }
+  .juntar-filas li:first-child { border-top: 0; }
+  .juntar-filas .texto { font-weight: 700; }
+  .final { margin-top: 0.6rem; padding: 0.6rem 1rem; border-radius: 0.6rem; border: 0.2rem solid var(--raya); background: var(--fondo); }
+  .final .titulo { font-size: 1.6rem; font-weight: 700; }
+  .final.a, .final.b { border-color: var(--si); background: var(--si-fondo); }
+  .final.c { border-color: var(--ojo); background: var(--ojo-fondo); }
+  .final.d { border-color: var(--no); background: var(--no-fondo); }
+  .cuatro { list-style: none; margin: 0.75rem 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+  .cuatro li { position: relative; padding: 0.55rem 0.8rem 0.55rem 3.2rem; border: 0.125rem solid var(--raya); border-radius: 0.6rem; }
+  .cuatro li .letra {
+    position: absolute; left: 0.6rem; top: 0.55rem; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; font-weight: 700; background: var(--tinta); color: var(--blanco);
+  }
+  .cuatro li .nombre { font-weight: 700; display: block; }
+  .cuatro li .juego { display: block; font-size: 1rem; color: var(--gris); margin-top: 0.2rem; }
+  .cuatro li.actual { border-width: 0.25rem; border-color: var(--acento); background: var(--acento-fondo); }
+  .cuatro li.actual .letra { background: var(--acento); }
+
+  /* ---------- Las seis preguntas ---------- */
   .preguntas ol { margin: 0.5rem 0 0; padding: 0; list-style: none; counter-reset: pregunta; }
   .preguntas > ol > li {
     counter-increment: pregunta; position: relative;
@@ -194,22 +247,24 @@
   }
   .opciones input:checked + span { background: var(--acento); border-color: var(--acento); color: var(--blanco); font-weight: 700; }
   .opciones input:checked + span::before { content: "✓ "; white-space: pre; }
+  .comprueba .opciones, .juntar-filas .opciones { margin: 0; }
 
   .pie { margin-top: 1rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; }
   .pie p { flex: 1 1 28rem; }
   .aviso-borrado { background: var(--ojo-fondo); border: 0.125rem solid var(--ojo); border-radius: 0.6rem; padding: 0.6rem 1rem; margin-bottom: 1rem; font-weight: 700; }
+  .titulo-preguntas { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
 
   /* ---------- Móvil y ventanas estrechas ---------- */
   @media (max-width: 899px) {
     .cabecera, main { padding-left: 1rem; padding-right: 1rem; }
+    .pasos, .comprueba, .dos, .cuatro { grid-template-columns: 1fr; }
     .numeros { grid-template-columns: repeat(8, 1fr); }
-    .dos { grid-template-columns: 1fr; }
     .aviso-inicio { font-size: 1.5rem; }
     .hecho h1 { font-size: 3.5rem; }
-    .hecho .vuelve { font-size: 1.75rem; }
-    .veredicto h1 { font-size: 2rem; }
+    .hecho .vuelve { font-size: 1.6rem; }
+    .veredicto h1 { font-size: 1.9rem; }
     .veredicto .desde { font-size: 1.125rem; }
-    .codigo { font-size: 1.25rem; letter-spacing: 0.02em; }
+    .codigo { font-size: 1.1rem; letter-spacing: 0.01em; }
     .filas li.con-botones { flex-wrap: wrap; }
     .filas li.con-botones .acciones { flex-shrink: 1; justify-content: flex-start; }
     .principal { width: 100%; }
@@ -219,18 +274,18 @@
     .numeros span { height: 2.75rem; }
   }
 
-  /* ---------- En papel: el resultado y las siete preguntas, con casillas para marcar a mano ---------- */
-  .titulo-preguntas { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+  /* ---------- En papel: el resultado, los cuatro resultados y las seis preguntas, con casillas ---------- */
   @media print {
     html { font-size: 11pt; }
     body { background: #fff; }
     .cabecera { background: #fff; color: #000; border-bottom: 1pt solid #000; padding: 0 0 4pt; }
     main { max-width: none; padding: 6pt 0 0; }
-    button, .boton, .codigo-banda .botones, .pie, #mirando, #vista-inicio, #vista-hecho .dos .tarjeta:last-child { display: none !important; }
-    .tarjeta, .veredicto { border: 1pt solid #000; break-inside: avoid; }
+    button, .boton, .codigo-banda .botones, .pie, #mirando, #vista-inicio, #vista-ordenador-suelto, #vista-hecho .dos .tarjeta:first-child { display: none !important; }
+    .tarjeta, .veredicto, .comprueba { border: 1pt solid #000; break-inside: avoid; box-shadow: none; }
     .veredicto h1 { font-size: 20pt; }
     .codigo-banda { background: #fff; color: #000; border: 1pt solid #000; }
-    .preguntas { break-before: page; }
+    .juntar, .preguntas { break-before: page; }
+    .cuatro li { break-inside: avoid; }
     .preguntas > ol > li { break-inside: avoid; }
     .preguntas > ol > li::before { background: #fff; color: #000; border: 1pt solid #000; }
     .opciones span, .opciones input:checked + span { background: #fff; color: #000; border: 0; padding: 0 0.6rem 0 0; min-height: 0; font-weight: 400; }
@@ -256,27 +311,47 @@
 
   <!-- ============ No hay nada guardado: primera visita ============ -->
   <section id="vista-inicio" hidden>
-    <h1 class="aviso-inicio">En este ordenador no hay nada guardado de la prueba.</h1>
+    <h1 class="aviso-inicio">En este ordenador, con este usuario, no hay nada guardado de la prueba.</h1>
+    <p class="sub-inicio">Para la prueba, entra con el <strong>usuario de un alumno</strong> (o uno de prueba), no con el tuyo.</p>
     <p id="sin-memoria" class="aviso-borrado" hidden>Ojo: este navegador no deja usar su memoria (puede ser una ventana privada o de invitado). Prueba igualmente y apunta lo que salga.</p>
 
     <div class="tarjeta">
       <h2>Primera visita</h2>
-      <p class="paso">1 · ¿Qué número tiene este ordenador?</p>
-      <fieldset class="numeros" id="numeros" aria-label="Número de ordenador, del 1 al 40"></fieldset>
-      <p class="paso" style="margin-top:0.9rem">2 · Pulsa el botón</p>
-      <div class="fila-boton">
-        <button type="button" class="principal" id="boton-guardar">Guardar la prueba</button>
-        <p class="pequeno" id="explica-guardar">Guarda la fecha y el número en este ordenador y descarga un archivo pequeño. Tarda un segundo.</p>
-        <p class="falta" id="falta-numero" role="alert" hidden>Elige antes el número del ordenador.</p>
+      <div class="pasos">
+        <div>
+          <p class="paso">1 · ¿Qué número tiene este ordenador?</p>
+          <fieldset class="numeros" id="numeros" aria-label="Número de ordenador, del 1 al 40"></fieldset>
+        </div>
+        <div>
+          <p class="paso">2 · Inventa un número de prueba para este usuario</p>
+          <div class="fila-numero">
+            <input type="text" class="numero" id="prueba-nueva" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Número de prueba, de 1 a 99">
+            <p class="pequeno">De 1 a 99, distinto para cada usuario. Apúntalo en tu papel junto al usuario. Aquí no se escribe ningún nombre.</p>
+          </div>
+          <p class="paso" style="margin-top:0.9rem">3 · Pulsa el botón</p>
+          <div class="fila-boton">
+            <button type="button" class="principal" id="boton-guardar">Guardar la prueba</button>
+            <p class="pequeno" id="explica-guardar">Guarda la fecha y los dos números en este ordenador y descarga un archivo pequeño.</p>
+            <p class="falta" id="falta-numero" role="alert" hidden></p>
+          </div>
+        </div>
       </div>
     </div>
 
-    <div class="tarjeta secundaria">
-      <div>
-        <h2>¿Ya hiciste aquí la primera visita?</h2>
-        <p>Entonces este ordenador no ha conservado lo guardado. Marca arriba su número, si lo sabes, y pulsa el botón.</p>
+    <div class="tarjeta segunda">
+      <h2>¿Es la segunda visita y aquí no aparece nada?</h2>
+      <p>Entonces lo guardado no ha llegado a este usuario en este ordenador. Contesta y pulsa el botón (si estás en el ordenador de la primera visita, marca arriba su número).</p>
+      <div class="fila">
+        <label class="en-linea" for="prueba-perdida">Número de prueba que apuntaste para este usuario
+          <input type="text" class="numero chico" id="prueba-perdida" inputmode="numeric" maxlength="2" autocomplete="off">
+        </label>
+        <fieldset class="opciones" id="donde-perdida" aria-label="¿Dónde hiciste la primera visita con este usuario?">
+          <label><input type="radio" name="donde-perdida" value="S"><span>La hice en este ordenador</span></label>
+          <label><input type="radio" name="donde-perdida" value="N"><span>La hice en otro ordenador</span></label>
+        </fieldset>
+        <button type="button" id="boton-ya-hecha">Ver el resultado</button>
       </div>
-      <button type="button" id="boton-ya-hecha">Ya la hice: ver el resultado</button>
+      <p class="falta" id="falta-perdida" role="alert" hidden></p>
     </div>
   </section>
 
@@ -284,21 +359,22 @@
   <section id="vista-hecho" hidden>
     <div class="tarjeta hecho" id="hecho-caja">
       <h1 id="hecho-titulo">Hecho.</h1>
-      <p class="vuelve" id="hecho-vuelve">Vuelve dentro de una semana a este mismo ordenador.</p>
+      <p class="vuelve" id="hecho-vuelve">Vuelve dentro de una semana a este ordenador, con este mismo usuario.</p>
       <p class="cuando" id="hecho-cuando"></p>
     </div>
     <div class="dos">
       <div class="tarjeta">
-        <h2>Qué se ha guardado</h2>
-        <ul class="filas" id="hecho-filas"></ul>
-      </div>
-      <div class="tarjeta">
         <h2>Antes de irte</h2>
         <ul class="filas">
+          <li><span class="apunta" id="hecho-apunta"></span></li>
           <li><span>Mira que el archivo <strong id="hecho-archivo"></strong> está en la carpeta de descargas. No lo muevas ni lo borres.</span></li>
           <li class="con-botones"><span>Si no se ha descargado:</span><span class="acciones"><button type="button" id="boton-descargar-otra">Descargar otra vez</button></span></li>
-          <li><span>Apunta con qué usuario has entrado. La semana que viene, entra con el mismo.</span></li>
+          <li><span>Cierra la sesión como siempre. La semana que viene, entra también <strong>con este mismo usuario en otro ordenador</strong> que no hayas usado. Si quieres, lo puedes probar ya hoy.</span></li>
         </ul>
+      </div>
+      <div class="tarjeta">
+        <h2>Qué se ha guardado</h2>
+        <ul class="filas" id="hecho-filas"></ul>
       </div>
     </div>
   </section>
@@ -309,6 +385,24 @@
       <h1 id="veredicto-titulo"></h1>
       <p class="desde" id="veredicto-desde"></p>
       <p class="significa" id="veredicto-significa"></p>
+    </div>
+
+    <div class="comprueba" id="comprueba">
+      <div>
+        <label class="rotulo" for="prueba-escrita" id="rotulo-usuario">Número de prueba de este usuario</label>
+        <span class="linea">
+          <input type="text" class="numero chico" id="prueba-escrita" inputmode="numeric" maxlength="2" autocomplete="off">
+          <button type="button" id="boton-comprobar">Comprobar</button>
+          <span class="marca" id="marca-usuario" hidden></span>
+        </span>
+      </div>
+      <div>
+        <span class="rotulo" id="texto-mismo"></span>
+        <fieldset class="opciones" id="opciones-mismo" aria-labelledby="texto-mismo">
+          <label><input type="radio" name="mismo" value="S"><span id="mismo-si">Sí</span></label>
+          <label><input type="radio" name="mismo" value="N"><span id="mismo-no">No, estoy en otro</span></label>
+        </fieldset>
+      </div>
     </div>
 
     <div class="dos">
@@ -325,15 +419,6 @@
               <label class="boton" for="elegir-archivo" id="rotulo-elegir">Elegir el archivo…</label>
               <button type="button" class="discreto" id="boton-no-archivo">No lo encuentro</button>
               <span class="marca" id="marca-archivo"></span>
-            </span>
-          </li>
-          <li id="fila-mismo" class="con-botones">
-            <span id="texto-mismo"></span>
-            <span class="acciones">
-              <fieldset class="opciones" id="opciones-mismo" aria-label="¿Es este el mismo ordenador?" style="margin:0">
-                <label><input type="radio" name="mismo" value="S"><span>Sí</span></label>
-                <label><input type="radio" name="mismo" value="N"><span>No, estoy en otro</span></label>
-              </fieldset>
             </span>
           </li>
         </ul>
@@ -358,22 +443,37 @@
 
   <!-- ============ Datos del ordenador, cuando no hay resultado ============ -->
   <section id="vista-ordenador-suelto" class="tarjeta" style="margin-top:1rem" hidden>
-    <h2>Este ordenador</h2>
+    <div class="titulo-preguntas">
+      <h2>Este ordenador</h2>
+      <button type="button" class="discreto" id="boton-ver-juntar">Juntar los resultados de todos los ordenadores</button>
+    </div>
     <ul class="filas" id="filas-ordenador-suelto"></ul>
   </section>
 
-  <!-- ============ Las siete preguntas ============ -->
+  <!-- ============ Juntar los ordenadores: cuál de los cuatro resultados sale ============ -->
+  <section id="vista-juntar" class="tarjeta juntar" style="margin-top:1rem" hidden>
+    <h2>El resultado de toda la prueba</h2>
+    <p class="pequeno">Cuando hayas hecho las segundas visitas, marca lo que salió en cada ordenador. Se hace una sola vez, aquí o en tu ordenador.</p>
+    <ul class="juntar-filas" id="lista-juntar"></ul>
+    <div class="final" id="final">
+      <p class="titulo" id="final-titulo"></p>
+      <p id="final-nota"></p>
+    </div>
+    <ul class="cuatro" id="cuatro"></ul>
+  </section>
+
+  <!-- ============ Las seis preguntas ============ -->
   <section id="vista-preguntas" class="tarjeta preguntas" style="margin-top:1rem" hidden>
     <div class="titulo-preguntas">
-      <h2>Las siete preguntas</h2>
+      <h2>Las seis preguntas</h2>
       <button type="button" class="discreto" id="boton-imprimir">Imprimir para marcar a mano</button>
     </div>
-    <p class="pequeno">Márcalas aquí o en papel. Se contestan una sola vez, no en cada ordenador. Se copian con el botón «Copiar el resultado».</p>
+    <p class="pequeno">Márcalas aquí o en papel. Se contestan una sola vez, no en cada ordenador. Se copian con el botón «Copiar el resultado». Ya contestadas: un ordenador por alumno o por parejas, según el día; un usuario por niño.</p>
     <ol id="lista-preguntas"></ol>
   </section>
 
   <div class="pie" id="pie" hidden>
-    <p class="pequeno">Solo se guarda una fecha, el número del ordenador y una marca al azar. La página no hace ningún envío. La galleta, como toda galleta, la recibe el servidor que sirve esta página cuando se vuelve a abrir.</p>
+    <p class="pequeno">Solo se guarda una fecha, el número del ordenador, el número de prueba y una marca al azar. La página no hace ningún envío. La galleta, como toda galleta, la recibe el servidor que sirve esta página cuando se vuelve a abrir.</p>
     <div class="acciones">
       <span id="seguro-borrar" hidden><strong>¿Seguro?</strong></span>
       <button type="button" class="peligro" id="boton-borrar">Borrar la prueba</button>
@@ -394,23 +494,49 @@
   var BASE = 'matemopolis-prueba-ordenadores';               // memoria grande
   var GALLETA = 'matemopolis_prueba_ordenadores';
   var DIAS_GALLETA = 400;                                    // el máximo que admiten los navegadores actuales
+  var VERSION = 2;                                           // 2: con número de prueba (el usuario)
   var DIAS_SEMANA = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
   var MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
   var LETRAS_MARCA = 'ABCDEFGHJKLMNPQRTUVWYZ2346789';        // sin las que se confunden al dictar
   var LETRAS_CONTROL = 'ABCDEFGHJKLMNPQRSTUVWYZ';            // 23 letras
 
+  // Las preguntas del concepto (apartado 11.1). La 1 y la 2 las contesta la propia página.
   var PREGUNTAS = [
-    { partes: [{ id: '1', texto: 'A la semana, ¿sigue la fecha guardada? ¿Y el archivo en la carpeta de descargas?', automatica: true }] },
-    { partes: [{ id: '2', texto: '¿Hay un ordenador por alumno o se sientan por parejas?', opciones: ['Uno por alumno', 'Por parejas', 'Depende del día'] }] },
+    { partes: [{ id: '1', texto: 'A la semana, ¿sigue la fecha guardada con el usuario del alumno? ¿Y el archivo en su carpeta de descargas?', automatica: 'mismo' }] },
+    { partes: [{ id: '2', texto: 'Con ese mismo usuario en otro ordenador, ¿aparece la fecha? ¿Y el archivo?', automatica: 'otro' }] },
     { partes: [
-      { id: '3a', texto: '¿Cada niño puede sentarse siempre en el mismo?', opciones: ['Sí', 'No', 'No lo sé'] },
-      { id: '3b', texto: '¿Los del aula y los de la sala son equipos distintos?', opciones: ['Distintos', 'Los mismos', 'No lo sé'] }
+      { id: '3a', texto: '¿Cada niño puede sentarse siempre en el mismo ordenador?', opciones: ['Sí', 'No', 'No lo sé'] },
+      { id: '3b', texto: '¿Los del aula y los de la sala son equipos distintos?', opciones: ['Distintos', 'Los mismos', 'No lo sé'] },
+      { id: '3c', texto: 'Los días de parejas, ¿puede la pareja entrar con un usuario común de la clase?', opciones: ['Sí', 'No', 'No lo sé'] }
     ] },
-    { partes: [{ id: '4', texto: '¿Con qué usuario se entra: uno común, uno por niño, invitado?', opciones: ['Uno común', 'Uno por niño', 'Invitado', 'No lo sé'] }] },
-    { partes: [{ id: '5', texto: '¿Hay una carpeta de red o Moodle Centros al alcance del alumnado?', opciones: ['Carpeta de red', 'Moodle Centros', 'Las dos', 'Ninguna', 'No lo sé'] }] },
-    { partes: [{ id: '6', texto: '¿Se reinstalan los equipos en verano?', opciones: ['Sí', 'No', 'No lo sé'] }] },
-    { partes: [{ id: '7', texto: '¿Tiene cámara el ordenador del maestro (para leer un código QR de otra pantalla)?', opciones: ['Sí', 'No', 'No lo sé'], pista: 'Abre esta página en tu ordenador y mira la línea «Cámara».' }] }
+    { partes: [{ id: '4', texto: '¿Hay una carpeta de red o Moodle Centros al alcance del alumnado? (Pregúntalo al coordinador TIC.)', opciones: ['Carpeta de red', 'Moodle Centros', 'Las dos', 'Ninguna', 'No lo sé'] }] },
+    { partes: [
+      { id: '5a', texto: '¿Se reinstalan los equipos en verano?', opciones: ['Sí', 'No', 'No lo sé'] },
+      { id: '5b', texto: '¿Se borran los perfiles de los usuarios (en verano o en otro momento)?', opciones: ['Sí', 'No', 'No lo sé'] }
+    ] },
+    { partes: [{ id: '6', texto: '¿Tiene cámara el ordenador del maestro (para leer un código QR de otra pantalla)?', opciones: ['Sí', 'No', 'No lo sé'], pista: 'Abre esta página en tu ordenador y mira la línea «Cámara».' }] }
   ];
+
+  // Para juntar los ordenadores. Los valores se guardan con las respuestas a las preguntas.
+  var OPCIONES_MISMO = [['si', 'Se conservó'], ['parte', 'Solo en parte'], ['no', 'No se conservó']];
+  var JUNTAR = [
+    { id: 'j1', texto: 'Primer ordenador, con su usuario, una semana después', opciones: OPCIONES_MISMO },
+    { id: 'j2', texto: 'Segundo ordenador, con su usuario, una semana después', opciones: OPCIONES_MISMO },
+    { id: 'j3', texto: 'Tercer ordenador, con su usuario, una semana después', opciones: OPCIONES_MISMO },
+    { id: 'jotro', texto: 'Uno de esos usuarios en otro ordenador que no se había usado', opciones: [['S', 'Apareció lo guardado'], ['N', 'No apareció']] }
+  ];
+
+  // Los cuatro resultados posibles (concepto, apartado 11.1: salidas 4, 1-2 y 3).
+  var CUATRO = {
+    a: { nombre: 'Se conserva y sigue al usuario', corto: 'La partida sigue al niño: se siente donde se siente, entra con su usuario y la encuentra.',
+      juego: 'Es lo mejor (salida 4 del concepto). El guardado vale como está, sin códigos ni archivos. Quedan dos cosas: los días de parejas y una copia en archivo al cerrar cada calle, por si el centro borra los perfiles.' },
+    b: { nombre: 'Se conserva solo en ese ordenador', corto: 'Lo guardado aguanta la semana, pero no pasa a otro ordenador con el mismo usuario.',
+      juego: 'Si cada niño puede sentarse siempre en el mismo, vale como está (salida 1). Si cambian de puesto o usan aula y sala, la partida tiene que viajar: carpeta de red, Moodle Centros, código QR o un código que el niño copia (salida 2).' },
+    c: { nombre: 'Se conserva solo a veces', corto: 'En unos ordenadores sí y en otros no, o solo queda una parte.',
+      juego: 'No se puede confiar: se trata como si no se conservara (salida 3). Conviene preguntar al coordinador TIC por qué unos equipos borran y otros no.' },
+    d: { nombre: 'No se conserva', corto: 'A la semana no queda nada con el usuario del alumno.',
+      juego: 'La partida tiene que viajar en cada sesión (salida 3). Si no hay carpeta de red ni Moodle Centros, hay que hablarlo antes de seguir, porque sale otro juego.' }
+  };
 
   // ---------------------------------------------------------------------------------------
   // Funciones sin pantalla (se pueden probar solas)
@@ -425,19 +551,28 @@
     return marca;
   }
 
-  // Un registro es { v, ordenador, fecha (milisegundos), marca, duradero }.
+  // Un número de prueba escrito: solo cifras, de 1 a 99. Devuelve el número o 0 si no vale.
+  function leerNumeroPrueba(texto) {
+    var limpio = String(texto == null ? '' : texto).trim();
+    if (!/^\d{1,2}$/.test(limpio)) return 0;
+    var n = Number(limpio);
+    return n >= 1 && n <= 99 ? n : 0;
+  }
+
+  // Un registro es { v, ordenador, prueba, fecha (milisegundos), marca }.
   function registroValido(r) {
-    return !!r && typeof r === 'object' && r.v === 1 &&
+    return !!r && typeof r === 'object' && r.v === VERSION &&
       Number.isInteger(r.ordenador) && r.ordenador >= 1 && r.ordenador <= 40 &&
+      Number.isInteger(r.prueba) && r.prueba >= 1 && r.prueba <= 99 &&
       Number.isFinite(r.fecha) && r.fecha > 0 && typeof r.marca === 'string' && /^[A-Z0-9]{6}$/.test(r.marca);
   }
 
-  // Forma corta del registro: la usan la galleta y el archivo. Ejemplo: «1|7|1795947300000|K7Q2M9».
-  function aLinea(r) { return [r.v, r.ordenador, r.fecha, r.marca].join('|'); }
+  // Forma corta del registro: la usan la galleta y el archivo. Ejemplo: «2|7|41|1795947300000|K7Q2M9».
+  function aLinea(r) { return [r.v, r.ordenador, r.prueba, r.fecha, r.marca].join('|'); }
   function deLinea(texto) {
     var p = String(texto || '').trim().split('|');
-    if (p.length !== 4) return null;
-    var r = { v: Number(p[0]), ordenador: Number(p[1]), fecha: Number(p[2]), marca: p[3] };
+    if (p.length !== 5) return null;
+    var r = { v: Number(p[0]), ordenador: Number(p[1]), prueba: Number(p[2]), fecha: Number(p[3]), marca: p[4] };
     return registroValido(r) ? r : null;
   }
 
@@ -476,6 +611,7 @@
       'Déjalo donde está hasta la segunda visita. Después se puede borrar.',
       '',
       'Ordenador: ' + r.ordenador,
+      'Prueba: ' + r.prueba,
       'Guardado: ' + fechaLarga(r.fecha),
       'Datos: ' + aLinea(r),
       ''
@@ -518,39 +654,49 @@
     return LETRAS_CONTROL.charAt(suma % LETRAS_CONTROL.length);
   }
 
-  // Código de resumen. Ejemplo: 07-SSSX-D07-C131L-NSSS-U
-  //   07      número de ordenador guardado (00 si no se sabe)
+  // Código de resumen. Ejemplo: 07-41-SSSX-D07-C131L-NSS-SS-U
+  //   07      número del ordenador de la primera visita (00 si no se sabe)
+  //   41      número de prueba escrito en esta visita (00 si no se ha escrito)
   //   SSSX    memoria principal, memoria grande, galleta y archivo: S sí, N no, X sin comprobar
   //   D07     días desde que se guardó (99 como mucho)
   //   C131L   navegador (C Chrome o Chromium, F Firefox, E Edge, S Safari, P Opera, O otro), versión y
   //           sistema (W Windows, L Linux, H Chromebook, M Mac, A Android, I iPad o iPhone, O otro)
-  //   NSSS    guardado duradero, cámara, conexión y «es el mismo ordenador»: S, N o X
+  //   NSS     guardado duradero, cámara y conexión: S, N o X
+  //   SS      ¿es el mismo ordenador de la primera visita? y ¿es el mismo usuario? (el número de prueba coincide): S, N o X
   //   U       letra de control, para notar un error al dictarlo
   function codigoResumen(d) {
     var dias = Math.max(0, Math.min(99, d.dias || 0));
     var version = Math.max(0, Math.min(999, d.version || 0));
     var cuerpo = [
       dosCifras(d.ordenador || 0),
+      dosCifras(d.prueba || 0),
       d.memoria + d.base + d.galleta + d.archivo,
       'D' + dosCifras(dias),
       d.navegador + version + d.sistema,
-      d.duradero + d.camara + d.conexion + d.mismo
+      d.duradero + d.camara + d.conexion,
+      d.mismoOrdenador + d.mismoUsuario
     ].join('-');
     return cuerpo + '-' + letraControl(cuerpo);
   }
 
   function leerCodigo(codigo) {
     var limpio = String(codigo || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-    var m = /^(\d{2})([SNX]{4})D(\d{2})([CFESPO])(\d{1,3})([WLHMAIO])([SNX]{4})([A-Z])$/.exec(limpio);
+    var m = /^(\d{2})(\d{2})([SNX]{4})D(\d{2})([CFESPO])(\d{1,3})([WLHMAIO])([SNX]{3})([SNX]{2})([A-Z])$/.exec(limpio);
     if (!m) return null;
-    var cuerpo = [m[1], m[2], 'D' + m[3], m[4] + m[5] + m[6], m[7]].join('-');
-    if (letraControl(cuerpo) !== m[8]) return null;
-    return {
-      ordenador: Number(m[1]),
-      memoria: m[2].charAt(0), base: m[2].charAt(1), galleta: m[2].charAt(2), archivo: m[2].charAt(3),
-      dias: Number(m[3]), navegador: m[4], version: Number(m[5]), sistema: m[6],
-      duradero: m[7].charAt(0), camara: m[7].charAt(1), conexion: m[7].charAt(2), mismo: m[7].charAt(3)
+    var cuerpo = [m[1], m[2], m[3], 'D' + m[4], m[5] + m[6] + m[7], m[8], m[9]].join('-');
+    if (letraControl(cuerpo) !== m[10]) return null;
+    var d = {
+      ordenador: Number(m[1]), prueba: Number(m[2]),
+      memoria: m[3].charAt(0), base: m[3].charAt(1), galleta: m[3].charAt(2), archivo: m[3].charAt(3),
+      dias: Number(m[4]), navegador: m[5], version: Number(m[6]), sistema: m[7],
+      duradero: m[8].charAt(0), camara: m[8].charAt(1), conexion: m[8].charAt(2),
+      mismoOrdenador: m[9].charAt(0), mismoUsuario: m[9].charAt(1)
     };
+    d.lectura = lecturaDe({
+      conservado: veredictoDe(d), hayRegistro: d.memoria === 'S' || d.base === 'S' || d.galleta === 'S',
+      dias: d.dias, mismoOrdenador: d.mismoOrdenador, mismoUsuario: d.mismoUsuario
+    });
+    return d;
   }
 
   // «si», «parte» o «no». Mandan las dos memorias, que son las que usaría el juego; la galleta es referencia.
@@ -558,6 +704,48 @@
     if (c.memoria === 'S' && c.base === 'S') return 'si';
     if (c.memoria === 'S' || c.base === 'S' || c.galleta === 'S') return 'parte';
     return 'no';
+  }
+
+  // Qué dice esta visita, juntando lo conservado con las dos comprobaciones del maestro.
+  //   falta        hay algo guardado, pero faltan el número de prueba o «¿es el mismo ordenador?»
+  //   otro-usuario el número de prueba no coincide: lo guardado es de otro usuario
+  //   pronto       mismo ordenador y usuario, pero todavía no ha pasado una semana
+  //   conserva     mismo ordenador y usuario, una semana después, entero         → (b), o (a) si además viaja
+  //   parte        mismo ordenador y usuario, una semana después, solo una parte → (c)
+  //   viaja        otro ordenador, mismo usuario, y aparece entero               → (a)
+  //   viaja-parte  otro ordenador, mismo usuario, y aparece solo una parte       → (c)
+  //   no           no aparece nada en el ordenador de la primera visita          → (d)
+  //   no-viaja     no aparece nada con ese usuario en otro ordenador             → (b), si en el primero se conserva
+  function lecturaDe(c) {
+    if (!c.hayRegistro) {
+      if (c.mismoOrdenador === 'N') return 'no-viaja';
+      return 'no';
+    }
+    if (c.mismoUsuario === 'N') return 'otro-usuario';
+    if (c.mismoUsuario !== 'S' || (c.mismoOrdenador !== 'S' && c.mismoOrdenador !== 'N')) return 'falta';
+    if (c.mismoOrdenador === 'N') return c.conservado === 'si' ? 'viaja' : 'viaja-parte';
+    if (c.dias < 7) return 'pronto';
+    return c.conservado === 'si' ? 'conserva' : 'parte';
+  }
+
+  // El resultado de toda la prueba: (a), (b), (c), (d) o «falta».
+  //   ordenadores: lo de cada ordenador una semana después ('si', 'parte', 'no' o vacío si no se ha hecho)
+  //   otro: el mismo usuario en otro ordenador ('S' apareció, 'N' no apareció, vacío si no se ha probado)
+  // Si los ordenadores no coinciden, manda el peor: «a veces» se trata como «no se conserva».
+  function resultadoFinal(ordenadores, otro) {
+    var hechos = (ordenadores || []).filter(function (v) { return v === 'si' || v === 'parte' || v === 'no'; });
+    var notas = [];
+    if (!hechos.length) return { letra: 'falta', notas: ['Marca al menos un ordenador.'] };
+    var todosSi = hechos.every(function (v) { return v === 'si'; });
+    var todosNo = hechos.every(function (v) { return v === 'no'; });
+    var letra;
+    if (todosSi) {
+      if (otro === 'S') letra = 'a';
+      else { letra = 'b'; if (otro !== 'N') notas.push('Falta probar uno de esos usuarios en otro ordenador: si allí aparece lo guardado, el resultado pasa a ser (a).'); }
+    } else if (todosNo && otro !== 'S') letra = 'd';
+    else letra = 'c';
+    if (hechos.length < 3) notas.push('Solo hay ' + (hechos.length === 1 ? 'un ordenador marcado' : 'dos ordenadores marcados') + ': con tres es más seguro.');
+    return { letra: letra, notas: notas };
   }
 
   // ---------------------------------------------------------------------------------------
@@ -697,9 +885,10 @@
     registroArchivo: null,     // lo leído del archivo elegido
     conservado: { memoria: 'N', base: 'N', galleta: 'N', archivo: 'X' },
     memoriaDisponible: true,
-    declaradoPerdido: false,   // «ya hice la primera visita y aquí no hay nada»
-    numeroElegido: 0,
-    mismo: 'X',
+    declaradoPerdido: false,   // «ya hice la primera visita y aquí no aparece nada»
+    numeroElegido: 0,          // el número de ordenador marcado en pantalla
+    pruebaEscrita: 0,          // el número de prueba escrito en la segunda visita
+    mismo: 'X',                // ¿es el ordenador de la primera visita?
     duradero: 'X',
     camara: 'X',
     respuestas: {},
@@ -725,6 +914,13 @@
     if (nota) derecha.appendChild(crear('span', nota, 'nota'));
     li.appendChild(izquierda); li.appendChild(derecha); lista.appendChild(li);
   }
+  // Las casillas de número solo admiten cifras: así no se puede escribir un nombre.
+  function soloCifras(casilla) {
+    casilla.addEventListener('input', function () {
+      var limpio = casilla.value.replace(/\D/g, '').slice(0, 2);
+      if (limpio !== casilla.value) casilla.value = limpio;
+    });
+  }
 
   function datosOrdenador() {
     var navegador = detectarNavegador(navigator.userAgent);
@@ -749,15 +945,33 @@
     fila(lista, 'Guardado duradero', { S: 'Concedido', N: 'No concedido', X: 'Este navegador no lo ofrece' }[estado.duradero]);
   }
 
+  // Lo que se compara con el número de prueba escrito: lo guardado o, si no hay, el archivo elegido.
+  function registroDeReferencia() { return estado.registro || estado.registroArchivo; }
+  function mismoUsuario() {
+    var r = registroDeReferencia();
+    if (!r || !estado.pruebaEscrita) return 'X';
+    return r.prueba === estado.pruebaEscrita ? 'S' : 'N';
+  }
+  function lecturaActual() {
+    var r = estado.registro;
+    return lecturaDe({
+      conservado: veredictoDe(estado.conservado), hayRegistro: !!r,
+      dias: r ? diasDeCalendario(r.fecha, ahora()) : 0,
+      mismoOrdenador: estado.mismo, mismoUsuario: r ? mismoUsuario() : 'X'
+    });
+  }
+
   function datosCodigo() {
-    var d = datosOrdenador(), r = estado.registro || estado.registroArchivo;
+    var d = datosOrdenador(), r = registroDeReferencia();
     return {
-      ordenador: r ? r.ordenador : estado.numeroElegido,
+      ordenador: r ? r.ordenador : (estado.mismo === 'S' ? estado.numeroElegido : 0),
+      prueba: estado.pruebaEscrita,
       memoria: estado.conservado.memoria, base: estado.conservado.base,
       galleta: estado.conservado.galleta, archivo: estado.conservado.archivo,
       dias: r ? diasDeCalendario(r.fecha, ahora()) : 0,
       navegador: d.navegador.letra, version: d.navegador.version, sistema: d.sistema.letra,
-      duradero: estado.duradero, camara: estado.camara, conexion: d.conexion, mismo: estado.mismo
+      duradero: estado.duradero, camara: estado.camara, conexion: d.conexion,
+      mismoOrdenador: estado.mismo, mismoUsuario: mismoUsuario()
     };
   }
 
@@ -765,7 +979,7 @@
   // Vistas
   // ---------------------------------------------------------------------------------------
   function ocultarVistas() {
-    ['mirando', 'vista-inicio', 'vista-hecho', 'vista-resultado', 'vista-ordenador-suelto', 'vista-preguntas', 'pie'].forEach(function (id) { mostrar(id, false); });
+    ['mirando', 'vista-inicio', 'vista-hecho', 'vista-resultado', 'vista-ordenador-suelto', 'vista-juntar', 'vista-preguntas', 'pie'].forEach(function (id) { mostrar(id, false); });
   }
 
   function verInicio() {
@@ -774,29 +988,44 @@
     mostrar('sin-memoria', !estado.memoriaDisponible);
     pintarOrdenador('filas-ordenador-suelto');
     mostrar('vista-ordenador-suelto', true);
+    mostrar('boton-ver-juntar', true);
+  }
+
+  function verJuntarSuelto() {
+    mostrar('boton-ver-juntar', false);
+    pintarJuntar();
+    mostrar('vista-juntar', true);
+    mostrar('vista-preguntas', true);
+    el('vista-juntar').scrollIntoView({ block: 'start' });
   }
 
   function verHecho(guardado) {
     var r = estado.registro, cuantos = (guardado.memoria ? 1 : 0) + (guardado.base ? 1 : 0) + (guardado.galleta ? 1 : 0);
-    var caja = el('hecho-caja'), filas = el('hecho-filas');
+    var caja = el('hecho-caja'), filas = el('hecho-filas'), apunta = el('hecho-apunta');
     ocultarVistas();
     mostrar('aviso-borrado', false);
     if (guardado.memoria && guardado.base) {
       caja.className = 'tarjeta hecho';
       el('hecho-titulo').textContent = 'Hecho.';
-      el('hecho-vuelve').textContent = 'Vuelve dentro de una semana a este mismo ordenador.';
+      el('hecho-vuelve').textContent = 'Vuelve dentro de una semana a este ordenador, con este mismo usuario.';
     } else if (cuantos > 0) {
       caja.className = 'tarjeta hecho regular';
       el('hecho-titulo').textContent = 'Hecho, pero a medias.';
-      el('hecho-vuelve').textContent = 'Este ordenador no ha dejado guardar todo. Apúntalo y vuelve igualmente dentro de una semana.';
+      el('hecho-vuelve').textContent = 'Este ordenador no ha dejado guardar todo. Apúntalo y vuelve igualmente dentro de una semana, con este mismo usuario.';
     } else {
       caja.className = 'tarjeta hecho mal';
       el('hecho-titulo').textContent = 'No se ha podido guardar nada.';
       el('hecho-vuelve').textContent = 'Este navegador no deja guardar. Ya es una respuesta: apúntalo.';
     }
     el('hecho-cuando').textContent = cuantos > 0
-      ? 'Ordenador n.º ' + r.ordenador + ' · guardado el ' + fechaLarga(r.fecha) + ' · vuelve a partir del ' + fechaCorta(r.fecha + 7 * 86400000)
-      : 'Ordenador n.º ' + r.ordenador + ' · ' + fechaLarga(r.fecha) + ' · si este ordenador tiene otro navegador, prueba también con él';
+      ? 'Ordenador n.º ' + r.ordenador + ' · prueba n.º ' + r.prueba + ' · guardado el ' + fechaLarga(r.fecha) + ' · vuelve a partir del ' + fechaCorta(r.fecha + 7 * 86400000)
+      : 'Ordenador n.º ' + r.ordenador + ' · prueba n.º ' + r.prueba + ' · ' + fechaLarga(r.fecha) + ' · si este ordenador tiene otro navegador, prueba también con él';
+    apunta.textContent = '';
+    apunta.appendChild(document.createTextNode('Apunta en tu papel: '));
+    apunta.appendChild(crear('strong', 'prueba n.º ' + r.prueba));
+    apunta.appendChild(document.createTextNode(' = el usuario con el que has entrado, en el '));
+    apunta.appendChild(crear('strong', 'ordenador n.º ' + r.ordenador));
+    apunta.appendChild(document.createTextNode('.'));
     filas.textContent = '';
     [['Memoria principal del navegador', guardado.memoria], ['Memoria grande del navegador', guardado.base], ['Galleta (solo como referencia)', guardado.galleta]].forEach(function (par) {
       var li = crear('li'), marca = crear('span', par[1] ? '✔ GUARDADO' : '✖ NO SE HA PODIDO', 'marca ' + (par[1] ? 'S' : 'N'));
@@ -807,45 +1036,85 @@
     mostrar('vista-hecho', true);
     pintarOrdenador('filas-ordenador-suelto');
     mostrar('vista-ordenador-suelto', true);
+    mostrar('boton-ver-juntar', false);
+    pintarJuntar();
+    mostrar('vista-juntar', true);
     mostrar('vista-preguntas', true);
     mostrar('pie', true);
     window.scrollTo(0, 0);
   }
 
-  function pintarResultado() {
-    var c = estado.conservado, r = estado.registro, a = estado.registroArchivo;
-    var tipo = veredictoDe(c), dias = r ? diasDeCalendario(r.fecha, ahora()) : 0;
-    var caja = el('veredicto'), titulo, desde, significa;
-
-    if (tipo === 'no') {
-      caja.className = 'veredicto no';
-      titulo = '✖ NO SE HA CONSERVADO';
-      desde = a ? 'El archivo sí sigue ahí: ordenador n.º ' + a.ordenador + ' · guardado el ' + fechaLarga(a.fecha) + ' · ' + haceCuanto(a.fecha, ahora())
-        : 'En este ordenador no queda nada de la primera visita.';
-      significa = (a ? 'La memoria del navegador se borra, pero la carpeta de descargas no. ' : '') +
-        'La partida tendría que viajar en cada sesión: por carpeta de red, por Moodle Centros o con un código.';
-    } else if (dias < 7) {
-      caja.className = 'veredicto pronto';
-      titulo = 'DE MOMENTO SE CONSERVA';
-      desde = 'Ordenador n.º ' + r.ordenador + ' · guardado el ' + fechaLarga(r.fecha) + ' · ' + haceCuanto(r.fecha, ahora());
-      significa = (ahora() - r.fecha < -60000) ? 'La fecha guardada es posterior a la de hoy: mira la fecha y la hora de este ordenador.'
-        : estado.mismo === 'N' ? 'Lo guardado en el ordenador n.º ' + r.ordenador + ' ha llegado hasta aquí con el usuario: es buena noticia. No borres la prueba; para probar este ordenador, entra con otro usuario de alumno.'
-        : 'Todavía es pronto. La prueba de verdad es volver cuando haya pasado una semana: a partir del ' + fechaCorta(r.fecha + 7 * 86400000) + '.';
-    } else if (tipo === 'si') {
-      caja.className = 'veredicto si';
-      titulo = '✔ SE HA CONSERVADO';
-      desde = 'Ordenador n.º ' + r.ordenador + ' · guardado el ' + fechaLarga(r.fecha) + ' · ' + haceCuanto(r.fecha, ahora());
-      significa = estado.mismo === 'N' ? 'Lo guardado ha viajado con el usuario hasta otro ordenador: un niño podría cambiar de puesto sin perder su partida.'
-        : 'Si además cada niño se sienta siempre en el mismo ordenador, el guardado del juego vale como está.';
-    } else {
-      caja.className = 'veredicto parte';
-      titulo = 'SE HA CONSERVADO SOLO EN PARTE';
-      desde = 'Ordenador n.º ' + r.ordenador + ' · guardado el ' + fechaLarga(r.fecha) + ' · ' + haceCuanto(r.fecha, ahora());
-      significa = 'Algo se ha borrado por el camino. Mira abajo qué ha quedado y apúntalo tal cual.';
+  // Lo que dice el recuadro grande para cada lectura de la visita.
+  function textosVeredicto(lectura) {
+    var r = estado.registro, a = estado.registroArchivo;
+    var dias = r ? diasDeCalendario(r.fecha, ahora()) : 0;
+    var vuelta = r ? fechaCorta(r.fecha + 7 * 86400000) : '';
+    var donde = r ? 'Ordenador n.º ' + r.ordenador + (mismoUsuario() === 'S' ? ' · prueba n.º ' + r.prueba : '') +
+      ' · guardado el ' + fechaLarga(r.fecha) + ' · ' + haceCuanto(r.fecha, ahora()) : '';
+    var relojMal = r && (ahora() - r.fecha < -60000);
+    var archivoAhi = a ? 'El archivo sí sigue ahí: ordenador n.º ' + a.ordenador + ' · prueba n.º ' + a.prueba + ' · guardado el ' + fechaLarga(a.fecha) + ' · ' + haceCuanto(a.fecha, ahora()) : '';
+    switch (lectura) {
+      case 'falta':
+        return { clase: 'falta', titulo: 'HAY ALGO GUARDADO', desde: donde,
+          significa: 'Antes de ver qué significa, comprueba abajo dos cosas: el número de prueba que apuntaste en tu papel para este usuario y si estás en el mismo ordenador.' };
+      case 'otro-usuario':
+        return { clase: 'parte', titulo: 'OJO: ES DE OTRA PRUEBA', desde: donde.replace(' · guardado', ' · prueba n.º ' + r.prueba + ' · guardado'),
+          significa: 'Lo guardado tiene el número de prueba ' + r.prueba + ' y has escrito el ' + estado.pruebaEscrita + '. Comprueba tu papel. Si el número está bien, este navegador enseña a un usuario lo que guardó otro: apúntalo, porque un niño vería la partida de otro.' };
+      case 'pronto':
+        return { clase: 'pronto', titulo: 'DE MOMENTO SE CONSERVA', desde: donde,
+          significa: relojMal ? 'La fecha guardada es posterior a la de hoy: mira la fecha y la hora de este ordenador.'
+            : 'Todavía es pronto. La prueba de verdad es volver con este usuario cuando haya pasado una semana: a partir del ' + vuelta + '.' };
+      case 'conserva':
+        return { clase: 'si', titulo: '✔ SE CONSERVA EN ESTE ORDENADOR', desde: donde,
+          significa: 'Una semana después sigue ahí con el mismo usuario. Ahora entra con este usuario en otro ordenador que no hayas usado: si allí aparece, es el resultado (a); si no, el (b).' };
+      case 'parte':
+        return { clase: 'parte', titulo: 'SE CONSERVA SOLO EN PARTE', desde: donde,
+          significa: 'Algo se ha borrado por el camino: es el resultado (c), «solo a veces». Mira abajo qué ha quedado y apúntalo tal cual.' };
+      case 'viaja':
+        return { clase: 'si', titulo: '✔ SIGUE AL USUARIO', desde: donde,
+          significa: 'Lo guardado en el ordenador n.º ' + r.ordenador + ' aparece aquí con el mismo usuario: la partida seguiría al niño. ' +
+            (dias < 7 ? 'No borres la prueba. Falta ver que aguanta la semana: vuelve a partir del ' + vuelta + '.'
+              : 'Si en el ordenador n.º ' + r.ordenador + ' también se ha conservado, es el resultado (a), el mejor.') };
+      case 'viaja-parte':
+        return { clase: 'parte', titulo: 'SIGUE AL USUARIO SOLO EN PARTE', desde: donde,
+          significa: 'Con el mismo usuario aparece aquí una parte de lo guardado en el ordenador n.º ' + r.ordenador + ': es el resultado (c), «solo a veces». Apunta abajo qué ha llegado.' };
+      case 'no-viaja':
+        return { clase: 'otro', titulo: 'NO SIGUE AL USUARIO', desde: archivoAhi || ('Con la prueba n.º ' + (estado.pruebaEscrita || '¿?') + ', en este ordenador no aparece nada.'),
+          significa: (a ? 'La carpeta de descargas sí ha llegado, pero la memoria del navegador no. ' : '') +
+            'Lo guardado no pasa a otro ordenador con el mismo usuario. Si en el ordenador de la primera visita sí se conserva, es el resultado (b): solo en ese ordenador.' };
+      default:   // 'no'
+        return { clase: 'no', titulo: '✖ NO SE HA CONSERVADO', desde: archivoAhi || 'En este ordenador, con este usuario, no queda nada de la primera visita.',
+          significa: (a ? 'La memoria del navegador se borra, pero la carpeta de descargas no. ' : '') +
+            'Es el resultado (d) en este ordenador: la partida tendría que viajar en cada sesión, por carpeta de red, por Moodle Centros o con un código.' };
     }
-    el('veredicto-titulo').textContent = titulo;
-    el('veredicto-desde').textContent = desde;
-    el('veredicto-significa').textContent = significa;
+  }
+
+  function pintarComprueba() {
+    var r = estado.registro, u = mismoUsuario(), lectura = lecturaActual();
+    var marca = el('marca-usuario'), ref = registroDeReferencia();
+    if (r) {
+      el('texto-mismo').textContent = '¿Estás en el ordenador n.º ' + r.ordenador + '?';
+      el('mismo-si').textContent = 'Sí';
+      el('mismo-no').textContent = 'No, estoy en otro';
+    } else {
+      el('texto-mismo').textContent = '¿Hiciste la primera visita con este usuario en este ordenador?';
+      el('mismo-si').textContent = 'Sí, en este';
+      el('mismo-no').textContent = 'No, en otro';
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('input[name=mismo]'), function (c) { c.checked = c.value === estado.mismo; });
+    if (estado.pruebaEscrita && el('prueba-escrita').value === '') el('prueba-escrita').value = String(estado.pruebaEscrita);
+    marca.hidden = !(ref && estado.pruebaEscrita);
+    if (!marca.hidden) ponerMarca('marca-usuario', u, { S: '✔ COINCIDE', N: '✖ NO COINCIDE', X: '' });
+    el('comprueba').className = 'comprueba' + (lectura === 'falta' ? ' pide' : '');
+  }
+
+  function pintarResultado() {
+    var c = estado.conservado, lectura = lecturaActual(), t = textosVeredicto(lectura);
+    el('veredicto').className = 'veredicto ' + t.clase;
+    el('veredicto-titulo').textContent = t.titulo;
+    el('veredicto-desde').textContent = t.desde;
+    el('veredicto-significa').textContent = t.significa;
+    pintarComprueba();
 
     ponerMarca('marca-memoria', c.memoria);
     ponerMarca('marca-base', c.base);
@@ -855,28 +1124,24 @@
     mostrar('boton-no-archivo', c.archivo === 'X');
     el('rotulo-elegir').textContent = c.archivo === 'X' ? 'Elegir el archivo…' : 'Elegir otro…';
 
-    mostrar('fila-mismo', !!r);
-    if (r) {
-      el('texto-mismo').textContent = '¿Estás en el ordenador n.º ' + r.ordenador + '?';
-      if (estado.mismo === 'N') el('texto-mismo').appendChild(crear('span', 'Entonces lo guardado ha viajado con el usuario. Apúntalo: es buena noticia.', 'nota'));
-    }
-
     pintarOrdenador('filas-ordenador');
     el('codigo').textContent = codigoResumen(datosCodigo());
-    pintarPreguntaUno();
+    pintarAutomaticas();
   }
 
   function verResultado() {
     ocultarVistas();
-    pintarResultado();
     mostrar('vista-resultado', true);
+    pintarResultado();
+    pintarJuntar();
+    mostrar('vista-juntar', true);
     mostrar('vista-preguntas', true);
     mostrar('pie', true);
     el('boton-borrar').textContent = estado.registro ? 'Borrar la prueba' : 'Volver al principio';
   }
 
   // ---------------------------------------------------------------------------------------
-  // Las siete preguntas
+  // Juntar los ordenadores y las seis preguntas
   // ---------------------------------------------------------------------------------------
   function leerRespuestas() {
     try {
@@ -887,16 +1152,71 @@
   function guardarRespuestas() {
     try { window.localStorage.setItem(CLAVE_PREGUNTAS, JSON.stringify(estado.respuestas)); } catch (e) { /* se quedan solo en pantalla */ }
   }
-  function textoPreguntaUno() {
-    var c = estado.conservado, r = estado.registro;
-    if (!r && !estado.declaradoPerdido) return 'Lo contesta esta página en la segunda visita.';
-    var fecha = veredictoDe(c) === 'si' ? 'sí' : (veredictoDe(c) === 'parte' ? 'solo en parte' : 'no');
-    var archivo = { S: 'sí', N: 'no', X: 'sin comprobar' }[c.archivo];
-    return 'Lo contesta esta página. Fecha guardada: ' + fecha + '. Archivo: ' + archivo + '.';
+
+  function grupoOpciones(nombre, opciones, actual, alCambiar, rotulo) {
+    var grupo = crear('fieldset', undefined, 'opciones');
+    grupo.setAttribute('aria-label', rotulo);
+    opciones.forEach(function (opcion) {
+      var valor = typeof opcion === 'string' ? opcion : opcion[0], texto = typeof opcion === 'string' ? opcion : opcion[1];
+      var etiqueta = crear('label'), casilla = crear('input');
+      casilla.type = 'radio'; casilla.name = nombre; casilla.value = valor; casilla.checked = actual === valor;
+      casilla.addEventListener('change', function () { alCambiar(valor); });
+      etiqueta.appendChild(casilla); etiqueta.appendChild(crear('span', texto)); grupo.appendChild(etiqueta);
+    });
+    return grupo;
   }
-  function pintarPreguntaUno() {
-    var nodo = el('respuesta-1');
-    if (nodo) nodo.textContent = textoPreguntaUno();
+
+  function resultadoJuntado() {
+    return resultadoFinal([estado.respuestas.j1, estado.respuestas.j2, estado.respuestas.j3], estado.respuestas.jotro);
+  }
+
+  function pintarFinal() {
+    var res = resultadoJuntado(), caja = el('final'), lista = el('cuatro');
+    caja.className = 'final ' + res.letra;
+    el('final-titulo').textContent = res.letra === 'falta' ? 'Todavía no hay resultado'
+      : 'Resultado (' + res.letra + '): ' + CUATRO[res.letra].nombre.toLowerCase();
+    el('final-nota').textContent = res.notas.join(' ');
+    lista.textContent = '';
+    ['a', 'b', 'c', 'd'].forEach(function (letra) {
+      var li = crear('li', undefined, letra === res.letra ? 'actual' : '');
+      li.setAttribute('data-letra', letra);
+      li.appendChild(crear('span', letra, 'letra'));
+      li.appendChild(crear('span', CUATRO[letra].nombre, 'nombre'));
+      li.appendChild(crear('span', CUATRO[letra].corto));
+      li.appendChild(crear('span', CUATRO[letra].juego, 'juego'));
+      lista.appendChild(li);
+    });
+  }
+
+  function pintarJuntar() {
+    var lista = el('lista-juntar');
+    lista.textContent = '';
+    JUNTAR.forEach(function (fila) {
+      var li = crear('li');
+      li.appendChild(crear('span', fila.texto, 'texto'));
+      li.appendChild(grupoOpciones('juntar-' + fila.id, fila.opciones, estado.respuestas[fila.id], function (valor) {
+        estado.respuestas[fila.id] = valor; guardarRespuestas(); pintarFinal();
+      }, fila.texto));
+      lista.appendChild(li);
+    });
+    pintarFinal();
+  }
+
+  // La 1 y la 2 las contesta la página con lo de esta visita.
+  function textoAutomatica(tipo) {
+    var c = estado.conservado, enResultado = !el('vista-resultado').hidden, lectura = lecturaActual();
+    var archivo = { S: 'sí', N: 'no', X: 'sin comprobar' }[c.archivo];
+    if (!enResultado || lectura === 'falta' || lectura === 'otro-usuario') return 'Lo contesta esta página en la segunda visita. Junta los ordenadores en «El resultado de toda la prueba».';
+    var esMismo = estado.mismo === 'S';
+    if ((tipo === 'mismo') !== esMismo) return tipo === 'mismo' ? 'Lo contesta la página en el ordenador de la primera visita.' : 'Lo contesta la página al entrar con el mismo usuario en otro ordenador.';
+    var fecha = { conserva: 'sí', pronto: 'de momento sí (aún no ha pasado una semana)', parte: 'solo en parte', viaja: 'sí', 'viaja-parte': 'solo en parte', no: 'no', 'no-viaja': 'no' }[lectura];
+    return 'En este ordenador: fecha guardada, ' + fecha + '; archivo, ' + archivo + '.';
+  }
+  function pintarAutomaticas() {
+    ['mismo', 'otro'].forEach(function (tipo) {
+      var nodo = el('respuesta-' + tipo);
+      if (nodo) nodo.textContent = textoAutomatica(tipo);
+    });
   }
   function pintarPreguntas() {
     var lista = el('lista-preguntas');
@@ -907,46 +1227,45 @@
         var bloque = crear('div', undefined, 'media');
         bloque.appendChild(crear('p', parte.texto, 'texto'));
         if (parte.automatica) {
-          var respuesta = crear('p', '', 'pequeno'); respuesta.id = 'respuesta-1';
+          var respuesta = crear('p', '', 'pequeno'); respuesta.id = 'respuesta-' + parte.automatica;
           bloque.appendChild(respuesta);
         } else {
-          var grupo = crear('fieldset', undefined, 'opciones');
-          grupo.setAttribute('aria-label', parte.texto);
-          parte.opciones.forEach(function (opcion) {
-            var rotulo = crear('label'), casilla = crear('input');
-            casilla.type = 'radio'; casilla.name = 'pregunta-' + parte.id; casilla.value = opcion;
-            casilla.checked = estado.respuestas[parte.id] === opcion;
-            casilla.addEventListener('change', function () { estado.respuestas[parte.id] = opcion; guardarRespuestas(); });
-            rotulo.appendChild(casilla); rotulo.appendChild(crear('span', opcion)); grupo.appendChild(rotulo);
-          });
-          bloque.appendChild(grupo);
+          bloque.appendChild(grupoOpciones('pregunta-' + parte.id, parte.opciones, estado.respuestas[parte.id], function (valor) {
+            estado.respuestas[parte.id] = valor; guardarRespuestas();
+          }, parte.texto));
           if (parte.pista) bloque.appendChild(crear('p', parte.pista, 'pequeno'));
         }
         li.appendChild(bloque);
       });
       lista.appendChild(li);
     });
-    pintarPreguntaUno();
+    pintarAutomaticas();
   }
 
   // Texto que se copia: el código y lo mismo que se ve en pantalla, en palabras.
   function textoResumen() {
     var c = estado.conservado, r = estado.registro || estado.registroArchivo, d = datosOrdenador();
-    var palabra = { S: 'sí', N: 'no', X: 'sin comprobar' };
+    var palabra = { S: 'sí', N: 'no', X: 'sin comprobar' }, res = resultadoJuntado();
     var lineas = [
       'Matemópolis · prueba de los ordenadores',
       'Código: ' + codigoResumen(datosCodigo()),
-      'Resultado: ' + el('veredicto-titulo').textContent.replace(/^[✔✖]\s*/, '').toLowerCase(),
-      r ? 'Ordenador n.º ' + r.ordenador + ' · guardado el ' + fechaLarga(r.fecha) + ' · ' + haceCuanto(r.fecha, ahora())
-        : 'Ordenador n.º ' + (estado.numeroElegido || 'sin indicar') + ' · no queda nada guardado',
+      'Esta visita: ' + el('veredicto-titulo').textContent.replace(/^[✔✖]\s*/, '').toLowerCase(),
+      r ? 'Primera visita: ordenador n.º ' + r.ordenador + ' · prueba n.º ' + r.prueba + ' · guardado el ' + fechaLarga(r.fecha) + ' · ' + haceCuanto(r.fecha, ahora())
+        : 'Primera visita: no queda nada guardado · prueba n.º ' + (estado.pruebaEscrita || 'sin indicar'),
+      'Número de prueba escrito hoy: ' + (estado.pruebaEscrita || 'ninguno') + ' · ¿Coincide?: ' + { S: 'sí', N: 'no', X: 'no se puede comparar' }[mismoUsuario()],
+      '¿Es el ordenador de la primera visita?: ' + { S: 'sí', N: 'no, es otro', X: 'sin contestar' }[estado.mismo],
       'Memoria principal: ' + palabra[c.memoria] + ' · Memoria grande: ' + palabra[c.base] + ' · Galleta: ' + palabra[c.galleta] + ' · Archivo: ' + palabra[c.archivo],
       'Navegador: ' + d.navegador.nombre + ' ' + d.navegador.version + ' · Sistema: ' + d.sistema.nombre,
       'Pantalla: ' + d.pantalla + ' (ventana ' + d.ventana + ')',
       'Cámara: ' + { S: 'sí hay', N: 'no se ha encontrado', X: 'no se puede saber' }[estado.camara] +
         ' · Conexión: ' + (d.conexion === 'S' ? 'sí' : 'no') +
-        ' · Guardado duradero: ' + { S: 'concedido', N: 'no concedido', X: 'no lo ofrece' }[estado.duradero],
-      '¿Es el mismo ordenador?: ' + { S: 'sí', N: 'no, es otro', X: 'sin contestar' }[estado.mismo]
+        ' · Guardado duradero: ' + { S: 'concedido', N: 'no concedido', X: 'no lo ofrece' }[estado.duradero]
     ];
+    JUNTAR.forEach(function (fila) {
+      var elegida = fila.opciones.filter(function (o) { return o[0] === estado.respuestas[fila.id]; })[0];
+      lineas.push('Juntar · ' + fila.texto + ': ' + (elegida ? elegida[1].toLowerCase() : 'sin marcar'));
+    });
+    lineas.push('Resultado de toda la prueba: ' + (res.letra === 'falta' ? 'todavía no hay' : '(' + res.letra + ') ' + CUATRO[res.letra].nombre.toLowerCase()));
     PREGUNTAS.forEach(function (pregunta, i) {
       pregunta.partes.forEach(function (parte) {
         if (parte.automatica) return;
@@ -975,10 +1294,14 @@
   // ---------------------------------------------------------------------------------------
   // Acciones
   // ---------------------------------------------------------------------------------------
+  function avisar(id, texto) { el(id).textContent = texto; mostrar(id, !!texto); }
+
   function primeraVisita() {
-    if (!estado.numeroElegido) { mostrar('falta-numero', true); mostrar('explica-guardar', false); return; }
+    var prueba = leerNumeroPrueba(el('prueba-nueva').value);
+    if (!estado.numeroElegido) { avisar('falta-numero', 'Elige antes el número del ordenador.'); mostrar('explica-guardar', false); return; }
+    if (!prueba) { avisar('falta-numero', 'Escribe antes un número de prueba, de 1 a 99.'); mostrar('explica-guardar', false); el('prueba-nueva').focus(); return; }
     el('boton-guardar').disabled = true;
-    var r = { v: 1, ordenador: estado.numeroElegido, fecha: ahora(), marca: crearMarca() };
+    var r = { v: VERSION, ordenador: estado.numeroElegido, prueba: prueba, fecha: ahora(), marca: crearMarca() };
     // El permiso de guardado duradero se pide lo primero, mientras cuenta como respuesta al clic.
     var permiso = pedirDuradero();
     var guardado = { memoria: guardarMemoria(r), base: false, galleta: guardarGalleta(r) };
@@ -991,6 +1314,26 @@
       el('boton-guardar').disabled = false;
       verHecho(guardado);
     });
+  }
+
+  function segundaSinNada() {
+    var prueba = leerNumeroPrueba(el('prueba-perdida').value);
+    var donde = document.querySelector('input[name=donde-perdida]:checked');
+    if (!prueba) { avisar('falta-perdida', 'Escribe el número de prueba que apuntaste para este usuario, de 1 a 99.'); el('prueba-perdida').focus(); return; }
+    if (!donde) { avisar('falta-perdida', 'Marca dónde hiciste la primera visita con este usuario.'); return; }
+    avisar('falta-perdida', '');
+    estado.declaradoPerdido = true;
+    estado.pruebaEscrita = prueba;
+    estado.mismo = donde.value;
+    el('prueba-escrita').value = String(prueba);
+    mostrar('aviso-borrado', false);
+    verResultado();
+    window.scrollTo(0, 0);
+  }
+
+  function comprobarUsuario() {
+    estado.pruebaEscrita = leerNumeroPrueba(el('prueba-escrita').value);
+    pintarResultado();
   }
 
   function archivoElegido(archivo) {
@@ -1007,7 +1350,7 @@
       } else {
         estado.conservado.archivo = 'S'; estado.registroArchivo = leido;
         nota.textContent = r ? 'Es el que se descargó en la primera visita.'
-          : 'Ordenador n.º ' + leido.ordenador + ' · ' + fechaLarga(leido.fecha) + '.';
+          : 'Ordenador n.º ' + leido.ordenador + ' · prueba n.º ' + leido.prueba + ' · ' + fechaLarga(leido.fecha) + '.';
       }
       pintarResultado();
     };
@@ -1020,11 +1363,13 @@
     return borrarBase().then(function () {
       estado.registro = null; estado.registroArchivo = null; estado.declaradoPerdido = false;
       estado.conservado = { memoria: 'N', base: 'N', galleta: 'N', archivo: 'X' };
-      estado.mismo = 'X'; estado.respuestas = {}; estado.numeroElegido = 0;
+      estado.mismo = 'X'; estado.respuestas = {}; estado.numeroElegido = 0; estado.pruebaEscrita = 0;
       Array.prototype.forEach.call(document.querySelectorAll('input[type=radio]'), function (c) { c.checked = false; });
+      ['prueba-nueva', 'prueba-perdida', 'prueba-escrita'].forEach(function (id) { el(id).value = ''; });
       el('nota-archivo').textContent = 'Búscalo en la carpeta de descargas.';
       el('elegir-archivo').value = '';
       pintarPreguntas();
+      pintarJuntar();
     });
   }
 
@@ -1042,16 +1387,22 @@
         casilla.type = 'radio'; casilla.name = 'ordenador'; casilla.value = String(numero);
         casilla.setAttribute('aria-label', 'Ordenador ' + numero);
         casilla.addEventListener('change', function () {
-          estado.numeroElegido = numero; mostrar('falta-numero', false); mostrar('explica-guardar', true);
+          estado.numeroElegido = numero; avisar('falta-numero', ''); mostrar('explica-guardar', true);
         });
         rotulo.appendChild(casilla); rotulo.appendChild(crear('span', String(numero))); numeros.appendChild(rotulo);
       })(n);
     }
+    ['prueba-nueva', 'prueba-perdida', 'prueba-escrita'].forEach(function (id) { soloCifras(el(id)); });
+    el('prueba-nueva').addEventListener('input', function () { avisar('falta-numero', ''); mostrar('explica-guardar', true); });
+    el('prueba-nueva').addEventListener('keydown', function (e) { if (e.key === 'Enter') primeraVisita(); });
+    el('prueba-perdida').addEventListener('keydown', function (e) { if (e.key === 'Enter') segundaSinNada(); });
+    el('prueba-escrita').addEventListener('keydown', function (e) { if (e.key === 'Enter') comprobarUsuario(); });
+    el('prueba-escrita').addEventListener('change', comprobarUsuario);
 
     el('boton-guardar').addEventListener('click', primeraVisita);
-    el('boton-ya-hecha').addEventListener('click', function () {
-      estado.declaradoPerdido = true; mostrar('aviso-borrado', false); verResultado(); window.scrollTo(0, 0);
-    });
+    el('boton-ya-hecha').addEventListener('click', segundaSinNada);
+    el('boton-comprobar').addEventListener('click', comprobarUsuario);
+    el('boton-ver-juntar').addEventListener('click', verJuntarSuelto);
     el('boton-descargar-otra').addEventListener('click', function () { if (estado.registro) descargar(estado.registro); });
     el('elegir-archivo').addEventListener('change', function () { archivoElegido(this.files && this.files[0]); });
     el('boton-no-archivo').addEventListener('click', function () {
@@ -1108,10 +1459,11 @@
 
   // Para las pruebas automáticas y para leer a mano un código que dicte el maestro.
   window.pruebaOrdenadores = {
-    crearMarca: crearMarca, aLinea: aLinea, deLinea: deLinea, textoArchivo: textoArchivo, leerTextoArchivo: leerTextoArchivo,
+    crearMarca: crearMarca, leerNumeroPrueba: leerNumeroPrueba, aLinea: aLinea, deLinea: deLinea,
+    textoArchivo: textoArchivo, leerTextoArchivo: leerTextoArchivo,
     nombreArchivo: nombreArchivo, detectarNavegador: detectarNavegador, detectarSistema: detectarSistema,
     diasDeCalendario: diasDeCalendario, haceCuanto: haceCuanto, codigoResumen: codigoResumen, leerCodigo: leerCodigo,
-    veredictoDe: veredictoDe, textoResumen: textoResumen
+    veredictoDe: veredictoDe, lecturaDe: lecturaDe, resultadoFinal: resultadoFinal, textoResumen: textoResumen
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arrancar); else arrancar();

@@ -2735,7 +2735,7 @@
           "e3": { "min": 3, "max": 5, "paso": 1 },
           "e4": { "min": 3, "max": 8, "paso": 1 }
         },
-        "k": { "e1": { "valores": [ 5, 8 ] }, "e2": { "valores": [ 8, 9 ] }, "e3": { "valores": [ 9, 10 ] }, "e4": { "valores": [ 20, 30, 40, 50 ] } }
+        "k": { "e1": { "valores": [ 8, 9 ] }, "e2": { "valores": [ 8, 9 ] }, "e3": { "valores": [ 9, 10 ] }, "e4": { "valores": [ 20, 30, 40, 50 ] } }
       },
       "restricciones": [ "a > c", "a + c > k + 1", "techo(a / k) != techo((a + c) / k)", "techo((a + c) / k) <= 9 || k <= 10", "max(a, k) - (a + c + k - max(a, k)) != techo((a + c) / k)" ],
       "enunciado": [ "Van de excursión {a} alumnos y {c} maestras.", "Los microbuses tienen {k} plazas." ],

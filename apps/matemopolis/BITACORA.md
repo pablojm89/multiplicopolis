@@ -59,3 +59,10 @@ Dos respuestas que hay que aclarar con Pablo:
 
 - **«Cuarto y mitad» = «tres cuartos» (18).** Interpretación de Claude, sin confirmar: en su zona se dice y significa un cuarto más medio kilo, es decir, tres cuartos de kilo (750 g). Solo afecta a la calle 2 (frutería y carnicería).
 - **Repo «Matemopolis» (19).** La pregunta era el nombre del repo nuevo para el juego de multiplicar. Llamar así al repo del juego de multiplicar chocaría con el nombre del juego nuevo. Pendiente de aclarar: quizá Pablo quiere que el repo «Matemopolis» sea el del juego nuevo (ya tiene un repo por juego: `la-lupa`, `verbopolis`).
+
+## 29-11-2026 · El repo y la página de prueba
+
+- Pablo aclara: «cuarto y mitad» son tres cuartos de kilo (750 g), y el repo nuevo es **para este juego**. Lo crea como `pablojm89/Matem-polis` (GitHub cambió la «ó» por un guion) y lo hace público. El juego de multiplicar se queda en `multiplicopolis`; la mudanza que estaba preparada ya no hace falta.
+- Pablo da permiso para subir directamente a `main` de `Matem-polis`.
+- **Publicada la página de prueba de los ordenadores** en `main` (carpeta `prueba-ordenadores/`), antes que el resto, para que la semana de espera empiece cuanto antes. **Ojo, para quien la toque después:** desde este momento Pablo puede haber hecho la primera visita. No se pueden cambiar las claves ni el formato de lo que la página guarda (memoria del navegador, base de datos, galleta y archivo) sin que la segunda visita siga leyendo lo guardado por esta versión.
+- Pablo: «Dale caña». Se empieza a construir el prototipo de cajas grises sin esperar a que termine la revisión de la especificación.
