@@ -62,7 +62,9 @@ h2 { font-size: var(--t-titulo); }
 
 .pantalla {
   width: 85.4rem;
-  height: 48rem;
+  /* Toda la ventana de alto: en una pantalla más baja que 16:9 (1024 × 600) 48 rem son 575 px y
+     abajo quedaba una franja gris de 24 px sin usar (ronda 4). */
+  height: max(48rem, 100vh);
   margin: 0 auto;
   display: grid;
   overflow: hidden;
@@ -523,7 +525,7 @@ kbd {
 .pantalla-datos { background: var(--gris-1); }
 /* La hoja entera se desplaza en vertical si no cabe (con monedas hay más filas): con la altura
    fija, las columnas que no cabían se iban por la derecha, fuera de la pantalla. */
-.datos-hoja { display: block; padding: 0.8rem 1rem; min-height: 0; max-height: 48rem; overflow-y: auto; }
+.datos-hoja { display: block; padding: 0.8rem 1rem; min-height: 0; max-height: max(48rem, 100vh); overflow-y: auto; }
 .datos-cabecera { align-items: flex-start; gap: 1rem; }
 .datos-botones { flex-wrap: wrap; justify-content: flex-end; }
 /* Los bloques van en tres columnas que se reparten solas (unos son largos y otros cortos): así caben todos sin barra. */

@@ -21,6 +21,9 @@ const leer = (ruta) => fs.readFileSync(path.join(RAIZ, ruta), 'utf8');
 const datos = (nombre) => JSON.parse(leer(`datos/${nombre}`));
 const textosDelJuego = datos('textos-calle-1.json');
 const prototipo = datos('prototipo.json');
+/** El código sin sus comentarios (los de línea y los de bloque), para buscar en él. */
+const sinComentarios = (texto) => texto.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`\\])\/\/.*$/gm, '$1');
+
 const ARCHIVOS_DE_PANTALLA = fs.readdirSync(path.join(RAIZ, 'prototipo/ui')).filter((n) => n.endsWith('.js')).map((n) => `prototipo/ui/${n}`);
 
 // Cuenta las palabras como dice datos/textos-calle-1.json: todo trozo con una letra o una cifra.
@@ -139,9 +142,39 @@ describe('La pantalla solo pinta: no trae reglas ni pide nombres', () => {
     }
   });
 
+  it('la pantalla del maestro solo se abre con «#datos»: ninguna pantalla del niño lleva a ella', () => {
+    // Ronda 3: la entrada (con una partida apartada) y la lámina de la vuelta tras un corte tenían
+    // un botón y la tecla D que abrían los datos. Solo el arranque, al leer «#datos», puede abrirla;
+    // la propia pantalla de datos solo la cierra (verDatos(null)).
+    for (const [archivo, texto] of Object.entries(fuentes)) {
+      if (archivo.endsWith('arranque.js')) continue;
+      const abren = [...texto.matchAll(/\bverDatos\(\s*([^)\s][^)]*)\)/g)].map((m) => m[1].trim()).filter((arg) => arg !== 'null');
+      assert.deepEqual(abren, [], `${archivo} abre la pantalla de datos (verDatos(${abren[0]}))`);
+      // Ronda 4: el arranque abre los datos con CUALQUIER cambio de la dirección que deje «#datos»,
+      // así que tampoco vale poner «#datos» en la dirección desde una pantalla del niño (un
+      // «location.hash = '#datos'», un enlace o un «irA('#datos')»). Los comentarios no cuentan.
+      const codigo = sinComentarios(texto);
+      assert.doesNotMatch(codigo, /['"`]#datos/, `${archivo} escribe «#datos» en su código`);
+      assert.doesNotMatch(codigo, /location\.(hash|href)\s*=|location\.(assign|replace)\s*\(|history\.(push|replace)State\s*\([^)]*datos/, `${archivo} cambia la dirección`);
+      assert.doesNotMatch(codigo, /\birA\s*\(\s*['"`][^'"`]*datos/, `${archivo} lleva a los datos con irA`);
+    }
+  });
+
+  it('la vigilancia de «#datos» caza las puertas que se cerraron en la ronda 3 y las de la ronda 4', () => {
+    const caza = (codigo) => {
+      const c = sinComentarios(codigo);
+      return /['"`]#datos/.test(c) || /location\.(hash|href)\s*=|location\.(assign|replace)\s*\(/.test(c) || /\birA\s*\(\s*['"`][^'"`]*datos/.test(c);
+    };
+    assert.equal(caza("boton({ alPulsar: () => { window.location.hash = '#datos'; } })"), true);
+    assert.equal(caza("ctx.irA('#datos')"), true);
+    assert.equal(caza("const a = crear('a'); a.href = '#datos';"), true);
+    assert.equal(caza("// se abre escribiendo «#datos» al final de la dirección"), false, 'un comentario no es una puerta');
+    assert.equal(caza("/* «#datos» */ const x = 1;"), false);
+  });
+
   it('no hay ninguna casilla de texto libre: ni alias ni nombres', () => {
     for (const [archivo, texto] of Object.entries({ ...fuentes, 'prototipo/index.html': pagina })) {
-      assert.doesNotMatch(texto, /<input|<textarea|contenteditable|createElement\(\s*'(input|textarea)'|crear\(\s*'(input|textarea)'/i, `${archivo} tiene una casilla de texto`);
+      assert.doesNotMatch(texto, /<input|<textarea|contenteditable|createElement\(\s*['"`](input|textarea)['"`]|crear\(\s*['"`](input|textarea)['"`]/i, `${archivo} tiene una casilla de texto`);
       assert.doesNotMatch(texto, /\bprompt\s*\(/, `${archivo} pide un texto con una ventana`);
     }
   });

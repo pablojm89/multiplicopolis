@@ -47,7 +47,9 @@ describe('Tablas del 3, 4 y 6: los casos de la ficha 3.14', () => {
     assert.equal(cuenta.pista, 'Es como 8 estantes de 4: cuenta de 4 en 4.');
     assert.deepEqual(modulo.reconocerError(cuenta, { total: 12 }), { codigo: 'junta-los-dos-numeros', pista: 'No son 4 cuadernos y 8 más. Son 4 estantes de 8.' });
     assert.deepEqual(modulo.reconocerError(cuenta, { total: 40 }), { codigo: 'el-de-al-lado', pista: 'Casi. Es como 8 estantes de 4: cuenta de 4 en 4.' });
-    assert.deepEqual(cuenta.masPequeno, { texto: 'Un estante tiene 8 cuadernos. ¿Cuántos hay en dos estantes?', solucion: { hay: 16 }, unidad: 'cuadernos' });
+    assert.deepEqual(cuenta.masPequeno, { texto: 'Un estante tiene 8 cuadernos. ¿Cuántos hay en dos estantes?', solucion: { hay: 16 }, unidad: 'cuadernos',
+      // Su propio dibujo, con los dos estantes que nombra (ronda 4): no el de la cuenta entera.
+      dibujo: { tipo: 'bandejas', nombre: 'estantes', cosas: 'cuadernos', cabe: 8, grupos: 2, contables: true } });
   });
 
   test('al revés, 24 molletes en bandejas de 6: 18 es «quita una sola vez» y 5 y 3, «el de al lado»', () => {
@@ -58,7 +60,7 @@ describe('Tablas del 3, 4 y 6: los casos de la ficha 3.14', () => {
     assert.equal(codigo(cuenta, 'grupos', 18), 'quita-una-sola-vez');
     assert.deepEqual(modulo.reconocerError(cuenta, { grupos: 5 }), { codigo: 'el-de-al-lado', pista: 'Compruébalo: ¿con 5 bandejas de 6 salen 24?' });
     assert.equal(codigo(cuenta, 'grupos', 3), 'el-de-al-lado');
-    assert.deepEqual(cuenta.masPequeno, { texto: 'Llena 2 bandejas de 6: gastas 12. ¿Cuántos molletes quedan?', solucion: { quedan: 12 }, unidad: 'molletes' });
+    assert.deepEqual(cuenta.masPequeno, { texto: 'Llena 2 bandejas de 6: pones 12. ¿Cuántos molletes quedan?', solucion: { quedan: 12 }, unidad: 'molletes' });
   });
 
   test('al revés en la Papelería, con «un paquete» y «cuántos paquetes»', () => {
@@ -66,7 +68,7 @@ describe('Tablas del 3, 4 y 6: los casos de la ficha 3.14', () => {
     assert.deepEqual(cuenta.solucion, { grupos: 2 });
     assert.deepEqual(cuenta.responder.casillas, [{ id: 'grupos', unidad: 'paquetes' }]);
     assert.deepEqual(modulo.reconocerError(cuenta, { grupos: 1 }), { codigo: 'el-de-al-lado', pista: 'Compruébalo: ¿con un paquete de 4 salen 8?' });
-    assert.equal(cuenta.masPequeno.texto, 'Llena un paquete de 4: gastas 4. ¿Cuántos sobres quedan?');
+    assert.equal(cuenta.masPequeno.texto, 'Llena un paquete de 4: pones 4. ¿Cuántos sobres quedan?');
   });
 
   test('donde los dos errores dan el mismo número manda la primera pista (3 × 3, 4 × 2, y 6 en grupos de 3)', () => {

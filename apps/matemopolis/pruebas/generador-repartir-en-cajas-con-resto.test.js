@@ -415,12 +415,13 @@ describe('Repartir en cajas, con lo que sobra: los errores en el dibujo', () => 
     assert.deepEqual(g.masPequenoSegun(justo, { llenas: 2 }), { texto: 'Has llenado 2 bolsas. ¿Cuántos molletes quedan por meter?', solucion: { quedan: 8 }, unidad: 'molletes', dibujo: { llenas: 2 } });
     assert.equal(g.masPequenoSegun(justo, { llenas: 1 }).texto, 'Has llenado 1 bolsa. ¿Cuántos molletes quedan por meter?');
 
-    const resto = g.generar({ semilla: 72, escalon: 2, lugar: 'mapa', sinContar: true });
+    // Semilla 356 desde la versión 2 (ronda 4: en el escalón 2 se sortea antes el tamaño de la caja).
+    const resto = g.generar({ semilla: 356, escalon: 2, lugar: 'mapa', sinContar: true });
     assert.equal(enunciadoDe(resto), '22 azulejos en cajas de 3. ¿Cuántas cajas llenas puedes llevar a la obra? ¿Cuántos azulejos sobran?');
     assert.deepEqual(resto.solucion, { llenas: 7, sobran: 1 });
     // Con el saco cerrado no se ve cuándo deja de llegar para otra: la pista cuenta a saltos.
     assert.equal(resto.pista, 'Cuenta de 3 en 3 sin pasarte de 22.');
-    assert.equal(g.generar({ semilla: 72, escalon: 2, lugar: 'mapa', sinContar: false }).pista, 'Llena cajas de 3 hasta que no llegue para otra.');
+    assert.equal(g.generar({ semilla: 356, escalon: 2, lugar: 'mapa', sinContar: false }).pista, 'Llena cajas de 3 hasta que no llegue para otra.');
     assert.equal(resto.masPequeno.texto, 'Llena 5 cajas de 3. ¿Cuántos azulejos van dentro?');
     assert.deepEqual(resto.masPequeno.solucion, { dentro: 15 });
     assert.equal(resto.errores[0].pista, 'La última caja no está llena: esa no se lleva.');

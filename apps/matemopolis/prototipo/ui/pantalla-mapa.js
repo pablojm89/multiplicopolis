@@ -280,7 +280,7 @@ export function pantallaDelMapa(raiz, ctx) {
       if (v.variante === 'sin-cuentas' && v.fase === 'rato-final' && caja.estado === 'abierto') cara.append(crear('span', 'dato suave', t('ui.mapa.despacha')));
       // Una tienda con llave y sin abrir que ya atiende: se dice dónde (si no, no se entiende
       // que tenga bocadillo y turno con el cartel «te faltan 50 ladrillos»).
-      if (caja.estado === 'con-llave' && v.puede.turnos.some((x) => x.lugar === caja.id)) cara.append(crear('span', 'dato suave', t('ui.mapa.puesto')));
+      if (caja.estado === 'con-llave' && v.puede.turnos.some((x) => x.lugar === caja.id)) cara.append(crear('span', 'dato suave', t('ui.mapa.puesto', { quien: ctx.nombreDelTendero(caja.id) })));
       // «¿Qué abrimos primero?»: cada tienda que se puede elegir enseña su número (1 y 2).
       if (tiendasAElegir(v).includes(caja.id)) cara.append(crear('kbd', '', teclaDelLugar(caja.id)));
     }
@@ -426,7 +426,7 @@ export function pantallaDelMapa(raiz, ctx) {
         if (motivos.length === 0) motivos.push(t('ui.panel.no_toca'));
         piezas.push(con(crear('div', 'porque', motivos.map((m) => crear('p', 'texto negrita', m))), { 'data-porque': true }));
       }
-      if (turno || guiadaAqui) piezas.push(crear('p', 'texto suave', t('ui.panel.puesto')), echarUnaMano(false));
+      if (turno || guiadaAqui) piezas.push(crear('p', 'texto suave', t('ui.panel.puesto', { quien: ctx.nombreDelTendero(id) })), echarUnaMano(false));
     } else if (caja.estado === 'en-obras' && guiadaAqui) {
       // El primer día, con la tienda en obras, lo que toca es echarle una mano al tendero.
       piezas.push(crear('p', 'texto', chip(estados['en-obras'], 'acento')), echarUnaMano(true));

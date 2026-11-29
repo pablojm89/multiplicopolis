@@ -24,7 +24,8 @@ const TANDA = semillasDeLaTanda(SEMILLAS);
 const PALABRAS = {
   panaderia: { grupos: 'filas', grupo: 'fila', cosas: 'molletes', llena: 'Llena', pregunta: '¿Cuántos molletes hay?' },
   huerto: { grupos: 'filas', grupo: 'fila', cosas: 'lechugas', llena: 'Planta', pregunta: '¿Cuántas lechugas hay?' },
-  mapa: { grupos: 'bancales', grupo: 'bancal', cosas: 'lechugas', llena: 'Planta', pregunta: '¿Cuántas lechugas pides?' },
+  // «Lo calculo yo» es un pedido (ronda 4): «Vas a plantar…» y, con bancales tapados, «Cada bancal lleva…».
+  mapa: { grupos: 'bancales', grupo: 'bancal', cosas: 'lechugas', llena: 'Vas a plantar', pregunta: '¿Cuántas lechugas pides?' },
 };
 
 // Los números de la ficha 3.12: filas y cosas por fila de cada escalón, y cuántos dibujos salen.
@@ -49,6 +50,7 @@ function leerEnunciado(cuenta) {
   const formas = [
     { como: 'llenar', patron: new RegExp(`^${p.llena} (\\d+) ${p.grupos} de (\\d+) ${p.cosas}\\. ${escapar(p.pregunta)}$`), saca: (m) => ({ filas: Number(m[1]), porFila: Number(m[2]) }) },
     { como: 'tapadas', patron: new RegExp(`^Se ve ${un} de (\\d+) ${p.cosas}; ${demas}\\. Hay (\\d+) ${p.grupos} iguales\\. ${escapar(p.pregunta)}$`), saca: (m) => ({ filas: Number(m[2]), porFila: Number(m[1]) }) },
+    { como: 'tapadas', patron: new RegExp(`^Cada ${p.grupo} lleva (\\d+) ${p.cosas}\\. Hay (\\d+) ${p.grupos} iguales\\. ${escapar(p.pregunta)}$`), saca: (m) => ({ filas: Number(m[2]), porFila: Number(m[1]) }) },
     { como: 'llenas', patron: new RegExp(`^(\\d+) ${p.grupos} con (\\d+) ${p.cosas} ${cadaUno}\\. ${escapar(p.pregunta)}$`), saca: (m) => ({ filas: Number(m[1]), porFila: Number(m[2]) }) },
     { como: 'al-reves', patron: new RegExp(`^(\\d+) ${p.cosas} en ${p.grupos} de (\\d+)\\. ¿${cuantos} ${p.grupos} hay\\?$`), saca: (m) => ({ total: Number(m[1]), porFila: Number(m[2]) }) },
   ];

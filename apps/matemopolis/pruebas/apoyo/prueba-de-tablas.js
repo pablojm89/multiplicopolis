@@ -117,7 +117,7 @@ function pequenoPorOtroCamino(cuenta, leido) {
       assert.ok([1, 2, 5].includes(k) && k < buena, `${donde}: no es más pequeño`);
       return total - gastados;
     }
-    m = /^Llena (una? \p{L}+|(\d+) \p{L}+) de (\d+): gastas (\d+)\. ¿Cuánt[oa]s \p{L}+ quedan\?$/u.exec(texto);
+    m = /^Llena (una? \p{L}+|(\d+) \p{L}+) de (\d+): pones (\d+)\. ¿Cuánt[oa]s \p{L}+ quedan\?$/u.exec(texto);
     assert.ok(m, donde);
     const k = m[2] === undefined ? 1 : Number(m[2]);
     assert.deepEqual([Number(m[3]), Number(m[4])], [leido.c, contarTodo(k, leido.c)], donde);
@@ -153,8 +153,9 @@ function pequenoPorOtroCamino(cuenta, leido) {
     assert.ok(pideLaVuelta, `${donde}: se le da la vuelta a una cuenta que no lo pide`);
     assert.ok([2, 5].includes(pocos) && pocos < c, `${donde}: no es más pequeño, o pregunta por un solo grupo`);
     assert.match(cuenta.pista, new RegExp(`cuenta de ${g} en ${g}`), `${donde}: la pista no cuenta por el número de la tabla`);
-    // El dibujo del problema pequeño va girado como su texto, y la comprobación también.
-    if (cuenta.dibujo) assert.deepEqual([cuenta.masPequeno.dibujo.grupos, cuenta.masPequeno.dibujo.cabe, cuenta.masPequeno.dibujo.tipo], [c, g, 'bandejas'], `${donde}: el dibujo del problema pequeño no está girado`);
+    // El dibujo del problema pequeño va girado como su texto, con los grupos por los que pregunta
+    // (ronda 4: lo que se ve es su respuesta), y la comprobación va girada también.
+    if (cuenta.dibujo) assert.deepEqual([cuenta.masPequeno.dibujo.grupos, cuenta.masPequeno.dibujo.cabe, cuenta.masPequeno.dibujo.tipo], [pocos, g, 'bandejas'], `${donde}: el dibujo del problema pequeño no está girado`);
     else assert.equal(cuenta.masPequeno.dibujo, undefined, donde);
     assert.equal(cuenta.comprobacion, `${Array(c).fill(g).join(' + ')} = ${contarTodo(g, c)}`, `${donde}: la comprobación suma por el número que la pista dice de evitar`);
     return contarTodo(pocos, g);

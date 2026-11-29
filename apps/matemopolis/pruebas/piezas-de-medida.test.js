@@ -414,7 +414,7 @@ describe('5. Las páginas sueltas: sin registro propio, sin casillas de texto y 
     for (const nombre of PAGINAS) assert.doesNotMatch(leer(`prototipo/${nombre}.html`), /<(input|textarea|select)\b|contenteditable/i, `${nombre}.html tiene una casilla`);
     for (const archivo of GUIONES) {
       const texto = leer(archivo);
-      assert.doesNotMatch(texto, /crear\(\s*'(input|textarea|select)'|createElement\(\s*'(input|textarea|select)'|contentEditable|prompt\(/, `${archivo} crea una casilla de texto`);
+      assert.doesNotMatch(texto, /crear\(\s*['"`](input|textarea|select)['"`]|createElement\(\s*['"`](input|textarea|select)['"`]|contentEditable|prompt\(/i, `${archivo} crea una casilla de texto`);
       assert.doesNotMatch(texto.replace(/\/\/.*$/gm, ''), /\balias\b|\bapellido/i, `${archivo} habla de alias`);
     }
   });

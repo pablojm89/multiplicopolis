@@ -12,6 +12,8 @@
 //   node apps/matemopolis/herramientas/analizar-piloto.js a.json b.json …    archivos sueltos
 //   opciones:  --por-puesto   añade una fila por puesto (igual de delicada que los archivos)
 //              --json         el análisis entero como datos, en vez de la tabla
+//              --fecha=AAAA-MM-DD  con archivos de varios días, los de ese día (si no, los del día
+//                             con más archivos); --fecha=todas los junta todos
 //
 // Qué NO hace: no lee la hoja de observación (lo que mira el maestro va en su columna, en
 // blanco), no decide nada y no sube nada a ningún sitio. Los archivos del piloto son datos
@@ -50,6 +52,11 @@ export const RAYAS = Object.freeze({
   // Fila 4: «menos de un tercio elige las matemáticas».
   matematicas: 1 / 3,
   puerta_de_las_matematicas: 'operaciones',
+  // (supuesto, ronda 4) Si más de la mitad elige la puerta que tenía en el primer sitio, la
+  // elección sigue al sitio y no a la puerta: la fila 4 no se juzga («no concluyente»). Con el
+  // orden (N − 1) mod 6, diez niños que pulsan la primera puerta dan justo 3 de 10 en las
+  // matemáticas, y la fila saldría mal por construcción.
+  sigue_al_sitio: 0.5,
   // Fila 5: el cuarto más lento (con diez, el tercero) pasa de unos 40 segundos.
   lectura_seg: 40,
   // Fila 6: la mediana de decisiones es menor de tres; (supuesto) quieto el doble sin cuentas.
@@ -133,9 +140,11 @@ const rango = (valores, decimales = 1) => `de ${num(menor(valores), decimales)} 
 const NOMBRE_DE_ARCHIVO = /^matemopolis-piloto-P\d+-\d{4}-\d{2}-\d{2}.*\.json$/;
 
 /**
- * Lee carpetas y archivos sueltos. De una carpeta coge los que se llaman como los del piloto
- * (también «… (1).json», que es como el navegador llama a una segunda descarga).
- * Devuelve [{ ruta, nombre, leido }] o [{ ruta, nombre, error }] para los que no se entienden.
+ * Lee carpetas y archivos sueltos. De una carpeta coge todos los «.json»: los que se llaman como
+ * los del piloto (también «… (1).json», que es como el navegador llama a una segunda descarga) y
+ * los demás, que se leen igual y llevan «otro_nombre» (un archivo con otro nombre, «puesto9-copia.json»,
+ * no se salta sin decirlo; si no es del piloto, «analizar» lo dice y lo deja fuera).
+ * Devuelve [{ ruta, nombre, leido, otro_nombre? }] o [{ ruta, nombre, error }] para los que no se entienden.
  */
 export function leerRutas(rutas) {
   const archivos = [];
@@ -143,12 +152,13 @@ export function leerRutas(rutas) {
     const entera = path.resolve(ruta);
     if (!fs.existsSync(entera)) { archivos.push({ ruta: entera, nombre: path.basename(entera), error: 'no existe' }); continue; }
     const sueltos = fs.statSync(entera).isDirectory()
-      ? fs.readdirSync(entera).filter((n) => NOMBRE_DE_ARCHIVO.test(n)).sort().map((n) => path.join(entera, n))
+      ? fs.readdirSync(entera).filter((n) => /\.json$/i.test(n)).sort().map((n) => path.join(entera, n))
       : [entera];
     for (const archivo of sueltos) {
       const nombre = path.basename(archivo);
       try {
-        archivos.push({ ruta: archivo, nombre, leido: JSON.parse(fs.readFileSync(archivo, 'utf8')) });
+        const leido = JSON.parse(fs.readFileSync(archivo, 'utf8'));
+        archivos.push(NOMBRE_DE_ARCHIVO.test(nombre) ? { ruta: archivo, nombre, leido } : { ruta: archivo, nombre, leido, otro_nombre: true });
       } catch (fallo) {
         archivos.push({ ruta: archivo, nombre, error: `no se puede leer (${fallo.message.slice(0, 80)})` });
       }
@@ -166,6 +176,15 @@ export function leerRutas(rutas) {
  * sucesos (nucleo/registro.js): si no coincide con el que trae el archivo, se dice.
  * Devuelve { puesto, pegas, avisos, … } con un número por cada cosa que mira la tabla.
  */
+// Lo quieto de la parte B fuera de una tarea, con algo que hacer desde hacía veinte segundos o
+// más (los sucesos «quieto» de prototipo/ui/quieto.js). null si el archivo no dice si había algo.
+const PANTALLAS_QUE_NO_SON_MIRAR = Object.freeze(['tarea', 'entrada-final', 'timbre-final', 'retomar', 'inauguracion', 'inaugurada']);
+function quietoEnB(sucesos) {
+  const enB = sucesos.filter((x) => x.tipo === 'quieto' && x.fase === 'parte-b' && !PANTALLAS_QUE_NO_SON_MIRAR.includes(x.pantalla));
+  if (!enB.every((x) => typeof x.con_algo_que_hacer === 'boolean')) return null;
+  return Math.round(suma(enB.filter((x) => x.con_algo_que_hacer).map((x) => x.seg ?? 0)) * 10) / 10;
+}
+
 export function medidasDe(leido, nombre = '') {
   const pegas = reg.comprobarArchivo(leido);
   const sirve = leido && typeof leido === 'object' && leido.cabecera && leido.cabecera.formato === reg.FORMATO && Array.isArray(leido.sucesos);
@@ -216,6 +235,11 @@ export function medidasDe(leido, nombre = '') {
     min_de_parte_b: minutosDe('parte-b'),
     min_del_rato_final: minutosDe('rato-final'),
     timbres_por_boton: r.timbres.filter((t) => t.por === 'boton').map((t) => ({ fase: t.fase, min: t.min })),
+    // Para cruzar con la hoja: lo quieto de la parte B fuera de una tarea, teniendo algo que hacer
+    // («¿qué hago ahora?», fila 3), y el minuto en que pidió el timbre del rato final con el botón
+    // («pregunta si ya ha terminado», fila 6). null si el archivo no lo trae.
+    seg_quieto_en_b_con_algo: quietoEnB(sucesos),
+    timbre_del_final_min: r.timbres.find((t) => t.fase === 'rato-final' && t.por === 'boton')?.min ?? null,
     cortes: cortes.length,
     cortes_de_verdad: cortes.filter((s) => (s.seg_fuera ?? 0) >= RAYAS.corte_de_verdad_seg).length,
     fallos: r.fallos,
@@ -232,8 +256,10 @@ export function medidasDe(leido, nombre = '') {
     min_de_obra_por_min_de_tarea: r.adelanto.min_de_obra_por_min_de_tarea,
     tareas_con_obra: r.adelanto.tareas_con_obra,
     huerto,
-    // Fila 3: las que fue a buscar (bocadillo, tecla o panel) y, aparte, las que le propuso «Lo siguiente».
+    // Fila 3: juzga con los turnos y las rondas empezados en la parte B, por donde sea. Al lado,
+    // como dato, las que fue a buscar (bocadillo, tecla o panel) y las que pulsó en «Lo siguiente».
     por_su_cuenta: r.tareas_en_b.por_su_cuenta,
+    turnos_y_rondas: r.tareas_en_b.turnos_y_rondas ?? null,
     sin_que_se_lo_propongan: r.tareas_en_b.sin_que_se_lo_propongan,
     por_lo_siguiente: r.tareas_en_b.llego_por['lo-siguiente'],
     // Con qué empieza sus tareas (los archivos de antes de apuntarlo no lo traen).
@@ -290,6 +316,7 @@ const fila = (n, seMide, estado, resultado, raya, porQue, supuesto = false) => (
  *   'mal'           cruza su raya
  *   'bien'          no la cruza
  *   'sin-raya'      el concepto no le pone raya (fila 7)
+ *   'no-concluyente' los archivos no dejan juzgarla (fila 4: la elección sigue al sitio)
  *   'faltan-datos'  ningún archivo trae con qué decirlo
  */
 export function juzgar(puestos) {
@@ -348,9 +375,15 @@ export function juzgar(puestos) {
   } else {
     const motivos = [];
     if (adelantanPoco.length) motivos.push(`${nombres(adelantanPoco)} acierta la mitad o más y adelanta menos de ${RAYAS.min_de_obra_por_min_de_tarea} (${adelantanPoco.map((p) => num(p.min_de_obra_por_min_de_tarea, 2)).join('; ')})`);
-    if (sinTerminar.length) {
-      motivos.push(`${nombres(sinTerminar)} compró el Huerto en los ${RAYAS.huerto.comprado_antes_del_min} primeros minutos, hizo ${RAYAS.huerto.tareas} tareas o más y no lo terminó`
-        + ` (a la primera acertó ${sinTerminar.map((p) => porCiento(p.parte_a_la_primera)).join('; ')}: quien lo falla todo va igual que quien mira, y eso no es un fallo de la regla)`);
+    // «No lo inaugura» solo dice algo de la regla si el niño acertaba: quien lo falla todo va
+    // igual que quien mira, y eso es lo que la regla quiere. Como en la primera condición, la raya
+    // se mira en quien acierta a la primera la mitad o más (supuesto: la letra del plan no lo
+    // dice). A los demás se les nombra en la casilla, sin que la fila salga mal.
+    const aciertaLaMitad = (p) => hay(p.parte_a_la_primera) && p.parte_a_la_primera >= RAYAS.aciertos_como_poco;
+    const sinTerminarAcertando = sinTerminar.filter(aciertaLaMitad);
+    const sinTerminarFallando = sinTerminar.filter((p) => !aciertaLaMitad(p));
+    if (sinTerminarAcertando.length) {
+      motivos.push(`${nombres(sinTerminarAcertando)} compró el Huerto en los ${RAYAS.huerto.comprado_antes_del_min} primeros minutos, hizo ${RAYAS.huerto.tareas} tareas o más, acertó a la primera ${sinTerminarAcertando.map((p) => porCiento(p.parte_a_la_primera)).join('; ')} y no lo terminó`);
     }
     const terminan = conHuerto.filter((p) => hay(p.huerto.min_terminada));
     f2 = fila(2, 'A qué minuto se inaugura la misma obra con ayuda y sin ella', motivos.length ? 'mal' : 'bien',
@@ -361,28 +394,36 @@ export function juzgar(puestos) {
       + `y cortan la cinta ${deTantos(inauguran.length, conHuerto.length)}, en el minuto ${num(mediana(inauguran.map((p) => p.huerto.min_inauguracion)))} (la cinta espera a que acabe la tarea abierta: con «mirando» se compara el minuto en que termina la obra). `
       + `Mirando habría terminado en el ${num(mediana(conHuerto.map((p) => p.huerto.min_mirando)))}.`
       + (sinCinta.length ? ` Terminado, pero con la cinta sin cortar al sonar el timbre: ${nombres(sinCinta)}.` : '')
+      + (sinTerminarFallando.length ? ` Aviso, sin que la fila salga mal: ${nombres(sinTerminarFallando)} compró el Huerto pronto, hizo ${RAYAS.huerto.tareas} tareas o más y no lo terminó, pero acertó a la primera menos de la mitad (${sinTerminarFallando.map((p) => porCiento(p.parte_a_la_primera)).join('; ')}): quien lo falla todo va igual que quien mira, y eso no es un fallo de la regla.` : '')
       + (huertoCortado.length ? ` Con el Huerto comprado y la sesión cortada antes del timbre (no se juzga si lo habrían terminado): ${nombres(huertoCortado)}.` : ''),
-      `Alguno que acierta a la primera la mitad o más adelanta menos de ${RAYAS.min_de_obra_por_min_de_tarea} minutos de obra por minuto de tarea; o alguno que compró el Huerto en los ${RAYAS.huerto.comprado_antes_del_min} primeros minutos e hizo ${RAYAS.huerto.tareas} tareas no lo inaugura`,
+      `Alguno que acierta a la primera la mitad o más adelanta menos de ${RAYAS.min_de_obra_por_min_de_tarea} minutos de obra por minuto de tarea; o alguno que compró el Huerto en los ${RAYAS.huerto.comprado_antes_del_min} primeros minutos e hizo ${RAYAS.huerto.tareas} tareas no lo inaugura (supuesto: también aquí, si acierta a la primera la mitad o más)`,
       motivos.join('; ') || 'nadie cruza la raya');
   }
 
   // --- 3. Un segundo turno sin que nadie se lo diga ---
   // Entran los que jugaron la parte B hasta su timbre: una sesión cortada a mitad no es un niño
-  // que «no hizo nada». Cuenta como «sin que nadie se lo diga» la tarea que el niño fue a buscar
-  // (un bocadillo, el panel de una caja o la tecla del lugar, que cada bocadillo lleva pintada).
-  // Las que empezó pulsando una línea de «Lo siguiente» se dan aparte: esa lista se las propone.
-  const cuantasSolo = (p) => p.sin_que_se_lo_propongan ?? p.por_su_cuenta ?? 0;
-  const solos = enteraB.filter((p) => cuantasSolo(p) >= 1);
-  const dosOMas = enteraB.filter((p) => cuantasSolo(p) >= 2);
-  const conLaLista = enteraB.filter((p) => (p.por_su_cuenta ?? 0) >= 1);
+  // que «no hizo nada». Se juzga como dice el plan (apartado 10, fila 3): niños que en la parte B
+  // empiezan por su cuenta al menos un turno o una ronda, venga de donde venga. Antes se dejaba
+  // fuera la línea de «Lo siguiente», pero esa misma línea se pulsa con el ratón («lo-siguiente»)
+  // o con la tecla que enseña («tecla»): el veredicto dependía del aparato y no del niño. La
+  // cuenta de gestión («Lo calculo yo») no es atender un turno: no convierte un «no» en «sí».
+  // El reparto por vía (lo que fue a buscar y lo que pulsó en la lista) se da al lado, sin decidir.
+  const cuantasPorSuCuenta = (p) => p.turnos_y_rondas ?? p.por_su_cuenta ?? p.sin_que_se_lo_propongan ?? 0;
+  const cuantasBuscadas = (p) => p.sin_que_se_lo_propongan ?? 0;
+  const solos = enteraB.filter((p) => cuantasPorSuCuenta(p) >= 1);
+  const dosOMas = enteraB.filter((p) => cuantasPorSuCuenta(p) >= 2);
+  const buscadas = enteraB.filter((p) => cuantasBuscadas(p) >= 1);
   const f3 = enteraB.length === 0
     ? fila(3, 'Cuántos atienden un segundo turno sin que nadie se lo diga', 'faltan-datos', 'Ningún archivo llega al timbre de la parte B.', '', 'no hay parte B entera')
     : fila(3, 'Cuántos atienden un segundo turno sin que nadie se lo diga', solos.length < RAYAS.por_su_cuenta * enteraB.length ? 'mal' : 'bien',
-      `Empiezan al menos una tarea en la parte B por un bocadillo, por la tecla de un lugar o por el panel de una caja: ${deTantos(solos.length, enteraB.length)}. Dos o más: ${deTantos(dosOMas.length, enteraB.length)}. `
-      + `Contando también las que empiezan pulsando una línea de «Lo siguiente»: ${deTantos(conLaLista.length, enteraB.length)} (esa lista es una propuesta del juego: no vale como «sin que nadie se lo diga»). `
-      + `Tareas por su cuenta: mediana ${num(mediana(enteraB.map(cuantasSolo)), 0)} por bocadillo, tecla o panel y ${num(mediana(enteraB.map((p) => p.por_lo_siguiente ?? 0)), 0)} por «Lo siguiente».`
-      + (solos.length < enteraB.length ? ` Ninguna por bocadillo, tecla o panel: ${nombres(enteraB.filter((p) => !solos.includes(p)))}.` : '')
-      + ` Empiezan sus tareas sobre todo con el teclado ${deTantos(enteraB.filter((p) => (p.con_teclado ?? 0) > (p.con_raton ?? 0)).length, enteraB.length)} y con el ratón ${deTantos(enteraB.filter((p) => (p.con_raton ?? 0) > (p.con_teclado ?? 0)).length, enteraB.length)} (la tecla de un lugar, que va pintada en su bocadillo, cuenta como ir a buscarlo).`
+      `Empiezan por su cuenta al menos un turno o una ronda en la parte B (por un bocadillo, una tecla, el panel de una caja o una línea de «Lo siguiente»; la cuenta de «Lo calculo yo» no cuenta): ${deTantos(solos.length, enteraB.length)}. Dos o más: ${deTantos(dosOMas.length, enteraB.length)}. `
+      + `Como dato, sin que decida: al menos una por bocadillo, tecla o panel, ${deTantos(buscadas.length, enteraB.length)}; `
+      + `tareas por su cuenta, mediana ${num(mediana(enteraB.map(cuantasBuscadas)), 0)} por bocadillo, tecla o panel y ${num(mediana(enteraB.map((p) => p.por_lo_siguiente ?? 0)), 0)} pulsando una línea de «Lo siguiente» con el ratón (con el teclado, la misma línea se apunta como tecla).`
+      + (solos.length < enteraB.length ? ` Ningún turno ni ronda por su cuenta: ${nombres(enteraB.filter((p) => !solos.includes(p)))}.` : '')
+      + ` Empiezan sus tareas sobre todo con el teclado ${deTantos(enteraB.filter((p) => (p.con_teclado ?? 0) > (p.con_raton ?? 0)).length, enteraB.length)} y con el ratón ${deTantos(enteraB.filter((p) => (p.con_raton ?? 0) > (p.con_teclado ?? 0)).length, enteraB.length)}.`
+      + (enteraB.some((p) => hay(p.seg_quieto_en_b_con_algo))
+        ? ` Para cruzar con «pregunta qué hago ahora» de la hoja: quietos en la parte B teniendo algo que hacer, mediana ${num(mediana(enteraB.map((p) => p.seg_quieto_en_b_con_algo).filter(hay)), 0)} s; más de un minuto, ${nombres(enteraB.filter((p) => (p.seg_quieto_en_b_con_algo ?? 0) > 60)) || 'nadie'}.`
+        : '')
       + noEntran('en esta fila'),
       `Son menos de 6 de 10${enteraB.length === 10 ? '' : ` (con ${enteraB.length} que jugaron la parte B entera, menos de ${num(RAYAS.por_su_cuenta * enteraB.length)})`}`,
       `${deTantos(solos.length, enteraB.length)}`);
@@ -398,16 +439,16 @@ export function juzgar(puestos) {
   // el primer sitio: con diez puestos, «¿Qué operación es?» sale la primera en tres.
   const matesNoPrimera = eligen.filter((p) => p.primera_puerta === RAYAS.puerta_de_las_matematicas && p.sitio_de_la_primera !== 1).length;
   const conSitio = eligen.filter((p) => hay(p.sitio_de_la_primera));
-  const sigueAlSitio = conSitio.length >= 4 && enElPrimerSitio >= 0.8 * conSitio.length;
+  const sigueAlSitio = conSitio.length >= 4 && enElPrimerSitio > RAYAS.sigue_al_sitio * conSitio.length;
   const segDe = (puerta) => mediana(puestos.map((p) => p.seg_en_puertas?.[puerta]).filter(hay));
   const f4 = eligen.length === 0
     ? fila(4, 'Qué eligen tras el timbre cuando nada paga', 'faltan-datos', 'Nadie ha abierto ninguna puerta.', '', 'no hay puertas')
-    : fila(4, 'Qué eligen tras el timbre cuando nada paga', mates < RAYAS.matematicas * enPuertas.length - 1e-9 ? 'mal' : 'bien',
+    : fila(4, 'Qué eligen tras el timbre cuando nada paga', sigueAlSitio ? 'no-concluyente' : mates < RAYAS.matematicas * enPuertas.length - 1e-9 ? 'mal' : 'bien',
       `Primera puerta, entre los ${enPuertas.length} que llegaron a las puertas: ${Object.entries(cuenta).sort((a, b) => b[1] - a[1]).map(([puerta, veces]) => `${puerta} ${veces}`).join(', ')}`
       + `${eligen.length < enPuertas.length ? `; ninguna, ${enPuertas.length - eligen.length} (${nombres(enPuertas.filter((p) => !hay(p.primera_puerta)))})` : ''}. `
       + `Eligen la del primer sitio: ${deTantos(enElPrimerSitio, eligen.length)} (con seis órdenes y diez puestos, una puerta sale la primera en cuatro puestos y las otras dos en tres). `
       + `Eligen «¿Qué operación es?» sin tenerla en el primer sitio: ${matesNoPrimera}. `
-      + (sigueAlSitio ? '**Ojo: casi todos eligen la puerta del primer sitio.** La elección sigue al sitio y no a la puerta: esta fila dice poco de lo que prefieren. ' : '')
+      + (sigueAlSitio ? `**Ojo: casi todos eligen la puerta del primer sitio** (más de la mitad). La elección sigue al sitio y no a la puerta: la fila no se juzga, ni bien ni mal. Lo que sí dice algo es cuántos eligen las matemáticas sin tenerlas en el primer sitio (${matesNoPrimera}), al lado de la hoja («elige lo mismo que el de al lado»). ` : '')
       + `Segundos dentro (mediana de quien entra): ${['decorar', 'album', 'operaciones'].map((puerta) => `${puerta} ${num(segDe(puerta), 0)}`).join(', ')}.`
       + (enPuertas.length < n ? ` No entran, porque no llegaron a las puertas: ${nombres(puestos.filter((p) => !enPuertas.includes(p)))}.` : ''),
       `Menos de un tercio elige las matemáticas: 3 o menos de 10${enPuertas.length === 10 ? '' : ` (con ${enPuertas.length} que llegaron a las puertas, menos de ${num(RAYAS.matematicas * enPuertas.length)})`}`,
@@ -448,21 +489,41 @@ export function juzgar(puestos) {
   const seSabe = [...con, ...sin].every((p) => hay(p.seg_quieto_con_algo));
   const quietoCon = seSabe ? media(con.map((p) => p.seg_quieto_con_algo)) : null;
   const quietoSin = seSabe ? media(sin.map((p) => p.seg_quieto_con_algo)) : null;
-  const aburre = seSabe && sin.length > 0 && con.length > 0 && quietoSin >= RAYAS.quieto_como_poco_seg && quietoSin >= RAYAS.quieto_el_doble * quietoCon;
+  // «El doble» se mira POR MINUTO JUGADO (ronda 4): el timbre del rato final se puede pedir en
+  // los dos últimos minutos, y un grupo que corta en el minuto 6 y otro que juega sus 8 no han
+  // tenido el mismo tiempo para estar quietos. Sin los minutos (archivos de antes), en bruto.
+  const porMinuto = (g) => {
+    if (!g.every((p) => hay(p.min_del_rato_final) && p.min_del_rato_final > 0)) return null;
+    return media(g.map((p) => p.seg_quieto_con_algo / p.min_del_rato_final));
+  };
+  const ritmoCon = seSabe ? porMinuto(con) : null;
+  const ritmoSin = seSabe ? porMinuto(sin) : null;
+  const elDoble = hay(ritmoCon) && hay(ritmoSin) ? ritmoSin >= RAYAS.quieto_el_doble * ritmoCon : quietoSin >= RAYAS.quieto_el_doble * quietoCon;
+  const aburre = seSabe && sin.length > 0 && con.length > 0 && quietoSin >= RAYAS.quieto_como_poco_seg && elDoble;
+  // Pedir el timbre antes de tiempo es lo que la hoja llama «pregunta si ya ha terminado».
+  const pidenElTimbre = (g) => g.filter((p) => hay(p.timbre_del_final_min));
+  const timbresDe = (g) => (pidenElTimbre(g).length
+    ? `${deTantos(pidenElTimbre(g).length, g.length)} piden el timbre antes (${pidenElTimbre(g).map((p) => `${nombreDe(p)}, minuto ${num(p.timbre_del_final_min)}`).join('; ')})`
+    : 'nadie pide el timbre antes');
   let f6;
   if (enteraB.length === 0) {
     f6 = fila(6, 'Cuántas decisiones con dos opciones toman, y si la variante sin cuentas aburre', 'faltan-datos', 'Ningún archivo llega al timbre de la parte B.', '', 'no hay parte B entera');
   } else {
     const motivos = [];
     if (medDecisiones < RAYAS.decisiones) motivos.push(`la mediana de decisiones es ${num(medDecisiones)}`);
-    if (aburre) motivos.push(`el grupo sin cuentas pasa quieto, teniendo algo que hacer, ${num(quietoSin, 0)} s y el otro ${num(quietoCon, 0)} s (supuesto del plan: el doble)`);
+    if (aburre) motivos.push(`el grupo sin cuentas pasa quieto, teniendo algo que hacer, ${num(quietoSin, 0)} s y el otro ${num(quietoCon, 0)} s${hay(ritmoSin) ? ` (por minuto jugado, ${num(ritmoSin)} s frente a ${num(ritmoCon)} s)` : ''} (supuesto del plan: el doble)`);
     const unGrupo = (nombre, g) => `${nombre} (${g.length}): ${num(media(g.map((p) => p.acciones_por_min)))} acciones por minuto, `
       + (seSabe ? `${num(media(g.map((p) => p.seg_quieto_con_algo)), 0)} s quietos teniendo algo que hacer y ${num(media(g.map((p) => p.seg_quieto_sin_nada)), 0)} s sin nada que hacer${g.some((p) => (p.seg_quieto_recien_ofrecido ?? 0) > 0) ? ` (más ${num(media(g.map((p) => p.seg_quieto_recien_ofrecido ?? 0)), 0)} s de reaccionar a algo recién salido)` : ''}${g.some((p) => hay(p.min_del_rato_final)) ? `, en ${num(media(g.filter((p) => hay(p.min_del_rato_final)).map((p) => p.min_del_rato_final)))} min de rato` : ''}` : `${num(media(g.map((p) => p.seg_sin_tocar)), 0)} s quietos fuera de una tarea (estos archivos no dicen si había algo que hacer)`)
-      + `${g.some((p) => (p.seg_quieto_con_cuenta ?? 0) > 0) ? ` (y ${num(media(g.map((p) => p.seg_quieto_con_cuenta ?? 0)), 0)} s pensando una cuenta, que no se comparan)` : ''}, ${num(media(g.map((p) => p.inauguraciones_del_final)))} inauguraciones`;
+      + `${g.some((p) => (p.seg_quieto_con_cuenta ?? 0) > 0) ? ` (y ${num(media(g.map((p) => p.seg_quieto_con_cuenta ?? 0)), 0)} s pensando una cuenta, que no se comparan)` : ''}, ${num(media(g.map((p) => p.inauguraciones_del_final)))} inauguraciones`
+      + `${seSabe && hay(porMinuto(g)) ? `; quieto con algo que hacer por minuto jugado: ${num(porMinuto(g))} s` : ''}; ${timbresDe(g)}`;
     f6 = fila(6, 'Cuántas decisiones con dos opciones toman, y si la variante sin cuentas aburre', motivos.length ? 'mal' : 'bien',
       `Compras de la parte B con dos o más obras posibles, entre los ${enteraB.length} que la jugaron entera: mediana ${num(medDecisiones)} (${rango(enteraB.map((p) => p.decisiones), 0)}); llegan a tres ${deTantos(enteraB.filter((p) => p.decisiones >= RAYAS.decisiones).length, enteraB.length)}. `
       + `El robot medio (${ROBOT_MEDIO.fecha}): mediana ${ROBOT_MEDIO.decisiones_mediana}, y llega a tres en ${ROBOT_MEDIO.llega_a_tres} de ${ROBOT_MEDIO.de} partidas: si los niños dan dos, puede ser el prototipo con una sola cuadrilla; si dan menos que el robot, son ellos. `
       + `Rato final, medias por grupo: ${unGrupo('con cuentas', con)}; ${unGrupo('sin cuentas', sin)}. `
+      + 'Lo quieto se compara por minuto jugado: quien pide el timbre antes juega menos. Pedirlo antes es «pregunta si ya ha terminado» de la hoja: se cruza con sus rayas. '
+      + (sin.length > 0 && sin.every((p) => (p.inauguraciones_del_final ?? 0) === 0)
+        ? '**Ojo: nadie del grupo sin cuentas inaugura nada en el rato final.** Si llegaron con la parte B comprada, solo quedaban las tres llaves nuevas, de unos 25 minutos de obra, y sin cuentas no se terminan en 8: ese grupo no tuvo premio, y lo que diga de «aburre» puede ser por eso y no por las cuentas. '
+        : '')
       + 'Sin cuentas casi todo el rato no hay nada que pulsar (una luz del farol cada 45 segundos y dos cajas), y sus acciones por minuto salen más bajas por construcción: lo que se compara es lo quieto teniendo algo que hacer desde hacía veinte segundos o más (la misma vara para los dos grupos; lo que sale tras una espera y se pulsa enseguida no cuenta)'
       + (seSabe ? '.' : ', y estos archivos no lo traen: «aburre» se decide solo con la hoja y con la pregunta a mano alzada.')
       + noEntran('en las decisiones'),
@@ -505,13 +566,21 @@ export function juzgar(puestos) {
     raya: `Entre el ${Math.round(RAYAS.con_tarea.desde * 100)} y el ${Math.round(RAYAS.con_tarea.hasta * 100)} %`,
     que_se_hace: hay(tareaEnB) && tareaEnB > RAYAS.con_tarea.hasta ? 'Sale por arriba: hay poca espera. El concepto solo dice qué hacer si baja.' : 'Si baja, se acortan las esperas; no se recortan las inauguraciones.',
   };
+  // «El más lento» es el que trabaja más despacio, no el que eligió no trabajar: se busca entre
+  // los que hicieron al menos dos tareas en la parte B (un turno, una ronda o una cuenta de
+  // gestión). Quien no hizo ninguna o solo una se nombra aparte: la regla de los turnos cortos no
+  // tiene nada que ver con él.
+  const trabajan = enteraB.filter((p) => (p.por_su_cuenta ?? 0) >= 2);
+  const casiNada = enteraB.filter((p) => !trabajan.includes(p));
   const enB = enteraB.map((p) => p.inauguraciones_en_b);
-  const diferencia = hay(mediana(enB)) ? mediana(enB) - menor(enB) : null;
-  const masLentos = enteraB.filter((p) => p.inauguraciones_en_b === menor(enB));
+  const enBTrabajando = trabajan.map((p) => p.inauguraciones_en_b);
+  const diferencia = hay(mediana(enB)) && enBTrabajando.length > 0 ? mediana(enB) - menor(enBTrabajando) : null;
+  const masLentos = trabajan.filter((p) => p.inauguraciones_en_b === menor(enBTrabajando));
   const o3 = {
     id: 'el-mas-lento', se_mide: 'La diferencia entre el más lento y la mediana',
     estado: !hay(diferencia) ? 'faltan-datos' : diferencia > RAYAS.diferencia_de_inauguraciones ? 'mal' : 'bien',
-    resultado: `Inauguraciones en la parte B: mediana ${num(mediana(enB))}; quien menos, ${num(menor(enB), 0)} (${nombres(masLentos)}). Diferencia: ${num(diferencia)}.`,
+    resultado: `Inauguraciones en la parte B: mediana ${num(mediana(enB))}; entre los que hicieron dos tareas o más, quien menos, ${num(menor(enBTrabajando), 0)} (${nombres(masLentos)}). Diferencia: ${num(diferencia)}.`
+      + (casiNada.length ? ` No entran como «el más lento», porque hicieron una tarea o ninguna en la parte B (eso no lo arreglan los turnos cortos): ${casiNada.map((p) => `${nombreDe(p)} (${num(p.por_su_cuenta ?? 0, 0)} tareas, ${num(p.inauguraciones_en_b, 0)} inauguraciones)`).join(', ')}.` : ''),
     raya: 'Mayor de «un arreglo»',
     que_se_hace: 'Lo primero que se corrige es el tamaño de los turnos cortos.',
   };
@@ -526,17 +595,21 @@ export function juzgar(puestos) {
 /**
  * Analiza lo leído por leerRutas(). Devuelve { puestos, n, filas, otras, avisos, mal }.
  * Un archivo que no es del piloto no entra; si hay dos del mismo puesto, entra el más largo.
+ * Si hay archivos de varios días (el del ensayo general que se quedó en la carpeta), entran
+ * solo los del día con más archivos, o los de «fecha» ('AAAA-MM-DD'); con fecha 'todas', todos.
  */
-export function analizar(archivos) {
+export function analizar(archivos, { fecha = null } = {}) {
   const avisos = [];
   const urgentes = []; // lo que va arriba del todo: cambia cuántos niños hay
   // Una sesión es su puesto y su identificador. La misma sesión descargada dos veces (cinco
   // Intros sobre «Descargar») es un solo niño: se usa el archivo más largo, sin ruido.
   const porSesion = new Map();
+  const fantasmas = [];
   for (const a of archivos) {
     if (a.error) { avisos.push(`${a.nombre}: ${a.error}. No entra en la tabla.`); continue; }
     const m = medidasDe(a.leido, a.nombre);
     if (!m.sirve) { avisos.push(`${a.nombre}: no es un archivo del piloto (${m.pegas.slice(0, 2).join('; ')}). No entra en la tabla.`); continue; }
+    if (a.otro_nombre) avisos.push(`${a.nombre}: no se llama como los archivos del piloto (matemopolis-piloto-P…), pero lo es. Entra en la tabla.`);
     if (m.pegas.length) avisos.push(`${a.nombre}: ${m.pegas.length} pegas al repasarlo (la primera: ${m.pegas[0]}). Entra en la tabla; conviene mirarlo.`);
     for (const aviso of m.avisos) avisos.push(`${a.nombre}: ${aviso}.`);
     const clave = `${m.puesto}|${m.sesion ?? ''}`;
@@ -548,17 +621,40 @@ export function analizar(archivos) {
     porSesion.set(clave, queda);
   }
   // Dos sesiones distintas con el mismo número de puesto son dos niños: entran los dos.
+  // Una sesión que no pasó de la parte A (alguien entró con un número y se volvió a empezar,
+  // o un ordenador que falló pronto) no es un niño de la tabla: no entra en ningún «de n».
+  // (Se mira después de juntar las descargas de una misma sesión: vale la más larga.)
+  // Los archivos de otro día no son niños de esta sesión: con el mismo puesto no tuvieron las
+  // mismas cuentas (la semilla sale de la fecha) y harían pasar las rayas «de 10» a 11.
+  let sesiones = [...porSesion.values()];
+  const cuantosPorFecha = new Map();
+  for (const m of sesiones) cuantosPorFecha.set(m.fecha, (cuantosPorFecha.get(m.fecha) ?? 0) + 1);
+  if (fecha !== 'todas' && (cuantosPorFecha.size > 1 || (fecha && !cuantosPorFecha.has(fecha)))) {
+    const elegida = fecha ?? [...cuantosPorFecha].sort((a, b) => b[1] - a[1] || String(b[0]).localeCompare(String(a[0])))[0][0];
+    const deOtroDia = sesiones.filter((m) => m.fecha !== elegida);
+    sesiones = sesiones.filter((m) => m.fecha === elegida);
+    if (deOtroDia.length) {
+      urgentes.push(`**ARCHIVOS DE OTRO DÍA.** Entran solo los del ${elegida}${fecha ? ' (pedido con --fecha)' : ', el día con más archivos'}. Se dejan fuera: ${deOtroDia.map((m) => `${m.nombre} (puesto ${m.puesto}, ${m.fecha})`).join('; ')}. Para elegir otro día, --fecha=AAAA-MM-DD; para todos, --fecha=todas.`);
+    }
+  }
   const porPuesto = new Map();
-  for (const m of porSesion.values()) porPuesto.set(m.puesto, [...(porPuesto.get(m.puesto) ?? []), m]);
+  for (const m of sesiones) {
+    if (m.fases && !m.fases.includes('parte-b')) { fantasmas.push(m); continue; }
+    porPuesto.set(m.puesto, [...(porPuesto.get(m.puesto) ?? []), m]);
+  }
   const todos = [];
   for (const [puesto, sesiones] of porPuesto) {
     if (sesiones.length === 1) { todos.push(sesiones[0]); continue; }
     sesiones.sort((a, b) => String(a.sesion).localeCompare(String(b.sesion)));
     sesiones.forEach((m, i) => { m.etiqueta = `${P(puesto)}${'abcdefghij'[i] ?? `-${i + 1}`}`; });
-    urgentes.push(`**DOS NIÑOS CON EL MISMO NÚMERO DE PUESTO.** Hay ${sesiones.length} sesiones distintas del puesto ${puesto} (${sesiones.map((m) => `${m.etiqueta}: sesión ${m.sesion}, ${m.sucesos} sucesos`).join('; ')}). Entran todas en la tabla. Ojo: con el mismo puesto han tenido las mismas cuentas, el mismo orden de puertas y la misma variante del rato final.`);
+    urgentes.push(`**DOS NIÑOS CON EL MISMO NÚMERO DE PUESTO.** Hay ${sesiones.length} sesiones distintas del puesto ${puesto} (${sesiones.map((m) => `${m.etiqueta}: sesión ${m.sesion}, ${m.sucesos} sucesos`).join('; ')}). Entran todas en la tabla. ${new Set(sesiones.map((m) => m.fecha)).size === 1 ? ' Ojo: con el mismo puesto y el mismo día han tenido las mismas cuentas, el mismo orden de puertas y la misma variante del rato final.' : ' Son de días distintos: el mismo orden de puertas y la misma variante del rato final, pero no las mismas cuentas.'}`);
     todos.push(...sesiones);
   }
   const puestos = todos.sort((a, b) => a.puesto - b.puesto || nombreDe(a).localeCompare(nombreDe(b)));
+  if (fantasmas.length) {
+    avisos.push(`No entran en la tabla, porque no pasaron de la parte A: ${fantasmas.map((m) => `${m.nombre} (puesto ${m.puesto}, ${m.sucesos} sucesos)`).join('; ')}. `
+      + 'Puede ser alguien que entró con un número y se volvió a empezar, o un ordenador que falló pronto (si es así, ese puesto se tacha en la hoja).');
+  }
   if (puestos.length === 0) return { puestos, n: 0, filas: [], otras: [], avisos: [...avisos, 'No hay ningún archivo del piloto que leer.'], mal: [] };
 
   avisos.unshift(...urgentes);
@@ -593,7 +689,7 @@ export function analizar(archivos) {
 // Escribir la tabla
 // ---------------------------------------------------------------------------------------------
 
-const ESTADO = Object.freeze({ mal: '**SALE MAL**', bien: 'Bien', 'sin-raya': 'Sin raya', 'faltan-datos': 'Faltan datos' });
+const ESTADO = Object.freeze({ mal: '**SALE MAL**', bien: 'Bien', 'sin-raya': 'Sin raya', 'faltan-datos': 'Faltan datos', 'no-concluyente': 'No concluyente' });
 const celda = (texto) => String(texto ?? '').replace(/\|/g, '/').replace(/\s+/g, ' ').trim();
 const linea = (celdas) => `| ${celdas.map(celda).join(' | ')} |`;
 
@@ -672,10 +768,10 @@ function principal(argumentos) {
     else rutas.push(a);
   }
   if (rutas.length === 0 || opciones.ayuda) {
-    console.log('Uso: node herramientas/analizar-piloto.js carpeta [más carpetas o archivos] [--salida=tabla.md] [--por-puesto] [--json]');
+    console.log('Uso: node herramientas/analizar-piloto.js carpeta [más carpetas o archivos] [--salida=tabla.md] [--por-puesto] [--json] [--fecha=AAAA-MM-DD|todas]');
     return opciones.ayuda ? 0 : 1;
   }
-  const analisis = analizar(leerRutas(rutas));
+  const analisis = analizar(leerRutas(rutas), { fecha: typeof opciones.fecha === 'string' ? opciones.fecha : null });
   const porPuesto = opciones['por-puesto'] === true;
   const texto = opciones.json ? `${JSON.stringify(analisis, null, 1)}\n` : escribir(analisis, { porPuesto });
   if (typeof opciones.salida === 'string') {

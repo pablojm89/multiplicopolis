@@ -291,7 +291,10 @@ export async function jugar(o) {
         if (conRaton) await pagina.locator('.t-forma .resp-teclado .resp-boton').filter({ hasText: new RegExp(`^${gesto.cifra}$`) }).click();
         else await pagina.keyboard.press(String(gesto.cifra));
       } else if (gesto.tipo === 'llenar') {
-        if (conRaton) await pagina.locator(`.t-forma [data-bandeja="${llenadas}"]`).click();
+        // Con el ratón, la primera bandeja con doble clic, como hacen los niños de 8 años: tiene
+        // que quedar llena (ronda 4: el segundo clic la vaciaba y la respuesta salía mal).
+        if (conRaton && llenadas === 0) await pagina.locator(`.t-forma [data-bandeja="${llenadas}"]`).dblclick();
+        else if (conRaton) await pagina.locator(`.t-forma [data-bandeja="${llenadas}"]`).click();
         else await pagina.keyboard.press(' ');
         llenadas += 1;
       } else if (gesto.tipo === 'siguiente') {
@@ -406,10 +409,13 @@ export async function jugar(o) {
     }
     if (tr.etapa === 'cuenta' && nueva && tropiezo === 'ayuda' && e.vista.puede.ayuda) { await pulsar('[data-boton="ayuda"]', 'F2'); return; }
     if (tr.etapa === 'cuenta' && nueva && tropiezo === 'ejemplo' && e.vista.puede.ensename) {
-      await pulsar('[data-boton="ensename"]', 'F4');
+      // Con el ratón, con doble clic (ronda 4): el segundo clic cerraba el ejemplo en el acto y
+      // la cuenta quedaba «con ayuda» sin que el niño lo hubiera visto.
+      if (conRaton) { await pagina.locator('[data-boton="ensename"]').first().dblclick(); await pasar(0.7); } else await pulsar(null, 'F4');
       await ver('tarea-ejemplo');
-      if (!(await hay('[data-boton="cerrar-ejemplo"]'))) pegar('«Enséñame uno» no ha abierto el ejemplo');
-      else {
+      if (!(await hay('[data-boton="cerrar-ejemplo"]'))) pegar(conRaton ? 'Un doble clic en «Enséñame uno» no deja el ejemplo abierto' : '«Enséñame uno» no ha abierto el ejemplo');
+      else if (conRaton && !hechas.dobleEjemplo) { hechas.dobleEjemplo = true; informe.comprobado.push('un doble clic en «Enséñame uno» deja el ejemplo abierto (el segundo clic no lo cierra)'); }
+      if (await hay('[data-boton="cerrar-ejemplo"]')) {
         // El ejemplo es de OTRA cuenta: no enseña resuelta la que hay delante.
         const delEjemplo = await pagina.locator('.t-ejemplo .enunciado').first().textContent();
         const deLaCuenta = [...(cuenta.texto.situacion ?? []), cuenta.texto.pregunta].join(' ');
@@ -1148,9 +1154,13 @@ export async function jugar(o) {
         };
         descargas = 0;
         if (o['sin-descarga']) {
-          // Sin visto bueno de la dirección: la tecla D no descarga, y el botón pregunta antes.
+          // Sin visto bueno de la dirección: la tecla D no descarga, pregunta (y otras D no
+          // completan la palabra); el botón también pregunta antes.
           for (let i = 0; i < 3; i += 1) { await pagina.keyboard.press('d'); await pasar(0.5); await new Promise((seguir) => setTimeout(seguir, 250)); }
           if (descargas !== 0) pegar(`Con la marca «no descarga», la tecla D de la pantalla de datos ha descargado ${descargas} archivo(s)`);
+          else if (!(await hay('[data-pregunta="descargar"]'))) pegar('Con la marca «no descarga», la tecla D de la pantalla de datos no pregunta antes');
+          await pagina.keyboard.press('Escape');
+          await pasar(0.5);
           if (conRaton) await pagina.locator('[data-boton="descargar"]').click(); else { await tabularHasta('descargar'); await pagina.keyboard.press('Enter'); }
           await pasar(0.7);
           await new Promise((seguir) => setTimeout(seguir, 250));

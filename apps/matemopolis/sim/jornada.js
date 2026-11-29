@@ -620,7 +620,7 @@ export function crearHilo({ economia, prototipo, textos, regla, generadores = GE
     const franja = eco.obraDeLaFranja(s.partida);
     t.cliente = {
       base, delante: base, etapa, t0_ms: ahoraMs, etapa_ms: ahoraMs, gesto_ms: null, confirmar_ms: null,
-      fallos: 0, ayuda: false, error: null, pista: null, anterior: null, apoyo: null, sin_corregir: false, calma_dada: false,
+      fallos: 0, ayuda: false, error: null, pista: null, anterior: null, apoyo: null, sin_corregir: false, calma_dada: false, calma_ms: null,
       franja: franja ? { id: franja, restante_seg: s.partida.obras.find((o) => o.id === franja).restante_seg } : null,
     };
     avisos.push({ tipo: 'cuenta', etapa, numero: t.i + 1, id: base.id });
@@ -634,6 +634,7 @@ export function crearHilo({ economia, prototipo, textos, regla, generadores = GE
     // Cada pregunta nueva tiene su «Léelo con calma»: el problema pequeño acaba de aparecer, y
     // una errónea en menos de segundo y medio tampoco cuenta ahí (apartado 4.3 del plan).
     cl.calma_dada = false;
+    cl.calma_ms = null;
     avisos.push({ tipo: 'cuenta', etapa, numero: s.tarea.i + 1, id: delante.id });
   }
 
@@ -876,6 +877,12 @@ export function crearHilo({ economia, prototipo, textos, regla, generadores = GE
     // medio se cuenta una sola vez, desde que aparece la pregunta, y solo hay un aviso por
     // pregunta (la cuenta, su problema pequeño, la vuelta a la cuenta, el gemelo): la siguiente
     // errónea ya es un fallo como cualquier otro. Así no se puede tantear deprisa.
+    // Tras «Léelo con calma», otro segundo y medio en el que una errónea tampoco cuenta: lo hace
+    // cumplir el hilo, no solo la pantalla (que deja «Comprobar» en gris como señal). No se
+    // apunta nada: la pregunta sigue delante, como si no se hubiera respondido.
+    if (!veredicto.bien && cl.calma_ms !== null && cl.calma_ms !== undefined && msEntre(cl.calma_ms, ahoraMs) < P.medida.respuesta_precipitada_ms) {
+      return no('lee-con-calma');
+    }
     if (!veredicto.bien && !cl.calma_dada && msEntre(cl.etapa_ms, ahoraMs) < P.medida.respuesta_precipitada_ms) {
       if (cl.etapa === 'cuenta' || cl.etapa === 'revancha') {
         const campos = {
@@ -889,6 +896,7 @@ export function crearHilo({ economia, prototipo, textos, regla, generadores = GE
         if (t.mueve && !base.fija) s.escalones = regla.apuntar(s.escalones, base.destreza, 'no-cuenta', { escalon: base.escalon }).estado;
       }
       cl.calma_dada = true;
+      cl.calma_ms = ahoraMs;
       avisos.push({ tipo: 'lee-con-calma', espera_ms: P.medida.respuesta_precipitada_ms });
       return SI;
     }

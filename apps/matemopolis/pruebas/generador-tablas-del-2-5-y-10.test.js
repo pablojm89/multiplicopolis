@@ -47,7 +47,8 @@ describe('Tablas del 2, 5 y 10: los casos de la ficha 3.13', () => {
     assert.equal(cuenta.pista, 'Cuenta de 5 en 5, una bolsa cada vez.');
     assert.deepEqual(modulo.reconocerError(cuenta, { total: 12 }), { codigo: 'junta-los-dos-numeros', pista: 'No son 7 picos y 5 más. Son 7 bolsas de 5.' });
     assert.deepEqual(modulo.reconocerError(cuenta, { total: 30 }), { codigo: 'el-de-al-lado', pista: 'Casi. Cuenta de 5 en 5, una bolsa cada vez.' });
-    assert.deepEqual(cuenta.masPequeno, { texto: 'Empieza por 5 bolsas de 5. ¿Cuántos picos son?', solucion: { son: 25 }, unidad: 'picos' });
+    assert.deepEqual(cuenta.masPequeno, { texto: 'Empieza por 5 bolsas de 5. ¿Cuántos picos son?', solucion: { son: 25 }, unidad: 'picos',
+      dibujo: { tipo: 'bandejas', nombre: 'bolsas', cosas: 'picos', cabe: 5, grupos: 5, contables: true } });
   });
 
   test('al revés, 45 magdalenas en bandejas de 5: 40 es «quita una sola vez» y 8 y 10, «el de al lado»', () => {
@@ -60,7 +61,7 @@ describe('Tablas del 2, 5 y 10: los casos de la ficha 3.13', () => {
     assert.deepEqual(modulo.reconocerError(cuenta, { grupos: 8 }), { codigo: 'el-de-al-lado', pista: 'Compruébalo: ¿con 8 bandejas de 5 salen 45?' });
     assert.equal(codigo(cuenta, 'grupos', 10), 'el-de-al-lado');
     assert.equal(codigo(cuenta, 'grupos', 7), null);
-    assert.deepEqual(cuenta.masPequeno, { texto: 'Llena 5 bandejas de 5: gastas 25. ¿Cuántas magdalenas quedan?', solucion: { quedan: 20 }, unidad: 'magdalenas' });
+    assert.deepEqual(cuenta.masPequeno, { texto: 'Llena 5 bandejas de 5: pones 25. ¿Cuántas magdalenas quedan?', solucion: { quedan: 20 }, unidad: 'magdalenas' });
   });
 
   test('en la ronda, al revés va con hueco: «☐ × 5 = 45»', () => {

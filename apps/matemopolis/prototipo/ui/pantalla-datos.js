@@ -50,7 +50,9 @@ function filasDe(r) {
       ['Inauguraciones en A · B · final', `${num(r.inauguraciones['parte-a'])} · ${num(r.inauguraciones['parte-b'])} · ${num(r.inauguraciones['rato-final'])}`],
     ]],
     ['3 · Tareas por su cuenta en la parte B', [
-      ['Por bocadillo, tecla o panel', num(r.tareas_en_b.sin_que_se_lo_propongan)],
+      // Lo que juzga la fila 3 (ronda 3): turnos y rondas por cualquier vía. Lo de debajo es dato.
+      ['Turnos y rondas por su cuenta (fila 3)', num(r.tareas_en_b.turnos_y_rondas)],
+      ['Tareas por bocadillo, tecla o panel (dato)', num(r.tareas_en_b.sin_que_se_lo_propongan)],
       ['Por «Lo siguiente»', num(r.tareas_en_b.llego_por['lo-siguiente'])],
       ['Con teclado · con ratón', `${num(r.tareas_en_b.con?.teclado)} · ${num(r.tareas_en_b.con?.raton)}`],
       ['Turnos · rondas · gestión', `${num(r.tareas_en_b.por_clase.turno)} · ${num(r.tareas_en_b.por_clase.ronda)} · ${num(r.tareas_en_b.por_clase.gestion)}`],
@@ -156,7 +158,7 @@ export function pantallaDeDatos(raiz, ctx) {
   const palabraDe = () => PREGUNTAS[preguntando].palabra;
 
   // «Descargar el archivo»: en un ordenador marcado para no descargar (sin visto bueno de la
-  // dirección) no se descarga con un clic ni con la tecla D: se pregunta, con palabra tecleada.
+  // dirección) no se descarga con un clic ni con la tecla D: los dos preguntan, con palabra tecleada.
   const pedirDescarga = () => {
     if (ctx.marcas.sinDescarga) { preguntando = 'descargar'; tecleado = ''; pintarBotones(); } else ctx.descargar(registro);
   };
@@ -178,7 +180,7 @@ export function pantallaDeDatos(raiz, ctx) {
     if (sinSesion) {
       piezas.push(boton({ texto: R.volver_sin_sesion, tecla: 'Esc', clase: 'principal', id: 'volver', alPulsar: () => ctx.verDatos(null) }));
     } else {
-      piezas.push(boton({ texto: R.descargar, tecla: ctx.marcas.sinDescarga ? null : 'D', clase: 'principal', id: 'descargar', alPulsar: pedirDescarga }));
+      piezas.push(boton({ texto: R.descargar, tecla: 'D', clase: 'principal', id: 'descargar', alPulsar: pedirDescarga }));
       if (mirando) piezas.push(boton({ texto: R.volver, tecla: 'Esc', id: 'volver', alPulsar: () => ctx.verDatos(null) }));
       // «Empezar otra» aparta la partida de ahora; con la apartada delante no hay nada que apartar.
       if (!esLaApartada) piezas.push(boton({ texto: R.nueva, id: 'otra', alPulsar: () => { preguntando = 'otra'; tecleado = ''; pintarBotones(); } }));
@@ -221,9 +223,11 @@ export function pantallaDeDatos(raiz, ctx) {
       }
       // La tecla D descarga una sola vez por visita a esta pantalla: tres D seguidas no dejan
       // tres archivos. Para descargarlo otra vez está el botón. En un ordenador marcado para
-      // no descargar, la tecla D no hace nada: está el botón, que pregunta.
+      // no descargar, la tecla D no descarga: pregunta, como el botón.
       if (k === 'd') {
-        if (!sinSesion && !ctx.marcas.sinDescarga && !descargadoConLaTecla) { descargadoConLaTecla = true; ctx.descargar(registro); pintarBotones(); }
+        if (sinSesion) return true;
+        if (ctx.marcas.sinDescarga) pedirDescarga();
+        else if (!descargadoConLaTecla) { descargadoConLaTecla = true; ctx.descargar(registro); pintarBotones(); }
         return true;
       }
       return false;

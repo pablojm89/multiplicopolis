@@ -131,7 +131,7 @@ function montar(m) {
       pintarPlatillo();
       if (lleno) decir('med.mon.lleno');
       else if (aviso && aviso !== 'lleno') decir(aviso);
-      else if (dicho === 'med.mon.aun_no' || dicho === 'med.mon.lleno' || dicho === 'med.mon.pulsala') decir(conClic ? 'med.mon.como_clic' : 'med.mon.como_arrastre');
+      else if (dicho === 'med.mon.aun_no' || dicho === 'med.mon.pon_monedas' || dicho === 'med.mon.lleno' || dicho === 'med.mon.pulsala') decir(conClic ? 'med.mon.como_clic' : 'med.mon.como_arrastre');
     }
     const poner = (id) => {
       // Con la cantidad ya acertada no se hace caso al cajón: el «Eso es» se queda como está
@@ -253,7 +253,8 @@ function montar(m) {
     function listo() {
       if (platillo.hecha) return;
       const r = cajon.comprobar(platillo, m.ahoraMs());
-      if (!r.bien) { decir('med.mon.aun_no'); return; }
+      // Con el platillo vacío no hay nada que contar otra vez: se dice qué hacer.
+      if (!r.bien) { decir(platillo.puestas.length === 0 ? 'med.mon.pon_monedas' : 'med.mon.aun_no'); return; }
       platillo = r.platillo;
       m.apuntar('monedas', cajon.sucesoDe(platillo));
       dejarDeEscuchar();

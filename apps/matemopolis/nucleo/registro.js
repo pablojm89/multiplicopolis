@@ -686,6 +686,11 @@ export function resumir(registro) {
     // un bocadillo). Las que empezó pulsando una línea de «Lo siguiente» van aparte: esa lista
     // se las propone, y «sin que nadie se lo diga» no las puede contar.
     sin_que_se_lo_propongan: porSuCuenta.filter((t) => ['bocadillo', 'panel', 'tecla'].includes(t.llego_por)).length,
+    // Lo que juzga la fila 3 (apartado 10 del plan: «empiezan por su cuenta al menos una tarea»):
+    // los turnos y las rondas empezados en la parte B, vengan de donde vengan. La misma línea de
+    // «Lo siguiente» se pulsa con el ratón o con su tecla, y el veredicto no puede depender del
+    // aparato. La cuenta de gestión («Lo calculo yo») no es atender un turno: no entra.
+    turnos_y_rondas: porSuCuenta.filter((t) => t.clase !== 'gestion').length,
     primera_en_el_min: porSuCuenta.length ? minutoEn(porSuCuenta[0]) : null,
   };
 

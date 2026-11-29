@@ -454,6 +454,8 @@ describe('4. Los números del apartado 5, de la sesión fabricada a mano', () =>
       con: { teclado: 1, raton: 1 },
       // Las dos que fue a buscar al mapa. La ronda se la propuso «Lo siguiente»: va aparte.
       sin_que_se_lo_propongan: 2,
+      // Lo que juzga la fila 3: el turno y la ronda, vengan de donde vengan (la de gestión, no).
+      turnos_y_rondas: 2,
       primera_en_el_min: 1.5,
     });
   });

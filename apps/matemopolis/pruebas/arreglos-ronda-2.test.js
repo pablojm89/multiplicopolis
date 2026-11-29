@@ -367,7 +367,11 @@ describe('6. Las tablas: «darle la vuelta» solo cuando ayuda', () => {
           assert.ok(![2, 5, 10].includes(cabe), `${cuenta.id}: «${enunciado(cuenta)}» se gira y contar de ${cabe} en ${cabe} ya era fácil`);
           assert.doesNotMatch(cuenta.masPequeno.texto, /en una? \p{L}+ de/u, `${cuenta.id}: pregunta por un solo grupo: «${cuenta.masPequeno.texto}»`);
           assert.ok(cuenta.masPequeno.solucion.hay > grupos, `${cuenta.id}: el problema pequeño es hueco`);
-          if (lugar !== 'obra') assert.deepEqual([cuenta.masPequeno.dibujo.grupos, cuenta.masPequeno.dibujo.cabe], [cabe, grupos], `${cuenta.id}: el dibujo del problema pequeño no está girado`);
+          // Girado (grupos de la tabla) y, desde la ronda 4, con los grupos por los que pregunta.
+          if (lugar !== 'obra') {
+            assert.equal(cuenta.masPequeno.dibujo.cabe, grupos, `${cuenta.id}: el dibujo del problema pequeño no está girado`);
+            assert.equal(cuenta.masPequeno.dibujo.grupos * cuenta.masPequeno.dibujo.cabe, cuenta.masPequeno.solucion.hay, `${cuenta.id}: lo que se ve no es la respuesta del pequeño`);
+          }
           assert.ok(cuenta.comprobacion.startsWith(`${grupos} + ${grupos}`), `${cuenta.id}: la comprobación suma de ${cabe} en ${cabe}: «${cuenta.comprobacion}»`);
         }
       }
@@ -408,7 +412,8 @@ describe('6. Las tablas: «darle la vuelta» solo cuando ayuda', () => {
       m.si({ tipo: 'responder', respuesta: { total: girada.solucion.total + 1 } }, 6);
       const tr = m.vista().tarea;
       assert.equal(tr.etapa, 'pequeno');
-      assert.deepEqual([tr.cuenta.dibujo.grupos, tr.cuenta.dibujo.cabe], [girada.datos.cabe, girada.datos.grupos], 'el problema pequeño llega sin su dibujo girado');
+      assert.equal(tr.cuenta.dibujo.cabe, girada.datos.grupos, 'el problema pequeño llega sin su dibujo girado');
+      assert.equal(tr.cuenta.dibujo.grupos * tr.cuenta.dibujo.cabe, girada.masPequeno.solucion.hay, 'lo que se ve no es la respuesta del pequeño');
       assert.equal(tr.cuenta.responder.forma, 'teclear-numero');
       vistas += 1;
     }

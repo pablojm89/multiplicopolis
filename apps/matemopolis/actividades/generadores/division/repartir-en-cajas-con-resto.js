@@ -36,7 +36,7 @@
 import { crearAzar, semillaDe } from '../../../nucleo/azar.js';
 
 export const destreza = 'repartir-en-cajas-con-resto'; // el mismo id que en datos/mapa-destrezas.json
-export const version = 1; // sube si cambian los números que salen de una misma semilla
+export const version = 2; // sube si cambian los números que salen de una misma semilla
 
 /**
  * Los lugares donde sale, como dice el mapa de destrezas. «mapa» es el botón «Lo calculo yo».
@@ -166,8 +166,11 @@ export function cuantosRepartos(escalon, variante) {
  *              hasta 9 bolsas llenas; con el saco cerrado eso es «59 molletes en bolsas de 6»
  *              nada más dejar de llenar con clics. El prototipo pide «llenasMaximo: 5» en el
  *              escalón 2, para que haya un paso intermedio. Sin él, los de la ficha.
+ *   hacenFaltaMinimo   optativo, solo en «¿cuántas hacen falta?» (escalón 3): la respuesta más
+ *              pequeña. La ficha empieza en 2, y «7 alumnos y bolsas de 6» (2 bolsas) salía al
+ *              lado de «52 alumnos y bolsas de 6» (9). El prototipo pide 3. Sin él, los de la ficha.
  */
-export function generar({ semilla, escalon, variante = null, lugar = 'panaderia', sinContar = false, cabeMaximo = null, totalMinimo = null, llenasMaximo = null }) {
+export function generar({ semilla, escalon, variante = null, lugar = 'panaderia', sinContar = false, cabeMaximo = null, totalMinimo = null, llenasMaximo = null, hacenFaltaMinimo = null }) {
   // El escalón tiene que ser el número 1, 2 o 3: con el texto «1» saldría una cuenta de otro escalón.
   if (!Number.isInteger(escalon) || !variantes[escalon]) throw new RangeError(`Escalón desconocido: ${escalon}`);
   if (!lugares.includes(lugar)) throw new RangeError(`Esta destreza no sale en «${lugar}»`);
@@ -182,7 +185,20 @@ export function generar({ semilla, escalon, variante = null, lugar = 'panaderia'
   if (cabeMaximo !== null) { repartos = repartos.filter(([c]) => c <= cabeMaximo); recorte.cabeMaximo = cabeMaximo; }
   if (totalMinimo !== null) { repartos = repartos.filter(([c, ll, s]) => ll * c + s >= totalMinimo); recorte.totalMinimo = totalMinimo; }
   if (llenasMaximo !== null) { repartos = repartos.filter(([, ll]) => ll <= llenasMaximo); recorte.llenasMaximo = llenasMaximo; }
+  if (hacenFaltaMinimo !== null) {
+    // Las que hacen falta: las llenas y, si sobra algo, una más a medias.
+    if (v === 'hace-falta-una-mas' || v === 'sale-justo') repartos = repartos.filter(([, ll, s]) => ll + (s > 0 ? 1 : 0) >= hacenFaltaMinimo);
+    recorte.hacenFaltaMinimo = hacenFaltaMinimo;
+  }
   if (repartos.length < 2) throw new RangeError(`Con ese recorte no quedan repartos en el escalón ${escalon} («${v}»)`);
+  // En el escalón 2 se sortea primero el tamaño de la bolsa, todos igual de probables, y después
+  // el reparto de ese tamaño. Si se sorteara entre todos los repartos, las bolsas de 6 (cinco
+  // restos posibles) saldrían cinco veces más que las de 2 (uno solo): un tercio del primer
+  // saco cerrado sería de la tabla del 6, justo después de llenar con clics.
+  if (escalon === 2) {
+    const tamano = azar.elegir([...new Set(repartos.map(([c]) => c))]);
+    repartos = repartos.filter(([c]) => c === tamano);
+  }
   const [cabe, llenas, sobran] = azar.elegir(repartos);
   const cuenta = fabricar({ semilla, escalon, variante: v, lugar, sinContar: Boolean(sinContar), cabe, llenas, sobran });
   // Lo pedido se queda en la cuenta: la gemela se fabrica con el mismo recorte.
@@ -489,14 +505,31 @@ const EJEMPLOS_DE_VARIANTE = Object.freeze({
   },
 });
 
-// Terceros ejemplos, con cajas pequeñas: para cuando la cuenta de delante se pidió con recorte
-// (sin cajas de 12) y los otros dos no valen (se pasan del recorte o son la cuenta de delante).
+// Terceros ejemplos, con cajas pequeñas y pocas bolsas llenas: para cuando la cuenta de delante
+// se pidió con recorte (sin cajas de 12, 5 bolsas llenas como mucho) y los otros dos no valen
+// (se pasan del recorte o son la cuenta de delante). De «llenas-y-sobran» hay dos, con
+// respuestas distintas entre sí y de la del 22 en bolsas de 6: con el recorte del piloto
+// siempre queda alguno que no es la cuenta de delante ni da su misma respuesta.
 const EJEMPLOS_DE_SOBRA = Object.freeze({
-  'hace-falta-una-mas': {
-    variante: 'hace-falta-una-mas', lugar: 'papeleria', cabe: 5, llenas: 4, sobran: 2,
-    pasos: ['Con 4 cajas hay 4 × 5 = 20 lápices.', '20 no llega para 22: faltan 2.', 'Con 5 cajas hay 5 × 5 = 25, y llega.', 'Hacen falta 5 cajas.'],
-    respuesta: '5 cajas',
-  },
+  'hace-falta-una-mas': [
+    {
+      variante: 'hace-falta-una-mas', lugar: 'papeleria', cabe: 5, llenas: 4, sobran: 2,
+      pasos: ['Con 4 cajas hay 4 × 5 = 20 lápices.', '20 no llega para 22: faltan 2.', 'Con 5 cajas hay 5 × 5 = 25, y llega.', 'Hacen falta 5 cajas.'],
+      respuesta: '5 cajas',
+    },
+  ],
+  'llenas-y-sobran': [
+    {
+      variante: 'llenas-y-sobran', lugar: 'panaderia', cabe: 4, llenas: 4, sobran: 1,
+      pasos: ['Busco en la tabla del 4 sin pasarme de 17.', '4 × 4 = 16 y 5 × 4 = 20, que se pasa.', 'De 16 a 17 va 1: sobra 1 mollete.', 'Son 4 bolsas llenas. La prueba: 4 × 4 + 1 = 17.'],
+      respuesta: '4 bolsas llenas y sobra 1 mollete',
+    },
+    {
+      variante: 'llenas-y-sobran', lugar: 'panaderia', cabe: 5, llenas: 4, sobran: 3,
+      pasos: ['Busco en la tabla del 5 sin pasarme de 23.', '4 × 5 = 20 y 5 × 5 = 25, que se pasa.', 'De 20 a 23 van 3: sobran 3 molletes.', 'Son 4 bolsas llenas. La prueba: 4 × 5 + 3 = 23.'],
+      respuesta: '4 bolsas llenas y sobran 3 molletes',
+    },
+  ],
 });
 
 /** Dice si un ejemplo enseñaría resuelta la cuenta de delante: los mismos números o la misma respuesta. */
@@ -524,11 +557,16 @@ export function ejemplo(escalon, cuenta = null) {
   // ejemplo tampoco se sale de él: a «7 alumnos y bolsas de 2» no se le enseña «cajas de 12».
   const recorte = cuenta?.recorte ?? {};
   const cabeEnElRecorte = (ej) => (recorte.cabeMaximo == null || ej.cabe <= recorte.cabeMaximo) && (recorte.llenasMaximo == null || ej.llenas <= recorte.llenasMaximo);
+  const deSobra = EJEMPLOS_DE_SOBRA[lista[0].variante] ?? [];
   if (lista.some((ej) => !cabeEnElRecorte(ej))) {
-    const sinSalirse = [...lista, EJEMPLOS_DE_SOBRA[lista[0].variante]].filter((ej) => ej && cabeEnElRecorte(ej));
+    const sinSalirse = [...lista, ...deSobra].filter((ej) => cabeEnElRecorte(ej));
     if (sinSalirse.length > 0) lista = sinSalirse;
   }
-  const elegido = lista.find((ej) => !coincideCon(ej, cuenta)) ?? lista[lista.length - 1];
+  // Nunca la cuenta de delante ni su misma respuesta: antes que eso, uno de sobra, aunque se
+  // salga del recorte. Solo si todos coincidieran (no pasa con los de aquí) sale el último.
+  const elegido = lista.find((ej) => !coincideCon(ej, cuenta))
+    ?? [...deSobra, delMapa, OTROS_EJEMPLOS[escalon]].find((ej) => ej.variante === lista[0].variante && !coincideCon(ej, cuenta))
+    ?? lista[lista.length - 1];
   const { variante, lugar, cabe, llenas, sobran, pasos, respuesta } = elegido;
   const hecha = fabricar({ semilla: 0, escalon, variante, lugar, sinContar: false, cabe, llenas, sobran });
   return { estilo: 'tradicional', texto: hecha.texto, dibujo: hecha.dibujo, pasos: [...pasos], solucion: hecha.solucion, respuesta };

@@ -66,7 +66,10 @@ const DE_BANCAL = Object.freeze({
 const ESCENAS = Object.freeze({
   panaderia: Object.freeze({ ...DE_FILA, grupos: 'filas', grupo: 'fila', cosas: 'molletes', cuantasCosas: 'Cuántos', llena: 'Llena', pregunta: '¿Cuántos molletes hay?' }),
   huerto: Object.freeze({ ...DE_FILA, grupos: 'filas', grupo: 'fila', cosas: 'lechugas', cuantasCosas: 'Cuántas', llena: 'Planta', pregunta: '¿Cuántas lechugas hay?' }),
-  mapa: Object.freeze({ ...DE_BANCAL, grupos: 'bancales', grupo: 'bancal', cosas: 'lechugas', cuantasCosas: 'Cuántas', llena: 'Planta', pregunta: '¿Cuántas lechugas pides?' }),
+  // En «Lo calculo yo» la cuenta es un pedido: las lechugas que hay que pedir para plantar.
+  // Por eso no dice «Planta…» ni habla de bancales tapados: «Vas a plantar 2 bancales de 3
+  // lechugas. ¿Cuántas lechugas pides?» (ronda 4).
+  mapa: Object.freeze({ ...DE_BANCAL, grupos: 'bancales', grupo: 'bancal', cosas: 'lechugas', cuantasCosas: 'Cuántas', llena: 'Vas a plantar', pregunta: '¿Cuántas lechugas pides?', esPedido: true }),
 });
 
 /** El segundo camino de un producto: sumar «numero» tantas veces como dice «veces». */
@@ -264,7 +267,10 @@ function conFilasTapadas(base, e) {
     texto: {
       // La frase es la del mapa de destrezas, palabra por palabra (su ejemplo resuelto sale de aquí).
       // Que el número cuenta también la fila que se ve lo dice el cartel del dibujo: «En total».
-      situacion: [`Se ve ${e.un} ${e.grupo} de ${c} ${e.cosas}; ${e.demas} están ${e.tapados}.`, `Hay ${f} ${e.grupos} iguales.`],
+      // En un pedido («Lo calculo yo») no hay bancales tapados que mirar: se dice lo que lleva cada uno.
+      situacion: e.esPedido
+        ? [`Cada ${e.grupo} lleva ${c} ${e.cosas}.`, `Hay ${f} ${e.grupos} iguales.`]
+        : [`Se ve ${e.un} ${e.grupo} de ${c} ${e.cosas}; ${e.demas} están ${e.tapados}.`, `Hay ${f} ${e.grupos} iguales.`],
       pregunta: e.pregunta,
     },
     dibujo: { tipo: 'bandejas', modo: 'contar', nombre: e.grupos, cosas: e.cosas, cabe: c, grupos: f, contables: false },
@@ -431,9 +437,10 @@ const EJEMPLOS_DE_VARIANTE = Object.freeze({
 // con factores hasta 6 no se le enseña «5 filas de 7» ni «por la tabla: 4 × 8».
 const EJEMPLOS_HASTA_6 = Object.freeze({
   'tal-cual': [
-    { variante: 'tal-cual', lugar: 'panaderia', filas: 4, porFila: 6, pasos: ['Son 4 filas con 6 molletes cada una.', 'Fila a fila: 6, 12, 18, 24.', 'Al revés sale lo mismo: 6 × 4 = 24.', 'Hay 24 molletes.'], respuesta: '24 molletes' },
-    { variante: 'tal-cual', lugar: 'panaderia', filas: 5, porFila: 3, pasos: ['Son 5 filas con 3 molletes cada una.', 'Fila a fila: 3, 6, 9, 12, 15.', 'Al revés sale lo mismo: 3 × 5 = 15.', 'Hay 15 molletes.'], respuesta: '15 molletes' },
-    { variante: 'tal-cual', lugar: 'panaderia', filas: 3, porFila: 6, pasos: ['Son 3 filas con 6 molletes cada una.', 'Fila a fila: 6, 12, 18.', 'Al revés sale lo mismo: 6 × 3 = 18.', 'Hay 18 molletes.'], respuesta: '18 molletes' },
+    // Como los del mapa: la cuenta derecha («Por la tabla») antes de «Al revés sale lo mismo».
+    { variante: 'tal-cual', lugar: 'panaderia', filas: 4, porFila: 6, pasos: ['Son 4 filas con 6 molletes cada una.', 'Por la tabla: 4 × 6 = 24.', 'Al revés sale lo mismo: 6 × 4 = 24.', 'Hay 24 molletes.'], respuesta: '24 molletes' },
+    { variante: 'tal-cual', lugar: 'panaderia', filas: 5, porFila: 3, pasos: ['Son 5 filas con 3 molletes cada una.', 'Por la tabla: 5 × 3 = 15.', 'Al revés sale lo mismo: 3 × 5 = 15.', 'Hay 15 molletes.'], respuesta: '15 molletes' },
+    { variante: 'tal-cual', lugar: 'panaderia', filas: 3, porFila: 6, pasos: ['Son 3 filas con 6 molletes cada una.', 'Por la tabla: 3 × 6 = 18.', 'Al revés sale lo mismo: 6 × 3 = 18.', 'Hay 18 molletes.'], respuesta: '18 molletes' },
   ],
   'al-reves': [
     { variante: 'al-reves', lugar: 'panaderia', filas: 4, porFila: 6, pasos: ['Pongo filas de 6 hasta llegar a 24.', 'Cuento: 6, 12, 18, 24.', 'Han salido 4 filas. La prueba: 4 × 6 = 24.'], respuesta: '4 filas' },

@@ -162,11 +162,58 @@ Cuatro probadores (jugar como un niño, las reglas del concepto, las matemática
 
 **Antes del piloto, añadir a la lista «Antes» del apartado 9.1 del plan** (el documento es de solo lectura para quien programa):
 
-- [ ] En los tres o cuatro ordenadores elegidos: abrir el juego, añadir `#datos` a la dirección tras elegir un puesto de prueba y pulsar «Cajón de monedas» hasta que diga SÍ. El pie de la entrada lo confirma.
-- [ ] Sin visto bueno de la dirección: en los diez, «Descarga al terminar: NO». Al acabar, `#datos` en cada ordenador y copiar los números a mano.
-- [ ] Tras cualquier ensayo: `#datos`, «Borrar del todo» (pide teclear BORRAR). Si no, el niño de ese puesto se encuentra «Seguimos donde lo dejaste».
+- [ ] En los tres o cuatro ordenadores elegidos: abrir `…/prototipo/#datos` (sin elegir ningún puesto: desde la ronda 3 abre siempre, también en un ordenador sin partida), pulsar «Cajón de monedas» y teclear CAMBIAR. Volver con Esc: el pie de la entrada lo confirma.
+- [ ] Sin visto bueno de la dirección: en los diez, lo mismo con «Descarga al terminar» hasta que diga NO. Al acabar, `#datos` en cada ordenador y copiar los números a mano.
+- [ ] Tras cualquier ensayo: `#datos`, «Borrar del todo» (pide teclear BORRAR). Si no, el niño de ese puesto se encuentra «Seguimos donde lo dejaste». (Un puesto elegido sin pulsar «Empezar» ya no se queda: al volver a abrir, el juego pide otra vez el número.)
 
 **Lo que sigue pendiente y es de Pablo:** los 64 píxeles a 1024 × 600 (pregunta 9); el tope de la parte A y si la sesión cabe en la hora (preguntas 2 y 18); el signo de la división en los ejemplos (÷ o :); la hoja de observación, que no tiene sitio para los números de la pantalla de datos ni fila de «teclado o ratón»; y las chispas de la ronda de obra para quien va despacio. Están en «Problemas conocidos» del `CLAUDE.md` del juego.
+
+## 6 quater. El prototipo tras la tercera ronda de pruebas (29-11)
+
+Cuatro probadores más (los mismos papeles) dejaron 46 hallazgos, 2 bloqueantes; varios se repetían entre ellos. La ronda de arreglos se cortó a medias (ver `RELEVO.md`) y se terminó después: cada hallazgo se reprodujo antes de darlo por arreglado o por no aplicable. Lo decidido (lo puede cambiar Pablo):
+
+- **«Quieto teniendo algo que hacer» ya no sale mal por construcción** (fila 6). Un trozo quieto solo cuenta como «con algo que hacer» si lo ofrecido llevaba veinte segundos o más sin tocar; el rato de reaccionar a una luz recién salida se apunta aparte. Jugado en Chromium sin cuentas, pulsando cada cosa al salir: 0 s (antes, 41 a 60 s).
+- **La pantalla del maestro solo se abre con `#datos`, también en un ordenador sin partida** (solo con las dos marcas). La entrada y la lámina de la vuelta tras un corte ya no tienen botón ni tecla D: dicen «avisa a tu maestro». Cambiar una marca pide teclear CAMBIAR, y en un ordenador marcado «no descarga» la tecla D y el botón preguntan antes (DESCARGAR).
+- **La fila 3 se juzga como dice el plan:** niños que empiezan por su cuenta al menos un turno o una ronda en la parte B, por donde sea. Antes se dejaba fuera la línea de «Lo siguiente», pero esa misma línea con el ratón contaba «no» y con su tecla «sí»: el veredicto dependía del aparato. La cuenta de «Lo calculo yo» no cuenta. El reparto por vía (bocadillo, tecla, panel, lista) sale al lado como dato. **Supuesto que conviene enseñar a Pablo.**
+- **La fila 2 no sale mal por un niño que lo falla todo:** «compró el Huerto, hizo dos tareas y no lo terminó» solo cuenta si acertó a la primera la mitad o más, como la otra condición de esa fila. A los demás se les nombra en la casilla. **Se aparta de la letra del plan.**
+- **«El más lento»** se busca entre los que hicieron dos tareas o más en la parte B; quien solo mira se nombra aparte. La herramienta lee además los `.json` con otro nombre y deja fuera, nombrándolas, las sesiones que no pasan de la parte A.
+- **«Léelo con calma» vale una vez por pregunta** (la cuenta, su problema pequeño, la vuelta a la cuenta), no una por cliente. La casilla se vacía en el acto, se ve en gris con la frase al lado, y lo tecleado en ese segundo y medio no se pierde. El concepto dice «una errónea en menos de segundo y medio no cuenta»; aquí la segunda errónea deprisa en la misma pregunta sí cuenta, para que no se pueda tantear. **Diferencia con el concepto.**
+- **«Ahora, la cuenta de antes» deja puesto de verdad lo que el niño llenó.** Seguir la pista y llenar dos más da lo que se ve. La casilla y el teclado no salen hasta «Listo».
+- **Recortes nuevos del piloto** (`datos/prototipo.json`): reparto del escalón 2 con 5 bolsas llenas como mucho (el primer saco cerrado era «59 molletes en bolsas de 6»), y reparto del escalón 3 con 3 cajas como poco en «¿cuántas hacen falta?». Recortan la ficha 3.15.
+- **Pistas y problemas pequeños:** las tablas del 3, el 4 y el 6 ya no mandan contar de 7, 8 o 9 en 9 («Es como 8 estantes de 6: cuenta de 6 en 6»); con el saco cerrado la pista cuenta a saltos; «al revés» con 3 filas y el reparto con 2 bolsas ya no preguntan lo que dice el enunciado; «Llena 4 filas» cuando son 2 tiene su pista («Son 2 filas, no 4»).
+- **En una tarea no se repite un hecho** aunque cambie el dueño, y en la ronda sale como mucho una cuenta por 0 o por 1.
+- **Detalles de pantalla:** tres Intros en el mapa ya no compran; «¿Qué abrimos primero?» lleva el foco a una tienda, cada una con su número, y la cancela dice «Primero, una tienda»; el timbre tiene la tecla T y no aparece ni desaparece con una cuenta delante; la cinta se corta también con un clic (Intro sigue sin cortarla, a propósito); las puertas avisan diez segundos antes de cerrarse; el timbre final nombra el cajón de monedas donde lo hay; el farol lleno sin obra dice «Guárdalo para la próxima obra»; en el cajón de monedas, Intro es solo «Listo» y un gesto de la otra manera se dice.
+
+**Lo que sigue pendiente y es de Pablo** (además de lo del apartado 6 ter, que sigue igual: 64 píxeles a 1024 × 600, tope de la parte A, la hora, la hoja de observación):
+
+- **El rato sin cuentas casi no tiene nada que hacer:** de 8 a 18 cosas en ocho minutos, con ratos de 40 s o más sin nada que pulsar. La fila 6 ya no sale mal por eso, pero la raya de la hoja («mira a otro lado») puede saltar por pura espera. ¿Más cajas, más pequeñas y más seguidas, con los mismos ladrillos? Avisar en la hoja de que los pares tienen esperas largas.
+- **Acortar la sesión cuando falta tiempo:** hoy no hay forma de saltar fases (el timbre solo sale en los dos últimos minutos y las puertas duran sus cinco). Quien no llega a los enunciados se queda sin ellos, y su archivo se saca con `#datos`. ¿Una puerta del maestro (`#saltar`, con palabra tecleada) que lleve a los enunciados?
+- **Un niño rápido lo tiene todo abierto en el minuto 12 de los 18** de la parte B. ¿Una llave más para quien acaba pronto?
+- **El escalón 2 de las tablas del 3, el 4 y el 6 sube de golpe** (casi la mitad de sus cuentas llevan un 7, un 8 o un 9, y salen 6 × 7, 6 × 8… el doble, como pide la ficha 3.14). ¿Un recorte del piloto como el de filas? Y el 2 × 2 sale en el escalón 2 al lado de 10 × 9.
+- **El repuesto de la primera cuenta depende de la tienda:** en la Papelería es de las tablas del 3, el 4 y el 6, porque el mapa no pone las del 2, el 5 y el 10 en la Papelería. Cambiarlo es cambiar el mapa o el guion.
+- **Sumar y restar mezcla dos estilos** en sus ejemplos (los del mapa, en columna; los nuevos, de cabeza). ¿Cuál por defecto? Y en una hora casi nadie verá sus escalones 2 y 3, ni el «al revés» de las tablas del 2, el 5 y el 10: o se acepta y se dice, o la ronda empieza por sumar.
+- **Los ejemplos de «Enséñame uno» hablan de la Panadería** también en la Papelería (son textos escritos a mano, del mapa y de los generadores).
+
+## 6 quinquies. El prototipo tras la cuarta ronda de pruebas (29-11)
+
+Cuatro probadores (jugar como un niño, reglas del concepto, matemáticas de los generadores, lo que mide el piloto) dejaron 29 hallazgos, ninguno bloqueante. Cada uno se reprodujo antes de arreglarlo. Lo decidido (lo puede cambiar Pablo):
+
+- **El doble clic ya no deshace lo que hace.** En una bandeja, bolsa, caja o bancal, el segundo clic de un doble clic no cuenta (antes la llenaba y la vaciaba: «no funciona»). «Enséñame uno» solo abre el ejemplo (se cierra con «Cerrar», Esc o F4) y «Cerrar» no hace caso de un clic que llegue antes de medio segundo: un doble clic ya no apunta una ayuda que el niño no ha visto. `jugar.js` lo hace con doble clic en el camino del ratón.
+- **El problema pequeño de las tablas trae su dibujo**, con los grupos que nombra («¿cuántos hay en dos paquetes?» enseña dos paquetes llenos). Lo que se ve bajo «Míralo en el dibujo» es su respuesta; antes se veía la cuenta entera (18 sobres para una respuesta de 12).
+- **«Léelo con calma» lo hace cumplir el hilo**, no solo la pantalla: durante el segundo y medio después del aviso, una errónea no se admite ni se apunta. Pasado ese rato, la siguiente errónea es un fallo (sigue sin poderse tantear). Una buena dentro de ese rato sí vale.
+- **«Enséñame uno» del reparto, con el recorte del piloto, nunca es la cuenta de delante** ni da su misma respuesta (pasaba en el 3,5 % del escalón 2): dos ejemplos más de «llenas y sobran» con 5 bolsas como mucho. Y en el escalón 2 se sortea antes el tamaño de la bolsa: las de 6 salían cinco veces más que las de 2 (el generador pasa a la versión 2).
+- **Textos:** el Huerto lo atiende Reme («Reme despacha en un puesto de la calle»); «Hay 5 obras que puedes pagar»; con el platillo vacío, «Pon monedas en el platillo»; «Lo calculo yo» del Huerto es un pedido («Vas a plantar…», «Cada bancal lleva…»); «pones» en vez de «gastas»; los ejemplos de filas hasta 6 dicen «Por la tabla» antes de «Al revés sale lo mismo».
+- **La pantalla ocupa toda la ventana de alto** (a 1024 × 600 quedaba una franja gris de 24 px).
+- **La herramienta del piloto:** la fila 4 no se juzga («no concluyente») si más de la mitad elige la puerta de su primer sitio (con el orden de los puestos, diez niños que pulsan la primera dan 3 de 10 y salía «mal» por construcción); la fila 6 compara lo quieto por minuto jugado y dice quién pidió el timbre del rato final antes, y avisa si nadie del grupo sin cuentas inaugura nada; la fila 3 da lo quieto de la parte B para cruzarlo con «¿qué hago ahora?»; con archivos de varios días entran solo los del día con más archivos (`--fecha=` para elegir). La pantalla de datos pone primero «Turnos y rondas por su cuenta (fila 3)». **Supuestos que conviene enseñar a Pablo.**
+
+**Lo que sigue pendiente y es de Pablo** (además de lo de los apartados 6 ter y 6 quater):
+
+- **El rato final sin cuentas de los rápidos no tiene premio.** Quien llega con toda la parte B comprada solo puede comprar las tres llaves nuevas (unos 25 minutos de obra): sin cuentas no inaugura nada en 8 minutos; con cuentas, sí. ¿Llaves de obra corta en el rato final, dejar un arreglo de la parte B sin abrir, o un farol que valga lo mismo que las cuentas? La herramienta ya lo avisa.
+- **¿Quitar «Tocar el timbre ya» del rato final?** Así los dos grupos juegan sus ocho minutos. Mientras, la fila 6 compara por minuto.
+- **Las teclas F2 y F4** de «Ayuda» y «Enséñame uno»: en muchos portátiles hacen falta con Fn. Probarlo en el ensayo general (tarea 19); si fallan, otra tecla que no escriba en la casilla.
+- **La pista y el problema pequeño de «6 estantes con 8»** proponen caminos distintos («cuenta de 6 en 6» y «empieza por 5 estantes de 8», los dos de la ficha 3.14). ¿Uno solo por cuenta?
+- **Con dos grupos, el problema pequeño pregunta un número del enunciado** («Mira un estante solo», con 2 estantes de 6). Se acierta copiando. ¿Otro paso, o se acepta en el escalón 1?
+- **La hoja de observación** (apartado 9.3, de solo lectura): quitar «se le cae la moneda» (lo cuenta el juego), añadir una marca de fase o de hora por bloque y sitio para copiar la pantalla de datos.
 
 ## 7. Preguntas abiertas para Pablo
 

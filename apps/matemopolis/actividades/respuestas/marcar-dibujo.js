@@ -402,6 +402,11 @@ export function montar(sitio, cuenta, avisos = {}, opciones = {}) {
   };
 
   function alPulsar(ev) {
+    // El segundo clic de un doble clic («detail» 2 o más) no cuenta: si contara, el primero
+    // llenaría la bandeja y el segundo la vaciaría, y al niño le parecería que no funciona.
+    // Vaciar sigue siendo posible con un clic suelto o con «Vaciar la última». El Espacio
+    // llega con «detail» 0 y no cambia.
+    if ((ev.detail ?? 0) >= 2) return;
     const indice = bandejaDe(ev.target);
     if (indice !== null) hacer({ tipo: 'marcar', indice });
   }

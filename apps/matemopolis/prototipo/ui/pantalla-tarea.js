@@ -320,12 +320,21 @@ export function pantallaDeLaTarea(raiz, ctx) {
   // La derecha: «Ayuda» y «Enséñame uno»
   // -------------------------------------------------------------------------------------------
 
+  // Un doble clic (los niños de 8 años hacen doble clic en casi todo) no puede apuntar una
+  // ayuda que el niño no ha visto. Por eso, con el ratón, el segundo clic de un doble clic no
+  // cuenta, «Enséñame uno» solo ABRE el ejemplo (se cierra con «Cerrar», Esc o F4) y «Cerrar»
+  // no hace caso de un clic que llegue antes de medio segundo después de abrirlo.
+  const ESPERA_PARA_CERRAR_MS = 500;
+  let ejemploAbiertoEn = 0;
+  const esDobleClic = (ev) => (ev?.detail ?? 0) >= 2;
+
   function pedirAyuda() {
     if (ctx.vista.puede.ayuda && !ejemplo) ctx.hacer({ tipo: 'ayuda' });
   }
 
-  function pedirEjemplo() {
-    if (ejemplo) { cerrarEjemplo(); return; }
+  // F4 abre y cierra; el botón solo abre («soloAbrir»).
+  function pedirEjemplo({ soloAbrir = false } = {}) {
+    if (ejemplo) { if (!soloAbrir) cerrarEjemplo(); return; }
     if (ctx.vista.puede.ensename) ctx.hacer({ tipo: 'ensename' });
   }
 
@@ -338,8 +347,8 @@ export function pantallaDeLaTarea(raiz, ctx) {
 
   function pintarAyudas(v) {
     zAyudas.poner([v.puede.ayuda, v.puede.ensename, Boolean(ejemplo)], () => [
-      v.puede.ayuda ? boton({ texto: t('c1.comun.boton.ayuda'), tecla: 'F2', id: 'ayuda', alPulsar: pedirAyuda }) : null,
-      v.puede.ensename ? boton({ texto: t('c1.comun.boton.ensename'), tecla: 'F4', id: 'ensename', alPulsar: pedirEjemplo }) : null,
+      v.puede.ayuda ? boton({ texto: t('c1.comun.boton.ayuda'), tecla: 'F2', id: 'ayuda', alPulsar: (ev) => { if (!esDobleClic(ev)) pedirAyuda(); } }) : null,
+      v.puede.ensename ? boton({ texto: t('c1.comun.boton.ensename'), tecla: 'F4', id: 'ensename', alPulsar: (ev) => { if (!esDobleClic(ev)) pedirEjemplo({ soloAbrir: true }); } }) : null,
     ]);
   }
 
@@ -363,7 +372,11 @@ export function pantallaDeLaTarea(raiz, ctx) {
         ejemplo.dibujo ? lienzo : null,
         pasos,
         crear('p', 'titulo', t('ui.tarea.respuesta', { n: ejemplo.respuesta ?? '' })),
-        boton({ texto: t('ui.tarea.ejemplo_cerrar'), tecla: 'Esc', clase: 'principal', id: 'cerrar-ejemplo', alPulsar: cerrarEjemplo }),
+        boton({
+          texto: t('ui.tarea.ejemplo_cerrar'), tecla: 'Esc', clase: 'principal', id: 'cerrar-ejemplo',
+          // Con el ratón, un clic que llega justo después de abrir es el segundo de un doble clic.
+          alPulsar: (ev) => { if (ev?.detail > 0 && (esDobleClic(ev) || performance.now() - ejemploAbiertoEn < ESPERA_PARA_CERRAR_MS)) return; cerrarEjemplo(); },
+        }),
       ];
     });
     if (ejemplo) zEjemplo.el.querySelector('[data-boton="cerrar-ejemplo"]')?.focus();
@@ -379,7 +392,7 @@ export function pantallaDeLaTarea(raiz, ctx) {
       if (a.tipo === 'franja') { salto = a; confirma = true; } else if (a.tipo === 'obra-terminada') terminadaSinDecir = a.id;
       else if (a.tipo === 'cliente' || a.tipo === 'revancha') confirma = true;
       else if (a.tipo === 'luz-del-farol') farolEncendido = true;
-      else if (a.tipo === 'lee-con-calma') { calma = true; esperaDeLaCalma = a.espera_ms ?? 1500; } else if (a.tipo === 'ejemplo') ejemplo = a.ejemplo;
+      else if (a.tipo === 'lee-con-calma') { calma = true; esperaDeLaCalma = a.espera_ms ?? 1500; } else if (a.tipo === 'ejemplo') { ejemplo = a.ejemplo; ejemploAbiertoEn = performance.now(); }
       else if (a.tipo === 'apoyo') { apoyo = { solucion: a.solucion, comprobacion: a.comprobacion, de: a.de ?? null }; llegaApoyo = true; } else if (a.tipo === 'cuenta') { calma = false; if (!llegaApoyo) apoyo = null; } else if (a.tipo === 'timbre') timbrePedido = false;
     }
     // Lo terminado se dice con el salto de la franja, al confirmar: mientras se piensa, quieta.
@@ -410,7 +423,7 @@ export function pantallaDeLaTarea(raiz, ctx) {
         if (forma !== esta || !esta) return;
         esta.calma(false);
         if (ctx.vista?.tarea) pintarIzquierda(ctx.vista);
-      }, esperaDeLaCalma);
+      }, esperaDeLaCalma + 100); // un poco más que el hilo, que también la hace cumplir: así nunca rechaza lo que la pantalla deja confirmar
     }
     pintarEjemplo();
     pintarDialogo();

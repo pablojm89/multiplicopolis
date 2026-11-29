@@ -48,7 +48,8 @@ export const TEXTOS_DE_LA_PANTALLA = Object.freeze([
   { clave: 'ui.mapa.despacha', quien: 'juego', tipo: 'rotulo', texto: 'Hoy despacha sin ayuda' },
   { clave: 'ui.mapa.caja_lista', quien: 'tendero', tipo: 'bocadillo', texto: 'Caja lista: {n} ladrillos' },
   { clave: 'ui.mapa.mano', quien: 'juego', tipo: 'rotulo', texto: 'Pulsa aquí' },
-  { clave: 'ui.mapa.quien_atiende', quien: 'juego', tipo: 'rotulo', texto: 'El Huerto' },
+  // Quien atiende donde no hay tendero (el Huerto): una persona, no la caja (ronda 4: «El Huerto: ¿Me echas una mano?»).
+  { clave: 'ui.mapa.quien_atiende', quien: 'juego', tipo: 'rotulo', texto: 'Reme' },
 
   { clave: 'ui.siguiente.turno', quien: 'juego', tipo: 'boton', texto: 'Échale una mano a {quien}' },
   { clave: 'ui.siguiente.turno_sin_dueno', quien: 'juego', tipo: 'boton', texto: 'Echa una mano en {lugar}' },
@@ -69,11 +70,11 @@ export const TEXTOS_DE_LA_PANTALLA = Object.freeze([
   { clave: 'ui.panel.ocupada', quien: 'juego', tipo: 'rotulo', texto: 'La cuadrilla está en {lugar}. Espera a que acabe.' },
   { clave: 'ui.panel.no_toca', quien: 'juego', tipo: 'rotulo', texto: 'Ahora toca otra cosa. Mira «Lo siguiente».' },
   { clave: 'ui.panel.primero_tienda', quien: 'juego', tipo: 'rotulo', texto: 'Primero, una tienda: la Panadería o la Papelería.' },
-  { clave: 'ui.mapa.puesto', quien: 'juego', tipo: 'rotulo', texto: 'Ya despacha, en un puesto' },
+  { clave: 'ui.mapa.puesto', quien: 'juego', tipo: 'rotulo', texto: '{quien} despacha en un puesto de la calle' },
   { clave: 'ui.panel.dormido', quien: 'juego', tipo: 'rotulo', texto: 'Todavía duerme. Le falta su llave.' },
   { clave: 'ui.panel.mano', quien: 'juego', tipo: 'boton', texto: 'Echar una mano' },
   { clave: 'ui.panel.mano_detalle', quien: 'juego', tipo: 'rotulo', texto: 'Turno de {n} clientes' },
-  { clave: 'ui.panel.puesto', quien: 'juego', tipo: 'rotulo', texto: 'Con llave ya se despacha, en un puesto.' },
+  { clave: 'ui.panel.puesto', quien: 'juego', tipo: 'rotulo', texto: 'Hasta que abras, {quien} despacha en un puesto de la calle.' },
   { clave: 'ui.panel.farol', quien: 'juego', tipo: 'boton', texto: 'Usar el farol aquí' },
   { clave: 'ui.panel.farol_detalle', quien: 'juego', tipo: 'rotulo', texto: '{n} chispas guardadas para esta obra' },
   { clave: 'ui.panel.farol_detalle_una', quien: 'juego', tipo: 'rotulo', texto: '1 chispa guardada para esta obra' },
@@ -184,8 +185,8 @@ export const TEXTOS_DE_LA_PANTALLA = Object.freeze([
   { clave: 'ui.entrada.marca_monedas', quien: 'juego', tipo: 'rotulo', texto: 'Este ordenador hace el cajón de monedas.' },
   { clave: 'ui.entrada.marca_sin_descarga', quien: 'juego', tipo: 'rotulo', texto: 'Este ordenador no descarga el archivo.' },
   { clave: 'ui.siguiente.compra', quien: 'juego', tipo: 'boton', texto: 'Elige una obra nueva' },
-  { clave: 'ui.siguiente.compra_detalle', quien: 'juego', tipo: 'rotulo', texto: 'Puedes pagar {n}. Mira el mapa.' },
-  { clave: 'ui.siguiente.compra_detalle_una', quien: 'juego', tipo: 'rotulo', texto: 'Puedes pagar una. Mira el mapa.' },
+  { clave: 'ui.siguiente.compra_detalle', quien: 'juego', tipo: 'rotulo', texto: 'Hay {n} obras que puedes pagar. Mira el mapa.' },
+  { clave: 'ui.siguiente.compra_detalle_una', quien: 'juego', tipo: 'rotulo', texto: 'Hay una obra que puedes pagar. Mira el mapa.' },
   { clave: 'ui.tarea.son', quien: 'juego', tipo: 'rotulo', texto: 'Son {n}.' },
 ]);
 

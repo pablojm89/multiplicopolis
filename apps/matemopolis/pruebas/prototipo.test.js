@@ -719,32 +719,50 @@ describe('1. El hilo de la jornada, acción por acción', () => {
     });
 
     it('el aviso es uno solo por cuenta: tantear deprisa acaba en fallo, sin chispas y con la mitad de la caja', () => {
-      // Una ráfaga de respuestas a ciegas, una cada medio segundo. La primera errónea es el aviso
-      // («léelo con calma»); la segunda ya es un fallo como cualquier otro, por deprisa que venga.
+      // Una ráfaga de respuestas a ciegas. La primera errónea es el aviso («léelo con calma»).
+      // Durante el segundo y medio siguiente el HILO no admite otra errónea ni apunta nada (ronda
+      // 4: antes lo hacía cumplir solo la pantalla, con «Comprobar» en gris). Pasado ese rato, la
+      // siguiente errónea ya es un fallo como cualquier otro: no hay un segundo aviso.
+      const errorRechazado = (t, segundos) => {
+        const antes = t.sesion.registro.sucesos.length;
+        t.reloj.avanzar(segundos * 1000);
+        t.no({ tipo: 'responder', respuesta: respuestaEquivocada(t.hilo.formas, t.cuenta(), crearAzar(5)) }, 'lee-con-calma');
+        assert.equal(t.sesion.registro.sucesos.length, antes, 'una errónea dentro de la calma no apunta nada');
+        assert.equal(t.vista().tarea.etapa, 'cuenta');
+      };
       const m = turno();
       const farol = m.sesion.partida.chispas_farol;
       const obra = huerto(m);
       m.responder(false, 0.5);
       assert.equal(m.avisos.pop().tipo, 'lee-con-calma');
-      m.responder(false, 0.5);
-      assert.equal(m.vista().tarea.etapa, 'pequeno', 'la segunda errónea ya cuenta: sale el error y su problema pequeño');
+      errorRechazado(m, 0.1);
+      errorRechazado(m, 1.3);
+      m.responder(false, 0.2); // 1,6 s después del aviso
+      assert.equal(m.vista().tarea.etapa, 'pequeno', 'pasada la calma, la errónea ya cuenta: sale el error y su problema pequeño');
       assert.equal(m.vista().tarea.fallos, 1);
       m.responder(true, 0.5); // el problema pequeño
       m.responder(true, 0.5); // y la cuenta, al fin bien
       const cuenta = m.sucesos('cuenta').pop();
       assert.deepEqual([cuenta.a_la_primera, cuenta.corrigio, cuenta.chispas], [false, true, 0], 'no es un acierto a la primera ni da chispas');
       assert.equal(m.sesion.partida.chispas_farol, farol);
-      assert.equal(obra - huerto(m), 2, 'la obra solo ha avanzado los dos segundos de reloj');
-      // El segundo y medio se cuenta una sola vez, desde que aparece la cuenta: no vuelve a empezar con cada aviso.
+      assert.ok(Math.abs(obra - huerto(m) - 3.1) < 1e-6, 'la obra solo ha avanzado los 3,1 segundos de reloj');
+      // El segundo y medio de la pregunta se cuenta una sola vez, desde que aparece la cuenta;
+      // después del aviso, la calma dura su segundo y medio, y la siguiente errónea es un fallo.
       const lento = turno();
       lento.responder(false, 1.4);
       assert.equal(lento.avisos.pop().tipo, 'lee-con-calma');
-      lento.responder(false, 1.4);
+      lento.responder(false, 1.6);
       assert.equal(lento.vista().tarea.etapa, 'pequeno');
-      // N errores rápidos y un acierto: nunca «a la primera».
+      // Una buena dentro de la calma sí se admite (la pantalla no la manda: espera a que vuelva
+      // «Comprobar»). La errónea precipitada no contó, así que sigue siendo «a la primera».
+      const buena = turno();
+      buena.responder(false, 0.3);
+      buena.responder(true, 0.3);
+      assert.equal(buena.sucesos('cuenta').filter((c) => !c.precipitada).pop().a_la_primera, true);
+      // N errores a ciegas, cada uno en cuanto se puede, y un acierto: nunca «a la primera».
       for (const errores of [2, 3, 6]) {
         const t = turno();
-        for (let i = 0; i < errores && t.vista().tarea.etapa === 'cuenta'; i += 1) t.responder(false, 0.2);
+        for (let i = 0; i < errores && t.vista().tarea.etapa === 'cuenta'; i += 1) t.responder(false, i === 0 ? 0.2 : 1.6);
         for (let i = 0; i < 6 && t.vista().tarea.numero === 1 && t.sesion.tarea; i += 1) t.responder(true, 0.2);
         const hecha = t.sucesos('cuenta').filter((c) => !c.precipitada).pop();
         assert.deepEqual([hecha.a_la_primera, hecha.chispas], [false, 0], `${errores} errores rápidos y un acierto`);
