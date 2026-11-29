@@ -133,3 +133,18 @@ Qué cambia (interpretación de Claude):
 ## 29-11-2026 · Relevo
 
 - La sesión se para a mitad de dos tandas (la tercera ronda de arreglos del prototipo y la que ajusta y cataloga el arte del lote 1). Lo hecho, lo que quedó a medias y lo que toca está en `RELEVO.md`, en la raíz de este repositorio y de `Matem-polis`; el material de las tandas, en `docs/relevo/`.
+
+## 29-11-2026 · El prototipo, tercera ronda de arreglos (terminada)
+
+- La ronda de arreglos que se cortó a medias (ver `RELEVO.md`) se ha terminado. De los 46 hallazgos de los cuatro probadores, el agente anterior había dejado arreglados casi todos los de pantalla y de los generadores; se reprodujeron uno a uno en Chromium y con `node` antes de darlos por buenos. Lo decidido está en `PLAN.md`, apartado 6 quater.
+- Lo que faltaba y se ha hecho ahora: la fila 3 se juzga con los turnos y las rondas por cualquier vía (con el ratón la línea de «Lo siguiente» contaba «no» y con su tecla «sí»); la fila 2 ya no sale mal por un niño que lo falla todo; «el más lento» deja fuera a quien solo mira; la herramienta lee los `.json` con otro nombre y deja fuera las sesiones que no pasan de la parte A; en un ordenador «sin descarga» la tecla D de la pantalla de datos pregunta en vez de no hacer nada; el reparto del escalón 3 pide 3 cajas como poco; y `node --test pruebas/` ya funciona (abre `pruebas/index.js`).
+- Pruebas nuevas: `pruebas/arreglos-ronda-3.test.js` (lo que el hilo admitía sin ofrecerlo, hechos repetidos en una tarea, «Léelo con calma» por pregunta, el panel que apuntaba `null`) y una guarda de que ninguna pantalla del niño abre la del maestro. Cada una se comprobó metiendo el fallo y viendo que salta.
+- Lo que no se ha tocado, por ser de Pablo o por chocar con otra cosa: los 64 píxeles a 1024 × 600, el tope de la parte A y la hora, una salida del maestro para acortar la sesión, el rato sin cuentas casi vacío, la subida del escalón 2 de las tablas del 3, 4 y 6, el repuesto de la Papelería, los picos en bolsas de 2 (cambiar la escena deja a las tablas del 3, 4 y 6 sin uno de sus dueños) y el teclado de números en dos filas bajo el dibujo (darle siempre tres columnas encoge más el dibujo del error, que ya es pequeño).
+- Comprobado en Chromium (`prototipo/herramientas/jugar.js`): con ratón a 1366 × 768 (puesto 7), con teclado a 1024 × 600 sin descarga (puesto 4) y con ratón a 1024 × 600 con el cajón de monedas (puesto 3), cero pegas. Sin cuentas, pulsando cada cosa al salir: 0 s «quieto teniendo algo que hacer».
+
+## 29-11-2026 · El prototipo, cuarta ronda de arreglos
+
+- Cuatro probadores (jugar como un niño, reglas del concepto, matemáticas de los generadores, lo que mide el piloto) dejaron 29 hallazgos, ninguno bloqueante; cada uno se reprodujo antes de arreglarlo. Lo decidido y lo pendiente para Pablo, en `PLAN.md`, apartado 6 quinquies.
+- Lo que más pesaba: el doble clic (llenaba y vaciaba una bandeja; abría y cerraba el ejemplo dejando apuntada una ayuda no vista), el dibujo del problema pequeño de las tablas (enseñaba la cuenta entera bajo «Míralo en el dibujo»), «Enséñame uno» del reparto que podía enseñar la cuenta de delante, y dos filas de la tabla del piloto que salían mal o sesgadas por construcción (la 4 por el sitio de las puertas, la 6 por el timbre del rato final).
+- Pruebas nuevas en `pruebas/arreglos-ronda-4.test.js`, y en `analizar-piloto.test.js`, `prototipo.test.js` y `pantallas-prototipo.test.js` (la guarda de `#datos` ya caza un `location.hash = '#datos'`). `jugar.js` hace doble clic en las bandejas y en «Enséñame uno» por el camino del ratón.
+- Comprobado en Chromium con `prototipo/herramientas/jugar.js`: ratón a 1366 × 768 (puesto 7) y teclado a 1024 × 600 sin descarga (puesto 4), cero pegas.
