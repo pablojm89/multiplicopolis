@@ -107,3 +107,10 @@ Qué cambia (interpretación de Claude):
 - La comprobación de los ordenadores en dos visitas pasa a segundo plano: ya no decide si hay juego. Lo que sí hay que comprobar, cuando exista el cuaderno común, es que la red del centro deja llegar a Google.
 - El lote 0 de arte se lanza ya, como issue en el repo del juego (`pablojm89/Matem-polis`). Para eso se adelanta la mudanza del juego a ese repo.
 
+
+## 29-11-2026 · El juego ya está en su repo
+
+- `apps/matemopolis/` se ha llevado, con su historial, a la raíz de `pablojm89/Matem-polis` (rama `main`). Allí tiene su `CLAUDE.md`, su `AGENTS.md`, el servidor local y la investigación que le toca (`docs/investigacion/`).
+- **Mientras el prototipo siga en construcción hay dos copias.** La de `multiplicopolis` es la de trabajo y se vuelve a fusionar en `Matem-polis` al terminar cada tanda (`git subtree split --prefix=apps/matemopolis` y `git merge`). Excepción: la zona de arte (`arte/`, `datos/arte.json` y sus dos herramientas) se toca **solo en `Matem-polis`**, porque el encargo lleva las rutas y el commit de ese repo.
+- Cuando acabe el prototipo: última fusión, `Matem-polis` pasa a ser la única copia, se quita `apps/matemopolis/` de `multiplicopolis` (queda un puntero) y se corrigen en los documentos las rutas que aún dicen `apps/matemopolis/`.
+- El lote 0 de arte se lanza como issue en `Matem-polis`, después de una lectura en frío del encargo.
