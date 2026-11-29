@@ -20,9 +20,10 @@ import { pantallaDelMapa } from './pantalla-mapa.js';
 import { pantallaDeLaTarea } from './pantalla-tarea.js';
 import { LAMINAS } from './laminas.js';
 import { pantallaDeDatos } from './pantalla-datos.js';
-
-/** La versión que enseña la portada y que va en la cabecera del registro. */
-export const VERSION_DEL_JUEGO = 'p0.1';
+// La versión que enseña la portada y que va en la cabecera del registro. La escribe
+// herramientas/lista-de-archivos.js, junto con la lista de archivos para jugar sin internet.
+import { VERSION_DEL_JUEGO } from './version.js';
+import { prepararLaCopia } from './copia.js';
 
 const SEGUNDO = 1000;
 const GUARDAR_CADA_TICS = 5;
@@ -50,15 +51,24 @@ const app = {
   tics: 0,
   enRachaQuieta: false, // lleva más de veinte segundos sin tocar nada y ya se ha apuntado un trozo
   anterior: null,
+  copia: 'preparando', // cómo va la copia para jugar sin internet (ui/copia.js)
 };
 
 // ---------------------------------------------------------------------------------------------
 // Cargar
 // ---------------------------------------------------------------------------------------------
 
-async function pedir(nombre) {
-  const respuesta = await fetch(new URL(`../../datos/${nombre}`, import.meta.url));
-  if (!respuesta.ok) throw new Error(`No se ha podido leer ${nombre}`);
+// Las rutas de los datos van escritas enteras: de aquí las lee herramientas/lista-de-archivos.js
+// para la copia sin internet. Una ruta montada a trozos se quedaría fuera de la copia.
+const DATOS = {
+  economia: '../../datos/economia.json',
+  prototipo: '../../datos/prototipo.json',
+  textos: '../../datos/textos-calle-1.json',
+};
+
+async function pedir(ruta) {
+  const respuesta = await fetch(new URL(ruta, import.meta.url));
+  if (!respuesta.ok) throw new Error(`No se ha podido leer ${ruta}`);
   return respuesta.json();
 }
 
@@ -373,6 +383,7 @@ const contexto = {
   get vista() { return app.vista; },
   get guardadoBien() { return app.guardadoBien; },
   get anterior() { return app.anterior; },
+  get copia() { return app.copia; },
   version: VERSION_DEL_JUEGO,
   hacer,
   texto,
@@ -492,7 +503,7 @@ function alCambiarLaPestana() {
 
 async function arrancar() {
   try {
-    const [economia, prototipo, textos] = await Promise.all([pedir('economia.json'), pedir('prototipo.json'), pedir('textos-calle-1.json')]);
+    const [economia, prototipo, textos] = await Promise.all([pedir(DATOS.economia), pedir(DATOS.prototipo), pedir(DATOS.textos)]);
     app.prototipo = prototipo;
     app.textos = textos;
     app.hilo = crearHilo({ economia, prototipo, textos, regla: crearReglaFija(prototipo.escalones), conRed: true, version_juego: VERSION_DEL_JUEGO });
@@ -542,6 +553,12 @@ async function arrancar() {
   window.addEventListener('unhandledrejection', (ev) => apuntarFallo(ev.reason));
   window.setInterval(tic, SEGUNDO);
   pintar();
+  // Con el juego ya en pantalla, se guarda la copia para jugar sin internet. La entrada, que es
+  // lo que ve el maestro al abrirlo antes de la sesión, dice cómo va.
+  prepararLaCopia((estado) => {
+    app.copia = estado;
+    if (app.clave === 'puesto' && app.pantalla) app.pantalla.actualizar?.(app.vista, [], false);
+  });
 }
 
 arrancar();

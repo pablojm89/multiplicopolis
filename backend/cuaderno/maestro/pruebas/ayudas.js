@@ -66,7 +66,8 @@ export async function montajeDePruebas(opciones = {}) {
     credencial: () => cuaderno.credencial(),
     avanzar: ms => cuaderno.avanzarReloj(ms),
     hoy: () => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Madrid" }).format(new Date(cuaderno.entorno.reloj())),
-    preparar: async () => {},
+    // Como si alguien escribiera a mano en la última fila de «Avisos».
+    teclearEnAvisos(texto) { const filas = cuaderno.montaje.pestanas.get("Avisos"); filas[filas.length - 1][filas[0].indexOf("detalle")] = texto; },
     cerrar: async () => { await web.cerrar(); await cuaderno.cerrar(); },
   };
 }
@@ -136,6 +137,7 @@ export async function montajeDeHoja(opciones = {}) {
     avanzar: ms => m.avanzar(ms),
     hoy: () => m.gs.contexto.Cuaderno.diaDe(m.doble.ahora),
     faltas: () => m.faltas(),
+    teclearEnAvisos(texto) { m.teclear("Avisos", m.tabla("Avisos").length, "detalle", texto); },
     cerrar: () => web.cerrar(),
     m,
   };

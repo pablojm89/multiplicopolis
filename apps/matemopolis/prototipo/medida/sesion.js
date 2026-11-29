@@ -181,7 +181,7 @@ export async function abrirSesion(nombreDePagina) {
   // La página anterior apunta «la pestaña se oculta» al irse: si eso acaba de pasar, se sigue
   // sin más (el hueco, de décimas, no cuenta). Si lo guardado es viejo, es un corte de verdad.
   const hueco = reloj.ahoraMs() - m.sesion.registro.estado.ultimo_ms;
-  if (hueco > CORTE_MS || hueco < 0) m.sesion = m.hilo.retomar(m.sesion, reloj.ahoraMs());
+  if (Math.abs(hueco) > CORTE_MS) m.sesion = m.hilo.retomar(m.sesion, reloj.ahoraMs()); // también si el reloj se ha atrasado
   else if (m.sesion.oculta) aplicar({ tipo: 'pestana', oculta: false });
   guardar();
 

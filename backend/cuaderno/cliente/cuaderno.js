@@ -154,7 +154,7 @@ function marcaDe(texto) {
 }
 // Un título o un nombre de destreza: una línea, 60 letras como mucho.
 function textoCorto(v) {
-  return String(v === undefined || v === null ? "" : v).replace(/[\u0000-\u001f\u007f  ]+/g, " ").trim().slice(0, TOPES.titulo);
+  return String(v === undefined || v === null ? "" : v).replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, " ").trim().slice(0, TOPES.titulo);
 }
 function puertaValida(direccion) {
   try {
@@ -232,7 +232,7 @@ export function crearCuaderno(opciones = {}) {
   let reintento = { hasta: 0, fallosDeRed: 0, vecesOcupado: 0 };
   let parado = null;            // un error que no se arregla reintentando: { error, mensaje }
   let maximoPorEnvio = TOPES.elementos;
-  let prisa = false;            // acaba de haber un conflicto de partida: lo juntado se reenvía sin esperar el ritmo
+  let prisa = false;            // quedó algo fuera del último paquete, o hubo que juntar partidas: no se espera el ritmo
   const vivas = new Set();      // huecos cuya partida ha cambiado en esta página: solo de esos se le pregunta al juego
   let lleno = false;            // la memoria del navegador no admite más
   let tocado = e.ahora();       // la última vez que alguien tocó algo
@@ -998,8 +998,9 @@ export function crearCuaderno(opciones = {}) {
     if (temporizador) { e.cancelar(temporizador); temporizador = null; }
     const tarea = (async () => {
       const res = { paquetes: 0, fallo: "", espera: 0 };
+      await null;   // para que «enCurso» ya esté puesto cuando salga la petición
       try {
-        if (opc.forzado) { parado = null; reintento = { hasta: 0, fallosDeRed: 0, vecesOcupado: 0 }; }
+        if (opc.forzado) parado = null;   // «Enviar ahora» y «Salir» lo intentan aunque los envíos estuvieran parados
         const c = conexion();
         if (c && !c.libro) await probarConexion();   // sin saber de qué libro es la puerta no se sube nada
         const tuvo = await conTurno(async () => {
@@ -1059,7 +1060,12 @@ export function crearCuaderno(opciones = {}) {
     const r = await pedir(cuerpo);
     if (!r) return { fallo: "red" };
     ultimoEnvio = salio;   // el ritmo se cuenta desde el último envío que la hoja ha atendido
-    if (r.ok) { prisa = false; asentar(p, items, r); maximoPorEnvio = TOPES.elementos; return { fallo: "" }; }
+    if (r.ok) {
+      prisa = p.crudos.length > items.length;   // no ha cabido todo: lo que falta no espera el ritmo
+      asentar(p, items, r);
+      maximoPorEnvio = TOPES.elementos;
+      return { fallo: "" };
+    }
     switch (r.error) {
       case "ocupado": return { fallo: "ocupado" };
       case "interno": return { fallo: "interno" };

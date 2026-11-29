@@ -5,6 +5,14 @@
 
 import { crear, boton, chip, hueco, moverConFlecha } from './piezas.js';
 
+// El texto de cada estado de la copia para jugar sin internet.
+const COPIA = {
+  preparando: 'ui.copia.preparando',
+  lista: 'ui.copia.lista',
+  nueva: 'ui.copia.nueva',
+  'sin-copia': 'ui.copia.sin_copia',
+};
+
 /** La primera pantalla: el número de puesto. */
 export function pantallaDelPuesto(raiz, ctx) {
   const { desde, hasta } = ctx.prototipo.sesion.puestos;
@@ -26,7 +34,16 @@ export function pantallaDelPuesto(raiz, ctx) {
   const dicho = crear('p', 'grande elegido-puesto', ' ');
   dicho.setAttribute('aria-live', 'polite');
   const entrar = boton({ texto: ctx.texto('p0.entrada.boton'), clase: 'principal', id: 'entrar', apagado: true, alPulsar: () => entrarYa() });
-  const pie = crear('p', 'texto suave version', ctx.texto('ui.portada.version', { n: ctx.version }));
+  // El pie dice la versión y cómo va la copia para jugar sin internet (ui/copia.js). Lo mira el
+  // maestro al abrir el juego en cada ordenador antes de la sesión.
+  const pie = crear('p', 'texto suave version', ' ');
+  pie.setAttribute('aria-live', 'polite');
+  const ponerElPie = () => {
+    const copia = COPIA[ctx.copia] ? ctx.copia : 'sin-copia';
+    pie.textContent = `${ctx.texto('ui.portada.version', { n: ctx.version })} · ${ctx.texto(COPIA[copia])}`;
+    pie.setAttribute('data-copia', copia);
+  };
+  ponerElPie();
 
   const hoja = crear('section', 'lamina entrada caja blanca', titulo, rotulo, ayuda, numeros, crear('div', 'fila centro', dicho, entrar), pie);
   if (ctx.anterior) {
@@ -51,6 +68,7 @@ export function pantallaDelPuesto(raiz, ctx) {
 
   return {
     foco: () => botones.get(desde).focus(),
+    actualizar: ponerElPie,
     tecla(ev) {
       if (/^[0-9]$/.test(ev.key)) {
         const n = ev.key === '0' ? 10 : Number(ev.key);

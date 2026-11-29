@@ -87,7 +87,10 @@ export async function mundoDePruebas(opciones = {}) {
   /* ── La red: se puede cortar, y se puede dictar qué contesta la «puerta» a las próximas peticiones ── */
   function nuevaRed() {
     const red = {
-      cortada: false, peticiones: [], balizas: [], guion: [], alPedir: null,
+      cortada: false,       // no hay red: ninguna petición llega
+      perder: false,        // la petición llega y la hoja la atiende, pero nadie lee la respuesta
+      alResponder: null,    // función que retoca la respuesta de la puerta antes de que la lea la biblioteca
+      peticiones: [], balizas: [], guion: [], alPedir: null,
       async pedir(direccion, opc) {
         let cuerpo = null;
         try { cuerpo = JSON.parse(opc.body); } catch { cuerpo = null; }
@@ -99,7 +102,13 @@ export async function mundoDePruebas(opciones = {}) {
           if (dicho === "corte") throw new TypeError("fetch failed (dictado por la prueba)");
           if (dicho !== "de-verdad") return { text: async () => (typeof dicho === "string" ? dicho : JSON.stringify({ v: 3, hora: new Date(ahora()).toISOString(), ...dicho })) };
         }
-        return fetch(direccion, opc);
+        const respuesta = await fetch(direccion, opc);
+        if (red.perder) { await respuesta.text(); throw new TypeError("fetch failed (respuesta perdida en la prueba)"); }
+        if (!red.alResponder) return respuesta;
+        const texto = await respuesta.text();
+        let retocada = texto;
+        try { retocada = JSON.stringify(red.alResponder(JSON.parse(texto), cuerpo)); } catch { retocada = texto; }
+        return { text: async () => retocada };
       },
       // El envío de cierre: sale como texto plano y nadie lee la respuesta.
       baliza(direccion, texto) {
@@ -162,6 +171,10 @@ export async function mundoDePruebas(opciones = {}) {
 
   return {
     servidor, clase, reloj, pasar, calma, dispositivo, enlaceDe,
+    // Deja pasar el tiempo con el alumno tocando la pantalla, para que la sesión no se cierre por inactividad.
+    async pasarJugando(pestana, ms) {
+      for (let resto = ms; resto > 0; resto -= 60000) { pestana.cuaderno.actividad(); await pasar(Math.min(60000, resto)); }
+    },
     tarjeta: n => clase.tarjetas[n - 1],
     // Las filas de una pestaña de la hoja, sin la copia cruda.
     hoja: (nombre, filtro) => servidor.montaje.tabla(nombre).map(({ _cruda, ...fila }) => fila).filter(filtro || (() => true)),

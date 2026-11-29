@@ -16,6 +16,11 @@ export const TEXTOS_DE_LA_PANTALLA = Object.freeze([
   { clave: 'ui.entrada.datos', quien: 'juego', tipo: 'boton', texto: 'Ver sus datos' },
   { clave: 'ui.portada.dormido', quien: 'juego', tipo: 'rotulo', texto: 'El barrio duerme. Solo hay luz en la Conserjería.' },
   { clave: 'ui.portada.version', quien: 'juego', tipo: 'rotulo', texto: 'Versión {n}' },
+  // La copia para jugar sin internet (ui/copia.js): lo lee el maestro al abrir el juego
+  { clave: 'ui.copia.preparando', quien: 'juego', tipo: 'rotulo', texto: 'Guardando la copia para jugar sin internet…' },
+  { clave: 'ui.copia.lista', quien: 'juego', tipo: 'rotulo', texto: 'Copia guardada: se puede jugar sin internet.' },
+  { clave: 'ui.copia.nueva', quien: 'juego', tipo: 'rotulo', texto: 'Hay una versión nueva. Cierra el juego y vuelve a abrirlo.' },
+  { clave: 'ui.copia.sin_copia', quien: 'juego', tipo: 'rotulo', texto: 'Sin copia: este ordenador necesita internet para abrir el juego.' },
 
   // El mapa
   { clave: 'ui.barra.ladrillos', quien: 'juego', tipo: 'rotulo', texto: 'Ladrillos' },
