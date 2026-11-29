@@ -395,7 +395,9 @@ export function montar(sitio, cuenta, avisos = {}, opciones = {}) {
   const pila = crear(doc, 'div', 'resp-pila');
   const antes = crearAntes(doc);
   const casillas = crearCasillas(doc, estado.casillas, (gesto) => hacer(gesto));
-  const nota = crear(doc, 'p', 'resp-nota', 'Escribe el número y pulsa Intro');
+  const NOTA = 'Escribe el número y pulsa Intro';
+  const NOTA_FALTA_OTRA = 'Ahora, la otra casilla. Después, Intro.';
+  const nota = crear(doc, 'p', 'resp-nota', NOTA);
   const comprobar = crearBoton(doc, 'Comprobar', 'Intro', 'resp-principal');
   const teclado = crearTeclado(doc, (gesto) => hacer(gesto));
   const voz = crear(doc, 'p', 'resp-voz');
@@ -417,6 +419,7 @@ export function montar(sitio, cuenta, avisos = {}, opciones = {}) {
     if (despues === estado) return;
     estado = despues;
     nota.classList.remove('resp-falta');
+    if (lista(estado)) nota.textContent = NOTA;
     pintar();
     avisos.alCambiar?.(estado, gesto);
   }
@@ -426,6 +429,17 @@ export function montar(sitio, cuenta, avisos = {}, opciones = {}) {
     avisos.alTocar?.({ tipo: 'confirmar' });
     if (!lista(estado)) {
       // Una respuesta vacía o a medias no se confirma, y por eso nunca cuenta como fallo.
+      // Con varias casillas, Intro en una ya escrita pasa a la primera que falta: el niño que
+      // escribe el primer número y pulsa Intro no se queda sin saber qué hacer.
+      const falta = estado.casillas.find((c) => estado.valores[c.id] === '');
+      if (falta && estado.casillas.length > 1 && estado.valores[estado.activa] !== '') {
+        estado = aplicar(estado, { tipo: 'casilla', id: falta.id });
+        nota.textContent = NOTA_FALTA_OTRA;
+        nota.classList.add('resp-falta');
+        pintar();
+        casillas.enfocar(estado.activa);
+        return;
+      }
       nota.classList.add('resp-falta');
       return;
     }

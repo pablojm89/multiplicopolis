@@ -226,11 +226,15 @@ test("«Salir» con la partida recién juntada no se rinde si la puerta vuelve a
     await t2.cuaderno.enviarAhora();
     const saliendo = t1.cuaderno.salir();
     // Mientras el primero espera su turno, junta y va a reenviar, el mismo alumno guarda otra cosa desde un tercer sitio.
-    await mundo.pasar(23000);
+    // (El primero recibe «despacio», espera 21 segundos, envía, le llega el conflicto y va a reenviar a los 25.)
+    await mundo.pasar(24600);
     t3.cuaderno.apuntarNota({ id: "r-de-otro-sitio", criterio: "5.1", aciertos: 5, intentos: 10 });
-    await t3.cuaderno.enviarAhora();
+    assert.equal((await t3.cuaderno.enviarAhora()).ok, true);
+    assert.equal(t1.cuaderno.quien().usuario, t1.usuario, "a los 25 segundos el primero sigue dentro, esperando");
     const r = await mundo.conTiempo(saliendo);
     assert.equal(r.pendientes, 0, "«Salir» termina con todo subido, aunque haya tardado más de medio minuto");
+    const ultimos = pc1.red.guardados().slice(-2).map(p => Math.round((p.cuando - pc1.red.guardados()[0].cuando) / 1000));
+    assert.ok(ultimos[1] > 30 && ultimos[1] < 60, "el último envío sale pasado el medio minuto y antes del minuto: " + ultimos);
     assert.deepEqual(mundo.partidaEnHoja(t1.usuario).datos.niveles, ["x1", "x2", "y3"]);
     assert.deepEqual(pc1.pendientes()[t1.usuario].items, [], "ninguna partida se queda esperando a que el alumno vuelva a ese ordenador");
     const despacios = pc1.red.guardados().length;

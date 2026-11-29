@@ -603,7 +603,8 @@ export function crearHilo({ economia, prototipo, textos, regla, generadores = GE
     const t = s.tarea;
     const cl = t.cliente;
     cl.fallos += 1;
-    cl.apoyo = { solucion: cl.base.solucion, comprobacion: cl.base.comprobacion ?? null };
+    // «de» es la cuenta que se enseña resuelta: la pantalla la escribe entera («50 − 10 = 40»).
+    cl.apoyo = { solucion: cl.base.solucion, comprobacion: cl.base.comprobacion ?? null, de: { situacion: [...(cl.base.texto.situacion ?? [])], pregunta: cl.base.texto.pregunta } };
     avisos.push({ tipo: 'apoyo', ...cl.apoyo });
     const gemela = gemelaDe(s, cl.base, t.vistas);
     if (t.clase === 'ronda' || !gemela) {
@@ -831,7 +832,7 @@ export function crearHilo({ economia, prototipo, textos, regla, generadores = GE
       return SI;
     }
     if (cl.etapa === 'gemelo') {
-      if (!veredicto.bien) { cl.sin_corregir = true; avisos.push({ tipo: 'apoyo', solucion: cuenta.solucion, comprobacion: cuenta.comprobacion ?? null }); }
+      if (!veredicto.bien) { cl.sin_corregir = true; avisos.push({ tipo: 'apoyo', solucion: cuenta.solucion, comprobacion: cuenta.comprobacion ?? null, de: { situacion: [...(cuenta.texto.situacion ?? [])], pregunta: cuenta.texto.pregunta } }); }
       cerrarCliente(s, 'corregido', ahoraMs, avisos);
       return SI;
     }
