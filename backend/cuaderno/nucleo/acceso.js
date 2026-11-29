@@ -1,17 +1,29 @@
 // Quién es quién: clases, usuarios, la entrada con contraseña y los bloqueos (diseño, apartados 3 y 4.2 a 4.4).
 // Entrar no coge el turno de escritura: solo usa un cerrojo corto para contar los intentos.
 
-import { JUEGOS, TIPOS, DURACION, FALLOS_SEGUIDOS, ESCALONES, LIMITES, HUECOS } from "./constantes.js";
-import { fallo, texto, numero, esSi, esEntero, isoDe, finDelDia, diaDeCelda, actualizadoParaViajar, FORMA_USUARIO, FORMA_AULA } from "./utiles.js";
+import { JUEGOS, TIPOS, DURACION, FALLOS_SEGUIDOS, ESCALONES, LIMITES, HUECOS, AULAS_FALLIDAS, JUEGOS_CON_PROPUESTA } from "./constantes.js";
+import { fallo, texto, numero, esSi, esEntero, isoDe, finDelDia, diaDeCelda, actualizadoParaViajar, horaDe, instanteDeHoja, sumarDias, FORMA_USUARIO, FORMA_AULA } from "./utiles.js";
 import { textosIguales } from "./firma.js";
 import { abrirTabla, columnaDe, filaDe, filasDe, ponerCampos, conEscritura, avisar } from "./tablas.js";
 import { ajustesDe, huellaDe, salDe, marcaDe, hacerPase, hacerResguardo } from "./permisos.js";
 
+/* ── Lo que se recuerda unos minutos ────────────────────────────
+   Las clases, la lista de cada clase y la ficha de cada usuario se recuerdan cinco minutos en la memoria rápida,
+   para no leer la hoja en cada guardado. Todo lo recordado lleva delante la «época» del libro, que está en la
+   caja de secretos: cuando el maestro toca a mano «Alumnos» o «Clases» (una baja, una clase cerrada), la época
+   cambia y lo recordado deja de valer al momento. */
+function epocaDe(ctx) {
+  if (ctx.epoca === undefined) { try { ctx.epoca = texto(ctx.e.caja.leer("epoca")) || "0"; } catch (x) { ctx.epoca = "0"; } }
+  return ctx.epoca;
+}
 function recordar(ctx, clave, valor) {
-  try { ctx.e.memoria.escribir(clave, JSON.stringify(valor), DURACION.recuerdo); } catch (x) { /* la memoria rápida puede fallar */ }
+  try { ctx.e.memoria.escribir(epocaDe(ctx) + ":" + clave, JSON.stringify(valor), DURACION.recuerdo); } catch (x) { /* la memoria rápida puede fallar */ }
 }
 function recuerdo(ctx, clave) {
-  try { const s = ctx.e.memoria.leer(clave); return s ? JSON.parse(s) : null; } catch (x) { return null; }
+  try { const s = ctx.e.memoria.leer(epocaDe(ctx) + ":" + clave); return s ? JSON.parse(s) : null; } catch (x) { return null; }
+}
+export function olvidar(ctx, clave) {
+  try { ctx.e.memoria.borrar(epocaDe(ctx) + ":" + clave); } catch (x) { /* la memoria rápida puede fallar */ }
 }
 
 /* ── Clases ───────────────────────────────────────────────────── */
@@ -24,6 +36,8 @@ export function clasesDe(ctx, fresca) {
       aula: texto(f.aula), curso: texto(f.curso), estado: texto(f.estado).toLowerCase() || "abierta",
       t1: diaDeCelda(f.t1_hasta), t2: diaDeCelda(f.t2_hasta),
       de_casa: texto(f.de_casa).toLowerCase() === "todo" ? "todo" : "progreso",
+      // Los juegos a los que el maestro admite, en esta clase, una nota ya calculada. Vacío: a ninguno.
+      propuestas: texto(f.propuestas).toLowerCase().split(/[\s,;]+/).filter(function (j) { return JUEGOS_CON_PROPUESTA.indexOf(j) >= 0; }),
     };
   }).filter(function (c) { return c.aula; });
   recordar(ctx, "clases", lista);
@@ -42,6 +56,14 @@ export function claseAbierta(ctx, aula) {
 export function trimestreDe(clase, dia) {
   if (!clase || !clase.t1 || !clase.t2 || !dia) return null;
   return dia <= clase.t1 ? 1 : dia <= clase.t2 ? 2 : 3;
+}
+
+// Los trimestres de los que hoy se admite una nota ya calculada: el de ahora y, unos días después de acabar, el anterior.
+export function trimestresAdmitidos(clase, dia) {
+  const t = trimestreDe(clase, dia);
+  if (!t) return [];
+  const finDelAnterior = t === 2 ? clase.t1 : t === 3 ? clase.t2 : "";
+  return finDelAnterior && dia <= sumarDias(finDelAnterior, DURACION.diasDeGracia) ? [t, t - 1] : [t];
 }
 
 /* ── Usuarios ─────────────────────────────────────────────────── */
@@ -80,14 +102,16 @@ export function fichaDe(ctx, usuario, fresca) {
   recordar(ctx, "ficha:" + usuario, ficha);
   const completa = Object.assign({}, ficha);
   completa.huella = texto(acc.huella);
+  completa.bloqueos = texto(acc.bloqueos);
   completa.desbloquear = esSi(a.desbloquear);
   return completa;
 }
 export function olvidarUsuario(ctx, usuario, aula) {
-  ctx.e.memoria.borrar("ficha:" + usuario);
+  olvidar(ctx, "ficha:" + usuario);
   ctx.e.memoria.borrar("fallos:" + usuario + ":aula");
   ctx.e.memoria.borrar("fallos:" + usuario + ":casa");
-  if (aula) ctx.e.memoria.borrar("lista:" + aula);
+  ctx.e.memoria.borrar("perdon:" + usuario);
+  if (aula) olvidar(ctx, "lista:" + aula);
 }
 
 // Lo que hay que saber de quien trae un permiso bueno. Errores: «pase» (baja o contraseña cambiada) y «aula».
@@ -104,24 +128,70 @@ export function hola(ctx) {
   return { abierto: !a.cerrado, libro: a.libro, fin: a.fin, juegos: JUEGOS.slice(), tipos: TIPOS.slice() };
 }
 
+// La clase que pide alguien desde fuera. Los códigos que no existen se cuentan: a partir de unos cuantos en una
+// hora, alguien está probando códigos para dar con una clase, y se apunta en «Avisos».
+function claseDePeticion(ctx, aula) {
+  try { return claseAbierta(ctx, aula); } catch (err) {
+    try {
+      let c = JSON.parse(ctx.e.memoria.leer("aulas-fallidas") || "null");
+      if (!c || !(ctx.ahora - c.desde < 3600000) || ctx.ahora < c.desde) c = { desde: ctx.ahora, n: 0 };
+      c.n++;
+      ctx.e.memoria.escribir("aulas-fallidas", JSON.stringify(c), 3600);
+      if (c.n % AULAS_FALLIDAS === 0) {
+        avisar(ctx, { tipo: "clases", veces: c.n, fijar: true, detalle: "Han llegado " + c.n + " códigos de clase que no existen en menos de una hora. Puede que alguien esté probando códigos para dar con una clase" });
+      }
+    } catch (x) { /* contar no puede estropear la respuesta */ }
+    throw err;
+  }
+}
+
 export function lista(ctx, peticion) {
   if (ajustesDe(ctx).cerrado) throw fallo("cerrado");
-  const clase = claseAbierta(ctx, peticion.aula);
+  const clase = claseDePeticion(ctx, peticion.aula);
   return {
     aula: clase.aula, curso: clase.curso,
     usuarios: usuariosDe(ctx, clase.aula).map(function (u) { return { usuario: u.usuario, figura: u.figura }; }),
   };
 }
 
-/* ── Bloqueos ─────────────────────────────────────────────────── */
+/* ── Bloqueos ───────────────────────────────────────────────────
+   Los fallos de contraseña se cuentan en dos sitios. En la memoria rápida, que es inmediata pero olvida (a las
+   seis horas sin tocarla, o cuando Google quiere). Y en la celda «bloqueos» de «Accesos», que no olvida: ahí
+   queda, por cada origen (aula o casa), cuántos bloqueos lleva hoy ese usuario, cuántos fallos sueltos y hasta
+   qué hora está bloqueado. Si la memoria tiene el dato, manda ella, que es más reciente; si no, vale la hoja.
+     «casa 2026-12-02: 2 bloqueos, 3 fallos, hasta 17:05; aula 2026-12-02: 0 bloqueos, 1 fallos» */
+const FORMA_DE_BLOQUEO = /^(aula|casa) (\d{4}-\d{2}-\d{2}): (\d+) bloqueos, (\d+) fallos(?:, hasta (\d{2}:\d{2}))?$/;
+export function bloqueosDeCelda(celda) {
+  const out = {};
+  texto(celda).split(";").map(texto).forEach(function (trozo) {
+    const m = FORMA_DE_BLOQUEO.exec(trozo);
+    if (!m) return;
+    const hasta = m[5] ? instanteDeHoja(m[2] + " " + m[5]) : 0;
+    out[m[1]] = { dia: m[2], esc: Number(m[3]), n: Number(m[4]), hasta: hasta || 0, hora: m[5] || "" };
+  });
+  return out;
+}
+// La celda, con lo de hoy de ese origen cambiado. Lo de días pasados ya no dice nada y se quita.
+function celdaConBloqueo(ctx, celda, origen, s) {
+  const hoy = bloqueosDeCelda(celda), trozos = [];
+  // La hora se redondea al minuto siguiente: si la memoria pierde el dato, el bloqueo dura como mucho un minuto de más.
+  let hora = "";
+  if (s.hasta > ctx.ahora) { const fin = Math.ceil(s.hasta / 60000) * 60000; hora = fin >= finDelDia(ctx.ahora) ? "23:59" : horaDe(fin); }
+  hoy[origen] = { dia: ctx.hoy, esc: s.esc, n: s.n, hora: hora };
+  ["aula", "casa"].forEach(function (o) {
+    const b = hoy[o];
+    if (!b || b.dia !== ctx.hoy || (!b.esc && !b.n && !b.hora)) return;
+    trozos.push(o + " " + b.dia + ": " + b.esc + " bloqueos, " + b.n + " fallos" + (b.hora ? ", hasta " + b.hora : ""));
+  });
+  return trozos.join("; ");
+}
 function leerFallos(ctx, usuario, origen) {
   let s = null;
   try { s = JSON.parse(ctx.e.memoria.leer("fallos:" + usuario + ":" + origen) || "null"); } catch (x) { s = null; }
-  if (!s || s.dia !== ctx.hoy) return { dia: ctx.hoy, n: 0, esc: 0, hasta: 0, ult: "" };
-  return s;
+  return s && s.dia === ctx.hoy ? s : null;
 }
 function guardarFallos(ctx, usuario, origen, s) {
-  ctx.e.memoria.escribir("fallos:" + usuario + ":" + origen, JSON.stringify(s), DURACION.fallos);
+  try { ctx.e.memoria.escribir("fallos:" + usuario + ":" + origen, JSON.stringify(s), DURACION.fallos); } catch (x) { /* queda lo de la hoja */ }
 }
 function cerradoHoy(ctx, cerrado, origen) { return (", " + cerrado + ",").indexOf(", " + origen + " " + ctx.hoy + ",") >= 0; }
 function textoDeEspera(segundos) {
@@ -131,32 +201,35 @@ function textoDeEspera(segundos) {
 }
 const NUMERO_DE_FALLOS = ["Cinco", "Diez", "Quince", "Veinte"];
 
-// Quita el bloqueo de un usuario: de la memoria y, con turno de escritura, de la hoja (y desmarca su casilla).
-export function quitarBloqueo(ctx, usuario) {
-  ctx.e.memoria.borrar("fallos:" + usuario + ":aula");
-  ctx.e.memoria.borrar("fallos:" + usuario + ":casa");
-  ctx.e.memoria.borrar("ficha:" + usuario);
-  return conEscritura(ctx, DURACION.esperaAviso, function () {
+// Lo que una entrada tiene que dejar escrito en la hoja, en un solo turno de escritura: la casilla «desbloquear»
+// desmarcada (y los bloqueos anteriores borrados), la cuenta de fallos de hoy y, si toca, el cierre hasta mañana.
+// Devuelve false si no se consigue el turno: entonces queda solo lo de la memoria rápida.
+function apuntarEnAccesos(ctx, usuario, origen, cambios) {
+  const hecho = conEscritura(ctx, DURACION.esperaAviso, function () {
     const accesos = abrirTabla(ctx, "Accesos");
     const j = columnaDe(ctx, accesos, "usuario").map(texto).indexOf(usuario);
-    if (j >= 0) ponerCampos(ctx, accesos, j + 1, { cerrado: "" });
-    const alumnos = abrirTabla(ctx, "Alumnos");
-    const i = columnaDe(ctx, alumnos, "usuario").map(texto).indexOf(usuario);
-    if (i >= 0 && alumnos.col.desbloquear) ponerCampos(ctx, alumnos, i + 1, { desbloquear: false });
+    if (j >= 0) {
+      const fila = filaDe(ctx, accesos, j + 1), campos = {};
+      let cerrado = cambios.desmarcar ? "" : texto(fila.cerrado), bloqueos = cambios.desmarcar ? "" : texto(fila.bloqueos);
+      if (cambios.fallos) bloqueos = celdaConBloqueo(ctx, bloqueos, origen, cambios.fallos);
+      if (cambios.cierre) {
+        // Solo quedan los cierres de hoy: los de días pasados ya no dicen nada.
+        const hoy = cerrado.split(",").map(texto).filter(function (x) { return x.slice(-10) === ctx.hoy && x !== origen + " " + ctx.hoy; });
+        hoy.push(origen + " " + ctx.hoy);
+        cerrado = hoy.join(", ");
+      }
+      if (cerrado !== texto(fila.cerrado)) campos.cerrado = cerrado;
+      if (bloqueos !== texto(fila.bloqueos) && accesos.col.bloqueos) campos.bloqueos = bloqueos;
+      if (Object.keys(campos).length) ponerCampos(ctx, accesos, j + 1, campos);
+    }
+    if (cambios.desmarcar) {
+      const alumnos = abrirTabla(ctx, "Alumnos");
+      const i = columnaDe(ctx, alumnos, "usuario").map(texto).indexOf(usuario);
+      if (i >= 0 && alumnos.col.desbloquear) ponerCampos(ctx, alumnos, i + 1, { desbloquear: false });
+    }
   });
-}
-
-function cerrarHastaManana(ctx, usuario, origen) {
-  conEscritura(ctx, DURACION.esperaAviso, function () {
-    const accesos = abrirTabla(ctx, "Accesos");
-    const j = columnaDe(ctx, accesos, "usuario").map(texto).indexOf(usuario);
-    if (j < 0) return;
-    // Solo quedan los cierres de hoy: los de días pasados ya no dicen nada.
-    const hoy = texto(filaDe(ctx, accesos, j + 1).cerrado).split(",").map(texto).filter(function (x) { return x.slice(-10) === ctx.hoy && x !== origen + " " + ctx.hoy; });
-    hoy.push(origen + " " + ctx.hoy);
-    ponerCampos(ctx, accesos, j + 1, { cerrado: hoy.join(", ") });
-  });
-  ctx.e.memoria.borrar("ficha:" + usuario);
+  olvidar(ctx, "ficha:" + usuario);
+  return hecho;
 }
 
 /* ── entrar ───────────────────────────────────────────────────── */
@@ -165,7 +238,7 @@ export function entrar(ctx, peticion) {
   if (ajustes.cerrado) throw fallo("cerrado");
   if (typeof peticion.usuario !== "string" || typeof peticion.clave !== "string" || peticion.clave.length > LIMITES.clave) throw fallo("formato");
   if (peticion.invitado) throw fallo("formato", { mensaje: "Las parejas todavía no están disponibles en este cuaderno." });
-  const clase = claseAbierta(ctx, peticion.aula);
+  const clase = claseDePeticion(ctx, peticion.aula);
   const origen = typeof peticion.credencial === "string" && textosIguales(peticion.credencial, ajustes.credencial) ? "aula" : "casa";
 
   // Mismo mensaje para «no existe» y para «contraseña equivocada», y no se cuentan fallos de usuarios que no existen.
@@ -178,35 +251,56 @@ export function entrar(ctx, peticion) {
 
   // El contador se mira y se cambia con un cerrojo corto: treinta intentos a la vez se cuentan de uno en uno.
   if (!ctx.e.cerrojo.coger("contador", DURACION.esperaContador)) throw fallo("ocupado");
-  let espera = 0, cierre = false, desbloqueado = false;
+  let espera = 0;
+  const cambios = { desmarcar: false, fallos: null, cierre: false };
   try {
+    // La casilla «desbloquear» perdona una sola vez. Si después no se consigue desmarcarla (la hoja está ocupada),
+    // durante unos minutos se da por atendida: se sigue contando en la memoria y no se vuelve a perdonar.
+    if (ficha.desbloquear) {
+      cambios.desmarcar = true;
+      if (!ctx.e.memoria.leer("perdon:" + ficha.usuario)) {
+        ctx.e.memoria.borrar("fallos:" + ficha.usuario + ":aula");
+        ctx.e.memoria.borrar("fallos:" + ficha.usuario + ":casa");
+        ctx.e.memoria.escribir("perdon:" + ficha.usuario, "1", DURACION.perdon);
+      }
+    }
+    const b = cambios.desmarcar ? null : bloqueosDeCelda(ficha.bloqueos)[origen];
+    const enHoja = b && b.dia === ctx.hoy ? b : null;
     let s = leerFallos(ctx, ficha.usuario, origen);
-    let cerrado = cerradoHoy(ctx, ficha.cerrado, origen);
-    if (ficha.desbloquear) { s = { dia: ctx.hoy, n: 0, esc: 0, hasta: 0, ult: "" }; cerrado = false; desbloqueado = true; }
+    if (!s) s = { dia: ctx.hoy, n: enHoja ? enHoja.n : 0, esc: enHoja ? enHoja.esc : 0, hasta: enHoja ? enHoja.hasta : 0, ult: "" };
+    else if (enHoja) s.esc = Math.max(s.esc, enHoja.esc);   // la hora exacta del bloqueo es la de la memoria; la de la hoja va redondeada
+    const cerrado = !cambios.desmarcar && cerradoHoy(ctx, ficha.cerrado, origen);
     if (cerrado) espera = Math.ceil((finDelDia(ctx.ahora) - ctx.ahora) / 1000);
     else if (s.hasta > ctx.ahora) espera = Math.ceil((s.hasta - ctx.ahora) / 1000);
-    else if (acierta) { s.n = 0; s.ult = ""; guardarFallos(ctx, ficha.usuario, origen, s); }
-    else if (s.ult === marcaDelIntento) espera = -1;   // la misma contraseña equivocada otra vez: no es un fallo nuevo
+    else if (acierta) {
+      s.n = 0; s.ult = "";
+      guardarFallos(ctx, ficha.usuario, origen, s);
+      if (enHoja && enHoja.n) cambios.fallos = { n: 0, esc: s.esc, hasta: 0 };   // los fallos sueltos dejan de contar
+    } else if (s.ult === marcaDelIntento) espera = -1;   // la misma contraseña equivocada otra vez: no es un fallo nuevo
     else {
       s.n++; s.ult = marcaDelIntento; espera = -1;
       if (s.n >= FALLOS_SEGUIDOS) {
         const escalones = ESCALONES[origen], paso = escalones[Math.min(s.esc, escalones.length - 1)];
         s.esc++; s.n = 0; s.ult = "";
-        cierre = paso === "dia";
-        s.hasta = cierre ? finDelDia(ctx.ahora) : ctx.ahora + paso * 1000;
+        cambios.cierre = paso === "dia";
+        s.hasta = cambios.cierre ? finDelDia(ctx.ahora) : ctx.ahora + paso * 1000;
         espera = Math.ceil((s.hasta - ctx.ahora) / 1000);
         avisar(ctx, {
           tipo: "bloqueo", aula: ficha.aula, usuario: ficha.usuario,
           detalle: (NUMERO_DE_FALLOS[s.esc - 1] || "Muchas") + " contraseñas falladas desde " + (origen === "aula" ? "el aula" : "fuera del aula") + ". " +
-            (cierre ? "Cerrado para " + (origen === "aula" ? "el aula" : "fuera") + " hasta mañana" : textoDeEspera(paso)),
+            (cambios.cierre ? "Cerrado para " + (origen === "aula" ? "el aula" : "fuera") + " hasta mañana" : textoDeEspera(paso)),
         });
       }
       guardarFallos(ctx, ficha.usuario, origen, s);
+      cambios.fallos = { n: s.n, esc: s.esc, hasta: s.hasta };
     }
   } finally { ctx.e.cerrojo.soltar("contador"); }
 
-  if (desbloqueado) quitarBloqueo(ctx, ficha.usuario);
-  if (cierre) cerrarHastaManana(ctx, ficha.usuario, origen);
+  // Lo que no puede olvidarse va también a la hoja. Si la hoja está ocupada, queda lo de la memoria rápida.
+  if (cambios.desmarcar || cambios.fallos || cambios.cierre) {
+    const hecho = apuntarEnAccesos(ctx, ficha.usuario, origen, cambios);
+    if (hecho && cambios.desmarcar) ctx.e.memoria.borrar("perdon:" + ficha.usuario);
+  }
   if (espera > 0) throw fallo("bloqueado", { espera: espera });
   if (espera < 0) throw fallo("clave");
 

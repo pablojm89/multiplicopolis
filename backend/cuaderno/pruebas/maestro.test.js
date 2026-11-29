@@ -5,12 +5,14 @@ import assert from "node:assert/strict";
 import { montar, MONTAJES, nota, destreza, sesion, evidencia, partida } from "./montaje.js";
 
 const guardar = (m, ...args) => { m.avanzar(21000); return m.guardar(...args); };
+// Lo que «Actualizar resumen» devuelve desde siempre, sin las cuentas añadidas después.
+const sinExtras = r => ({ filas: r.filas, nuevas: r.nuevas, cambiadas: r.cambiadas, sinFechas: r.sinFechas });
 const CABECERAS = {
-  Clases: ["aula", "curso", "estado", "t1_hasta", "t2_hasta", "de_casa", "creada"],
+  Clases: ["aula", "curso", "estado", "t1_hasta", "t2_hasta", "de_casa", "propuestas", "creada"],
   Alumnos: ["usuario", "aula", "curso", "estado", "figura", "alta", "desbloquear"],
-  Accesos: ["usuario", "huella", "cambiada", "cerrado"],
+  Accesos: ["usuario", "huella", "cambiada", "cerrado", "bloqueos"],
   Notas: ["fecha", "aula", "usuario", "curso", "juego", "area", "codigo", "criterio", "nota", "calificacion", "aciertos", "intentos", "tipo", "titulo", "donde", "en_pareja", "sello", "cambios", "id", "recibido", "cuenta", "nota_maestro"],
-  Destrezas: ["aula", "usuario", "curso", "juego", "area", "destreza", "nombre", "nivel", "estado", "aciertos", "intentos", "dias", "ultimo_dia", "actualizado", "nivel_maestro"],
+  Destrezas: ["aula", "usuario", "curso", "juego", "area", "destreza", "nombre", "nivel", "estado", "aciertos", "intentos", "dias", "ultimo_dia", "actualizado", "sumados", "nivel_maestro"],
   Sesiones: ["fecha", "aula", "usuario", "curso", "juego", "donde", "minutos", "actividades", "respuestas", "aciertos", "en_pareja", "id", "recibido"],
   Evidencias: ["fecha", "aula", "usuario", "curso", "juego", "lugar", "actividad", "evento", "datos", "id", "recibido"],
   Partidas: ["aula", "usuario", "juego", "hueco", "avance", "actualizado", "guardado", "datos"],
@@ -46,7 +48,41 @@ for (const tipo of MONTAJES) {
     assert.equal(r.fin, "2027-07-15");
     assert.deepEqual({ ingrediente: m.secreto("ingrediente"), firma: m.secreto("firma"), credencial: m.credencial(), libro: m.secreto("libro"), notas: m.matriz("Notas"), alumnos: m.matriz("Alumnos") }, antes);
     assert.equal(guardar(m, e.pase, [nota("r-otra")]).ok, true, "los pases de antes siguen valiendo");
-    assert.throws(() => m.maestro("preparar", { fin: "pronto" }), /fecha de fin/);
+    assert.throws(() => m.maestro("preparar", { fin: "pronto" }), /No entiendo esa fecha/);
+  });
+
+  prueba("la fecha de fin de curso se comprueba: ni pasada, ni de otro año, ni cambiada en silencio; y se puede corregir", () => {
+    // Hoy es 12 de enero de 2027. Una fecha ya pasada haría que cada dispositivo borrase su conexión al abrir un juego.
+    const m = montar(tipo);
+    assert.throws(() => m.maestro("preparar", { fin: "2025-09-30" }), /ya ha pasado/);
+    assert.throws(() => m.maestro("preparar", { fin: "30/09/2026" }), /ya ha pasado/);
+    assert.throws(() => m.maestro("preparar", { fin: "2029-09-30" }), /más de catorce meses/);
+    assert.throws(() => m.maestro("preparar", { fin: "31/02/2027" }), /No entiendo esa fecha/);
+    assert.equal(m.secreto("ingrediente"), undefined, "con una fecha que no vale no se prepara nada");
+    // Escrita a la española se entiende, y es la que queda.
+    assert.equal(m.maestro("preparar", { fin: "30/06/2027" }).fin, "2027-06-30");
+    assert.equal(m.pedir({ v: 3, accion: "hola" }).fin, "2027-06-30");
+    // Y se puede cambiar después.
+    assert.deepEqual(m.maestro("cambiarFin", { fin: "30/09/2027" }), { fin: "2027-09-30" });
+    assert.equal(m.pedir({ v: 3, accion: "hola" }).fin, "2027-09-30");
+    assert.throws(() => m.maestro("cambiarFin", { fin: "2026-09-30" }), /ya ha pasado/);
+    assert.throws(() => m.maestro("cambiarFin", { fin: "" }), /No entiendo esa fecha/);
+    assert.equal(m.maestro("estadoDelLibro", undefined).fin, "2027-09-30");
+  });
+
+  prueba("los enlaces de una clase: la puerta empieza por https, salvo la del servidor de pruebas de este ordenador", () => {
+    const m = montar(tipo);
+    const clase = m.conClase();
+    const juego = "http://localhost:4321/backend/cuaderno/ejemplo/";
+    const local = m.maestro("enlacesDeClase", { aula: clase.aula, puerta: "http://127.0.0.1:8911/exec", juego });
+    assert.equal(local.paraFamilias, juego + "#cuaderno=3&puerta=" + encodeURIComponent("http://127.0.0.1:8911/exec") + "&aula=" + clase.aula);
+    assert.ok(local.delAula.endsWith("&credencial=" + m.credencial()));
+    assert.equal(m.maestro("enlacesDeClase", { aula: clase.aula, puerta: "http://localhost:8787/exec", juego }).finalDeLaPuerta, "787");
+    // Cuando algo no vale, el mensaje dice qué dirección es y por qué.
+    assert.throws(() => m.maestro("enlacesDeClase", { aula: clase.aula, puerta: "http://ejemplo.invalid/exec", juego }), /La dirección de la puerta \(«http:\/\/ejemplo\.invalid\/exec»\) no vale: tiene que empezar por https/);
+    assert.throws(() => m.maestro("enlacesDeClase", { aula: clase.aula, puerta: "", juego }), /Falta la dirección de la puerta/);
+    assert.throws(() => m.maestro("enlacesDeClase", { aula: clase.aula, puerta: "https://script.google.com/macros/s/INVENTADA/exec", juego: "" }), /Falta la dirección del juego/);
+    assert.throws(() => m.maestro("enlacesDeClase", { aula: clase.aula, puerta: "https://script.google.com/macros/s/INVENTADA/exec", juego: "mi juego" }), /La dirección del juego \(«mi juego»\) no vale/);
   });
 
   prueba("un libro que es una copia (huellas sin secretos) se detecta y no se toca", () => {
@@ -90,7 +126,7 @@ for (const tipo of MONTAJES) {
       // Al guardar, el programa inserta su columna justo donde le toca, antes de las del maestro.
       assert.equal(guardar(m, b.pase, [nota("r-despues", { sello: 4 }), destreza("tabla-7")]).recibidos, 2);
       assert.deepEqual(m.cabecera("Notas"), [...CABECERAS.Notas.slice(0, 17), "novedad", ...CABECERAS.Notas.slice(17)]);
-      assert.deepEqual(m.cabecera("Destrezas"), [...CABECERAS.Destrezas.slice(0, 14), "otra_novedad", "nivel_maestro"]);
+      assert.deepEqual(m.cabecera("Destrezas"), [...CABECERAS.Destrezas.slice(0, 15), "otra_novedad", "nivel_maestro"]);
       const filas = m.filas("Notas");
       assert.equal(filas.length, 2, "no se ha apartado ni vaciado la pestaña");
       assert.deepEqual([filas[0].id, filas[0].sello, filas[0].cambios, filas[0].cuenta, filas[0].nota_maestro, filas[0].recibido], ["r-antes", 2, 0, "no", 7, "2027-01-12 09:00"]);
@@ -174,7 +210,7 @@ for (const tipo of MONTAJES) {
     m.teclear("Notas", filaDe("r-06"), "cuenta", "No");
     m.teclear("Notas", filaDe("r-07"), "nota_maestro", 6);
     const r = m.maestro("actualizarResumen", undefined);
-    assert.deepEqual(r, { filas: 4, nuevas: 4, cambiadas: 0, sinFechas: [] });
+    assert.deepEqual(sinExtras(r), { filas: 4, nuevas: 4, cambiadas: 0, sinFechas: [] });
     const resumen = m.filas("Resumen");
     const comun = { aula: m.clase.aula, curso: "5", area: "LCL", juego: "lalupa", del_juego: "", origen: "media", actualizado: "2027-01-12", nota_maestro: "", copiada: "" };
     assert.deepEqual(resumen, [
@@ -184,7 +220,7 @@ for (const tipo of MONTAJES) {
       { ...comun, usuario: b.usuario, codigo: "LCL.5.5.1", criterio: "5.1.a", trimestre: 2, n_notas: 1, media: 4.5, nota: 5, calificacion: "SU" },
     ]);
     // Repetirlo no cambia nada.
-    assert.deepEqual(m.maestro("actualizarResumen", undefined), { filas: 4, nuevas: 0, cambiadas: 0, sinFechas: [] });
+    assert.deepEqual(sinExtras(m.maestro("actualizarResumen", undefined)), { filas: 4, nuevas: 0, cambiadas: 0, sinFechas: [] });
     assert.equal(m.tabla("Resumen").length, 4);
     // El maestro decide en su columna, ordena la tabla y llega una nota más: la fila se actualiza en su sitio.
     m.teclear("Resumen", 1, "nota_maestro", 9);
@@ -193,7 +229,7 @@ for (const tipo of MONTAJES) {
     guardar(m, a.pase, [nota("r-11", { aciertos: 2, intentos: 10 }), nota("r-12", { aciertos: 1, intentos: 10, clase: "inicial" })]);
     m.teclear("Notas", m.tabla("Notas").findIndex(f => f.id === "r-12") + 1, "cuenta", "Sí ");   // con espacio, escrito a mano
     m.avanzar(24 * 3600 * 1000);
-    assert.deepEqual(m.maestro("actualizarResumen", undefined), { filas: 4, nuevas: 0, cambiadas: 1, sinFechas: [] });
+    assert.deepEqual(sinExtras(m.maestro("actualizarResumen", undefined)), { filas: 4, nuevas: 0, cambiadas: 1, sinFechas: [] });
     const cambiada = m.filas("Resumen").find(f => f.usuario === a.usuario && f.codigo === "LCL.5.5.1" && f.trimestre === 2);
     // (9 + 8 + 7 + 7,5 + 2 + 1) / 6 = 5,75 → media 5,8 → nota 6
     assert.deepEqual([cambiada.n_notas, cambiada.media, cambiada.nota, cambiada.calificacion, cambiada.nota_maestro, cambiada.actualizado], [6, 5.8, 6, "BI", 9, "2027-01-13"]);
@@ -208,7 +244,7 @@ for (const tipo of MONTAJES) {
 
   prueba("Resumen: la nota que propone el juego va en su columna y manda sobre la media; sin fechas de trimestre no se calcula", () => {
     const m = montar(tipo);
-    m.conClase({ grupo: "3A", curso: 3 });
+    m.conClase({ grupo: "3A", curso: 3, propuestas: "matemopolis" });
     const sinFechas = m.maestro("nuevaClase", { grupo: "4C", curso: 4, alumnos: 1, reserva: 0 });
     const a = m.entrar(1, { juego: "matemopolis" });
     guardar(m, a.pase, [
@@ -224,6 +260,30 @@ for (const tipo of MONTAJES) {
     assert.equal(m.tabla("Resumen").length, 1);
     assert.deepEqual([fila.codigo, fila.criterio, fila.trimestre, fila.juego, fila.n_notas, fila.media, fila.del_juego, fila.nota, fila.calificacion, fila.origen], ["MAT.3.1.2", "1.2.a", 2, "matemopolis", 1, 10, 6, 6, "BI", "juego"]);
     assert.ok(m.filas("Avisos").some(f => f.tipo === "trimestres" && f.aula === sinFechas.aula));
+    // El juego dice 6 y la única nota de ese criterio es un 10: se separan cuatro puntos, y se avisa al maestro
+    // para que lo mire antes de Séneca. Una sola fila no puede tapar las demás sin que se vea.
+    assert.equal(r.separadas, 1);
+    const aviso = m.filas("Avisos").find(f => f.tipo === "propuesta");
+    assert.deepEqual([aviso.usuario, aviso.juego, aviso.veces], [a.usuario, "matemopolis", 1]);
+    assert.match(aviso.detalle, /se separan 3 puntos o más\. Míralo antes de Séneca\. MAT\.3\.1\.2 \(trimestre 2\): el juego dice 6 y la media de sus notas es 10/);
+    // Repetir el resumen no hace crecer la cuenta, y si la diferencia es pequeña no se avisa.
+    m.maestro("actualizarResumen", undefined);
+    assert.equal(m.filas("Avisos").filter(f => f.tipo === "propuesta").length, 1);
+    assert.equal(m.filas("Avisos").find(f => f.tipo === "propuesta").veces, 1);
+  });
+
+  prueba("Resumen: dice cuántas notas se quedan fuera por no tener criterio", () => {
+    const m = montar(tipo);
+    m.conClase();
+    const a = m.entrar(1);
+    guardar(m, a.pase, [nota("r-con"), nota("r-sin-1", { codigo: "" }), nota("r-sin-2", { codigo: "" }), sesion()]);
+    const r = m.maestro("actualizarResumen", undefined);
+    assert.equal(r.filas, 1);
+    assert.equal(r.sinCriterio, 2, "dos notas guardadas en «Notas» que no entran en el resumen");
+    if (tipo === "gs") {
+      m.gs.llamar("menuActualizarResumen");
+      assert.match(m.doble.ui.dichos.at(-1), /2 notas de la pestaña Notas no entran en el resumen porque no tienen criterio/);
+    }
   });
 
   prueba("Resumen: avisa de las notas sin sesión y de los días en que toda una clase llegó como «casa»", () => {

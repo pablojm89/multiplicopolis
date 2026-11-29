@@ -15,7 +15,7 @@ Fecha: 29/11/2026. Continúa el diseño `05-diseno.md` (apartados 5 y 6). La bib
 | La pantalla de entrada: conectar el dispositivo, lista de usuarios, contraseña, «¿Eres Lince 27?», «Jugar sin cuaderno» | Decir dónde se pinta esa pantalla |
 | Hablar con la puerta, reintentar, no duplicar, respetar el ritmo | Nada |
 | La lista de lo que falta por subir, que sobrevive a cerrar la página | Nada |
-| La marca «Guardando…», «Guardado ✔», «Pendiente de guardar (3)» | Decir dónde se pinta |
+| La marca «Guardando…», «Guardado ✔», «Pendiente de guardar (3)» y, cuando el alumno ya ha salido, «Guardando lo de Lince 27… no cierres todavía» y «Todo guardado ✔ Ya puedes cerrar» | Decir dónde se pinta, y **no esconderla al salir** |
 | Calcular el código del criterio y la sesión de hoy | Decir qué ha pasado: aciertos, intentos, minutos |
 | Traer la partida al entrar y subirla cuando cambia | **Montar la partida campo a campo** y cargarla |
 | Cerrar la sesión sola (diez minutos sin tocar, en el aula) | Volver a la entrada cuando se cierra |
@@ -150,7 +150,7 @@ cuaderno.apuntarNota({ id: "eval-12", criterio: "5.1", clase: "evaluacion", titu
 cuaderno.partidaCambiada({ avance: partida.puntos });
 ```
 
-Solo avisa. La biblioteca no guarda una copia: le pide la partida al juego, con la función `partida` del paso 2, en el momento de enviar. `avance` es un número que solo crece (jornadas, puntos, casos): decide cuál vale cuando dos partidas no se pueden juntar.
+Avisa, y la biblioteca le pide la partida al juego, con la función `partida` del paso 2, en ese momento (para guardar una copia en el dispositivo, por si el ordenador se apaga de golpe) y otra vez al enviar. Por eso hay que llamarla **después** de cambiar la partida, no antes. `avance` es un número que solo crece (jornadas, puntos, casos): decide cuál vale cuando dos partidas no se pueden juntar.
 
 ### Paso 5 · Probar contra el servidor de pruebas (45 minutos)
 

@@ -96,13 +96,23 @@ export async function pantallaDeEntrada(cuaderno, elemento, opciones = {}) {
     elemento.hidden = false;
     let aula = "";
 
-    const acabar = sesion => { caja.remove(); terminar(sesion || null); };
+    // Arriba del todo, mientras nadie ha entrado: si lo del alumno que acaba de salir sigue subiendo, se dice aquí
+    // («Guardando lo de Lince 27… no cierres todavía») y, al terminar, «Todo guardado ✔ Ya puedes cerrar». Al sonar
+    // el timbre es lo único que el niño necesita saber.
+    const despedida = crear("p", { clase: "cuaderno-despedida", role: "status", "aria-live": "polite", "data-cuaderno": "despedida", hidden: true });
+    const dejarDeMirar = cuaderno.alCambiar(estado => {
+      const texto = estado.sesion ? "" : estado.texto || "";
+      despedida.textContent = texto;
+      despedida.hidden = !texto;
+      despedida.dataset.estado = estado.clase || "";
+    });
+    const acabar = sesion => { dejarDeMirar(); caja.remove(); terminar(sesion || null); };
     const sinCuaderno = () => acabar(null);
     const botonSinCuaderno = () => (ofrecerSinCuaderno ? boton("Jugar sin cuaderno", "cuaderno-boton-suave", sinCuaderno, { "data-cuaderno": "sin-cuaderno" }) : null);
     // Pinta un paso de la entrada y pone el foco donde toca, para que se pueda seguir solo con el teclado.
     function pintar(paso, hijos, foco) {
       caja.dataset.paso = paso;
-      caja.replaceChildren(...hijos.flat().filter(Boolean));
+      caja.replaceChildren(despedida, ...hijos.flat().filter(Boolean));
       const destino = foco || caja.querySelector("h2");
       if (destino) { if (!foco) destino.setAttribute("tabindex", "-1"); destino.focus({ preventScroll: !foco }); }
     }

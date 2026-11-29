@@ -117,6 +117,15 @@ export function comprobar(platillo, ahoraMs) {
   return { platillo: { ...platillo, hecha: true, ms: Math.max(0, Math.round(ahoraMs - platillo.desde_ms)) }, bien: true };
 }
 
+/**
+ * Los campos del suceso «monedas» de una cantidad que se deja sin juntar («Pasar a la
+ * siguiente»): los segundos que se estuvo con ella y lo que se quitó o se soltó fuera, con la
+ * marca «saltada». Así una cantidad abandonada no se confunde con una que no se llegó a ver.
+ */
+export function sucesoDeSaltada(platillo, ahoraMs) {
+  return { manera: platillo.manera, cantidad: platillo.cantidad, ms: Math.max(0, Math.round(ahoraMs - platillo.desde_ms)), quitadas: platillo.quitadas, fuera: platillo.fuera, saltada: true };
+}
+
 /** Los campos del suceso «monedas» del registro (nucleo/registro.js), de un platillo hecho. */
 export function sucesoDe(platillo) {
   if (!platillo.hecha) throw new Error('Solo se apunta una cantidad cuando está bien juntada');

@@ -241,7 +241,8 @@ function conFilasTapadas(base, e) {
   return {
     ...base,
     texto: {
-      situacion: [`Se ve ${e.un} ${e.grupo} de ${c} ${e.cosas}; ${e.demas} están ${e.tapados}.`, `Hay ${f} ${e.grupos} iguales.`],
+      // «En total»: el cartel del dibujo cuenta también la fila que se ve, y la frase lo dice igual.
+      situacion: [`Se ve ${e.un} ${e.grupo} de ${c} ${e.cosas}; ${e.demas} están ${e.tapados}.`, `En total hay ${f} ${e.grupos} iguales.`],
       pregunta: e.pregunta,
     },
     dibujo: { tipo: 'bandejas', modo: 'contar', nombre: e.grupos, cosas: e.cosas, cabe: c, grupos: f, contables: false },
@@ -348,14 +349,45 @@ const EJEMPLOS = Object.freeze({
   },
 });
 
+// El segundo ejemplo de cada escalón, con otros números: sale cuando la cuenta de delante es
+// la del primero (o da su misma respuesta), para que «Enséñame uno» no la enseñe resuelta.
+const OTROS_EJEMPLOS = Object.freeze({
+  1: {
+    variante: 'llenar-y-contar', lugar: 'panaderia', filas: 2, porFila: 5,
+    pasos: ['Son 2 filas con 5 molletes cada una.', 'Fila a fila: 5 + 5 = 10.', 'Es lo mismo que 2 × 5 = 10.', 'Hay 10 molletes.'],
+    respuesta: '10 molletes',
+  },
+  2: {
+    variante: 'suma-y-multiplicacion', lugar: 'mapa', filas: 3, porFila: 5,
+    pasos: ['Son 3 bancales con 5 lechugas cada uno.', 'Como suma: 5 + 5 + 5 = 15.', 'Como multiplicación: 3 × 5 = 15.', 'Pides 15 lechugas.'],
+    respuesta: '15 lechugas',
+  },
+  3: {
+    variante: 'tal-cual', lugar: 'panaderia', filas: 4, porFila: 8,
+    pasos: ['Son 4 filas con 8 molletes cada una.', 'Por la tabla: 4 × 8 = 32.', 'Al revés sale lo mismo: 8 × 4 = 32.', 'Hay 32 molletes.'],
+    respuesta: '32 molletes',
+  },
+});
+
+/** Dice si un ejemplo enseñaría resuelta la cuenta de delante: los mismos dos números o el mismo total. */
+function coincideCon(elegido, cuenta) {
+  if (!cuenta || !cuenta.datos) return false;
+  const pareja = (a, b) => [a, b].sort((x, y) => x - y).join('×');
+  return pareja(cuenta.datos.filas, cuenta.datos.porFila) === pareja(elegido.filas, elegido.porFila)
+    || cuenta.datos.total === elegido.filas * elegido.porFila;
+}
+
 /**
  * El ejemplo resuelto de «Enséñame uno», paso a paso, en estilo tradicional y con los números
  * del mapa de destrezas. El enunciado lo escribe el mismo programa que escribe las cuentas.
+ * «cuenta» es la que el niño tiene delante: si el ejemplo del mapa es esa misma (los mismos dos
+ * números o el mismo total), sale el segundo ejemplo. El ejemplo es siempre de OTRA cuenta.
  */
-export function ejemplo(escalon) {
-  const elegido = Number.isInteger(escalon) ? EJEMPLOS[escalon] : null;
-  if (!elegido) throw new RangeError(`Escalón desconocido: ${escalon}`);
+export function ejemplo(escalon, cuenta = null) {
+  const delMapa = Number.isInteger(escalon) ? EJEMPLOS[escalon] : null;
+  if (!delMapa) throw new RangeError(`Escalón desconocido: ${escalon}`);
+  const elegido = coincideCon(delMapa, cuenta) ? OTROS_EJEMPLOS[escalon] : delMapa;
   const { variante, lugar, filas, porFila, pasos, respuesta } = elegido;
-  const cuenta = fabricar({ semilla: 0, escalon, variante, lugar, sinContar: false, filas, porFila });
-  return { estilo: 'tradicional', texto: cuenta.texto, dibujo: cuenta.dibujo, pasos: [...pasos], solucion: cuenta.solucion, respuesta };
+  const hecha = fabricar({ semilla: 0, escalon, variante, lugar, sinContar: false, filas, porFila });
+  return { estilo: 'tradicional', texto: hecha.texto, dibujo: hecha.dibujo, pasos: [...pasos], solucion: hecha.solucion, respuesta };
 }

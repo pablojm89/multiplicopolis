@@ -3,12 +3,12 @@
 // Cada función recibe el entorno (almacén, caja de secretos, memoria rápida, cerrojo, reloj y azar) y devuelve
 // datos; enseñarlos (cuadros, tarjetas) es cosa del adaptador.
 
-import { PESTANAS, DURACION, RITMO_POR_DEFECTO, JUEGOS, AREA_DE_JUEGO } from "./constantes.js";
+import { PESTANAS, DURACION, RITMO_POR_DEFECTO, JUEGOS, AREA_DE_JUEGO, COLA_DE_AULA, DIFERENCIA_DE_PROPUESTA } from "./constantes.js";
 import { ANIMALES, PALABRAS } from "./palabras.js";
-import { fallo, texto, numero, esSi, esNo, esDia, diaDe, diaDeLaSemana, notaEntera, calificacionDe, criterioCorto, enteroAlAzar, textoAlAzar, barajar, FORMA_USUARIO, FORMA_AULA } from "./utiles.js";
+import { fallo, texto, numero, esSi, esNo, diaDe, diaDeCelda, sumarDias, diaDeLaSemana, notaEntera, calificacionDe, criterioCorto, enteroAlAzar, textoAlAzar, barajar, FORMA_USUARIO, FORMA_AULA } from "./utiles.js";
 import { nuevoContexto, abrirTabla, recordarEsquema, columnaDe, filasDe, ponerCampos, anadirFilas, borrarFilasDe, conEscritura, avisar } from "./tablas.js";
 import { secretoNuevo, huellaNueva, ajustesDe } from "./permisos.js";
-import { clasesDe, trimestreDe, olvidarUsuario } from "./acceso.js";
+import { clasesDe, trimestreDe, olvidarUsuario, olvidar } from "./acceso.js";
 
 function conTurno(ctx, tarea) {
   let resultado;
@@ -18,6 +18,30 @@ function conTurno(ctx, tarea) {
 function todas(t) { const out = []; for (let i = 1; i <= t.filas; i++) out.push(i); return out; }
 function indicesDonde(columna, prueba) { const out = []; columna.forEach(function (v, i) { if (prueba(texto(v))) out.push(i + 1); }); return out; }
 
+/* ── La fecha de fin de curso ─────────────────────────────────── */
+// Lee la fecha que escribe el maestro («2027-09-30» o «30/09/2027») y la comprueba. Pasado ese día, los
+// dispositivos borran lo que tengan del cuaderno: una fecha equivocada dejaría a la clase sin cuaderno, así que
+// no se admite una fecha que ya ha pasado ni una a más de catorce meses, y nunca se cambia por otra en silencio.
+export function leerFinDeCurso(escrito, hoy) {
+  const dia = diaDeCelda(escrito);
+  if (!dia) throw new Error("No entiendo esa fecha. Escríbela como 30/09/2027 o como 2027-09-30.");
+  if (dia <= hoy) throw new Error("Esa fecha (" + dia + ") ya ha pasado. La fecha de fin de curso es el día en que se borra este curso: tiene que ser un día que todavía no ha llegado.");
+  if (dia > sumarDias(hoy, 430)) throw new Error("Esa fecha (" + dia + ") queda a más de catorce meses. Un libro vale para un curso: comprueba el año.");
+  return dia;
+}
+// El 30 de septiembre que cierra el curso escolar en el que cae un día.
+export function finDeCursoPorDefecto(hoy) {
+  return (Number(hoy.slice(0, 4)) + (hoy.slice(5, 7) >= "09" ? 1 : 0)) + "-09-30";
+}
+// «Cambiar la fecha de fin de curso». Los dispositivos la aprenden la próxima vez que hablan con la puerta.
+export function cambiarFin(entorno, datos) {
+  const ctx = nuevoContexto(entorno);
+  ajustesDe(ctx);
+  const fin = leerFinDeCurso((datos || {}).fin, ctx.hoy);
+  entorno.caja.escribir("fin", fin);
+  return { fin: fin };
+}
+
 /* ── Preparar ─────────────────────────────────────────────────── */
 // Crea las pestañas que falten con sus cabeceras, completa las columnas que una versión nueva traiga de más y,
 // solo la primera vez, genera los secretos del libro. Nunca vuelve a generar un secreto que ya existe.
@@ -25,7 +49,7 @@ export function preparar(entorno, opciones) {
   const ctx = nuevoContexto(entorno), op = opciones || {};
   const caja = entorno.caja, almacen = entorno.almacen;
   const haySecretos = !!caja.leer("ingrediente");
-  if (op.fin !== undefined && op.fin !== "" && !esDia(op.fin)) throw new Error("La fecha de fin de curso tiene que ser un día, como 2027-09-30.");
+  const fin = op.fin !== undefined && op.fin !== "" && op.fin !== null ? leerFinDeCurso(op.fin, ctx.hoy) : "";
   // Huellas sin ingrediente secreto: el libro es una copia de otro, y ninguna contraseña valdría.
   if (!haySecretos && !op.aceptarCopia && almacen.existe("Accesos") && almacen.tamano("Accesos").filas > 1) {
     return { copia: true, creadas: [], secretos: false, mensaje: "Este libro es una copia: hay que generar contraseñas nuevas." };
@@ -55,13 +79,9 @@ export function preparar(entorno, opciones) {
       caja.escribir("libro", "b-" + textoAlAzar(entorno.azar, 8, "abcdefghjkmnpqrstuvwxyz23456789"));
       caja.escribir("ritmo", String(RITMO_POR_DEFECTO));
     }
-    if (op.fin) caja.escribir("fin", op.fin);
-    else if (!caja.leer("fin")) {
-      // Por defecto, el 30 de septiembre que cierra este curso escolar.
-      const hoy = ctx.hoy, anio = Number(hoy.slice(0, 4)) + (hoy.slice(5, 7) >= "09" ? 1 : 0);
-      caja.escribir("fin", anio + "-09-30");
-    }
-    entorno.memoria.borrar("clases");
+    if (fin) caja.escribir("fin", fin);
+    else if (!caja.leer("fin")) caja.escribir("fin", finDeCursoPorDefecto(ctx.hoy));   // por defecto, el 30 de septiembre que cierra este curso
+    olvidar(ctx, "clases");
     return { copia: false, creadas: creadas, secretos: !haySecretos, libro: caja.leer("libro"), fin: caja.leer("fin") };
   });
 }
@@ -83,13 +103,18 @@ function usuariosUsados(ctx) {
   columnaDe(ctx, abrirTabla(ctx, "Alumnos"), "usuario").forEach(function (u) { usados[texto(u)] = true; });
   return usados;
 }
-function usuarioNuevo(azar, usados) {
+// Dentro de una clase no se repite el animal mientras queden animales libres: con dos «Medusa» en la lista,
+// un niño de ocho años entra en el usuario de su compañero. «animalesDeLaClase» se va llenando.
+function usuarioNuevo(azar, usados, animalesDeLaClase) {
+  const libres = ANIMALES.filter(function (a) { return !animalesDeLaClase[a]; });
+  const dondeElegir = libres.length ? libres : ANIMALES;
   for (let k = 0; k < 2000; k++) {
-    const u = ANIMALES[enteroAlAzar(azar, ANIMALES.length)] + "-" + (10 + enteroAlAzar(azar, 90));
-    if (!usados[u]) { usados[u] = true; return u; }
+    const animal = dondeElegir[enteroAlAzar(azar, dondeElegir.length)], u = animal + "-" + (10 + enteroAlAzar(azar, 90));
+    if (!usados[u]) { usados[u] = true; animalesDeLaClase[animal] = true; return u; }
   }
   throw new Error("No quedan usuarios libres en este libro.");
 }
+function porUsuario(a, b) { return a.usuario < b.usuario ? -1 : a.usuario > b.usuario ? 1 : 0; }
 // Una palabra corta y dos cifras: 50.000 combinaciones. La genera el programa; el niño no la elige.
 function claveNueva(azar) {
   const cifras = enteroAlAzar(azar, 100);
@@ -98,39 +123,65 @@ function claveNueva(azar) {
 
 // Crea usuarios en una clase. Las filas de «Alumnos», las de «Accesos» y las tarjetas van en tres órdenes al azar
 // distintos, y el número de tarjeta no se guarda en ningún sitio.
+// Por eso las tarjetas solo se numeran («numeradas») al crear la clase: es la única vez que «la tarjeta 1 es para
+// el número 1 de lista» puede ser verdad. Las de alumnos añadidos después van sin número y por orden de usuario.
 function crearUsuarios(ctx, clase, cuantos, usuarioDePantalla) {
   const azar = ctx.e.azar, ingrediente = ajustesDe(ctx).ingrediente;
-  const usados = usuariosUsados(ctx), nuevos = [];
-  for (let i = 0; i < cuantos; i++) nuevos.push({ usuario: usuarioNuevo(azar, usados), clave: claveNueva(azar), estado: "activo", figura: 1 + enteroAlAzar(azar, 24) });
+  const usados = usuariosUsados(ctx), nuevos = [], animales = {}, numeradas = !!usuarioDePantalla;
+  Object.keys(usados).forEach(function (u) { if (clase.yaEstan && clase.yaEstan[u]) animales[u.split("-")[0]] = true; });
+  for (let i = 0; i < cuantos; i++) nuevos.push({ usuario: usuarioNuevo(azar, usados, animales), clave: claveNueva(azar), estado: "activo", figura: 1 + enteroAlAzar(azar, 24) });
   const pantalla = usuarioDePantalla ? { usuario: usuarioDePantalla, clave: claveNueva(azar), estado: "pantalla", figura: 0 } : null;
   const todos = pantalla ? nuevos.concat([pantalla]) : nuevos;
   anadirFilas(ctx, abrirTabla(ctx, "Alumnos"), barajar(azar, nuevos).concat(pantalla ? [pantalla] : []).map(function (u) {
     return { usuario: u.usuario, aula: clase.aula, curso: clase.curso, estado: u.estado, figura: u.figura, alta: ctx.hoy, desbloquear: false };
   }));
   anadirFilas(ctx, abrirTabla(ctx, "Accesos"), barajar(azar, todos).map(function (u) {
-    return { usuario: u.usuario, huella: huellaNueva(azar, ingrediente, u.clave), cambiada: ctx.hoy, cerrado: "" };
+    return { usuario: u.usuario, huella: huellaNueva(azar, ingrediente, u.clave), cambiada: ctx.hoy, cerrado: "", bloqueos: "" };
   }));
-  ctx.e.memoria.borrar("lista:" + clase.aula);
+  olvidar(ctx, "lista:" + clase.aula);
+  const orden = numeradas ? barajar(azar, nuevos) : nuevos.slice().sort(porUsuario);
   return {
-    aula: clase.aula, curso: clase.curso,
-    tarjetas: barajar(azar, nuevos).map(function (u, i) { return { tarjeta: i + 1, usuario: u.usuario, clave: u.clave }; }),
+    aula: clase.aula, curso: clase.curso, numeradas: numeradas,
+    tarjetas: orden.map(function (u, i) { return { tarjeta: numeradas ? i + 1 : 0, usuario: u.usuario, clave: u.clave }; }),
     pantalla: pantalla ? { usuario: pantalla.usuario, clave: pantalla.clave } : null,
   };
 }
 
+// Lo que conviene preguntar antes de crear una clase: frases para el maestro. Vacío si no hay nada raro.
+export function avisosDeClaseNueva(entorno, datos) {
+  const ctx = nuevoContexto(entorno), d = datos || {}, avisos = [];
+  const grupo = grupoLimpio(d.grupo), curso = String(d.curso);
+  if (!grupo) return avisos;
+  const iguales = clasesDe(ctx, true).filter(function (c) { return c.estado === "abierta" && c.aula.split("-")[0] === grupo; });
+  if (iguales.length) {
+    avisos.push("Ya existe la clase " + grupo + " (código " + iguales[0].aula + "). Si has perdido las tarjetas, no hace falta otra clase: usa «Tarjetas nuevas para toda la clase». ¿Quieres de verdad otra " + grupo + "?");
+  }
+  if (/^[1-6]/.test(grupo) && /^[1-6]$/.test(curso) && grupo.charAt(0) !== curso) {
+    avisos.push("El grupo " + grupo + " empieza por " + grupo.charAt(0) + " y has elegido el curso " + curso + ".º. El curso decide qué criterios de evaluación se usan. ¿Es de verdad de " + curso + ".º?");
+  }
+  return avisos;
+}
+function grupoLimpio(grupo) { return String(grupo || "").toUpperCase().normalize("NFD").replace(/[^A-Z0-9]/g, "").slice(0, 8); }
+
 // «Nueva clase»: grupo («5B»), curso (1 a 6) y cuántos alumnos. Un aula es siempre un grupo-clase entero.
 export function nuevaClase(entorno, datos) {
   const ctx = nuevoContexto(entorno);
-  const grupo = String(datos.grupo || "").toUpperCase().normalize("NFD").replace(/[^A-Z0-9]/g, "").slice(0, 8);
+  const grupo = grupoLimpio(datos.grupo);
   const curso = String(datos.curso), cuantos = Number(datos.alumnos), reserva = datos.reserva === undefined ? 2 : Number(datos.reserva);
   if (!grupo) throw new Error("El grupo tiene que tener letras o cifras, como 5B.");
   if (!/^[1-6]$/.test(curso)) throw new Error("El curso tiene que ser un número del 1 al 6.");
   if (!(cuantos >= 1 && cuantos <= 40 && Math.floor(cuantos) === cuantos) || !(reserva >= 0 && reserva <= 5)) throw new Error("Una clase tiene entre 1 y 40 alumnos.");
+  // Una clase repetida o un grupo que no casa con el curso se crean solo si el maestro lo ha confirmado.
+  if (!datos.confirmada) {
+    const avisos = avisosDeClaseNueva(entorno, datos);
+    if (avisos.length) throw new Error(avisos.join(" "));
+  }
   return conTurno(ctx, function () {
-    // La cola al azar hace que el código de la clase no se pueda adivinar.
-    const aula = grupo + "-" + textoAlAzar(entorno.azar, 4, "abcdefghjkmnpqrstuvwxyz23456789");
-    anadirFilas(ctx, abrirTabla(ctx, "Clases"), [{ aula: aula, curso: curso, estado: "abierta", t1_hasta: "", t2_hasta: "", de_casa: "progreso", creada: ctx.hoy }]);
-    entorno.memoria.borrar("clases");
+    // La cola al azar hace que el código de la clase sea muy difícil de adivinar probando: ocho letras de un
+    // alfabeto de 31 son unos 850.000 millones de colas. Nadie la teclea: va dentro del enlace.
+    const aula = grupo + "-" + textoAlAzar(entorno.azar, COLA_DE_AULA, "abcdefghjkmnpqrstuvwxyz23456789");
+    anadirFilas(ctx, abrirTabla(ctx, "Clases"), [{ aula: aula, curso: curso, estado: "abierta", t1_hasta: "", t2_hasta: "", de_casa: "progreso", propuestas: "", creada: ctx.hoy }]);
+    olvidar(ctx, "clases");
     const usados = usuariosUsados(ctx);
     let pantalla = "pantalla-" + grupo.toLowerCase();
     while (usados[pantalla]) pantalla = "pantalla-" + grupo.toLowerCase().slice(0, 7) + enteroAlAzar(entorno.azar, 10);
@@ -149,7 +200,15 @@ function claseDelLibro(ctx, aula) {
 export function anadirAlumnos(entorno, datos) {
   const ctx = nuevoContexto(entorno), cuantos = Number(datos.cuantos);
   if (!(cuantos >= 1 && cuantos <= 40 && Math.floor(cuantos) === cuantos)) throw new Error("Se pueden añadir entre 1 y 40 alumnos de una vez.");
-  return conTurno(ctx, function () { return crearUsuarios(ctx, claseDelLibro(ctx, String(datos.aula)), cuantos, ""); });
+  return conTurno(ctx, function () {
+    const clase = claseDelLibro(ctx, String(datos.aula)), alumnos = abrirTabla(ctx, "Alumnos"), yaEstan = {};
+    const aulas = columnaDe(ctx, alumnos, "aula");
+    columnaDe(ctx, alumnos, "usuario").forEach(function (u, i) { if (texto(aulas[i]) === clase.aula) yaEstan[texto(u)] = true; });
+    const r = crearUsuarios(ctx, { aula: clase.aula, curso: clase.curso, yaEstan: yaEstan }, cuantos, "");
+    r.grupo = clase.aula.split("-")[0];
+    r.anadidos = true;
+    return r;
+  });
 }
 
 // Da contraseñas nuevas a los usuarios que se digan. Anula al instante sus permisos (cambia la marca de su huella).
@@ -157,7 +216,7 @@ function clavesNuevas(ctx, usuarios) {
   const ingrediente = ajustesDe(ctx).ingrediente, accesos = abrirTabla(ctx, "Accesos");
   const enHoja = columnaDe(ctx, accesos, "usuario").map(texto), out = [];
   usuarios.forEach(function (u) {
-    const clave = claveNueva(ctx.e.azar), campos = { usuario: u, huella: huellaNueva(ctx.e.azar, ingrediente, clave), cambiada: ctx.hoy, cerrado: "" };
+    const clave = claveNueva(ctx.e.azar), campos = { usuario: u, huella: huellaNueva(ctx.e.azar, ingrediente, clave), cambiada: ctx.hoy, cerrado: "", bloqueos: "" };
     const i = enHoja.indexOf(u);
     if (i >= 0) ponerCampos(ctx, accesos, i + 1, campos); else anadirFilas(ctx, accesos, [campos]);
     olvidarUsuario(ctx, u);
@@ -175,6 +234,8 @@ export function nuevaClave(entorno, datos) {
 }
 
 // «Volver a generar las tarjetas de esta clase»: contraseñas nuevas para todos los que no estén de baja.
+// LOS USUARIOS NO CAMBIAN, solo las contraseñas. Y como el número de tarjeta no está guardado en el libro, las
+// tarjetas nuevas no se numeran: salen por orden de usuario y se reparten mirando la llave, por usuario.
 export function regenerarTarjetas(entorno, datos) {
   const ctx = nuevoContexto(entorno);
   return conTurno(ctx, function () {
@@ -183,10 +244,10 @@ export function regenerarTarjetas(entorno, datos) {
       .filter(function (f) { return texto(f.estado).toLowerCase() !== "baja"; });
     const deAlumno = filas.filter(function (f) { return texto(f.estado).toLowerCase() !== "pantalla"; }).map(function (f) { return texto(f.usuario); });
     const dePantalla = filas.filter(function (f) { return texto(f.estado).toLowerCase() === "pantalla"; }).map(function (f) { return texto(f.usuario); });
-    const claves = clavesNuevas(ctx, barajar(entorno.azar, deAlumno)), pantalla = clavesNuevas(ctx, dePantalla.slice(0, 1))[0] || null;
+    const claves = clavesNuevas(ctx, deAlumno.slice().sort()), pantalla = clavesNuevas(ctx, dePantalla.slice(0, 1))[0] || null;
     return {
-      aula: clase.aula, curso: clase.curso, grupo: clase.aula.split("-")[0],
-      tarjetas: claves.map(function (c, i) { return { tarjeta: i + 1, usuario: c.usuario, clave: c.clave }; }), pantalla: pantalla,
+      aula: clase.aula, curso: clase.curso, grupo: clase.aula.split("-")[0], numeradas: false, soloClaves: true,
+      tarjetas: claves.map(function (c) { return { tarjeta: 0, usuario: c.usuario, clave: c.clave }; }), pantalla: pantalla,
     };
   });
 }
@@ -194,9 +255,9 @@ export function regenerarTarjetas(entorno, datos) {
 /* ── Desbloquear ──────────────────────────────────────────────── */
 function desbloquearA(ctx, quienes) {
   const accesos = abrirTabla(ctx, "Accesos"), alumnos = abrirTabla(ctx, "Alumnos");
-  const cerrados = columnaDe(ctx, accesos, "cerrado");
+  const cerrados = columnaDe(ctx, accesos, "cerrado"), bloqueos = columnaDe(ctx, accesos, "bloqueos");
   columnaDe(ctx, accesos, "usuario").forEach(function (u, i) {
-    if (quienes[texto(u)] && texto(cerrados[i])) ponerCampos(ctx, accesos, i + 1, { cerrado: "" });
+    if (quienes[texto(u)] && (texto(cerrados[i]) || texto(bloqueos[i]))) ponerCampos(ctx, accesos, i + 1, { cerrado: "", bloqueos: "" });
   });
   if (alumnos.col.desbloquear) {
     const casillas = columnaDe(ctx, alumnos, "desbloquear");
@@ -232,6 +293,14 @@ export function atenderCasillas(entorno) {
   return conTurno(ctx, function () { return desbloquearA(ctx, quienes); });
 }
 
+// Da por viejo todo lo que el programa recordaba de «Alumnos» y «Clases» (dura cinco minutos en la memoria rápida).
+// Lo llama el adaptador cuando el maestro edita a mano una de esas dos pestañas: así una baja o una clase cerrada
+// escritas a mano valen al momento.
+export function olvidarRecuerdos(entorno) {
+  entorno.caja.escribir("epoca", String(entorno.reloj()));
+  return true;
+}
+
 /* ── Secretos y ajustes ───────────────────────────────────────── */
 // «Cerrar todas las sesiones»: cambia la clave de firma; todos los pases y resguardos dejan de valer al instante.
 export function cerrarSesiones(entorno) {
@@ -263,10 +332,46 @@ export function enlacesDeClase(entorno, datos) {
   const ctx = nuevoContexto(entorno), credencial = ajustesDe(ctx).credencial;
   const aula = String(datos.aula), puerta = String(datos.puerta || ""), juego = String(datos.juego || "").split("#")[0];
   if (!FORMA_AULA.test(aula)) throw new Error("Ese código de clase no tiene la forma esperada.");
-  if (!/^https:\/\//.test(puerta) || !/^https?:\/\//.test(juego)) throw new Error("Hacen falta la dirección de la puerta y la del juego.");
+  // La puerta empieza por https. Solo la del servidor de pruebas, que vive en este mismo ordenador, puede ir sin la «s».
+  const deEsteOrdenador = /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//.test(puerta);
+  if (!puerta) throw new Error("Falta la dirección de la puerta (la que termina en /exec).");
+  if (!/^https:\/\/\S+$/.test(puerta) && !deEsteOrdenador) throw new Error("La dirección de la puerta («" + puerta.slice(0, 60) + "») no vale: tiene que empezar por https://.");
+  if (!juego) throw new Error("Falta la dirección del juego (la página que abren los alumnos).");
+  if (!/^https?:\/\/\S+$/.test(juego)) throw new Error("La dirección del juego («" + juego.slice(0, 60) + "») no vale: tiene que empezar por https://.");
   const comun = juego + "#cuaderno=3&puerta=" + encodeURIComponent(puerta) + "&aula=" + encodeURIComponent(aula);
   const sinCola = puerta.replace(/\/(exec|dev)$/, "");
   return { delAula: comun + "&credencial=" + encodeURIComponent(credencial), paraFamilias: comun, finalDeLaPuerta: sinCola.slice(-3) };
+}
+
+/* ── Quitar una clase ───────────────────────────────────────────
+   Para la clase que sobra (por ejemplo, una creada dos veces). Si nadie ha jugado en ella, se borra entera:
+   su fila de «Clases» y sus usuarios. Si alguien ha jugado, no se borra nada: se archiva (estado «cerrada»), deja
+   de admitir entradas y envíos, y sus notas se quedan en el libro. «abrir» la vuelve a abrir. */
+export function quitarClase(entorno, datos) {
+  const ctx = nuevoContexto(entorno), d = datos || {}, aula = String(d.aula);
+  return conTurno(ctx, function () {
+    claseDelLibro(ctx, aula);
+    const clases = abrirTabla(ctx, "Clases"), fila = indicesDonde(columnaDe(ctx, clases, "aula"), function (a) { return a === aula; })[0];
+    function terminar(resultado) { olvidar(ctx, "clases"); olvidar(ctx, "lista:" + aula); entorno.caja.escribir("epoca", String(ctx.ahora)); return resultado; }
+    if (d.abrir) { ponerCampos(ctx, clases, fila, { estado: "abierta" }); return terminar({ aula: aula, abierta: true, borrada: false, archivada: false }); }
+    const conFilas = ["Notas", "Destrezas", "Sesiones", "Evidencias", "Partidas"].filter(function (nombre) {
+      const t = abrirTabla(ctx, nombre);
+      return columnaDe(ctx, t, "aula").some(function (a) { return texto(a) === aula; });
+    });
+    if (conFilas.length) {
+      ponerCampos(ctx, clases, fila, { estado: "cerrada" });
+      return terminar({ aula: aula, borrada: false, archivada: true, conFilas: conFilas });
+    }
+    const alumnos = abrirTabla(ctx, "Alumnos"), deLaClase = {};
+    const filasDeAlumnos = indicesDonde(columnaDe(ctx, alumnos, "aula"), function (a) { return a === aula; });
+    filasDe(ctx, alumnos, filasDeAlumnos).forEach(function (f) { deLaClase[texto(f.usuario)] = true; });
+    const accesos = abrirTabla(ctx, "Accesos");
+    borrarFilasDe(ctx, accesos, indicesDonde(columnaDe(ctx, accesos, "usuario"), function (u) { return !!deLaClase[u]; }));
+    borrarFilasDe(ctx, alumnos, filasDeAlumnos);
+    borrarFilasDe(ctx, clases, [fila]);
+    Object.keys(deLaClase).forEach(function (u) { olvidarUsuario(ctx, u); });
+    return terminar({ aula: aula, borrada: true, archivada: false, usuarios: Object.keys(deLaClase).length });
+  });
 }
 
 /* ── Lo de un alumno: copia y borrado ─────────────────────────── */
@@ -346,6 +451,7 @@ export function actualizarResumen(entorno) {
     clasesDe(ctx, true).forEach(function (c) { clases[c.aula] = c; });
     const notas = abrirTabla(ctx, "Notas"), filasNotas = filasDe(ctx, notas, todas(notas));
     const grupos = {}, orden = [], sinFechas = {}, notasPorDia = {};
+    let sinCriterio = 0;
     const hace14 = diaDe(ctx.ahora - 14 * 86400000);
     filasNotas.forEach(function (f) {
       const codigo = texto(f.codigo), usuario = texto(f.usuario), juego = texto(f.juego), aula = texto(f.aula);
@@ -354,6 +460,7 @@ export function actualizarResumen(entorno) {
         const kd = [fecha, aula, usuario, juego].join("|");
         notasPorDia[kd] = (notasPorDia[kd] || 0) + 1;
       }
+      if (!codigo && usuario) sinCriterio++;   // una nota sin criterio se guarda, pero no entra en el resumen
       if (!codigo || !usuario) return;
       let trimestre = null;
       if (tipo === "propuesta") { const m = /-t([123])$/.exec(texto(f.id)); trimestre = m ? Number(m[1]) : null; }
@@ -409,6 +516,23 @@ export function actualizarResumen(entorno) {
     anadirFilas(ctx, resumen, nuevas);
 
     // Lo que conviene mirar, en «Avisos» (se fija la cuenta: repetir el resumen no la hace crecer).
+    // Una nota ya calculada por el juego manda sobre la media. Si las dos se separan mucho, se avisa: una sola fila
+    // no debe tapar todas las demás sin que el maestro lo vea antes de Séneca.
+    const separadas = {};
+    orden.forEach(function (k) {
+      const g = grupos[k], n = g.decimas.length;
+      if (g.delJuego === "" || !n) return;
+      const media = g.decimas.reduce(function (a, b) { return a + b; }, 0) / n / 10;
+      if (Math.abs(g.delJuego - media) < DIFERENCIA_DE_PROPUESTA) return;
+      const ks = [g.aula, g.usuario, g.juego].join("|");
+      if (!separadas[ks]) separadas[ks] = { aula: g.aula, usuario: g.usuario, juego: g.juego, veces: 0, ejemplo: g.codigo + " (trimestre " + g.trimestre + "): el juego dice " + g.delJuego + " y la media de sus notas es " + String(Math.round(media * 10) / 10).replace(".", ",") };
+      separadas[ks].veces++;
+    });
+    Object.keys(separadas).forEach(function (ks) {
+      const x = separadas[ks];
+      avisar(ctx, { tipo: "propuesta", aula: x.aula, usuario: x.usuario, juego: x.juego, veces: x.veces, fijar: true,
+        detalle: "La nota que propone el juego y la media de las notas se separan " + DIFERENCIA_DE_PROPUESTA + " puntos o más. Míralo antes de Séneca. " + x.ejemplo });
+    });
     Object.keys(sinFechas).forEach(function (aula) {
       avisar(ctx, { tipo: "trimestres", aula: aula, fijar: true, detalle: "Faltan las fechas de los trimestres en la pestaña Clases. El resumen no se calcula para esta clase" });
     });
@@ -436,7 +560,7 @@ export function actualizarResumen(entorno) {
       avisar(ctx, { fecha: p[0], tipo: "todo-casa", aula: p[1], veces: c.total, fijar: true,
         detalle: "Todas las sesiones de ese día llegaron como «casa». Si hubo clase, los dispositivos del aula están conectados con el enlace de familias" });
     });
-    return { filas: orden.length, nuevas: nuevas.length, cambiadas: cambiadas, sinFechas: Object.keys(sinFechas) };
+    return { filas: orden.length, nuevas: nuevas.length, cambiadas: cambiadas, sinFechas: Object.keys(sinFechas), sinCriterio: sinCriterio, separadas: Object.keys(separadas).length };
   });
 }
 

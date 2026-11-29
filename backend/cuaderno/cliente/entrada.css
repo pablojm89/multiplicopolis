@@ -222,3 +222,25 @@
   .cuaderno-botones > .cuaderno-boton { flex: 1 1 100%; }
   .cuaderno-boton-enlace { display: block; margin: 4px auto 0; }
 }
+
+/* ── Lo del alumno que acaba de salir: «Guardando lo de Lince 27… no cierres todavía» ── */
+.cuaderno-marca[data-estado="todo-guardado"] { background: var(--cuaderno-bien-fondo); color: var(--cuaderno-bien); border-color: var(--cuaderno-bien); }
+.cuaderno-marca[data-estado="saliendo"] { background: var(--cuaderno-espera-fondo); color: var(--cuaderno-espera); border-color: var(--cuaderno-espera); white-space: normal; }
+.cuaderno-marca[data-estado="sin-red"] { background: var(--cuaderno-error-fondo); color: var(--cuaderno-error); border-color: var(--cuaderno-error); white-space: normal; }
+.cuaderno-despedida {
+  max-width: 34em;
+  margin: 0 auto 14px;
+  padding: 12px 16px;
+  border: 3px solid var(--cuaderno-espera);
+  border-radius: 12px;
+  background: var(--cuaderno-espera-fondo);
+  color: var(--cuaderno-espera);
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-wrap: pretty;
+}
+.cuaderno-despedida[hidden] { display: none; }
+.cuaderno-despedida[data-estado="todo-guardado"] { background: var(--cuaderno-bien-fondo); color: var(--cuaderno-bien); border-color: var(--cuaderno-bien); }
+.cuaderno-despedida[data-estado="pendiente"],
+.cuaderno-despedida[data-estado="sin-red"],
+.cuaderno-despedida[data-estado="lleno"] { background: var(--cuaderno-error-fondo); color: var(--cuaderno-error); border-color: var(--cuaderno-error); }

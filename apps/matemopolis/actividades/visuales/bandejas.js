@@ -343,6 +343,25 @@ function cartel(cx, cy, texto, tamano = 22) {
   ];
 }
 
+/**
+ * El cartel del paño: dice cuántos grupos hay EN TOTAL, contando el que se ve. Lo dice con esas
+ * palabras, porque un cartel puesto sobre lo tapado se lee como «los que hay debajo», y entonces
+ * sale uno de más. Con sitio va en dos renglones; en un paño bajo, en uno solo.
+ */
+function cartelDelTotal(cx, cy, texto, altoLibre) {
+  const EN_TOTAL = 'En total';
+  if (altoLibre < 76) return cartel(cx, cy, `${EN_TOTAL}: ${texto}`, 17);
+  const ancho = Math.max(96, String(texto).length * 22 * 0.6 + 24, EN_TOTAL.length * 17 * 0.6 + 24);
+  const alto = 17 + 22 + 26;
+  return [
+    '<g class="bj-cartel">',
+    `<rect x="${r1(cx - ancho / 2)}" y="${r1(cy - alto / 2)}" width="${r1(ancho)}" height="${r1(alto)}" rx="5" fill="${BLANCO}" stroke="${TINTA}" stroke-width="2.4"/>`,
+    letrero(cx, cy - 13, EN_TOTAL, 17),
+    letrero(cx, cy + 14, texto, 22),
+    '</g>',
+  ];
+}
+
 /** Un trapo que tapa: siempre con la misma forma, para que no diga nada de lo que hay debajo. */
 function pano(x, y, ancho, alto, texto) {
   const pliegues = [0.2, 0.5, 0.8].map((parte) => {
@@ -353,7 +372,7 @@ function pano(x, y, ancho, alto, texto) {
     '<g class="bj-pano">',
     `<rect x="${r1(x)}" y="${r1(y)}" width="${r1(ancho)}" height="${r1(alto)}" rx="10" fill="${GRIS_3}" stroke="${TINTA}" stroke-width="3" stroke-dasharray="10 6"/>`,
     ...pliegues,
-    ...cartel(x + ancho / 2, y + alto / 2, texto),
+    ...cartelDelTotal(x + ancho / 2, y + alto / 2, texto, alto),
     '</g>',
   ];
 }

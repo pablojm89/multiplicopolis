@@ -257,34 +257,39 @@ export function gemela(cuenta, semilla = cuenta.semilla) {
   throw new Error(`${destreza}: no sale una gemela de ${cuenta.id}`);
 }
 
-/** El ejemplo resuelto de «Enséñame uno», paso a paso, en estilo tradicional y con los números del mapa. */
-export function ejemplo(escalon) {
-  if (escalon === 3) {
-    return {
-      estilo: 'tradicional',
-      texto: { situacion: [], pregunta: '82 − 35' },
-      pasos: ['De 5 a 12 van 7, y me llevo una.', '3 y 1 son 4; de 4 a 8 van 4.', '82 − 35 = 47.'],
-      solucion: { resultado: 47 },
-      respuesta: '47',
-    };
-  }
-  if (escalon === 2) {
-    return {
-      estilo: 'tradicional',
-      texto: { situacion: [], pregunta: '38 + 7' },
-      pasos: ['8 y 7 son 15: escribo el 5 y me llevo una.', '3 y 1 son 4.', '38 + 7 = 45.'],
-      solucion: { resultado: 45 },
-      respuesta: '45',
-    };
-  }
-  if (escalon === 1) {
-    return {
-      estilo: 'tradicional',
-      texto: { situacion: [], pregunta: '56 + 3' },
-      pasos: ['6 y 3 son 9.', 'Las 5 decenas no cambian.', '56 + 3 = 59.'],
-      solucion: { resultado: 59 },
-      respuesta: '59',
-    };
-  }
-  throw new RangeError(`Escalón desconocido: ${escalon}`);
+// Dos ejemplos por escalón: el del mapa de destrezas y otro con otros números, para cuando la
+// cuenta de delante es justo la del primero. «numeros» son sus dos números.
+const EJEMPLOS = Object.freeze({
+  1: [
+    { numeros: [56, 3], pregunta: '56 + 3', pasos: ['6 y 3 son 9.', 'Las 5 decenas no cambian.', '56 + 3 = 59.'], resultado: 59 },
+    { numeros: [42, 5], pregunta: '42 + 5', pasos: ['2 y 5 son 7.', 'Las 4 decenas no cambian.', '42 + 5 = 47.'], resultado: 47 },
+  ],
+  2: [
+    { numeros: [38, 7], pregunta: '38 + 7', pasos: ['8 y 7 son 15: escribo el 5 y me llevo una.', '3 y 1 son 4.', '38 + 7 = 45.'], resultado: 45 },
+    { numeros: [56, 8], pregunta: '56 + 8', pasos: ['6 y 8 son 14: escribo el 4 y me llevo una.', '5 y 1 son 6.', '56 + 8 = 64.'], resultado: 64 },
+  ],
+  3: [
+    { numeros: [82, 35], pregunta: '82 − 35', pasos: ['De 5 a 12 van 7, y me llevo una.', '3 y 1 son 4; de 4 a 8 van 4.', '82 − 35 = 47.'], resultado: 47 },
+    { numeros: [73, 28], pregunta: '73 − 28', pasos: ['De 8 a 13 van 5, y me llevo una.', '2 y 1 son 3; de 3 a 7 van 4.', '73 − 28 = 45.'], resultado: 45 },
+  ],
+});
+
+/**
+ * El ejemplo resuelto de «Enséñame uno», paso a paso, en estilo tradicional y con los números
+ * del mapa. «cuenta» es la que el niño tiene delante: si es la del ejemplo (los mismos dos
+ * números o el mismo resultado), sale el otro. El ejemplo es siempre de OTRA cuenta.
+ */
+export function ejemplo(escalon, cuenta = null) {
+  const lista = Number.isInteger(escalon) ? EJEMPLOS[escalon] : null;
+  if (!lista) throw new RangeError(`Escalón desconocido: ${escalon}`);
+  const coincide = (ej) => Boolean(cuenta && cuenta.datos && cuenta.solucion)
+    && ((cuenta.datos.primero === ej.numeros[0] && cuenta.datos.segundo === ej.numeros[1]) || cuenta.solucion.resultado === ej.resultado);
+  const elegido = coincide(lista[0]) ? lista[1] : lista[0];
+  return {
+    estilo: 'tradicional',
+    texto: { situacion: [], pregunta: elegido.pregunta },
+    pasos: [...elegido.pasos],
+    solucion: { resultado: elegido.resultado },
+    respuesta: String(elegido.resultado),
+  };
 }

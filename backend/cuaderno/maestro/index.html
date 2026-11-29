@@ -9,9 +9,21 @@
 </head>
 <body>
 <div id="pagina" aria-live="polite">
-  <p class="espera">Abriendo la página del maestro…</p>
+  <p class="espera" id="arranque">Abriendo la página del maestro…</p>
   <noscript><p class="espera">Esta página necesita JavaScript.</p></noscript>
 </div>
+<script>
+// Si a los tres segundos la página sigue sin arrancar, es que se ha abierto con doble clic desde una carpeta del
+// ordenador: así el navegador no deja cargar sus piezas. Se explica, en vez de quedarse en «Abriendo…» para siempre.
+setTimeout(function () {
+  var espera = document.getElementById("arranque");   // al arrancar, la página quita este párrafo
+  if (!espera) return;
+  espera.id = "no-ha-arrancado";
+  espera.textContent = location.protocol === "file:"
+    ? "Esta página no se abre con doble clic. Se abre desde el libro de Google: menú «Maestro» → «Abrir la página del maestro»."
+    : "La página no ha podido arrancar. Recárgala; si sigue igual, ábrela desde el libro de Google: menú «Maestro» → «Abrir la página del maestro».";
+}, 3000);
+</script>
 <script type="module" src="maestro.js"></script>
 </body>
 </html>

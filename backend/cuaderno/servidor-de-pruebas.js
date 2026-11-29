@@ -5,7 +5,11 @@
 // juegos y la biblioteca sin Google. No es Google: lo que funcione aquí no demuestra nada del servicio real.
 //
 //   node servidor-de-pruebas.js [--puerto 8787] [--clase 5B:5:25] [--latencia 300] [--latencia-escritura 800]
-//        [--fallos 0.1] [--simultaneas 30] [--archivo datos.json] [--semilla 7] [--sin-redireccion]
+//        [--fallos 0.1] [--simultaneas 30] [--archivo prueba.datos.json] [--semilla 7] [--sin-redireccion]
+//
+// AQUÍ NO SE CARGAN NUNCA DATOS REALES. Con «--archivo» se guardan en ese archivo las pestañas Y los secretos del
+// libro de prueba; llámalo siempre «algo.datos.json», que es el nombre que el repositorio tiene mandado no subir.
+// Las direcciones /_pruebas/… enseñan las hojas y la credencial: solo contestan a páginas de este mismo ordenador.
 //
 //   La puerta:            POST /exec  (texto plano, con el envío)      GET /exec  (lo mismo que «hola»)
 //   Solo para pruebas:    GET  /_pruebas/hojas      las pestañas tal como están
@@ -129,7 +133,15 @@ export async function arrancarServidor(opciones = {}) {
   }
 
   async function control(req, res, url) {
-    const responder = (estado, objeto) => { res.writeHead(estado, { ...cabeceras("application/json; charset=utf-8"), "Access-Control-Allow-Headers": "*" }); res.end(JSON.stringify(objeto)); };
+    // Las direcciones de pruebas dan las hojas, la credencial y las órdenes del maestro: solo se atienden desde este
+    // mismo ordenador. Una página de otro sitio abierta en el mismo navegador ni las lee ni puede mandar órdenes.
+    const origen = String(req.headers.origin || ""), deCasa = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origen);
+    const responder = (estado, objeto) => {
+      const c = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", Vary: "Origin" };
+      if (deCasa) { c["Access-Control-Allow-Origin"] = origen; c["Access-Control-Allow-Headers"] = "*"; }
+      res.writeHead(estado, c); res.end(JSON.stringify(objeto));
+    };
+    if (origen && !deCasa) return responder(403, { ok: false, mensaje: "Las direcciones de pruebas solo se atienden desde este mismo ordenador." });
     if (req.method === "OPTIONS") return responder(200, {});
     const cuerpo = req.method === "POST" ? JSON.parse((await leerCuerpo(req)) || "{}") : {};
     if (url.pathname === "/_pruebas/hojas") return responder(200, Object.fromEntries(montaje.pestanas));

@@ -68,12 +68,12 @@ test("nada se convierte solo: los códigos son texto, los números son números 
   const m = conClase();
   const a = m.entrar(1);
   guardar(m, a.pase, [
-    nota("0007", { titulo: "=1+1" }), nota("5-11", { titulo: "12/01/2027" }), nota("2027-01-12", { titulo: "+34" }), nota("1e10", { titulo: "true" }),
+    nota("0007", { titulo: "1+1=2" }), nota("5-11", { titulo: "12/01/2027" }), nota("2027-01-12", { titulo: "34" }), nota("1e10", { titulo: "true" }),
     evidencia("0042", { datos: { n: 7 } }), sesion("00000001"), destreza("00007"), partida("0001", { datos: { a: 1 } }),
   ]);
   const notas = m.tabla("Notas");
   assert.deepEqual(notas.map(f => f.id), ["0007", "5-11", "2027-01-12", "1e10"]);
-  assert.deepEqual(notas.map(f => f.titulo), ["=1+1", "12/01/2027", "+34", "true"]);
+  assert.deepEqual(notas.map(f => f.titulo), ["1+1=2", "12/01/2027", "34", "true"]);
   for (const f of notas) {
     for (const campo of ["fecha", "aula", "usuario", "curso", "juego", "codigo", "criterio", "titulo", "id", "recibido"]) assert.equal(typeof f[campo], "string", campo + " es texto");
     for (const campo of ["nota", "aciertos", "intentos", "cambios"]) assert.equal(typeof f[campo], "number", campo + " es número");
@@ -91,6 +91,30 @@ test("nada se convierte solo: los códigos son texto, los números son números 
   assert.equal(m.tabla("Evidencias").length, 1);
   assert.equal(m.tabla("Sesiones").length, 1);
   assert.equal(m.tabla("Destrezas").length, 1);
+});
+
+test("la capa de Google es la segunda barrera: si un texto que empieza por =, +, -, @ llegara a la hoja, se escribe como texto", () => {
+  // El núcleo ya no deja entrar títulos así (primera barrera). Aquí se comprueba la de la hoja, escribiendo directamente.
+  const m = conClase();
+  const peligrosos = ["=1+1", "+34600000000", "-2+3", "@SUM(1)", "=HYPERLINK(\"http://ejemplo.invalid\",\"ver\")", "'=A1"];
+  m.doble.ejecutar(() => {
+    const cerrojo = m.gs.contexto.cerrojos_();
+    cerrojo.coger("escribir", 1000);
+    try { m.gs.contexto.almacenDeHojas_().escribir("Avisos", 2, 1, [peligrosos]); m.gs.contexto.SpreadsheetApp.flush(); } finally { cerrojo.soltar("escribir"); }
+  });
+  assert.deepEqual(m.doble.hoja("Avisos").formulas(), [], "ninguna celda es una fórmula");
+  assert.deepEqual(m.doble.hoja("Avisos").matriz()[1].slice(0, peligrosos.length), peligrosos, "y al leerla sale el texto tal cual");
+});
+
+test("el aviso de una edición a mano (onEdit) solo atiende a «Alumnos» y «Clases», y no falla con lo que le llegue", () => {
+  const m = conClase();
+  const edicion = nombre => ({ range: { getSheet: () => ({ getName: () => nombre }) } });
+  const epoca = () => m.doble.propiedades.get("epoca");
+  m.gs.llamar("onEdit", edicion("Notas"));
+  assert.equal(epoca(), undefined, "editar otras pestañas no hace nada");
+  m.gs.llamar("onEdit", edicion("Clases"));
+  assert.ok(epoca(), "editar «Clases» da por viejo lo recordado");
+  for (const raro of [undefined, {}, { range: null }]) m.gs.llamar("onEdit", raro);
 });
 
 test("celdas escritas a mano por el maestro: una fecha de verdad, un número, un «Todo » con espacio y fechas con barras", () => {
@@ -191,7 +215,7 @@ test("al abrir el libro aparece el menú «Cuaderno», y cada orden tiene su fun
   assert.equal(menu.nombre, "Cuaderno");
   const titulos = menu.elementos.map(e => e.titulo);
   for (const esperado of ["Preparar", "Nueva clase", "Añadir alumnos a esta clase", "Enlaces de esta clase", "Volver a generar las tarjetas de esta clase", "Nueva contraseña",
-    "Desbloquear toda la clase", "Copia de lo de este alumno", "Borrar a este alumno", "Actualizar resumen", "Credencial de aula nueva", "Cerrar todas las sesiones", "Llenar de prueba", "Cerrar el curso"]) {
+    "Desbloquear toda la clase", "Copia de lo de este alumno", "Borrar a este alumno", "Actualizar resumen", "Credencial de aula nueva", "Cerrar todas las sesiones", "Llenar de prueba", "Cerrar el curso", "Quitar esta clase", "Cambiar la fecha de fin de curso"]) {
     assert.ok(titulos.includes(esperado), "falta la orden " + esperado);
   }
   for (const e of menu.elementos) assert.equal(typeof m.gs.contexto[e.funcion], "function", e.funcion);
@@ -209,6 +233,69 @@ test("menú · Preparar: pregunta la fecha de fin, crea las pestañas y programa
   assert.deepEqual(m.doble.disparadores, [{ funcion: "resumenDeNoche", dias: 1, hora: 3 }]);
   assert.equal(m.doble.hoja("Accesos").color, "#9e9e9e", "las pestañas del programa van en gris");
   assert.equal(m.doble.hoja("Notas").firme.congeladas, 1);
+});
+
+test("menú · Preparar: la fecha de fin se entiende a la española, se rechaza si no vale y nunca se cambia por otra en silencio", () => {
+  // Hoy es 12 de enero de 2027. El maestro se equivoca dos veces y acierta a la tercera.
+  const m = montar("gs");
+  m.doble.ui.respuestas.push("2025-09-30", "pronto", "30/06/2027");
+  m.gs.llamar("menuPreparar");
+  assert.equal(m.secreto("fin"), "2027-06-30");
+  const dichos = m.doble.ui.dichos;
+  assert.match(dichos[1], /^Esa fecha \(2025-09-30\) ya ha pasado[\s\S]*¿Qué día se borra este curso\?/, "la segunda pregunta dice por qué no valía la primera respuesta");
+  assert.match(dichos[2], /^No entiendo esa fecha/);
+  assert.match(dichos.at(-1), /Fin de curso \(el día en que se borra\): 2027-06-30/);
+  assert.match(dichos.at(-1), /sigue la guía de montaje desde el paso 5/);
+  assert.ok(!/Cuaderno → Nueva clase/.test(dichos.at(-1)), "el aviso final no manda a un sitio distinto del que dice la guía");
+  // Si se cansa y cancela, el libro se queda sin preparar: no se usa otra fecha por su cuenta.
+  const otro = montar("gs");
+  otro.doble.ui.respuestas.push("2025-09-30");
+  otro.gs.llamar("menuPreparar");
+  assert.equal(otro.doble.hojas.size, 0);
+  assert.equal(otro.secreto("fin"), undefined);
+});
+
+test("menú · Cambiar la fecha de fin de curso: la corrige después de preparar, con las mismas comprobaciones", () => {
+  const m = conClase();
+  m.doble.ui.respuestas.push("15/07/2027");
+  m.gs.llamar("menuCambiarFin");
+  assert.equal(m.secreto("fin"), "2027-07-15");
+  assert.match(m.doble.ui.dichos.at(-1), /Fin de curso: 2027-07-15/);
+  m.doble.ui.respuestas.push("15/07/2025");
+  m.gs.llamar("menuCambiarFin");
+  assert.equal(m.secreto("fin"), "2027-07-15", "una fecha pasada no se guarda");
+  assert.match(m.doble.ui.dichos.at(-1), /ya ha pasado/);
+});
+
+test("menú · una clase repetida se pregunta antes de crearla, y «Quitar esta clase» quita la que sobra", () => {
+  const m = conClase();
+  const aula = m.clase.aula;
+  m.doble.ui.respuestas.push("5B", "5", "3", "NO");
+  m.gs.llamar("menuNuevaClase");
+  assert.equal(m.tabla("Clases").length, 1, "con «no», no se crea");
+  assert.ok(m.doble.ui.dichos.some(d => d.includes("Ya existe la clase 5B (código " + aula + ")")));
+  m.doble.ui.respuestas.push("5B", "5", "3", "YES");
+  m.gs.llamar("menuNuevaClase");
+  assert.equal(m.tabla("Clases").length, 2);
+  const sobra = m.tabla("Clases")[1].aula;
+  m.doble.ui.respuestas.push(sobra, "YES");
+  m.gs.llamar("menuQuitarClase");
+  assert.deepEqual(m.tabla("Clases").map(f => f.aula), [aula]);
+  assert.match(m.doble.ui.dichos.at(-1), /borrada, con sus 6 usuarios/);
+});
+
+test("menú · «Volver a generar las tarjetas» no numera las tarjetas ni promete el orden de lista", () => {
+  const m = conClase();
+  const usuarios = m.clase.tarjetas.map(t => t.usuario).sort();
+  m.doble.ui.respuestas.push(m.clase.aula, "YES");
+  m.gs.llamar("menuRegenerarTarjetas");
+  assert.ok(m.doble.ui.dichos.some(d => /Los usuarios no cambian[\s\S]*NO llevan número: se reparten por USUARIO/.test(d)), "la pregunta de confirmación lo dice");
+  const pagina = m.doble.ui.dialogos.at(-1).contenido;
+  assert.ok(!/Tarjeta \d/.test(pagina), "ninguna tarjeta lleva número");
+  assert.ok(!pagina.includes("La tarjeta 1 es para el número 1 de lista"));
+  assert.ok(pagina.includes("Los usuarios no cambian, solo las contraseñas. Reparte por USUARIO mirando tu llave"));
+  const enPagina = [...pagina.matchAll(/class='tarjeta'><p class='num'>Contraseña nueva<\/p><p>Usuario: <b>([a-z0-9-]+)<\/b>/g)].map(x => x[1]);
+  assert.deepEqual(enPagina, usuarios, "los mismos usuarios, por orden alfabético");
 });
 
 test("menú · Nueva clase: enseña las tarjetas una sola vez, pone las casillas y no deja ninguna contraseña en la hoja", () => {

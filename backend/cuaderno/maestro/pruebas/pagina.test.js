@@ -9,7 +9,8 @@
 import { describe, test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
-import { MONTAJES_DE_PAGINA, abrirNavegador, buscarPlaywright, servirCarpeta, jugar, CARPETA_DE_CAPTURAS } from "./ayudas.js";
+import { pathToFileURL } from "node:url";
+import { MONTAJES_DE_PAGINA, abrirNavegador, buscarPlaywright, servirCarpeta, jugar, CARPETA, CARPETA_DE_CAPTURAS } from "./ayudas.js";
 
 const HAY_PLAYWRIGHT = !!buscarPlaywright();
 const CON_CAPTURAS = process.env.CAPTURAS === "1";
@@ -78,7 +79,7 @@ for (const tipo of Object.keys(MONTAJES_DE_PAGINA)) {
         assert.equal(new Set(tarjetas.map(t => t.usuario)).size, 28);
         // El libro tiene la clase y los usuarios, pero ninguna contraseña legible.
         const [clase] = montaje.tabla("Clases");
-        assert.match(clase.aula, /^5B-[a-z0-9]{4}$/);
+        assert.match(clase.aula, /^5B-[a-z0-9]{8}$/);
         montaje.clase = { aula: clase.aula };
         assert.equal(montaje.tabla("Alumnos").length, 28);
         const libro = JSON.stringify(["Alumnos", "Accesos", "Clases"].map(n => montaje.tabla(n)));
@@ -94,6 +95,12 @@ for (const tipo of Object.keys(MONTAJES_DE_PAGINA)) {
         assert.equal(filas.length, 28);
         assert.deepEqual(filas[0], ["Tarjeta 1", tarjetas[0].usuario, tarjetas[0].clave, ""]);
         assert.match(await pagina.textContent("#copia-del-maestro"), /N\.º de lista o nombre \(a mano\)/);
+        assert.match(await pagina.textContent("#pie-de-la-hoja"), /^La tarjeta 1 es para el número 1 de lista/, "al crear la clase, y solo entonces, las tarjetas van numeradas");
+        // Debajo, los mismos usuarios por orden alfabético con su número de tarjeta: para buscar en el papel a quien se ve en la página.
+        const indice = await pagina.$$eval("#indice-por-usuario li", ls => ls.map(l => l.textContent));
+        assert.equal(indice.length, 27);
+        assert.deepEqual(indice.map(l => l.split(" → ")[0]), tarjetas.slice(0, 27).map(t => t.usuario).sort());
+        assert.ok(indice.includes(tarjetas[4].usuario + " → tarjeta 5"));
 
         // Las letras de la puerta salen en cada tarjeta y cambian al corregir la dirección.
         await pagina.fill("#puerta-de-tarjetas", PUERTA_INVENTADA.replace("/exec", "/dev"));
@@ -143,6 +150,9 @@ for (const tipo of Object.keys(MONTAJES_DE_PAGINA)) {
         await pagina.evaluate(() => document.body.setAttribute("data-imprimir", "maestro"));
         assert.equal(await pagina.isVisible("#tarjetas"), false);
         assert.equal(await pagina.isVisible("#copia-del-maestro"), true);
+        // La hoja del maestro de una clase de 25 (27 tarjetas y la pantalla, con el índice por usuario) cabe en UNA hoja.
+        const hojaDelMaestro = await pagina.pdf({ format: "A4" });
+        assert.equal((hojaDelMaestro.toString("latin1").match(/\/Type\s*\/Page[^s]/g) || []).length, 1, "la hoja del maestro ocupa una sola hoja");
         await captura(pagina, tipo, "04-hoja-del-maestro-para-imprimir");
         await pagina.emulateMedia({ media: "screen" });
         await pagina.setViewportSize({ width: 1100, height: 700 });
@@ -246,11 +256,15 @@ for (const tipo of Object.keys(MONTAJES_DE_PAGINA)) {
         assert.match(await pagina.textContent("#cifra-semana"), /^3 de 5/);
         assert.match(await pagina.textContent("#cifra-nunca"), /^2/);
         const fila = async usuario => pagina.$$eval(`#tabla-de-juego tr[data-usuario="${usuario}"] td`, tds => tds.map(td => td.textContent.trim()));
-        assert.deepEqual((await fila(a.usuario)).slice(1), ["hace 3 días", "en el aula", "1", "31", "La Lupa"]);
+        assert.deepEqual((await fila(a.usuario)).slice(1), ["hace 3 días", "en el aula", "", "1", "31", "La Lupa"]);
         // De casa, solo el día: sin minutos.
-        assert.deepEqual((await fila(b.usuario)).slice(1), ["hace 3 días", "en casa", "1", "", "Verbópolis"]);
-        assert.deepEqual((await fila(c.usuario)).slice(1), ["hoy", "en el aula", "1", "12", "El Pabellón"]);
-        assert.deepEqual((await fila(montaje.clase.tarjetas[3].usuario)).slice(1), ["todavía no", "", "", "", ""]);
+        assert.deepEqual((await fila(b.usuario)).slice(1), ["hace 3 días", "en casa", "", "1", "", "Verbópolis"]);
+        // Quien ha guardado hoy desde el aula lleva la hora: al final de la clase se ve a quién le falta subir lo último.
+        const deHoy = (await fila(c.usuario)).slice(1);
+        assert.match(deHoy[2], /^a las \d\d:\d\d$/);
+        assert.deepEqual([...deHoy.slice(0, 2), ...deHoy.slice(3)], ["hoy", "en el aula", "1", "12", "El Pabellón"]);
+        assert.deepEqual((await fila(montaje.clase.tarjetas[3].usuario)).slice(1), ["todavía no", "", "", "", "", ""]);
+        assert.match(await pagina.textContent("#ayuda-del-timbre"), /Al final de la clase[\s\S]*Todo guardado ✔ Ya puedes cerrar/);
         // Primero, quien no ha entrado nunca; la pantalla, al final.
         const orden = await pagina.$$eval("#tabla-de-juego tbody tr", fs => fs.map(f => f.dataset.usuario));
         assert.deepEqual(orden.slice(2), [a.usuario, b.usuario].sort().concat([c.usuario, montaje.clase.pantalla.usuario]));
@@ -297,16 +311,36 @@ for (const tipo of Object.keys(MONTAJES_DE_PAGINA)) {
         const nuevas = await tarjetasDeLaPagina(pagina);
         assert.equal(nuevas.length, 2);
         assert.equal(montaje.tabla("Alumnos").length, 6);
+        // Las tarjetas añadidas NO vuelven a empezar en «Tarjeta 1» (ya hay una Tarjeta 1 en la clase), y la hoja
+        // del maestro no dice que la tarjeta 1 sea para el número 1 de lista.
+        assert.deepEqual(nuevas.map(t => t.titulo), ["Tarjeta añadida", "Tarjeta añadida"]);
+        assert.match(await pagina.textContent("#pie-de-la-hoja"), /Estas tarjetas no llevan número\. Apunta a mano de quién es cada una/);
+        assert.ok(!(await pagina.textContent("#vista-de-tarjetas")).includes("número 1 de lista"));
+        assert.match(await pagina.textContent("#aviso-sin-numero"), /Sin número/);
         assert.equal((await entrar(montaje, nuevas[1])).ok, true);
         await pagina.click("#cerrar-tarjetas");
         await pagina.click("#confirmar-cerrar-tarjetas");
 
         await pagina.click('[data-accion="regenerar"]');
         assert.match(await pagina.textContent("[data-clase]"), /Las tarjetas anteriores dejarán de valer/);
+        // La pregunta lo dice antes de hacerlo: los usuarios no cambian y las tarjetas nuevas no llevan número.
+        assert.match(await pagina.textContent("#pregunta-regenerar"), /Los usuarios no cambian[\s\S]*NO llevan número: se reparten por USUARIO, mirando tu llave/);
         await pagina.click("#confirmar-regenerar");
         await pagina.waitForSelector("#vista-de-tarjetas");
         const todas = await tarjetasDeLaPagina(pagina);
         assert.equal(todas.length, 6);   // los cinco alumnos y la pantalla
+        // Ninguna tarjeta lleva número: la «Tarjeta 1» de antes sería ahora otro niño. Van por orden de usuario, y la
+        // hoja del maestro manda repartir por usuario y no promete el orden de lista.
+        assert.deepEqual(todas.slice(0, 5).map(t => t.titulo), Array(5).fill("Contraseña nueva"));
+        assert.deepEqual(todas.slice(0, 5).map(t => t.usuario), [...montaje.clase.tarjetas, ...nuevas].map(t => t.usuario).sort());
+        const hoja = await pagina.textContent("#copia-del-maestro");
+        assert.ok(!hoja.includes("número 1 de lista"), "no se promete el orden de lista");
+        assert.ok(!/Tarjeta \d/.test(await pagina.textContent("#hoja-de-tarjetas")), "ninguna tarjeta nueva lleva número");
+        assert.match(await pagina.textContent("#pie-de-la-hoja"), /Los usuarios no cambian, solo las contraseñas\. Reparte por USUARIO mirando tu llave, no por número de tarjeta/);
+        assert.match(await pagina.textContent("#aviso-sin-numero"), /Reparte por usuario, no por número/);
+        assert.equal(await pagina.locator("#indice-por-usuario").count(), 0);
+        const columnas = await pagina.$$eval("#copia-del-maestro thead th", ths => ths.map(t => t.textContent));
+        assert.deepEqual(columnas, ["Usuario", "Contraseña", "N.º de lista o nombre (a mano)"]);
         assert.equal((await entrar(montaje, montaje.clase.tarjetas[0])).error, "clave");
         const mia = todas.find(t => t.usuario === montaje.clase.tarjetas[0].usuario);
         assert.equal((await entrar(montaje, mia)).ok, true);
@@ -317,6 +351,85 @@ for (const tipo of Object.keys(MONTAJES_DE_PAGINA)) {
         await pagina.waitForSelector("#aviso");
         assert.match(await pagina.textContent("#aviso"), /Desbloqueados los 6 usuarios de la clase 5B/);
         assert.deepEqual(errores, []);
+      } finally { await cerrar(); }
+    });
+
+    test("una clase repetida se pregunta antes de crearla, se distingue por su código y la que sobra se puede quitar", async () => {
+      const { pagina, montaje, errores, cerrar } = await abrir(tipo, { clase: 3 });
+      try {
+        const buena = montaje.clase.aula;
+        await pagina.click("#pestana-clases");
+        // Quien ha cerrado las tarjetas sin imprimir tiende a «crear la clase otra vez».
+        await pagina.fill("#grupo", "5B");
+        await pagina.selectOption("#curso", "5");
+        await pagina.fill("#alumnos", "3");
+        await pagina.click("#crear-clase");
+        await pagina.waitForSelector("#avisos-de-clase");
+        assert.match(await pagina.textContent("#avisos-de-clase"), /Ya existe la clase 5B \(código .*Tarjetas nuevas para toda la clase.*¿Quieres de verdad otra 5B\?/);
+        assert.equal(montaje.tabla("Clases").length, 1, "todavía no se ha creado nada");
+        await pagina.click("#no-crear-clase");
+        assert.equal(await pagina.locator("#avisos-de-clase").count(), 0);
+        // Un grupo que no casa con el curso también se pregunta.
+        await pagina.fill("#grupo", "6A");
+        await pagina.click("#crear-clase");
+        assert.match(await pagina.textContent("#avisos-de-clase"), /El grupo 6A empieza por 6 y has elegido el curso 5/);
+        await pagina.click("#no-crear-clase");
+        // Si de verdad la quiere, se crea.
+        await pagina.fill("#grupo", "5B");
+        await pagina.click("#crear-clase");
+        await pagina.click("#confirmar-clase");
+        await pagina.waitForSelector("#vista-de-tarjetas");
+        await pagina.click("#cerrar-tarjetas");
+        await pagina.click("#confirmar-cerrar-tarjetas");
+        await pagina.waitForSelector("[data-clase]");
+        assert.equal(montaje.tabla("Clases").length, 2);
+        const sobra = montaje.tabla("Clases")[1].aula;
+        // Los botones para elegir clase llevan el código: dos «5B» no se confunden.
+        await pagina.click("#pestana-jugado");
+        const botones = await pagina.$$eval(".clases-para-elegir button", bs => bs.map(b => b.textContent));
+        assert.deepEqual(botones.sort(), ["5B " + buena.split("-")[1], "5B " + sobra.split("-")[1]].sort());
+        // «Quitar esta clase»: nadie ha jugado en la que sobra, así que se borra entera.
+        await pagina.click("#pestana-clases");
+        await pagina.click(`[data-clase="${sobra}"] [data-accion="quitar"]`);
+        assert.match(await pagina.textContent("#pregunta-quitar"), /Si nadie ha jugado en ella, la borro entera[\s\S]*Si alguien ha jugado, no borro nada: la archivo/);
+        await pagina.click("#confirmar-quitar");
+        await pagina.waitForSelector("#aviso");
+        assert.match(await pagina.textContent("#aviso"), /borrada, con sus 6 usuarios/);
+        assert.deepEqual(montaje.tabla("Clases").map(f => f.aula), [buena]);
+        assert.equal(await pagina.locator("[data-clase]").count(), 1);
+        // En la buena ya se ha jugado: no se borra, se archiva, y se puede volver a abrir.
+        assert.equal((await jugar(montaje, buena, montaje.clase.tarjetas[0])).ok, true);
+        await pagina.click(`[data-clase="${buena}"] [data-accion="quitar"]`);
+        await pagina.click("#confirmar-quitar");
+        await pagina.waitForFunction(() => /archivada/.test(document.querySelector("[data-clase] h2").textContent));
+        assert.match(await pagina.textContent("#aviso"), /ya se había jugado: no he borrado nada\. Queda archivada/);
+        assert.equal(montaje.tabla("Clases")[0].estado, "cerrada");
+        assert.equal(montaje.tabla("Sesiones").length, 1);
+        await pagina.click('[data-accion="reabrir-clase"]');
+        await pagina.waitForFunction(() => /abierta/.test(document.querySelector("[data-clase] h2").textContent));
+        assert.equal(montaje.tabla("Clases")[0].estado, "abierta");
+        assert.deepEqual(errores, []);
+      } finally { await cerrar(); }
+    });
+
+    test("la fecha de fin de curso se puede corregir desde la página, y una fecha pasada no se admite", async () => {
+      const { pagina, montaje, errores, cerrar } = await abrir(tipo, { clase: 2 });
+      try {
+        await pagina.click("#pestana-fin");
+        // Una fecha de hace tres años no se admite; una de dentro de seis meses, sí.
+        const hoy = montaje.hoy(), enSeisMeses = new Date(Date.parse(hoy + "T12:00:00Z") + 180 * 86400000);
+        const iso = enSeisMeses.toISOString().slice(0, 10), [anio, mes, dia] = iso.split("-");
+        const leida = enSeisMeses.toLocaleDateString("es-ES", { day: "numeric", month: "long", timeZone: "UTC" });
+        await pagina.fill("#fin-nuevo", dia + "/" + mes + "/" + (Number(anio) - 3));
+        await pagina.click("#cambiar-fin");
+        await pagina.waitForSelector("#aviso");
+        assert.match(await pagina.textContent("#aviso"), /ya ha pasado/);
+        await pagina.fill("#fin-nuevo", dia + "/" + mes + "/" + anio);
+        await pagina.click("#cambiar-fin");
+        await pagina.waitForFunction(texto => ((document.getElementById("aviso") || {}).textContent || "").includes(texto), "Fecha de fin de curso: " + leida);
+        assert.equal((await montaje.pedir({ v: 3, accion: "hola" })).fin, iso);
+        assert.ok((await pagina.textContent("#linea-del-libro")).includes("se borra el " + leida + " de " + anio));
+        assert.deepEqual(errores.filter(e => !/ya ha pasado/.test(e)), []);
       } finally { await cerrar(); }
     });
 
@@ -470,6 +583,30 @@ describe("página del maestro · sin conexión", { skip: HAY_PLAYWRIGHT ? false 
       }
       assert.ok(peticiones.every(u => u.startsWith(web.base + "/")), "la página ha llamado fuera: " + peticiones.filter(u => !u.startsWith(web.base + "/")));
       if (CON_CAPTURAS) { mkdirSync(CARPETA_DE_CAPTURAS, { recursive: true }); await pagina.screenshot({ path: CARPETA_DE_CAPTURAS + "12-fuera-del-libro.png", fullPage: true }); }
+    } finally { await contexto.close(); await web.cerrar(); }
+  });
+
+  test("abierta con doble clic desde una carpeta del ordenador no se queda en «Abriendo…»: explica cómo se abre", async () => {
+    const contexto = await navegador.newContext();
+    const pagina = await contexto.newPage();
+    try {
+      await pagina.goto(pathToFileURL(CARPETA + "index.html").href);
+      assert.match(await pagina.textContent("#pagina"), /Abriendo la página del maestro/);
+      await pagina.waitForSelector("#no-ha-arrancado", { timeout: 6000 });
+      assert.match(await pagina.textContent("#no-ha-arrancado"), /no se abre con doble clic[\s\S]*menú «Maestro» → «Abrir la página del maestro»/);
+    } finally { await contexto.close(); }
+  });
+
+  test("cuando la página arranca bien, el aviso de «no se abre con doble clic» no aparece aunque el libro tarde en contestar", async () => {
+    const web = await servirCarpeta();
+    const contexto = await navegador.newContext();
+    const pagina = await contexto.newPage();
+    try {
+      await pagina.goto(web.base + "/index.html");
+      await pagina.waitForSelector("#sin-conexion");
+      await pagina.waitForTimeout(3300);
+      assert.equal(await pagina.locator("#no-ha-arrancado").count(), 0);
+      assert.equal(await pagina.locator("#arranque").count(), 0);
     } finally { await contexto.close(); await web.cerrar(); }
   });
 });

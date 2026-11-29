@@ -164,6 +164,7 @@ prueba("en el aula, con ratón: conectar, entrar, jugar y ver «Guardado ✔» c
     await esperarMarca(p, "Guardado ✔");
     const [nota] = hoja("Notas");
     assert.deepEqual([nota.usuario, nota.juego, nota.area, nota.nota, nota.calificacion, nota.aciertos, nota.intentos, nota.donde, nota.tipo], [t.usuario, "multiplicopolis", "MAT", 8, "NT", 4, 5, "aula", "practica"]);
+    assert.deepEqual([nota.codigo, nota.criterio], ["MAT.5.2.2", "2.2.a"], "la nota del ejemplo lleva criterio: así entra en el «Resumen»");
     assert.equal(hoja("Sesiones").length, 1);
     assert.equal(hoja("Destrezas")[0].destreza.slice(0, 6), "tabla-");
     assert.equal(hoja("Evidencias")[0].evento, "ronda");
@@ -190,6 +191,56 @@ prueba("en el aula, con ratón: conectar, entrar, jugar y ver «Guardado ✔» c
     assert.equal(await p.isHidden("#juego"), true);
     assert.equal(await p.evaluate(() => sessionStorage.getItem("cuaderno-sesion")), null);
     assert.equal(await p.evaluate(u => localStorage.getItem("ejemplo-de-" + u), t.usuario), null, "el juego ha olvidado lo de ese alumno");
+    // Y la pantalla de entrada le dice al que se va que ya puede cerrar: no se queda en blanco.
+    assert.equal(await p.textContent('[data-cuaderno="despedida"]'), "Todo guardado ✔ Ya puedes cerrar");
+    assert.equal(await p.isVisible('[data-cuaderno="despedida"]'), true);
+    // La lista sale por orden alfabético, con la pantalla de la clase al final.
+    const enLista = await p.$$eval(".cuaderno-lista [data-usuario]", bs => bs.map(b => b.dataset.usuario));
+    assert.deepEqual(enLista.slice(0, 25), enLista.slice(0, 25).slice().sort());
+    assert.match(enLista[25], /^pantalla-/);
+  });
+});
+
+prueba("el ensayo completo sin Google: la página del maestro saca los enlaces con la puerta del servidor de pruebas, un alumno entra con ellos y su nota llega al Resumen", async () => {
+  await conNavegador(async ({ pagina, dispositivo, servidor, clase, hoja, tarjeta }) => {
+    // El maestro abre su página contra el servidor de pruebas, como dice el README.
+    const maestro = await dispositivo();
+    await maestro.goto(pagina.replace("/ejemplo/", "/maestro/index.html") + "?pruebas=" + servidor.base);
+    await maestro.waitForSelector("#usuarios .usuario");
+    await maestro.click("#pestana-clases");
+    await maestro.click('[data-accion="enlaces"]');
+    // La puerta viene ya puesta (la del servidor de pruebas, que no empieza por https) y vale tal cual.
+    assert.equal(await maestro.inputValue("#puerta-" + clase.aula), servidor.puerta);
+    await maestro.fill("#juego-" + clase.aula, pagina);
+    await maestro.click('[data-accion="sacar-enlaces"]');
+    await maestro.waitForSelector("#enlaces");
+    const delAula = await maestro.inputValue("#enlace-aula");
+    assert.ok(delAula.startsWith(pagina + "#cuaderno=3&puerta=" + encodeURIComponent(servidor.puerta)));
+    assert.ok(delAula.includes("&credencial="));
+    // Con ese enlace se conecta un dispositivo del aula y entra un alumno.
+    const p = await dispositivo(), t = tarjeta(3);
+    await conectar(p, delAula);
+    await entrarConRaton(p, t);
+    assert.match(await p.textContent("#quien"), /en el aula$/);
+    await jugarRonda(p, 0);
+    await esperarMarca(p, "Guardado ✔");
+    // El maestro escribe las fechas de los trimestres y actualiza el resumen: la nota del ensayo está ahí.
+    const clases = servidor.montaje.pestanas.get("Clases"), hoy = new Date();
+    const dentroDe = meses => new Date(Date.UTC(hoy.getUTCFullYear(), hoy.getUTCMonth() + meses, 15)).toISOString().slice(0, 10);
+    clases[1][clases[0].indexOf("t1_hasta")] = dentroDe(1);
+    clases[1][clases[0].indexOf("t2_hasta")] = dentroDe(4);
+    const r = servidor.maestro("actualizarResumen", {});
+    assert.deepEqual([r.filas, r.sinCriterio], [1, 0]);
+    const [fila] = hoja("Resumen");
+    assert.deepEqual([fila.usuario, fila.codigo, fila.trimestre, fila.juego, fila.n_notas, fila.nota, fila.calificacion, fila.origen], [t.usuario, "MAT.5.2.2", 1, "multiplicopolis", 1, 10, "SB", "media"]);
+    // Al final de la clase, el maestro ve en su página a qué hora guardó cada uno.
+    await p.click("#salir");
+    await p.waitForSelector(".cuaderno-lista .cuaderno-usuario");
+    await maestro.click("#actualizar");
+    await maestro.click("#pestana-jugado");
+    const celdas = await maestro.$$eval(`#tabla-de-juego tr[data-usuario="${t.usuario}"] td`, tds => tds.map(td => td.textContent.trim()));
+    assert.deepEqual(celdas.slice(1, 3), ["hoy", "en el aula"]);
+    assert.match(celdas[3], /^a las \d\d:\d\d$/);
   });
 });
 

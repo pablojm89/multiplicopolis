@@ -18,9 +18,12 @@ for (const tipo of MONTAJES) {
     const usuarios = new Set();
     for (let c = 0; c < 4; c++) {
       const clase = m.maestro("nuevaClase", { grupo: "5" + "ABCD"[c], curso: 5, alumnos: 25 });
-      assert.match(clase.aula, /^5[ABCD]-[a-z0-9]{4}$/);
+      assert.match(clase.aula, /^5[ABCD]-[a-z0-9]{8}$/, "el grupo y una cola de ocho letras al azar");
       assert.equal(clase.tarjetas.length, 27, "25 y dos de reserva");
+      assert.equal(clase.numeradas, true);
       assert.deepEqual(clase.tarjetas.map(t => t.tarjeta), Array.from({ length: 27 }, (_, i) => i + 1));
+      // Dentro de una clase no se repite el animal: con dos «Medusa» en la lista, un niño entra en el usuario del compañero.
+      assert.equal(new Set(clase.tarjetas.map(t => t.usuario.split("-")[0])).size, 27, "animales repetidos en la clase");
       for (const t of clase.tarjetas) {
         const [animal, numero] = t.usuario.split("-");
         assert.ok(ANIMALES.includes(animal));
@@ -170,6 +173,92 @@ for (const tipo of MONTAJES) {
     assert.equal(m.tabla("Alumnos")[fila - 1].desbloquear, false);
   });
 
+  prueba("los bloqueos de hoy quedan apuntados en la hoja: parar seis horas no devuelve al primer escalón", () => {
+    // La memoria rápida olvida a las seis horas sin tocarla. Quien pare justo antes del fallo que cerraría «hasta
+    // mañana» y espere, no puede volver a empezar: en un día caben 15 contraseñas desde fuera, y ni una más.
+    const m = montar(tipo, { ahora: Date.UTC(2026, 11, 2, 0, 30, 0) });   // la 1:30 de la madrugada, hora de España
+    m.conClase();
+    const usuario = m.clase.tarjetas[0].usuario, fin = Date.UTC(2026, 11, 2, 23, 0, 0);
+    const acceso = () => m.tabla("Accesos").find(f => f.usuario === usuario);
+    let reloj = Date.UTC(2026, 11, 2, 0, 30, 0), probadas = 0, r = null;
+    const esperar = ms => { m.avanzar(ms); reloj += ms; };
+    while (reloj < fin) {
+      r = fallar(m, 1, { enCasa: true });
+      if (r.error === "clave") { probadas++; continue; }
+      assert.equal(r.error, "bloqueado");
+      probadas++;
+      if (acceso().cerrado) break;
+      // Bloqueado: espera a que pase y, además, seis horas y un minuto para que la memoria rápida olvide.
+      esperar(r.espera * 1000 + 6 * 3600000 + MINUTO);
+    }
+    assert.equal(probadas, 15, "quince contraseñas distintas, como dice el diseño");
+    assert.equal(acceso().cerrado, "casa 2026-12-02");
+    assert.match(acceso().bloqueos, /^casa 2026-12-02: 3 bloqueos, 0 fallos/);
+    assert.equal(m.filas("Avisos").find(f => f.tipo === "bloqueo").detalle, "Quince contraseñas falladas desde fuera del aula. Cerrado para fuera hasta mañana");
+    // Tampoco sirve parar a mitad de una tanda: los fallos sueltos también están en la hoja.
+    const otro = montar(tipo, { ahora: Date.UTC(2026, 11, 2, 0, 30, 0) });
+    otro.conClase();
+    assert.equal(fallar(otro, 4, { enCasa: true }).error, "clave");
+    assert.match(otro.tabla("Accesos").find(f => f.usuario === otro.clase.tarjetas[0].usuario).bloqueos, /^casa 2026-12-02: 0 bloqueos, 4 fallos$/);
+    otro.avanzar(6 * 3600000 + MINUTO);
+    assert.equal(fallar(otro, 1, { enCasa: true }).error, "bloqueado", "el quinto fallo bloquea aunque hayan pasado seis horas desde el cuarto");
+  });
+
+  prueba("si la memoria rápida pierde datos durante un bloqueo, el bloqueo sigue: está en la hoja con su hora", () => {
+    const m = montar(tipo);
+    m.conClase();
+    const r = fallar(m, 5, { enCasa: true });
+    assert.deepEqual([r.error, r.espera], ["bloqueado", 900]);
+    assert.match(m.tabla("Accesos").find(f => f.usuario === m.clase.tarjetas[0].usuario).bloqueos, /^casa 2027-01-12: 1 bloqueos, 0 fallos, hasta 09:15$/);
+    m.avanzar(5 * MINUTO);
+    m.perderMemoria();
+    assert.equal(m.entrar(1, { enCasa: true }).error, "bloqueado", "ni con la contraseña buena");
+    assert.equal(fallar(m, 1, { enCasa: true }).error, "bloqueado");
+    // Pasada la hora apuntada, entra; y el segundo bloqueo del día es el de una hora, no otra vez el de quince minutos.
+    m.avanzar(11 * MINUTO);
+    assert.equal(m.entrar(1, { enCasa: true }).ok, true);
+    m.perderMemoria();
+    assert.deepEqual([fallar(m, 5, { enCasa: true }).espera], [3600]);
+    // Desbloquear lo borra todo, también de la hoja.
+    m.maestro("desbloquear", { usuario: m.clase.tarjetas[0].usuario });
+    assert.equal(m.tabla("Accesos").find(f => f.usuario === m.clase.tarjetas[0].usuario).bloqueos, "");
+    assert.equal(m.entrar(1, { enCasa: true }).ok, true);
+  });
+
+  prueba("la casilla «desbloquear» perdona una sola vez, aunque el programa no consiga desmarcarla", () => {
+    const m = montar(tipo);
+    m.conClase();
+    const fila = m.tabla("Alumnos").findIndex(f => f.usuario === m.clase.tarjetas[0].usuario) + 1;
+    fallar(m, 5);
+    m.teclear("Alumnos", fila, "desbloquear", true);
+    // La hoja está ocupada (otro guardado tiene el turno de escritura): la casilla no se puede desmarcar.
+    m.ocuparTurno();
+    const respuestas = [];
+    for (let i = 0; i < 30; i++) respuestas.push(fallar(m, 1).error);
+    assert.equal(m.tabla("Alumnos")[fila - 1].desbloquear, true, "la casilla sigue marcada");
+    assert.deepEqual(respuestas.slice(0, 5), ["clave", "clave", "clave", "clave", "bloqueado"], "perdona una vez, y después vuelve a contar");
+    assert.equal(respuestas.filter(x => x === "clave").length, 4, "treinta contraseñas distintas no pasan gratis");
+    // Cuando la hoja queda libre, la casilla se desmarca al siguiente intento.
+    m.liberarTurno();
+    m.avanzar(2 * MINUTO);
+    assert.equal(m.entrar(1).ok, true);
+    assert.equal(m.tabla("Alumnos")[fila - 1].desbloquear, false);
+  });
+
+  prueba("códigos de clase: quien prueba muchos que no existen queda apuntado en «Avisos»", () => {
+    const m = montar(tipo);
+    m.conClase();
+    for (let i = 0; i < 200; i++) assert.equal(m.pedir({ v: 3, accion: "lista", aula: "5B-" + String(10000000 + i) }).error, "aula");
+    const aviso = m.filas("Avisos").find(f => f.tipo === "clases");
+    assert.ok(aviso, "a los doscientos códigos que no existen en una hora, se avisa");
+    assert.match(aviso.detalle, /200 códigos de clase que no existen/);
+    assert.equal(m.pedir({ v: 3, accion: "lista", aula: m.clase.aula }).ok, true, "la clase de verdad sigue contestando");
+    // Las clases creadas antes, con una cola de cuatro letras, siguen valiendo.
+    m.teclear("Clases", 1, "aula", "5B-k7m2");
+    m.perderMemoria();
+    assert.equal(m.pedir({ v: 3, accion: "lista", aula: "5B-k7m2" }).ok, true);
+  });
+
   prueba("«Nueva contraseña» echa al instante a quien estuviera dentro con la antigua, y solo a él", () => {
     const m = montar(tipo);
     const clase = m.conClase();
@@ -195,6 +284,13 @@ for (const tipo of MONTAJES) {
     const nuevas = m.maestro("regenerarTarjetas", { aula: clase.aula });
     assert.deepEqual(nuevas.tarjetas.map(t => t.usuario).sort(), clase.tarjetas.map(t => t.usuario).sort());
     assert.equal(nuevas.pantalla.usuario, clase.pantalla.usuario);
+    // Los usuarios no cambian, solo las contraseñas. El número de tarjeta no está guardado en el libro, así que las
+    // tarjetas nuevas NO se numeran (la «Tarjeta 1» de antes sería ahora otro niño): van por orden de usuario.
+    assert.equal(nuevas.numeradas, false);
+    assert.equal(nuevas.soloClaves, true);
+    assert.deepEqual(nuevas.tarjetas.map(t => t.tarjeta), [0, 0, 0], "ninguna tarjeta nueva lleva número");
+    assert.deepEqual(nuevas.tarjetas.map(t => t.usuario), nuevas.tarjetas.map(t => t.usuario).slice().sort(), "por orden de usuario");
+    for (const t of nuevas.tarjetas) assert.notEqual(t.clave, clase.tarjetas.find(x => x.usuario === t.usuario).clave);
     assert.equal(m.guardar(antes.pase, [nota()]).error, "pase");
     assert.equal(m.entrar(1).error, "clave");
     for (const t of [...nuevas.tarjetas, nuevas.pantalla]) assert.equal(m.entrar(1, { tarjeta: t }).ok, true);
@@ -250,9 +346,83 @@ for (const tipo of MONTAJES) {
     const r = m.maestro("anadirAlumnos", { aula: clase.aula, cuantos: 2 });
     assert.equal(r.tarjetas.length, 2);
     assert.equal(r.pantalla, null);
+    // Las tarjetas añadidas no vuelven a empezar en «Tarjeta 1»: van sin número, por orden de usuario, y con
+    // animales que no estaban ya en la clase.
+    assert.equal(r.numeradas, false);
+    assert.deepEqual(r.tarjetas.map(t => t.tarjeta), [0, 0]);
+    assert.deepEqual(r.tarjetas.map(t => t.usuario), r.tarjetas.map(t => t.usuario).slice().sort());
+    const animales = [...clase.tarjetas, ...r.tarjetas].map(t => t.usuario.split("-")[0]);
+    assert.equal(new Set(animales).size, animales.length);
     assert.equal(m.entrar(1, { tarjeta: r.tarjetas[1] }).ok, true);
     assert.equal(m.pedir({ v: 3, accion: "lista", aula: clase.aula }).usuarios.length, 6);
     assert.throws(() => m.maestro("anadirAlumnos", { aula: "9Z-aaaa", cuantos: 2 }), /No hay ninguna clase/);
+  });
+
+  prueba("una clase repetida, o un grupo que no casa con el curso, no se crea sin que el maestro lo confirme", () => {
+    const m = montar(tipo);
+    const clase = m.conClase();
+    assert.deepEqual(m.maestro("avisosDeClaseNueva", { grupo: "6A", curso: 6 }), []);
+    const repetida = m.maestro("avisosDeClaseNueva", { grupo: "5b", curso: 5 });
+    assert.equal(repetida.length, 1);
+    assert.match(repetida[0], new RegExp("Ya existe la clase 5B \\(código " + clase.aula + "\\).*Tarjetas nuevas para toda la clase"));
+    assert.throws(() => m.maestro("nuevaClase", { grupo: "5B", curso: 5, alumnos: 3 }), /Ya existe la clase 5B/);
+    assert.match(m.maestro("avisosDeClaseNueva", { grupo: "6A", curso: 5 })[0], /empieza por 6 y has elegido el curso 5/);
+    assert.throws(() => m.maestro("nuevaClase", { grupo: "6A", curso: 5, alumnos: 3 }), /El curso decide qué criterios/);
+    assert.equal(m.tabla("Clases").length, 1, "no se ha creado nada");
+    // Con su confirmación, sí.
+    assert.equal(m.maestro("nuevaClase", { grupo: "5B", curso: 5, alumnos: 2, reserva: 0, confirmada: true }).grupo, "5B");
+    assert.equal(m.tabla("Clases").length, 2);
+  });
+
+  prueba("«Quitar esta clase»: si nadie ha jugado se borra entera; si alguien ha jugado, se archiva y sus notas se quedan", () => {
+    const m = montar(tipo);
+    const clase = m.conClase();
+    const sobra = m.maestro("nuevaClase", { grupo: "5B", curso: 5, alumnos: 2, reserva: 0, confirmada: true });
+    assert.equal(m.tabla("Alumnos").length, 4 + 3);
+    // La que sobra, sin nadie que haya jugado: fuera, con sus usuarios y sus huellas.
+    assert.deepEqual(m.maestro("quitarClase", { aula: sobra.aula }), { aula: sobra.aula, borrada: true, archivada: false, usuarios: 3 });
+    assert.deepEqual(m.tabla("Clases").map(f => f.aula), [clase.aula]);
+    assert.equal(m.tabla("Alumnos").length, 4);
+    assert.equal(m.tabla("Accesos").length, 4);
+    assert.equal(m.pedir({ v: 3, accion: "lista", aula: sobra.aula }).error, "aula");
+    // La buena, donde ya se ha jugado: no se borra nada, se archiva.
+    const a = m.entrar(1);
+    m.avanzar(21000);
+    assert.equal(m.guardar(a.pase, [nota()]).ok, true);
+    const r = m.maestro("quitarClase", { aula: clase.aula });
+    assert.deepEqual([r.borrada, r.archivada, r.conFilas], [false, true, ["Notas"]]);
+    assert.equal(m.tabla("Clases")[0].estado, "cerrada");
+    assert.equal(m.tabla("Notas").length, 1);
+    assert.equal(m.entrar(1).error, "aula", "una clase archivada no admite entradas, y se nota al momento");
+    m.avanzar(21000);
+    assert.equal(m.guardar(a.pase, [nota("r-otra")]).error, "aula");
+    // Y se puede volver a abrir.
+    assert.equal(m.maestro("quitarClase", { aula: clase.aula, abrir: true }).abierta, true);
+    assert.equal(m.entrar(1).ok, true);
+    assert.throws(() => m.maestro("quitarClase", { aula: "9Z-aaaa" }), /No hay ninguna clase/);
+  });
+
+  prueba("lo que el maestro escribe a mano en «Alumnos» o «Clases» vale al momento, si el programa se entera de la edición", () => {
+    const m = montar(tipo);
+    m.conClase();
+    const a = m.entrar(1), b = m.entrar(2);
+    const fila = m.tabla("Alumnos").findIndex(f => f.usuario === a.usuario) + 1;
+    m.avanzar(21000);
+    assert.equal(m.guardar(a.pase, [nota("r-antes")]).ok, true);
+    // El maestro escribe «baja». En Google, el aviso de la edición (onEdit) da por viejo todo lo recordado.
+    m.teclear("Alumnos", fila, "estado", "baja");
+    if (tipo === "gs") m.gs.llamar("onEdit", { range: { getSheet: () => ({ getName: () => "Alumnos" }) } });
+    else m.maestro("olvidarRecuerdos", undefined);
+    m.avanzar(21000);
+    assert.equal(m.guardar(a.pase, [nota("r-despues")]).error, "pase", "veintiún segundos después ya no puede guardar");
+    assert.equal(m.guardar(b.pase, [nota("r-de-otra")]).ok, true, "los demás siguen igual");
+    // Lo mismo con una clase que el maestro cierra a mano.
+    m.teclear("Clases", 1, "estado", "cerrada");
+    if (tipo === "gs") m.gs.llamar("onEdit", { range: { getSheet: () => ({ getName: () => "Clases" }) } });
+    else m.maestro("olvidarRecuerdos", undefined);
+    m.avanzar(21000);
+    assert.equal(m.guardar(b.pase, [nota("r-cerrada")]).error, "aula");
+    assert.equal(m.tabla("Notas").length, 2);
   });
 
   prueba("los datos de una clase nueva se comprueban", () => {

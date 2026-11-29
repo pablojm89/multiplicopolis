@@ -2,7 +2,7 @@
 
 **Resumen (conclusión).** El cuaderno es el sistema común de usuarios, contraseñas y notas de todos los juegos: un libro de Hojas de cálculo de Google por curso, con un programa dentro que hace de portero, una biblioteca que llevan todos los juegos y una página para el maestro que se abre dentro del propio libro. En esta carpeta está todo el código y se prueba entero sin Google, con `node --test`. **Nada se ha ejecutado todavía en Google de verdad:** para montarlo se sigue [`GUIA-DE-MONTAJE.md`](GUIA-DE-MONTAJE.md), que empieza por una prueba de quince minutos que decide si el camino vale. Con alumnado real, solo con la cuenta del centro, el permiso de la dirección y la nota a las familias.
 
-Fecha: 29/11/2026. El diseño que se sigue es [`docs/cuaderno-comun/05-diseno.md`](../../docs/cuaderno-comun/05-diseno.md). Todos los usuarios, contraseñas y direcciones que aparecen en el código, en las pruebas y en las capturas son inventados.
+Fecha: 29/11/2026, revisado ese mismo día tras una primera ronda de pruebas hecha por tres probadores (lo que cambió está en el apartado 7). El diseño que se sigue es [`docs/cuaderno-comun/05-diseno.md`](../../docs/cuaderno-comun/05-diseno.md). Todos los usuarios, contraseñas y direcciones que aparecen en el código, en las pruebas y en las capturas son inventados.
 
 ---
 
@@ -63,6 +63,9 @@ Las pruebas de la página se hacen en un navegador de verdad con Playwright. Pla
 1. En una terminal, desde `backend/cuaderno/`: `node servidor-de-pruebas.js --clase PRUEBA:5:5 --semilla 7`. Escribe la dirección de su puerta y las tarjetas de una clase inventada.
 2. En otra terminal, desde la raíz del repositorio: `node .claude/serve.js`.
 3. Abre en el navegador `http://localhost:4321/backend/cuaderno/maestro/index.html?pruebas=http://127.0.0.1:8787`.
+4. Para el ensayo completo: «Clases y tarjetas» → «Enlaces de esta clase», deja la puerta que viene puesta, escribe como juego `http://localhost:4321/backend/cuaderno/ejemplo/` y pulsa «Sacar los dos enlaces». Abre el **enlace del aula** en otra pestaña, conecta, entra con una tarjeta de las que escribió el servidor al arrancar y juega una ronda. (Comprobado hoy con una prueba automática de punta a punta; antes este paso daba un error.)
+
+**En el servidor de pruebas no se cargan nunca datos reales.** Si usas `--archivo`, llama al archivo `algo.datos.json`: guarda también los secretos del libro de prueba, y con ese nombre el repositorio no lo sube.
 
 Arriba sale una franja amarilla: «Estás en el servidor de pruebas». Lo que sigue a `?pruebas=` solo puede ser una dirección de este mismo ordenador; con cualquier otra, la página no se conecta. Sin esa coletilla, y fuera del libro de Google, la página solo explica cómo se entra.
 
@@ -74,11 +77,13 @@ Hace cinco cosas, todas sin escribir nunca el nombre de un alumno:
 
 | Qué | Cómo |
 |---|---|
-| **Dar de alta una clase** | Grupo, curso y número de alumnos. Crea los usuarios y las contraseñas y enseña, una sola vez, las tarjetas para imprimir y recortar (diez por hoja) y la hoja del maestro, con una columna en blanco para escribir a mano el número de lista o el nombre |
+| **Dar de alta una clase** | Grupo, curso y número de alumnos. Crea los usuarios y las contraseñas y enseña, una sola vez, las tarjetas para imprimir y recortar (diez por hoja) y la hoja del maestro, con una columna en blanco para escribir a mano el número de lista o el nombre. Si ya hay una clase con ese grupo, o el grupo no casa con el curso, lo pregunta antes |
+| **Tarjetas nuevas y alumnos añadidos** | «Tarjetas nuevas para toda la clase» da contraseñas nuevas: los usuarios no cambian y las tarjetas salen **sin número**, por orden de usuario. «Añadir alumnos» también da tarjetas sin número. Solo las de una clase recién creada van numeradas |
+| **Quitar una clase** | La que nadie ha usado se borra entera; la que ya tiene partidas o notas se archiva y se puede volver a abrir |
 | **Contraseña nueva** | Tocar el usuario, «Dar una contraseña nueva», «Sí». La antigua deja de valer al momento |
-| **Desbloquear** | A un usuario o a toda la clase |
-| **Ver quién ha jugado** | Por clase: hoy, en los últimos siete días, en el aula o en casa, y los avisos del programa |
-| **Cerrar el curso** | Cierra la puerta y enseña los siete pasos para borrar el libro, que se hacen a mano |
+| **Desbloquear** | A un usuario o a toda la clase. La ficha dice hasta qué hora está bloqueado |
+| **Ver quién ha jugado** | Por clase: hoy, en los últimos siete días, en el aula o en casa, **a qué hora llegó hoy lo último de cada uno** (para el final de la clase) y los avisos del programa |
+| **Cerrar el curso** | Cierra la puerta y enseña los siete pasos para borrar el libro, que se hacen a mano. También deja corregir la fecha de fin de curso |
 
 Se abre **dentro del libro** (menú «Maestro → Abrir la página del maestro»), y por eso no tiene usuario ni contraseña: quien abre el libro ya ha entrado con su cuenta de Google. Solo funciona en un ordenador. Cómo se instala está en la guía de montaje, apartado 2.
 
@@ -99,4 +104,28 @@ Las capturas están en [`maestro/capturas/`](maestro/capturas/): `02` son las ta
 
 **Sin probar en real:** todo lo que depende de Google. Las hojas de mentira imitan lo que se sabe de Google, pero no son Google. La lista está al final de la guía de montaje y en `SERVIDOR.md`, apartado 5.
 
-**Lo que no está construido todavía:** el libro «Mi vista» con sus fórmulas, la pestaña «Tareas», las parejas y la tabla «Para Séneca» (el diseño los deja para más adelante). Mientras tanto, la llave es la hoja del maestro en papel y las notas se leen en las pestañas «Notas» y «Resumen» del libro.
+**Lo que no está construido todavía:** el libro «Mi vista» con sus fórmulas, la pestaña «Tareas», las parejas y la tabla «Para Séneca» (el diseño los deja para más adelante). Mientras tanto, la llave es la hoja del maestro en papel y las notas se leen, por usuario, en las pestañas «Notas» y «Resumen» del libro; qué es cada columna está en la guía de montaje, apartado 11.
+
+## 7. Lo que cambió después de la primera ronda de pruebas
+
+Tres probadores buscaron fallos el 29/11/2026: uno atacando la puerta, otro simulando una clase entera y otro haciendo de maestro que sigue la guía. Encontraron 32 problemas (uno que bloqueaba, catorce importantes y diecisiete menores). Cada uno se reprodujo antes de tocar nada.
+
+**Arreglados, con una prueba que los habría cazado** (29 enteros y 2 a medias):
+
+- *El que bloqueaba:* «Tarjetas nuevas para toda la clase» volvía a numerar las tarjetas y la hoja seguía diciendo «la tarjeta 1 es para el número 1 de lista». Ahora los usuarios no cambian, las tarjetas nuevas no llevan número y se reparten por usuario.
+- *En el servidor:* los bloqueos por contraseñas falladas se apuntan también en la hoja; la nota ya calculada por un juego solo entra en las clases apuntadas y del trimestre de hoy; las evidencias repetidas se buscan por fecha; un título no puede empezar por `=`; la casilla «desbloquear» perdona una sola vez; el código de clase tiene ocho letras al azar; una baja a mano vale al momento; el resguardo y las fechas, treinta y cinco días. El detalle está en `SERVIDOR.md`, apartado 8.
+- *En la biblioteca de los juegos:* no se borra nada por lo que diga el reloj del dispositivo; las destrezas se suman en vez de sustituirse; «Salir» insiste y, después, la pantalla dice «Guardando lo de Lince 27… no cierres todavía» y «Todo guardado ✔ Ya puedes cerrar»; el envío de cierre sale también después de «Salir»; cada pestaña lleva su marca de partida; la partida se copia en el dispositivo mientras se juega; pedir la lista y entrar reintentan solas; y un salto del reloj no expulsa al alumno.
+- *En la página del maestro y la guía:* enlaces con la puerta del servidor de pruebas; fecha de fin de curso comprobada y corregible; clase repetida preguntada y «Quitar esta clase»; nombres con tilde («Búho 52»); animales sin repetir y lista por orden alfabético; hoja del maestro en una hoja y con índice por usuario; «Último guardado de hoy»; aviso si la página se abre con doble clic; y la guía corregida, con una página nueva sobre qué es cada pestaña y cada columna.
+
+**A medias:**
+
+- *Notas hacia Séneca.* Hecho: el ejemplo manda criterio y su nota llega al «Resumen», «Actualizar resumen» dice cuántas notas se quedan fuera por no tener criterio, y la guía explica cada columna. **No hecho:** la tabla «Para Séneca» y la llave dentro de «Mi vista». El diseño las deja a la espera de saber qué herramienta las leerá (pregunta 6): hoy hay que buscar cada usuario en la hoja de papel.
+- *La guía pide abrir archivos que todavía no están publicados.* Hecho: la guía lo dice, trae la dirección entera y explica cómo copiar un archivo desde GitHub. **No hecho, y no se puede hacer desde aquí:** llevar esta carpeta a la rama principal del repositorio. Lo decide Pablo.
+
+**No arreglado** (uno):
+
+- *La dirección de la puerta antigua y el código de maestro escritos en `apps/multiplicopolis/app.js` y en Verbópolis.* No son de esta carpeta y el arreglo empieza en Google, con la cuenta de Pablo: mirar esas dos hojas, archivar las dos implementaciones y solo después quitar las dos líneas del código (diseño, apartado 6.1).
+**Lo que queda del timbre, aunque esté arreglado lo principal:**
+
+- *Quien cierra la tapa sin pulsar «Salir» justo después de un guardado.* El envío de cierre recibe «despacio» y lo último se queda en el dispositivo. No se pierde: sube en cuanto alguien abre allí un juego, durante cinco semanas. Pero si los ordenadores del centro borran lo guardado al apagarse, eso sí se pierde. Es la razón de enseñar a esperar a «Todo guardado ✔ Ya puedes cerrar».
+- *Con la hoja lenta, parte de la clase sigue saliendo con algo por subir.* Medido con el guion del probador (25 alumnos y dos segundos por guardado): antes 21 de 25 se iban con pendientes y sin saberlo; ahora 11 de 25 agotan el medio minuto de «Salir», ven «Guardando lo de…» y terminan de subir en menos de cincuenta segundos. Cuánto tarda Google de verdad está sin medir.

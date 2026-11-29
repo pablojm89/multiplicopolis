@@ -5,11 +5,18 @@
 // Lo que hay en una celda, como texto sin espacios alrededor.
 export function celda(v) { return v === null || v === undefined ? "" : String(v).trim(); }
 
+// El usuario se teclea sin tildes («buho-52»), pero el nombre que se lee va bien escrito («Búho 52»).
+// Es la misma tabla que lleva la biblioteca de los juegos (cliente/cuaderno.js); una prueba comprueba que coinciden.
+export const ANIMALES_CON_TILDE = {
+  buho: "búho", tejon: "tejón", halcon: "halcón", aguila: "águila", delfin: "delfín", libelula: "libélula", camaleon: "camaleón", leon: "león",
+  pinguino: "pingüino", gorrion: "gorrión", jabali: "jabalí", liron: "lirón", salmon: "salmón", tiburon: "tiburón", tucan: "tucán", colibri: "colibrí",
+};
 // «lince-27» se lee «Lince 27». Es solo para leer: en las tarjetas y en la hoja va «lince-27», que es lo que se teclea.
 export function nombreDeUsuario(usuario) {
   const s = celda(usuario);
   if (!s) return "";
-  return (s.charAt(0).toUpperCase() + s.slice(1)).replace(/-/g, " ");
+  const corte = s.indexOf("-"), animal = corte < 0 ? s : s.slice(0, corte), leido = ANIMALES_CON_TILDE[animal] || animal;
+  return (leido.charAt(0).toUpperCase() + leido.slice(1) + (corte < 0 ? "" : s.slice(corte))).replace(/-/g, " ");
 }
 
 // Una pestaña (primera fila, la cabecera) como lista de objetos por el nombre de cada columna.
@@ -79,8 +86,10 @@ function numeroDe(v) {
 export const COLUMNAS_QUE_SE_LEEN = {
   Clases: ["aula", "curso", "estado", "t1_hasta", "t2_hasta", "de_casa", "creada"],
   Alumnos: ["usuario", "aula", "estado", "figura", "alta"],
-  Accesos: ["usuario", "cambiada", "cerrado"],
-  Sesiones: ["fecha", "usuario", "juego", "donde", "minutos"],
+  Accesos: ["usuario", "cambiada", "cerrado", "bloqueos"],
+  Sesiones: ["fecha", "usuario", "juego", "donde", "minutos", "recibido"],
+  Destrezas: ["usuario", "actualizado"],
+  Partidas: ["usuario", "actualizado"],
   Avisos: ["fecha", "tipo", "aula", "usuario", "juego", "veces", "detalle"],
 };
 
@@ -90,7 +99,19 @@ export const COLUMNAS_QUE_SE_LEEN = {
 export function resumenDelLibro(pestanas, hoy) {
   const p = pestanas || {};
   const accesos = {};
-  tablaDe(p.Accesos).forEach(function (f) { accesos[celda(f.usuario)] = { cambiada: celda(f.cambiada).slice(0, 10), cerrado: celda(f.cerrado) }; });
+  tablaDe(p.Accesos).forEach(function (f) { accesos[celda(f.usuario)] = { cambiada: celda(f.cambiada).slice(0, 10), cerrado: celda(f.cerrado), bloqueadoHasta: bloqueadoHasta(f.bloqueos, hoy) }; });
+
+  // A qué hora de hoy llegó a la hoja lo último de cada usuario (lo de casa llega sin hora: no cuenta aquí).
+  const guardadoHoy = {};
+  function mirarHora(usuario, instante) {
+    const u = celda(usuario), s = celda(instante);
+    if (!u || s.slice(0, 10) !== hoy || !/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}/.test(s)) return;
+    const hora = s.slice(11, 16);
+    if (!guardadoHoy[u] || hora > guardadoHoy[u]) guardadoHoy[u] = hora;
+  }
+  tablaDe(p.Sesiones).forEach(function (f) { mirarHora(f.usuario, f.recibido); });
+  tablaDe(p.Destrezas).forEach(function (f) { mirarHora(f.usuario, f.actualizado); });
+  tablaDe(p.Partidas).forEach(function (f) { mirarHora(f.usuario, f.actualizado); });
 
   // Las sesiones, por usuario.
   const uso = {};
@@ -111,10 +132,10 @@ export function resumenDelLibro(pestanas, hoy) {
     const usuario = celda(f.usuario), aula = celda(f.aula);
     if (!usuario || !aula) return;
     const u = uso[usuario] || { ultimoDia: "", ultimoDonde: "", dias: {}, dias7: {}, minutos7: 0, juegos: {} };
-    const a = accesos[usuario] || { cambiada: "", cerrado: "" };
+    const a = accesos[usuario] || { cambiada: "", cerrado: "", bloqueadoHasta: "" };
     (porAula[aula] || (porAula[aula] = [])).push({
       usuario: usuario, estado: celda(f.estado).toLowerCase() || "activo", figura: numeroDe(f.figura), alta: celda(f.alta).slice(0, 10),
-      cambiada: a.cambiada, cerrado: a.cerrado,
+      cambiada: a.cambiada, cerrado: a.cerrado, bloqueadoHasta: a.bloqueadoHasta, guardadoHoy: guardadoHoy[usuario] || "",
       ultimoDia: u.ultimoDia, ultimoDonde: u.ultimoDonde, diasEnTotal: Object.keys(u.dias).length,
       dias7: Object.keys(u.dias7).length, minutos7: Math.round(u.minutos7), juegos: Object.keys(u.juegos).sort(),
     });
@@ -143,6 +164,51 @@ export function resumenDelLibro(pestanas, hoy) {
   return { hoy: hoy, clases: clases, avisos: avisos.slice(0, 20) };
 }
 
+// De la celda «bloqueos» de «Accesos», hasta qué hora de hoy está bloqueado un usuario y desde dónde:
+// «17:05 (desde fuera del aula)». «» si hoy no tiene ningún bloqueo con hora.
+export function bloqueadoHasta(bloqueos, hoy) {
+  const out = [];
+  celda(bloqueos).split(";").forEach(function (trozo) {
+    const m = /^(aula|casa) (\d{4}-\d{2}-\d{2}): \d+ bloqueos, \d+ fallos, hasta (\d{2}:\d{2})$/.exec(celda(trozo));
+    if (m && m[2] === hoy) out.push(m[3] + (m[1] === "aula" ? " (desde el aula)" : " (desde fuera del aula)"));
+  });
+  return out.join(" y ");
+}
+
+// Lo que conviene preguntar antes de crear una clase, con las clases que ya hay en el libro. Son las mismas frases
+// que da el programa (núcleo, avisosDeClaseNueva), para poder preguntarlo en la página antes de mandar la orden.
+export function avisosDeClaseNueva(datos, clases) {
+  const d = datos || {}, avisos = [];
+  const grupo = celda(d.grupo).toUpperCase().normalize("NFD").replace(/[^A-Z0-9]/g, "").slice(0, 8), curso = celda(d.curso);
+  if (!grupo) return avisos;
+  const iguales = (clases || []).filter(function (c) { return c.estado === "abierta" && c.grupo === grupo; });
+  if (iguales.length) {
+    avisos.push("Ya existe la clase " + grupo + " (código " + iguales[0].aula + "). Si has perdido las tarjetas, no hace falta otra clase: usa «Tarjetas nuevas para toda la clase». ¿Quieres de verdad otra " + grupo + "?");
+  }
+  if (/^[1-6]/.test(grupo) && /^[1-6]$/.test(curso) && grupo.charAt(0) !== curso) {
+    avisos.push("El grupo " + grupo + " empieza por " + grupo.charAt(0) + " y has elegido el curso " + curso + ".º. El curso decide qué criterios de evaluación se usan. ¿Es de verdad de " + curso + ".º?");
+  }
+  return avisos;
+}
+
+// Cómo se titulan y se explican unas tarjetas recién creadas. Solo las de una clase nueva llevan número: el número
+// de tarjeta no está guardado en el libro, así que al dar contraseñas nuevas o al añadir alumnos no se puede repetir
+// la numeración, y prometer «la tarjeta 1 es para el número 1 de lista» sería mentira.
+export function titulosDeTarjetas(datos) {
+  const d = datos || {}, tarjetas = d.tarjetas || [];
+  const numeradas = d.numeradas !== false && tarjetas.length > 0 && tarjetas.every(function (t) { return Number(t.tarjeta) > 0; });
+  const soloClaves = !numeradas && !!d.soloClaves;
+  return {
+    numeradas: numeradas, soloClaves: soloClaves,
+    titulos: tarjetas.map(function (t) { return numeradas ? "Tarjeta " + t.tarjeta : soloClaves ? "Contraseña nueva" : "Tarjeta añadida"; }),
+    pie: numeradas ? "La tarjeta 1 es para el número 1 de lista. Guarda esta hoja bajo llave: es tu copia de las contraseñas y tu llave. El programa no puede volver a enseñarlas."
+      : soloClaves ? "Los usuarios no cambian, solo las contraseñas. Reparte por USUARIO mirando tu llave, no por número de tarjeta: estas tarjetas no llevan número. Guarda esta hoja bajo llave junto a la anterior: el programa no puede volver a enseñar las contraseñas."
+        : "Estas tarjetas no llevan número. Apunta a mano de quién es cada una y añádelas a tu llave. Guarda esta hoja bajo llave: el programa no puede volver a enseñar las contraseñas.",
+    aviso: numeradas ? "" : soloClaves ? "Los usuarios son los mismos de antes: cada niño sigue siendo el mismo usuario, con otra contraseña. Las tarjetas van por orden de usuario y sin número. Repártelas mirando en tu llave de quién es cada usuario."
+      : "Estas tarjetas son de usuarios nuevos y van sin número, por orden de usuario. Apunta a mano de quién es cada una.",
+  };
+}
+
 // Lo mismo que comprueba el programa antes de crear una clase, para decirlo en la página sin esperar a la hoja.
 // Devuelve una frase con lo que falla, o «» si todo vale.
 export function pegaDeClaseNueva(datos) {
@@ -161,7 +227,8 @@ export function pegaDeClaseNueva(datos) {
 // tabuladores, una línea por tarjeta. Con «conClave», también la contraseña (decisión del maestro).
 export function textoParaLaLlave(tarjetas, aula, conClave) {
   return (tarjetas || []).map(function (t) {
-    return [t.tarjeta, t.usuario, aula].concat(conClave ? [t.clave] : []).join("\t");
+    // Una tarjeta sin número (contraseñas nuevas, alumnos añadidos) deja la primera columna vacía.
+    return [Number(t.tarjeta) > 0 ? t.tarjeta : "", t.usuario, aula].concat(conClave ? [t.clave] : []).join("\t");
   }).join("\n");
 }
 

@@ -48,6 +48,8 @@ export async function mundoDePruebas(opciones = {}) {
   const mesesDespues = n => new Date(Date.UTC(ahoraReal.getUTCFullYear(), ahoraReal.getUTCMonth() + n, 15)).toISOString().slice(0, 10);
   filas[1][filas[0].indexOf("t1_hasta")] = mesesDespues(1);
   filas[1][filas[0].indexOf("t2_hasta")] = mesesDespues(4);
+  // «propuestas»: los juegos a los que el maestro admite, en esta clase, una nota ya calculada.
+  if (opciones.propuestas) { while (filas[1].length < filas[0].length) filas[1].push(""); filas[1][filas[0].indexOf("propuestas")] = opciones.propuestas; }
   servidor.montaje.memoriaCruda.clear();
 
   /* ── El reloj: el del servidor y el de los dispositivos avanzan a la vez, solo cuando la prueba lo dice ── */
@@ -94,6 +96,19 @@ export async function mundoDePruebas(opciones = {}) {
     adelantado += resto;
     servidor.avanzarReloj(resto);
     await calma();
+  }
+
+  // Espera algo de la biblioteca que necesita que pase el tiempo para terminar (una entrada que reintenta sola,
+  // un «Salir» que espera a que la hoja le deje enviar): adelanta el reloj a pasos cortos hasta que termina.
+  async function conTiempo(promesa, tope = 120000) {
+    let hecho = false;
+    const fin = () => { hecho = true; };
+    Promise.resolve(promesa).then(fin, fin);
+    for (let t = 0; !hecho && t < tope; t += 500) {
+      await new Promise(listo => setTimeout(listo, 3));
+      if (!hecho) await pasar(500);
+    }
+    return promesa;
   }
 
   /* ── La red: se puede cortar, y se puede dictar qué contesta la «puerta» a las próximas peticiones ── */
@@ -156,7 +171,8 @@ export async function mundoDePruebas(opciones = {}) {
           memoria, memoriaDePestana, cerrojos, ubicacion, ventana, documento,
           historial: { replaceState(_a, _b, direccion) { ubicacion.hash = ""; ubicacion.limpiada = direccion; } },
           pedir: red.pedir, baliza: red.baliza,
-          ahora: () => ahora() + d.errorDeReloj, despues: reloj.despues, cancelar: reloj.cancelar,
+          // El reloj del dispositivo puede ir mal («errorDeReloj»); el contador que no salta, no.
+          ahora: () => ahora() + d.errorDeReloj, monotono: () => ahora(), despues: reloj.despues, cancelar: reloj.cancelar,
           aleatorio: () => (p.aleatorio === undefined ? 0.5 : p.aleatorio),
           azar: n => globalThis.crypto.getRandomValues(new Uint8Array(n)),
         };
@@ -193,7 +209,7 @@ export async function mundoDePruebas(opciones = {}) {
     "cuaderno=3&puerta=" + encodeURIComponent(puerta) + "&aula=" + encodeURIComponent(aula) + (delAula ? "&credencial=" + encodeURIComponent(servidor.credencial()) : "");
 
   return {
-    servidor, clase, reloj, pasar, apagado, calma, dispositivo, enlaceDe,
+    servidor, clase, reloj, pasar, apagado, calma, conTiempo, dispositivo, enlaceDe,
     // Deja pasar el tiempo con el alumno tocando la pantalla, para que la sesión no se cierre por inactividad.
     async pasarJugando(pestana, ms) {
       for (let resto = ms; resto > 0; resto -= 60000) { pestana.cuaderno.actividad(); await pasar(Math.min(60000, resto)); }

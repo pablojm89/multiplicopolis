@@ -26,13 +26,15 @@ export const LIMITES = {
   datosEvidencia: 600,   // caracteres de los datos de una evidencia
   clave: 40,             // letras de una contraseña tecleada
   sobre: 20,             // guardados en los que puede apoyarse una partida
-  evidenciasRecientes: 2000, // filas de Evidencias en las que se buscan repetidos
+  sumas: 8,              // añadidos a una destreza que caben en un elemento, y cuántos recuerda la hoja para no contarlos dos veces
+  diasDeRepetidos: 36,   // días hacia atrás en los que se buscan evidencias repetidas (lo que dura el resguardo, y uno más)
   avisosRecientes: 500,  // filas de Avisos en las que se busca la del día
   contador: 100000,      // máximo de aciertos, intentos, respuestas…
 };
 
 export const TOPES = {
   entreEnvios: 20,       // segundos entre dos envíos del mismo usuario
+  trasConflicto: 3,      // …salvo después de un conflicto de partida: la partida ya juntada puede volver a los tres segundos
   notasDia: 60,
   evidenciasDia: 200,
   sesionesDia: 10,
@@ -42,13 +44,15 @@ export const TOPES = {
 
 export const DURACION = {
   pase: 2 * 3600,                // segundos
-  resguardo: 7 * 24 * 3600,
+  resguardo: 35 * 24 * 3600,     // cinco semanas: cubre una clase semanal y unas vacaciones por medio
   esperaEscribir: 25000,         // milisegundos que se espera el turno de escritura
   esperaContador: 3000,          // milisegundos que se espera el cerrojo corto de las contraseñas
   esperaAviso: 3000,             // milisegundos que se espera para apuntar un aviso fuera de un guardado
   recuerdo: 300,                 // segundos que se recuerda una clase o un usuario en la memoria rápida
-  fallos: 6 * 3600,              // segundos que se recuerdan los fallos de contraseña (el máximo de Google)
-  diasAtras: 10,                 // una fecha más antigua que esto se cambia por la de llegada
+  fallos: 6 * 3600,              // segundos que la memoria rápida recuerda los fallos de contraseña (el máximo de Google). Lo que no puede olvidarse va también en la hoja
+  perdon: 600,                   // segundos en los que una casilla «desbloquear» ya atendida no vuelve a perdonar
+  diasAtras: 35,                 // una fecha más antigua que esto se cambia por la de llegada (lo mismo que dura el resguardo)
+  diasDeGracia: 21,              // días, después de acabar un trimestre, en que todavía se admite su nota ya calculada
   margenFuturo: 5 * 60 * 1000,   // milisegundos que se le perdonan a un reloj adelantado
 };
 
@@ -56,12 +60,18 @@ export const RITMO_POR_DEFECTO = 120;
 export const FALLOS_SEGUIDOS = 5;
 // Segundos de espera cada vez que se juntan cinco fallos en un día. «dia» = cerrado hasta el día siguiente.
 export const ESCALONES = { aula: [60, 300, 900, "dia"], casa: [900, 3600, "dia"] };
+// Códigos de clase que no existen, en una hora, a partir de los cuales se apunta un aviso (y otro cada tantos más).
+export const AULAS_FALLIDAS = 200;
+// A partir de cuántos puntos de diferencia entre la nota que propone un juego y la media de las notas se avisa.
+export const DIFERENCIA_DE_PROPUESTA = 3;
+// Letras de la cola al azar del código de una clase nueva. Las clases creadas con cuatro siguen valiendo.
+export const COLA_DE_AULA = 8;
 
 // Pestañas: columnas del programa, columnas del maestro (a su derecha) y cuáles del programa son números.
 export const PESTANAS = {
-  Clases: { programa: ["aula", "curso", "estado", "t1_hasta", "t2_hasta", "de_casa", "creada"], maestro: [] },
+  Clases: { programa: ["aula", "curso", "estado", "t1_hasta", "t2_hasta", "de_casa", "propuestas", "creada"], maestro: [] },
   Alumnos: { programa: ["usuario", "aula", "curso", "estado", "figura", "alta"], maestro: ["desbloquear"] },
-  Accesos: { programa: ["usuario", "huella", "cambiada", "cerrado"], maestro: [], gris: true },
+  Accesos: { programa: ["usuario", "huella", "cambiada", "cerrado", "bloqueos"], maestro: [], gris: true },
   Notas: {
     programa: ["fecha", "aula", "usuario", "curso", "juego", "area", "codigo", "criterio", "nota", "calificacion", "aciertos",
       "intentos", "tipo", "titulo", "donde", "en_pareja", "sello", "cambios", "id", "recibido"],
@@ -69,7 +79,7 @@ export const PESTANAS = {
   },
   Destrezas: {
     programa: ["aula", "usuario", "curso", "juego", "area", "destreza", "nombre", "nivel", "estado", "aciertos", "intentos",
-      "dias", "ultimo_dia", "actualizado"],
+      "dias", "ultimo_dia", "actualizado", "sumados"],
     maestro: ["nivel_maestro"],
   },
   Sesiones: {
@@ -115,9 +125,10 @@ export const MOTIVOS = {
   area: "El área no es una de las siglas del currículo.",
   clase: "La clase de nota no está en la lista.",
   numeros: "Los números no son posibles (por ejemplo, más aciertos que intentos).",
-  titulo: "El título es demasiado largo o tiene más de una línea.",
+  titulo: "El título es demasiado largo, tiene más de una línea o empieza por un signo (=, +, -, @ o un apóstrofo).",
   sello: "El sello tiene que ser un número del 0 al 4.",
-  propuesta: "Ese juego no puede mandar una nota ya calculada, o la propuesta no tiene la forma esperada.",
+  propuesta: "En esta clase ese juego no puede mandar una nota ya calculada, o la propuesta no tiene la forma esperada.",
+  trimestre: "La nota ya calculada es de un trimestre que no es el de ahora.",
   estado: "El estado de la destreza no está en la lista.",
   dia: "El día de la sesión no es una fecha.",
   datos: "Los datos de la evidencia solo admiten números, sí o no e identificadores cortos, hasta 600 caracteres.",

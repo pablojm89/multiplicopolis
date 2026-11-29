@@ -2,7 +2,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { nombreDeUsuario, tablaDe, soloColumnas, diasEntre, diaLeido, haceCuanto, resumenDelLibro, pegaDeClaseNueva, textoParaLaLlave,
-  esPuertaDeAlumnos, finalDeLaPuerta, COLUMNAS_QUE_SE_LEEN, PASOS_PARA_BORRAR_EL_CURSO } from "../vista.js";
+  esPuertaDeAlumnos, finalDeLaPuerta, COLUMNAS_QUE_SE_LEEN, PASOS_PARA_BORRAR_EL_CURSO, ANIMALES_CON_TILDE, bloqueadoHasta, avisosDeClaseNueva, titulosDeTarjetas } from "../vista.js";
+import { nombreDeUsuario as nombreEnElJuego } from "../../cliente/cuaderno.js";
+import { ANIMALES } from "../../nucleo/palabras.js";
 import { direccionDePruebas, elegirConexion, conexionDePruebas, conexionDeLaHoja } from "../conexion.js";
 import * as ordenes from "../../nucleo/maestro.js";
 import { PESTANAS } from "../../nucleo/constantes.js";
@@ -14,6 +16,65 @@ test("un usuario se lee con mayúscula y sin guion", () => {
   assert.equal(nombreDeUsuario(""), "");
 });
 
+test("los animales que llevan tilde se leen con ella, igual en la página del maestro que en los juegos", () => {
+  // El usuario se teclea sin tildes («buho-52»); lo que lee el niño, y lo que lee el maestro, va bien escrito.
+  assert.equal(nombreDeUsuario("buho-52"), "Búho 52");
+  assert.equal(nombreDeUsuario("aguila-10"), "Águila 10");
+  assert.equal(nombreDeUsuario("pinguino-31"), "Pingüino 31");
+  const sinTildes = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  for (const [animal, leido] of Object.entries(ANIMALES_CON_TILDE)) {
+    assert.ok(ANIMALES.includes(animal), animal + " está en la lista de animales");
+    assert.equal(sinTildes(leido), animal, "la forma con tilde es la misma palabra");
+    assert.notEqual(leido, animal);
+  }
+  assert.equal(Object.keys(ANIMALES_CON_TILDE).length, 16);
+  // Ningún animal de la lista se lee distinto en los dos sitios.
+  for (const animal of ANIMALES) assert.equal(nombreEnElJuego(animal + "-27"), nombreDeUsuario(animal + "-27"), animal);
+});
+
+test("bloqueado hasta: sale de la celda «bloqueos», solo lo de hoy y con su hora", () => {
+  const celda = "aula 2027-01-12: 1 bloqueos, 0 fallos, hasta 09:47; casa 2027-01-12: 2 bloqueos, 3 fallos";
+  assert.equal(bloqueadoHasta(celda, "2027-01-12"), "09:47 (desde el aula)");
+  assert.equal(bloqueadoHasta(celda, "2027-01-13"), "", "lo de ayer ya no dice nada");
+  assert.equal(bloqueadoHasta("casa 2027-01-12: 1 bloqueos, 0 fallos, hasta 17:05", "2027-01-12"), "17:05 (desde fuera del aula)");
+  assert.equal(bloqueadoHasta("", "2027-01-12"), "");
+  assert.equal(bloqueadoHasta("cualquier cosa", "2027-01-12"), "");
+});
+
+test("una clase repetida o un grupo que no casa con el curso: la página lo pregunta con las mismas frases que el programa", () => {
+  const base = entornoDePruebas({ semilla: 3 });
+  ordenes.preparar(base.entorno, {});
+  const clase = ordenes.nuevaClase(base.entorno, { grupo: "5B", curso: 5, alumnos: 2 });
+  const pestanas = {};
+  for (const [nombre, columnas] of Object.entries(COLUMNAS_QUE_SE_LEEN)) pestanas[nombre] = soloColumnas(base.pestanas.get(nombre), columnas);
+  const clases = resumenDelLibro(pestanas, "2027-01-12").clases;
+  for (const datos of [{ grupo: "5B", curso: 5 }, { grupo: "5b", curso: "5" }, { grupo: "6A", curso: 5 }, { grupo: "5B", curso: 4 }, { grupo: "6A", curso: 6 }, { grupo: "PRUEBA", curso: 3 }, { grupo: "", curso: 5 }]) {
+    assert.deepEqual(avisosDeClaseNueva(datos, clases), ordenes.avisosDeClaseNueva(base.entorno, datos), JSON.stringify(datos));
+  }
+  assert.match(avisosDeClaseNueva({ grupo: "5B", curso: 5 }, clases)[0], new RegExp("Ya existe la clase 5B \\(código " + clase.aula + "\\)"));
+  assert.equal(avisosDeClaseNueva({ grupo: "5B", curso: 4 }, clases).length, 2);
+  assert.deepEqual(avisosDeClaseNueva({ grupo: "6A", curso: 6 }, clases), []);
+});
+
+test("las tarjetas solo llevan número al crear la clase: después no se promete el orden de lista", () => {
+  const nuevas = titulosDeTarjetas({ numeradas: true, tarjetas: [{ tarjeta: 1, usuario: "cebra-16", clave: "x" }, { tarjeta: 2, usuario: "abeja-12", clave: "y" }] });
+  assert.deepEqual(nuevas.titulos, ["Tarjeta 1", "Tarjeta 2"]);
+  assert.match(nuevas.pie, /^La tarjeta 1 es para el número 1 de lista/);
+  assert.equal(nuevas.aviso, "");
+  // «Tarjetas nuevas para toda la clase»: el libro no sabe qué número tenía cada usuario.
+  const regeneradas = titulosDeTarjetas({ numeradas: false, soloClaves: true, tarjetas: [{ tarjeta: 0, usuario: "abeja-12", clave: "x" }, { tarjeta: 0, usuario: "cebra-16", clave: "y" }] });
+  assert.deepEqual(regeneradas.titulos, ["Contraseña nueva", "Contraseña nueva"]);
+  assert.match(regeneradas.pie, /Los usuarios no cambian, solo las contraseñas\. Reparte por USUARIO mirando tu llave, no por número de tarjeta/);
+  assert.ok(!/número 1 de lista/.test(regeneradas.pie + regeneradas.aviso));
+  // «Añadir alumnos»: no vuelve a empezar en «Tarjeta 1».
+  const anadidas = titulosDeTarjetas({ numeradas: false, tarjetas: [{ tarjeta: 0, usuario: "cuervo-15", clave: "x" }] });
+  assert.deepEqual(anadidas.titulos, ["Tarjeta añadida"]);
+  assert.match(anadidas.pie, /Apunta a mano de quién es cada una/);
+  assert.ok(!/número 1 de lista/.test(anadidas.pie));
+  // Para la llave, una tarjeta sin número deja la primera columna vacía.
+  assert.equal(textoParaLaLlave([{ tarjeta: 0, usuario: "abeja-12", clave: "x" }], "5B-k7m2p4x9", true), "\tabeja-12\t5B-k7m2p4x9\tx");
+});
+
 test("una pestaña se lee por el nombre de sus columnas y se saltan las filas vacías", () => {
   const filas = tablaDe([["usuario", "aula", ""], ["lince-27", "5B-k7m2", "x"], ["", "", ""], ["buho-14", "3A-p4x9"]]);
   assert.deepEqual(filas, [{ usuario: "lince-27", aula: "5B-k7m2" }, { usuario: "buho-14", aula: "3A-p4x9" }]);
@@ -22,9 +83,9 @@ test("una pestaña se lee por el nombre de sus columnas y se saltan las filas va
 });
 
 test("de «Accesos» solo salen las columnas pedidas: la huella no pasa", () => {
-  const accesos = [["usuario", "huella", "cambiada", "cerrado"], ["lince-27", "v1$sal$resumen", "2026-12-01", ""]];
+  const accesos = [["usuario", "huella", "cambiada", "cerrado", "bloqueos"], ["lince-27", "v1$sal$resumen", "2026-12-01", "", ""]];
   const limpio = soloColumnas(accesos, COLUMNAS_QUE_SE_LEEN.Accesos);
-  assert.deepEqual(limpio, [["usuario", "cambiada", "cerrado"], ["lince-27", "2026-12-01", ""]]);
+  assert.deepEqual(limpio, [["usuario", "cambiada", "cerrado", "bloqueos"], ["lince-27", "2026-12-01", "", ""]]);
   assert.ok(!JSON.stringify(limpio).includes("v1$"));
   // Una pestaña que falta, o a la que le falta una columna, no rompe nada.
   assert.deepEqual(soloColumnas(undefined, ["a", "b"]), [["a", "b"]]);
@@ -58,9 +119,11 @@ const LIBRO = {
   Clases: [["aula", "curso", "estado", "t1_hasta", "t2_hasta", "de_casa", "creada"], ["5B-k7m2", 5, "abierta", "2026-12-22", "2027-03-19", "progreso", "2026-12-01"], ["3A-p4x9", "3", "abierta", "", "", "progreso", "2026-12-01"]],
   Alumnos: [["usuario", "aula", "estado", "figura", "alta"], ["nutria-52", "5B-k7m2", "activo", 9, "2026-12-01"], ["lince-27", "5B-k7m2", "activo", 4, "2026-12-01"],
     ["zorro-61", "5B-k7m2", "baja", 2, "2026-12-01"], ["pantalla-5b", "5B-k7m2", "pantalla", 0, "2026-12-01"], ["buho-14", "3A-p4x9", "activo", 1, "2026-12-01"]],
-  Accesos: [["usuario", "cambiada", "cerrado"], ["lince-27", "2026-12-01", ""], ["nutria-52", "2027-01-10", "casa 2027-01-12"]],
-  Sesiones: [["fecha", "usuario", "juego", "donde", "minutos"],
-    ["2027-01-12", "lince-27", "lalupa", "aula", 31], ["2027-01-12", "lince-27", "verbopolis", "casa", ""], ["2027-01-08", "lince-27", "lalupa", "aula", "12,5"],
+  Accesos: [["usuario", "cambiada", "cerrado", "bloqueos"], ["lince-27", "2026-12-01", "", "aula 2027-01-12: 1 bloqueos, 0 fallos, hasta 09:47"], ["nutria-52", "2027-01-10", "casa 2027-01-12", ""]],
+  Destrezas: [["usuario", "actualizado"], ["lince-27", "2027-01-12 10:52"], ["lince-27", "2027-01-11 12:00"], ["nutria-52", "2027-01-12"]],
+  Partidas: [["usuario", "actualizado"], ["lince-27", "2027-01-12 10:41"]],
+  Sesiones: [["fecha", "usuario", "juego", "donde", "minutos", "recibido"],
+    ["2027-01-12", "lince-27", "lalupa", "aula", 31, "2027-01-12 09:41"], ["2027-01-12", "lince-27", "verbopolis", "casa", ""], ["2027-01-08", "lince-27", "lalupa", "aula", "12,5"],
     ["2026-12-01", "lince-27", "pabellon", "aula", 40], ["2027-01-05", "nutria-52", "verbopolis", "casa", ""], ["2027-02-01", "nutria-52", "verbopolis", "casa", ""],
     ["no es un día", "nutria-52", "lalupa", "aula", 9], ["2027-01-12", "", "lalupa", "aula", 9]],
   Avisos: [["fecha", "tipo", "aula", "usuario", "juego", "veces", "detalle"], ["2027-01-10", "bloqueo", "5B-k7m2", "lince-27", "", 1, "Cinco contraseñas falladas desde el aula. Un minuto de espera"],
@@ -74,7 +137,10 @@ test("el resumen del libro: clases, usuarios y quién ha jugado", () => {
   assert.deepEqual(quinto.usuarios.map(u => u.usuario), ["lince-27", "nutria-52", "pantalla-5b", "zorro-61"]);   // por orden alfabético, no el de la hoja
   const lince = quinto.usuarios[0], nutria = quinto.usuarios[1];
   assert.deepEqual({ ...lince }, { usuario: "lince-27", estado: "activo", figura: 4, alta: "2026-12-01", cambiada: "2026-12-01", cerrado: "",
+    bloqueadoHasta: "09:47 (desde el aula)", guardadoHoy: "10:52",
     ultimoDia: "2027-01-12", ultimoDonde: "aula", diasEnTotal: 3, dias7: 2, minutos7: 44, juegos: ["lalupa", "verbopolis"] });
+  // «Último guardado de hoy»: la hora más tardía a la que llegó algo suyo desde el aula. Lo de casa llega sin hora y no cuenta.
+  assert.equal(nutria.guardadoHoy, "");
   // Una sesión con fecha futura no cuenta como «esta semana»; la última vez sí es esa.
   assert.equal(nutria.ultimoDia, "2027-02-01");
   assert.equal(nutria.dias7, 0);

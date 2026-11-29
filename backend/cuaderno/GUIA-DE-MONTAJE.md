@@ -2,7 +2,9 @@
 
 **Resumen (conclusión).** Montar el cuaderno son **unos 25 minutos de ordenador la primera vez**: crear una hoja de cálculo, pegar dos archivos, pulsar «Preparar», publicar la puerta y dar de alta una clase. Después, **cada clase son unos 20 minutos** (crearla, imprimir y recortar sus tarjetas) y **cada actualización del programa, 3 minutos**. Todo lo que hay aquí está probado en este repositorio contra un Google de mentira, pero **nada se ha hecho todavía en Google de verdad**: por eso cada paso dice qué tienes que ver y qué hacer si ves otra cosa. Empieza siempre por el libro **«Cuaderno PRUEBA»**, con alumnos inventados y la cuenta que quieras; el libro de verdad, con la cuenta del centro, solo cuando tengas el permiso de la dirección y la nota a las familias.
 
-Fecha: 29/11/2026. Sigue el diseño `docs/cuaderno-comun/05-diseno.md` (apartado 10).
+Fecha: 29/11/2026, revisada ese mismo día después de una primera ronda de pruebas (un probador siguió esta guía paso a paso y lo que encontró está corregido aquí). Sigue el diseño `docs/cuaderno-comun/05-diseno.md` (apartado 10).
+
+**Antes de empezar, una cosa que hoy todavía falta.** Esta carpeta (`backend/cuaderno`) está solo en la rama de trabajo del repositorio, no en la rama principal (`main`), que es la que se ve por defecto en GitHub y la que publica GitHub Pages (comprobado hoy: en `main`, dentro de `backend/`, no hay carpeta `cuaderno`). Hasta que esa rama se lleve a la principal, que lo decides tú, los archivos de esta guía no están donde la guía dice. Por eso el primer paso es el «paso 0» de abajo.
 
 **Cómo leer esta guía.**
 
@@ -24,6 +26,12 @@ Fecha: 29/11/2026. Sigue el diseño `docs/cuaderno-comun/05-diseno.md` (apartado
 | **Comprobar que funciona** (apartado 6) | Cuando dudes | 2 |
 | **Cerrar y borrar el curso** (apartado 8) | En septiembre | 30 |
 
+**Paso 0 · Comprueba que lo que vas a usar está publicado (1 minuto).** Abre esta dirección en el navegador:
+
+`https://pablojm89.github.io/multiplicopolis/backend/cuaderno/maestro/comprobar-puerta.html`
+
+*Qué tienes que ver:* una página titulada «Comprobar la puerta del cuaderno», con una casilla para pegar una dirección. *Si sale «página no encontrada» (404):* la carpeta todavía no está en la rama principal; no sigas con la parte A hasta que lo esté. (Supuesto: la dirección sale de la que ya usan tus juegos en GitHub Pages; no he podido abrirla desde aquí.)
+
 **Los dos archivos que vas a pegar** están en este repositorio. No se editan a mano:
 
 | Archivo | Qué es |
@@ -31,7 +39,15 @@ Fecha: 29/11/2026. Sigue el diseño `docs/cuaderno-comun/05-diseno.md` (apartado
 | `backend/cuaderno/apps-script/listo-para-pegar/cuaderno.gs` | El programa: la puerta, las pestañas y el menú «Cuaderno» |
 | `backend/cuaderno/maestro/listo-para-pegar/maestro.gs` | La página del maestro, que se abre dentro del libro |
 
-**La página de comprobación** es `backend/cuaderno/maestro/comprobar-puerta.html`. Es un solo archivo: funciona publicada en GitHub (que es como la abrirán las tabletas) y también haciendo doble clic sobre ella en tu ordenador. Su dirección publicada es la de tu repositorio en GitHub Pages seguida de `/backend/cuaderno/maestro/comprobar-puerta.html` (supuesto: que Pages publique esa carpeta igual que publica los juegos; sin probar).
+**Cómo se copia un archivo entero desde GitHub** (son archivos de miles de líneas; con Ctrl+A en la página de GitHub se seleccionaría la página entera, no solo el archivo):
+
+1. En GitHub, entra en el repositorio y navega hasta el archivo (por ejemplo `backend/cuaderno/apps-script/listo-para-pegar/cuaderno.gs`).
+2. Arriba a la derecha del texto del archivo hay un botón con dos hojitas, **«Copiar archivo sin procesar»** (Copy raw file). Púlsalo: el archivo entero queda copiado.
+3. Si no encuentras ese botón: pulsa **«Raw»** (se abre el archivo solo, sin nada alrededor), y ahí sí Ctrl+A para seleccionarlo todo y Ctrl+C para copiarlo.
+
+(Supuesto: los nombres de esos dos botones los escribo de memoria; no he podido abrir GitHub desde aquí.)
+
+**La página de comprobación** es `backend/cuaderno/maestro/comprobar-puerta.html`. Es un solo archivo: funciona publicada en GitHub (que es como la abrirán las tabletas) y también haciendo doble clic sobre ella en tu ordenador. Su dirección publicada es la del paso 0. (La **página del maestro**, en cambio, no se abre con doble clic: se abre desde el libro. Si la abres suelta, ella misma te lo dice a los tres segundos.)
 
 ---
 
@@ -42,7 +58,7 @@ Tres cosas pueden tumbar el plan entero y se saben en un cuarto de hora. Hazla *
 | Paso | Qué haces | Qué tienes que ver | Min |
 |---|---|---|---|
 | 1 | Con la cuenta `@g.educaand.es`, sigue los pasos 1 a 5 del apartado 2 (crear la hoja, pegar el programa, «Preparar» e implementar) | En el paso de implementar, **mira qué opciones ofrece «Quién tiene acceso»** (Who has access). Tiene que dejarte elegir **«Cualquier usuario»** (Anyone), no solo «Cualquier usuario con una cuenta de Google» ni «Cualquier usuario de» tu centro | 8 |
-| 2 | Abre `comprobar-puerta.html` **publicada en GitHub**, pega la dirección que termina en `/exec` y pulsa «Probar» | **«Respuesta leída»**, en verde, con el identificador del libro | 2 |
+| 2 | Abre `comprobar-puerta.html` **publicada en GitHub** (la dirección del paso 0), pega la dirección que termina en `/exec` y pulsa «Probar» | **«Respuesta leída»**, en verde, con el identificador del libro | 2 |
 | 3 | Repite el paso 2 desde **un ordenador del colegio con la red del colegio** y desde **una tableta** de las que usará la clase (y un iPad, si los hay) | Lo mismo | 4 |
 | 4 | En Apps Script: «Implementar → Gestionar implementaciones» (Deploy → Manage deployments), elige la implementación y pulsa «Archivar» (Archive). Vuelve a pulsar «Probar» | Ya **no** dice «Respuesta leída» | 1 |
 
@@ -72,7 +88,7 @@ Hazlo primero con un libro llamado **«Cuaderno PRUEBA»** y la cuenta que quier
 
 1. En la hoja, menú **«Extensiones → Apps Script»** (Extensions → Apps Script). Se abre el editor en otra pestaña del navegador.
 2. Verás un archivo con tres líneas (`function myFunction() {…}`). Selecciónalo todo (Ctrl+A) y bórralo.
-3. Abre en este repositorio `backend/cuaderno/apps-script/listo-para-pegar/cuaderno.gs`, selecciónalo todo, cópialo y pégalo en el editor.
+3. Copia entero el archivo `backend/cuaderno/apps-script/listo-para-pegar/cuaderno.gs` de este repositorio, con el botón «Copiar archivo sin procesar» (cómo se hace está en el apartado 0), y pégalo en el editor.
 4. Pulsa el icono de guardar («Guardar proyecto») o Ctrl+S.
 5. Arriba, donde pone «Proyecto sin título» (Untitled project), ponle **Cuaderno**. Ese nombre es el que verás al dar permiso.
 
@@ -81,7 +97,7 @@ Hazlo primero con un libro llamado **«Cuaderno PRUEBA»** y la cuenta que quier
 ### Paso 3 · Pegar la página del maestro (2 minutos)
 
 1. En el editor, a la izquierda, junto a «Archivos», pulsa el **«+»** (Add a file) y elige **«Secuencia de comandos»** (Script). Llámalo **maestro**.
-2. Borra lo que traiga, pega entero `backend/cuaderno/maestro/listo-para-pegar/maestro.gs` y guarda.
+2. Borra lo que traiga, pega entero `backend/cuaderno/maestro/listo-para-pegar/maestro.gs` (copiado igual, con «Copiar archivo sin procesar») y guarda.
 
 *Qué tienes que ver:* dos archivos en la lista de la izquierda. El orden no importa.
 
@@ -93,9 +109,9 @@ Hazlo primero con un libro llamado **«Cuaderno PRUEBA»** y la cuenta que quier
    - **Con una cuenta personal** (`@gmail.com`) sale antes una pantalla que asusta: «Google no ha verificado esta aplicación». Es normal: el programa es tuyo y no está publicado en ninguna tienda. Pulsa «Configuración avanzada» y después «Ir a Cuaderno (no seguro)». (Supuesto: los nombres de esos dos enlaces los escribo de memoria; la documentación de hoy confirma que la pantalla existe, no cómo se llaman.)
    - **Con la cuenta del centro** esa pantalla no debería salir (comprobado hoy en la documentación: no hace falta verificación cuando el programa y quien lo usa son de la misma organización de Google Workspace). Sin probar en real.
 4. Si después de dar el permiso no pasa nada, vuelve a pulsar **«Cuaderno → Preparar»**: la primera vez suele servir solo para dar el permiso (supuesto).
-5. Te pregunta **qué día se borra este curso**. Déjalo vacío para que sea el 30 de septiembre.
+5. Te pregunta **qué día se borra este curso**. Déjalo vacío para que sea el 30 de septiembre que cierra este curso, o escríbelo como `30/09/2027` (también vale `2027-09-30`). Si escribes una fecha que ya ha pasado, de otro año o que no se entiende, **no la cambia por otra en silencio: te dice por qué no vale y vuelve a preguntar** (comprobado hoy con las hojas de mentira). Es importante que esté bien: pasado ese día, los dispositivos borran lo que tengan del cuaderno. Si te equivocas, se corrige después en «Cuaderno → Cambiar la fecha de fin de curso» o en la página del maestro, pestaña «Fin de curso».
 
-*Qué tienes que ver:* un aviso «Pestañas creadas: Clases, Alumnos, Accesos, Notas, Destrezas, Sesiones, Evidencias, Partidas, Resumen, Avisos. Secretos del libro generados. Fin de curso: …» (comprobado hoy con las hojas de mentira). Abajo aparecen las diez pestañas; «Accesos» y «Partidas», en gris, son del programa y no se tocan a mano.
+*Qué tienes que ver:* un aviso «Pestañas creadas: Clases, Alumnos, Accesos, Notas, Destrezas, Sesiones, Evidencias, Partidas, Resumen, Avisos. Secretos del libro generados. Fin de curso (el día en que se borra): …», que termina mandándote a seguir esta guía desde el paso 5 (comprobado hoy con las hojas de mentira). **Las clases no se dan de alta desde el menú «Cuaderno», sino desde la página del maestro (paso 8).** Abajo aparecen las diez pestañas; «Accesos» y «Partidas», en gris, son del programa y no se tocan a mano.
 
 Lo que pide permiso el programa: ver y cambiar **solo esta hoja de cálculo** (no puede abrir ninguna otra cosa de tu Drive: comprobado en el código, lleva la anotación que lo limita), enseñar cuadros dentro de la hoja y ejecutarse solo cada noche para actualizar el resumen.
 
@@ -136,7 +152,9 @@ Pega esa dirección en una pestaña nueva del navegador.
 4. En la casilla «Dirección de la puerta» pega la del paso 5: sus tres últimas letras salen en cada tarjeta.
 5. Pulsa «He terminado con las tarjetas».
 
-*Qué tienes que ver:* ocho tarjetas (cinco alumnos, dos de reserva y la de la pantalla de la clase), cada una con un usuario como `lince-27` y una contraseña como `cometa47`. En la pestaña «Alumnos» de la hoja, los usuarios; en «Accesos», solo huellas ilegibles: **ninguna contraseña queda escrita en el libro** (comprobado hoy).
+*Qué tienes que ver:* ocho tarjetas (cinco alumnos, dos de reserva y la de la pantalla de la clase), cada una con un usuario como `lince-27` y una contraseña como `cometa47`. En la pestaña «Alumnos» de la hoja, los usuarios; en «Accesos», solo huellas ilegibles: **ninguna contraseña queda escrita en el libro** (comprobado hoy). Dentro de una clase no se repite el animal, y en pantalla los nombres se leen con su tilde («Búho 52»), aunque el usuario se teclee sin ella (`buho-52`).
+
+*Si ya existe una clase con ese grupo*, la página te lo pregunta antes de crear otra: casi siempre lo que quieres no es otra clase, sino «Tarjetas nuevas para toda la clase». Y si creas una clase de más, «Quitar esta clase» la borra entera mientras nadie haya jugado en ella.
 
 ---
 
@@ -147,6 +165,7 @@ Pega esa dirección en una pestaña nueva del navegador.
 | 1 | Abre `comprobar-puerta.html`, pega la dirección de la puerta y pulsa «Probar» | «Respuesta leída» | 1 |
 | 2 | En la misma página, apartado 2: escribe el código de la clase (está en la pestaña «Clases», algo como `PRUEBA-h2d6`), pulsa «Ver los usuarios de la clase», elige un usuario y escribe la contraseña de su tarjeta | «Tarjeta correcta: … ha entrado». Dirá «en casa»: es lo normal sin el enlace del aula | 3 |
 | 3 | En la página del maestro, pestaña «Clases y tarjetas» → «Enlaces de esta clase». Pega la dirección de la puerta y la de un juego (para el ensayo vale la de cualquiera de tus juegos publicados). Copia el **enlace del aula** y pégalo entero en la primera casilla de `comprobar-puerta.html`. Repite el paso 2 | Ahora dice **«en el aula»** | 4 |
+| 3 bis | **La prueba de la fórmula.** En el juego de ejemplo no se puede escribir un título, así que esta prueba se hace mirando: después de jugar una ronda (más abajo, «El ensayo con un juego de verdad»), abre la pestaña «Notas» y pulsa sobre la celda `titulo` y sobre la celda `id` de esa fila | Arriba, en la barra de fórmulas, se lee el mismo texto que en la celda («Tabla del 7», `ronda-…`), sin un signo `=` delante, y la celda `id` no se ha convertido en un número ni en una fecha. Además, desde hoy el programa **no deja entrar** por la puerta un título o un nombre que empiece por `=`, `+`, `-`, `@` o un apóstrofo: lo rechaza y lo apunta en «Avisos» (comprobado hoy). Lo que sigue sin probar en real es la segunda barrera, la de Hojas (el formato de «texto sin formato»), que solo haría falta si un texto así llegara por otro camino | 2 |
 | 4 | Repite los pasos 1 y 2 desde el **móvil** y desde una **tableta del aula** | Lo mismo | 5 |
 | 5 | En `comprobar-puerta.html`, entra cinco veces seguidas con contraseñas equivocadas **distintas**. Después, con la buena | A la quinta, «Demasiados intentos». Con la buena, tampoco entra | 3 |
 | 6 | En la página del maestro: «Alumnos y contraseñas», toca ese usuario y pulsa «Desbloquear». Vuelve a entrar con la buena | Entra. En «Quién ha jugado», abajo, sale el aviso del bloqueo | 2 |
@@ -154,7 +173,9 @@ Pega esa dirección en una pestaña nueva del navegador.
 | 8 | En la página del maestro, toca un usuario → «Dar una contraseña nueva» → «Sí» | Sale la contraseña nueva en grande. La antigua ya no entra | 1 |
 | 9 | **«Cuaderno → Llenar de prueba»** y, cuando acabe, repite el paso 2 | Mete un curso entero inventado. **Apunta cuántos milisegundos tarda ahora** entrar: un libro vacío siempre va rápido; lo que importa es cómo va lleno. *Sin probar en real:* puede tardar varios minutos, y Google corta cualquier programa a los seis (comprobado hoy en su tabla de límites). Si lo corta, apúntalo: habrá que llenarlo por partes | 8 |
 
-Cuando exista el juego de ejemplo y un juego esté conectado (ver `docs/cuaderno-comun/06-como-conectar-un-juego.md`), el ensayo se completa abriendo el enlace del aula en un ordenador, jugando, esperando a «Guardado ✔» y mirando las filas en las pestañas «Sesiones», «Notas» y «Partidas».
+**El ensayo con un juego de verdad.** El juego de ejemplo está en `backend/cuaderno/ejemplo/` (su dirección publicada es la del paso 0 cambiando el final por `/backend/cuaderno/ejemplo/`). En «Enlaces de esta clase» pega esa dirección como «dirección del juego», abre el **enlace del aula** en un ordenador, entra con una tarjeta, juega una ronda y espera a «Guardado ✔». Después mira las pestañas «Sesiones», «Notas» y «Partidas». Las notas del ejemplo llevan un criterio de Matemáticas (el 2.2, puesto solo como ejemplo), así que, si escribes las fechas de los trimestres en «Clases» y pulsas «Cuaderno → Actualizar resumen», también verás una fila en «Resumen». Pulsa «Salir» y fíjate en que la pantalla dice **«Todo guardado ✔ Ya puedes cerrar»**: es lo que tienen que esperar los alumnos antes de bajar la tapa. (Comprobado hoy de punta a punta sin Google, con el servidor de pruebas: página del maestro → enlaces → juego → resumen. Con Google, sin probar.)
+
+Para ensayar **sin Google en absoluto**, con el servidor de pruebas, mira el `README.md`, apartado 3: ahora la página del maestro saca también los enlaces con la puerta del servidor de pruebas (antes daba un error).
 
 **Al terminar el ensayo, borra el libro «Cuaderno PRUEBA»** (apartado 8, pasos 3 y 4) o déjalo solo para probar. Nunca metas alumnado real en él.
 
@@ -168,15 +189,17 @@ Solo con el permiso de la dirección y la nota a las familias hechos (documento 
 |---|---|---|
 | 1 | Pasos 1 a 7 del apartado 2, con un libro llamado **«Cuaderno 2026-27»**. Activa antes la verificación en dos pasos de tu cuenta: es la protección de verdad de todo esto | 25 |
 | 2 | **Una clase:** «Maestro → Abrir la página del maestro» → «Clases y tarjetas» → grupo (`5B`), curso y número de alumnos. El programa añade dos tarjetas de reserva y la de la pizarra digital | 2 |
-| 3 | **Imprime** «Imprimir tarjetas» (diez por hoja, se recortan por las líneas de puntos) e «Imprimir hoja del maestro» (toda la clase en una hoja, con una columna en blanco). Imprime en el centro y no guardes la página como archivo | 10 |
+| 3 | **Imprime** «Imprimir tarjetas» (diez por hoja, se recortan por las líneas de puntos) e «Imprimir hoja del maestro» (con una columna en blanco; una clase de hasta unos 30 alumnos cabe en una hoja: comprobado hoy con 25 alumnos, sus dos tarjetas de reserva y la de la pantalla). Debajo de la tabla, la hoja trae los mismos usuarios **por orden alfabético** con su número de tarjeta: sirve para buscar en el papel a quien veas en la página, que ordena por usuario. Imprime en el centro y no guardes la página como archivo | 10 |
 | 4 | **A mano, en el papel:** en la hoja del maestro, escribe junto a cada tarjeta el número de lista o el nombre. La tarjeta 1 es para el número 1 de lista. Esa hoja es tu llave y tu copia de las contraseñas: al cajón con llave. **En la página no se escribe ningún nombre** | 5 |
+| 4 bis | **Ojo: el número de tarjeta solo existe en esta primera hoja.** El libro no lo guarda. Si más adelante pulsas «Tarjetas nuevas para toda la clase», **los usuarios no cambian, solo las contraseñas**, y las tarjetas nuevas salen **sin número**, por orden de usuario: se reparten **por usuario**, mirando en tu llave de quién es cada uno, y apuntas la contraseña nueva junto a su usuario. Lo mismo con «Añadir alumnos»: sus tarjetas van sin número y apuntas a mano de quién es cada una | — |
 | 5 | Recorta y, si quieres, escribe en la línea «Es de:» de cada tarjeta | 5 |
-| 6 | En la pestaña **«Clases»** de la hoja, escribe en `t1_hasta` y `t2_hasta` el último día del primer y del segundo trimestre, como `2026-12-22`. Sin eso no se calcula el resumen de notas (la página del maestro te lo recuerda) | 2 |
+| 6 | En la pestaña **«Clases»** de la hoja, escribe en `t1_hasta` y `t2_hasta` el último día del primer y del segundo trimestre, como `2026-12-22`. Sin eso no se calcula el resumen de notas (la página del maestro te lo recuerda). La columna `propuestas` déjala vacía, salvo en las clases que usen Matemópolis: en esas escribe `matemopolis`, y solo entonces el programa admite la nota del trimestre que calcula ese juego | 2 |
 | 7 | «Enlaces de esta clase», por cada juego: copia el **enlace del aula** y ábrelo **tú** una vez en cada dispositivo del aula; el **enlace para familias** se manda por el canal oficial del centro | 1 por dispositivo |
 | 8 | Reparte las tarjetas | 5 |
+| 8 bis | **El día de clase, al sonar el timbre:** los alumnos pulsan «Salir» y **no cierran hasta que la pantalla diga «Todo guardado ✔ Ya puedes cerrar»** (mientras sube dice «Guardando lo de Lince 27… no cierres todavía»). En tu página, «Quién ha jugado» → «Actualizar»: la columna «Último guardado de hoy» dice a qué hora llegó lo último de cada uno | — |
 | 9 | En Notion, en la página de cada clase, pega la dirección de tu libro como una dirección normal (no como bloque de Google Drive) | 2 |
 
-**Lo que todavía no está:** el libro «Mi vista» con sus tres fórmulas (el menú para sacarlas no está construido). Mientras tanto la llave es la hoja del maestro en papel. Si prefieres tenerla en una hoja de cálculo tuya, el botón «Copiar para la llave» de la página de tarjetas deja lista la tabla tarjeta, usuario y aula para pegarla allí y añadirle el número de lista.
+**Lo que todavía no está:** el libro «Mi vista» con sus tres fórmulas (el menú para sacarlas no está construido) y la tabla «Para Séneca». Mientras tanto la llave es la hoja del maestro en papel, y **las notas se leen por usuario** en las pestañas «Notas» y «Resumen»: para pasar una nota a Séneca hay que buscar cada usuario en tu hoja de papel. Qué es cada pestaña y cada columna está en el apartado 11. Si prefieres tenerla en una hoja de cálculo tuya, el botón «Copiar para la llave» de la página de tarjetas deja lista la tabla tarjeta, usuario y aula para pegarla allí y añadirle el número de lista.
 
 **Si das clase a varios grupos**, los pasos 2 a 8 se repiten por cada uno.
 
@@ -225,7 +248,11 @@ Cuando el código de este repositorio cambie, quien lo cambie deja al día los d
 | La puerta contesta `{"ok":false,"error":"interno",…«Preparar»` | Falta «Cuaderno → Preparar» |
 | La dirección que tengo termina en `/dev` | Es la de pruebas del editor: solo te funciona a ti y lleva otras letras. La buena está en «Implementar → Gestionar implementaciones» y termina en `/exec` |
 | La página del maestro propone una dirección de la puerta que no es la tuya | Bórrala y pega la tuya. La página solo puede preguntársela a Google, y Google no siempre contesta la de los alumnos (sin probar en real). Por eso te la enseña para que la mires antes de usarla |
-| He cerrado las tarjetas sin imprimirlas | Las contraseñas no se pueden volver a enseñar. «Clases y tarjetas» → «Tarjetas nuevas para toda la clase» da otras a todos |
+| He cerrado las tarjetas sin imprimirlas | Las contraseñas no se pueden volver a enseñar. **No crees la clase otra vez.** «Clases y tarjetas» → «Tarjetas nuevas para toda la clase» da otras a todos: los usuarios son los mismos y las tarjetas salen sin número, por orden de usuario (apartado 4, paso 4 bis) |
+| He creado la misma clase dos veces | «Clases y tarjetas» → en la que sobra, «Quitar esta clase». Si nadie ha jugado en ella, se borra entera; si alguien ha jugado, se archiva y sus notas se quedan. Se distinguen por el código que va junto al grupo |
+| La fecha de fin de curso está mal | «Cuaderno → Cambiar la fecha de fin de curso», o página del maestro → «Fin de curso». Los dispositivos no borran nada por su cuenta: antes de borrar preguntan a la puerta, así que con corregir la fecha basta |
+| Un alumno ha cerrado con «Pendiente de guardar» | No se pierde: lo suyo se queda en ese dispositivo y sube solo en cuanto alguien abra allí cualquier juego, durante cinco semanas. Para subirlo ya: zona del maestro del juego → «Enviar ahora» |
+| He escrito «baja» a mano en la pestaña «Alumnos» y ese alumno sigue guardando | Debería valer al momento (el programa se entera de la edición; sin probar en real). Si no, tarda como mucho cinco minutos. Para echarlo al instante sin esperar: «Dar una contraseña nueva» |
 | El cuadro no deja imprimir | En la página de tarjetas, marca «con la contraseña», pulsa «Copiar para la llave» y pégalo en una hoja tuya para imprimirlo desde allí. O apunta las tarjetas a mano antes de cerrar (sin probar en real que se pueda imprimir desde el cuadro) |
 | La página del maestro dice «El libro no ha contestado» | Pulsa «Volver a intentarlo» o «Actualizar». Si dice «La hoja está ocupada», hay una clase guardando: espera un momento |
 | Un alumno no puede entrar: «Demasiados intentos» | Página del maestro → toca su usuario → «Desbloquear». O la casilla `desbloquear` de su fila en «Alumnos». O «Desbloquear toda la clase» |
@@ -244,7 +271,7 @@ Cuando el código de este repositorio cambie, quien lo cambie deja al día los d
 La página del maestro, pestaña **«Fin de curso»**, cierra el curso y enseña estos mismos pasos. No puede borrar el libro: el programa solo tiene permiso sobre sus pestañas, y borrar filas no basta porque Google guarda el historial de versiones.
 
 1. Pasa a Séneca lo que cuente y espera a que acabe el plazo de reclamaciones.
-2. Página del maestro → «Fin de curso» → escribe `CERRAR` → **«Cerrar el curso»**. La puerta deja de admitir nada (comprobado hoy) y los dispositivos, al saberlo, borran lo que tengan del cuaderno. Si te equivocas, el botón «volver a abrirlo» lo deshace.
+2. Página del maestro → «Fin de curso» → escribe `CERRAR` → **«Cerrar el curso»**. La puerta deja de admitir nada (comprobado hoy) y los dispositivos, al saberlo, borran lo que tengan del cuaderno. Si te equivocas, el botón «volver a abrirlo» abre la puerta otra vez, **pero no lo deshace todo**: cada dispositivo que se haya encendido mientras el curso estaba cerrado habrá borrado su conexión y lo que tuviera pendiente de subir. En esos hay que volver a abrir el enlace del aula (comprobado hoy con el servidor de pruebas).
 3. En Apps Script: «Implementar → Gestionar implementaciones», elige la implementación y **«Archivar»** (Archive). La dirección deja de contestar (sin probar en real).
 4. En Google Drive: botón derecho sobre el libro → **«Mover a la papelera»**. Después, a la izquierda, **«Papelera»** → arriba a la derecha, **«Vaciar papelera»** → **«Eliminar definitivamente»** (nombres leídos hoy en la ayuda de Google en español). Si no la vacías, Google la vacía sola a los 30 días.
 5. Borra igual «Mi vista» y cualquier copia o descarga. La hoja del maestro, a la trituradora del centro.
@@ -282,7 +309,10 @@ La página del maestro, pestaña **«Fin de curso»**, cierra el curso y enseña
 
 - «Preparar» crea las diez pestañas y los secretos, y la puerta contesta `{"ok":true…` después y un error claro antes.
 - La página del maestro da de alta una clase desde el número de alumnos; las tarjetas que enseña entran de verdad por la puerta; en el libro no queda ninguna contraseña escrita.
-- Las tarjetas salen diez por hoja en A4 y la hoja del maestro trae la columna en blanco.
+- Las tarjetas salen diez por hoja en A4 y la hoja del maestro trae la columna en blanco y cabe en una hoja con una clase de 25.
+- «Tarjetas nuevas para toda la clase» y «Añadir alumnos» no numeran las tarjetas ni prometen el orden de lista; una clase repetida se pregunta antes de crearla; «Quitar esta clase» borra la que nadie ha usado.
+- La fecha de fin de curso se comprueba al preparar y se puede cambiar después.
+- El ensayo completo sin Google: la página del maestro saca los enlaces con la puerta del servidor de pruebas, un alumno entra con ellos en el juego de ejemplo y su nota llega al «Resumen».
 - Una contraseña nueva son tres toques, la antigua deja de valer y se cierra la sesión que hubiera.
 - Desbloquear, sacar los dos enlaces, cerrar el curso, volver a abrirlo y borrar a un alumno.
 - `comprobar-puerta.html` distingue «Respuesta leída», «Enviado, pero no puedo leer la respuesta», «No llega» y «no es el cuaderno».
@@ -297,3 +327,62 @@ La página del maestro, pestaña **«Fin de curso»**, cierra el curso y enseña
 6. Cuánto tarda la página del maestro en leer el libro cuando está lleno.
 7. Que «Llenar de prueba» termine dentro de los seis minutos que Google deja a cada ejecución.
 8. Todos los minutos de esta guía: son una estimación.
+
+---
+
+## 11. Qué es cada pestaña y cada columna
+
+Las pestañas las crea «Preparar». En cada una, las columnas del programa van a la izquierda y las tuyas a la derecha; el programa nunca escribe en las tuyas. **No cambies el nombre de una cabecera del programa.** En ninguna pestaña hay nombres ni números de lista: solo usuarios inventados (`lince-27`). Quién es cada uno lo dice tu hoja del maestro.
+
+| Pestaña | Para qué sirve | ¿La tocas tú? |
+|---|---|---|
+| **Clases** | Una fila por clase | Sí: las fechas de los trimestres, `de_casa` y `propuestas` |
+| **Alumnos** | Una fila por usuario | Poco: la casilla `desbloquear`, y `baja` en `estado` si un alumno se va |
+| **Accesos** (gris) | La huella de cada contraseña y los bloqueos | No |
+| **Notas** | Una fila por resultado de un alumno en un juego | Solo `cuenta` y `nota_maestro` |
+| **Destrezas** | Cómo va cada alumno en cada cosa que practica | Solo `nivel_maestro` |
+| **Sesiones** | Quién ha jugado, qué día, dónde y cuánto | No |
+| **Evidencias** | Hechos sueltos (un partido, un turno), sobre todo de Educación Física | No |
+| **Partidas** (gris) | El guardado de cada juego, para seguir en otro dispositivo | No |
+| **Resumen** | La nota de cada alumno por criterio, trimestre y juego | Solo `nota_maestro` y `copiada` |
+| **Avisos** | Lo que el programa quiere que veas | Léela de vez en cuando |
+
+**Las columnas con nombre raro, una por una:**
+
+| Pestaña | Columna | Qué quiere decir |
+|---|---|---|
+| Clases | `aula` | El código de la clase: el grupo y una cola al azar (`5B-k7m2p4x9`). No se teclea: va dentro de los enlaces |
+| Clases | `t1_hasta`, `t2_hasta` | El último día del primer y del segundo trimestre. Las escribes tú. Sin ellas no hay resumen |
+| Clases | `de_casa` | Qué se guarda de lo que se juega en casa. `progreso` (lo normal): solo la partida, las destrezas y el día. `todo`: también notas y minutos, marcados como de casa |
+| Clases | `propuestas` | Vacía en casi todas las clases. Si escribes `matemopolis`, el programa admite en esa clase la nota del trimestre que calcula Matemópolis. Sin eso, la rechaza |
+| Alumnos | `figura` | El número del dibujito que acompaña al usuario en la lista. No es un avatar suyo |
+| Alumnos | `desbloquear` | Una casilla. Si la marcas, el alumno puede volver a intentar entrar, y el programa la desmarca |
+| Accesos | `huella` | Lo que queda de la contraseña. No se puede leer ni sirve para entrar |
+| Accesos | `cerrado`, `bloqueos` | Si hoy tiene la entrada cerrada por contraseñas falladas, desde dónde y hasta qué hora. Se vacían al desbloquear |
+| Notas | `codigo`, `criterio` | El criterio de evaluación: el código completo (`LCL.5.5.1`: área, curso, competencia y número) y la forma corta que se lee en la Orden (`5.1.a`). **Si están vacíos, esa nota se guarda pero no entra en el «Resumen»**: es lo que pasa hoy con Multiplicópolis y Verbópolis, que todavía no dicen criterio |
+| Notas | `nota`, `calificacion` | La nota del 1 al 10, con un decimal, que calcula el programa con aciertos e intentos; y su Insuficiente, Suficiente, Bien, Notable o Sobresaliente |
+| Notas | `tipo` | Qué era: un caso, un examen, una práctica… `inicial` es una prueba de nivel (no cuenta para nota) y `propuesta` es la nota del trimestre que calcula un juego |
+| Notas | `donde` | `aula` si se hizo en un dispositivo del aula, `casa` si no. Lo decide el programa, no el juego. `antes` es un resultado antiguo que tú aceptaste enlazar |
+| Notas | `sello` | Los puntos del sello del maestro de La Lupa (0 a 4), si lo hay |
+| Notas | `cambios` | Cuántas veces ha vuelto esa misma nota con otros aciertos. El programa se queda con la primera. Si no es 0, mírala |
+| Notas | `id`, `recibido` | El identificador que le puso el juego, y cuándo llegó a la hoja |
+| Notas | `cuenta` (tuya) | Vacía quiere decir «lo que diga la regla»: cuenta lo hecho en el aula que no sea de tipo `inicial`. Escribe `sí` o `no` solo para llevarle la contraria |
+| Notas | `nota_maestro` (tuya) | Si la escribes, manda sobre `nota` |
+| Destrezas | `nivel`, `estado` | Cómo va: `sin-datos`, `aprendiendo`, `le-sale`, `dominada` o `por-repasar` |
+| Destrezas | `aciertos`, `intentos` | El total, sumando lo hecho en clase y en casa, en todos los dispositivos |
+| Destrezas | `sumados` | Es del programa: le sirve para no contar dos veces lo mismo. No se toca |
+| Destrezas | `nivel_maestro` (tuya) | Si la escribes, es lo que reciben los juegos en lugar de `nivel` |
+| Sesiones | `minutos`, `actividades`, `respuestas`, `aciertos` | Lo jugado en esa entrada. De casa van vacíos: de casa solo se guarda el día |
+| Partidas | `hueco` | Qué partida es: `principal`, o `casa` si el juego separa la de casa |
+| Partidas | `avance` | Un número que da el juego y que solo crece (rondas, puntos). Decide cuál vale cuando dos partidas no se pueden juntar |
+| Resumen | `trimestre`, `juego` | Hay **una fila por alumno, criterio, trimestre y juego**. Si dos juegos tocan el mismo criterio, son dos filas: en Séneca lo cómodo es una actividad evaluable por juego |
+| Resumen | `n_notas`, `media` | Cuántas notas cuentan y su media |
+| Resumen | `del_juego` | La nota que propone el propio juego para ese criterio y trimestre, si la manda (solo Matemópolis, y solo si lo has permitido en «Clases») |
+| Resumen | `nota`, `origen` | **El número entero que pide Séneca.** `origen` dice de dónde sale: `media` (la media redondeada, con los medios hacia arriba) o `juego` (la de `del_juego`). Si la del juego y la media se separan tres puntos o más, el programa lo apunta en «Avisos» para que lo mires |
+| Resumen | `nota_maestro` (tuya) | Tu decisión. **A Séneca va esta si la has escrito y, si no, `nota`** |
+| Resumen | `copiada` (tuya) | El día en que la pasaste a Séneca |
+| Avisos | `veces` | Cuántas veces ha pasado lo mismo ese día: una fila que dice 40, no cuarenta filas |
+
+**Por qué un alumno que jugó en casa no tiene nota.** Porque, salvo que tú pongas `todo` en `de_casa`, de lo que se juega en casa solo se guarda el progreso (la partida y las destrezas) y el día. Las notas son de lo que se hace en el aula.
+
+**Lo que dice «Actualizar resumen» al terminar:** cuántas filas ha calculado, qué clases no ha podido calcular porque les faltan las fechas de los trimestres, y **cuántas notas se han quedado fuera por no tener criterio**.

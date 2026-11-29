@@ -42,7 +42,9 @@ for (const tipo of MONTAJES) {
     const m = montar(tipo);
     const clase = m.conClase();
     const casi = clase.aula.slice(0, -1) + (clase.aula.endsWith("x") ? "y" : "x");   // todo igual menos la última letra
-    for (const aula of ["5B", casi, clase.aula.toUpperCase(), clase.aula + " ", "", undefined, 7, ["5B"]]) {
+    // El código en mayúsculas solo es otro código si su cola lleva alguna letra (puede salir entera de cifras).
+    const enMayusculas = clase.aula.toUpperCase() === clase.aula ? [] : [clase.aula.toUpperCase()];
+    for (const aula of ["5B", casi, ...enMayusculas, clase.aula + " ", "", undefined, 7, ["5B"]]) {
       const r = m.pedir({ v: 3, accion: "lista", aula });
       assert.equal(r.ok, false);
       assert.equal(r.error, "aula");
@@ -138,7 +140,7 @@ for (const tipo of MONTAJES) {
     const [d] = m.filas("Destrezas");
     assert.deepEqual(d, {
       aula: m.clase.aula, usuario: e.usuario, curso: "5", juego: "lalupa", area: "LCL", destreza: "tilde-agudas", nombre: "Tilde en las agudas",
-      nivel: 3, estado: "dominada", aciertos: 58, intentos: 61, dias: 7, ultimo_dia: "2027-01-12", actualizado: "2027-01-12 09:00", nivel_maestro: "",
+      nivel: 3, estado: "dominada", aciertos: 58, intentos: 61, dias: 7, ultimo_dia: "2027-01-12", actualizado: "2027-01-12 09:00", sumados: "", nivel_maestro: "",
     });
     const [s] = m.filas("Sesiones");
     assert.deepEqual(s, {
@@ -257,11 +259,16 @@ for (const tipo of MONTAJES) {
     assert.equal(m.guardar(e.pase, [nota()]).ok, true);
     m.avanzar(2000);
     assert.equal(m.guardar(e.pase, [nota("r-otra-nota")]).error, "pase");
-    // …y el resguardo, siete días.
+    // …y el resguardo, cinco semanas: una clase que vuelve a los siete días justos (o después de unas vacaciones)
+    // todavía puede subir lo que dejó pendiente.
     m.avanzar(30000);
     assert.equal(m.guardar(e.resguardo, [nota("r-otra-nota")], { resguardo: true }).ok, true);
+    m.avanzar(7 * 86400 * 1000 + 10 * 60000);
+    assert.equal(m.guardar(e.resguardo, [nota("r-a-la-semana")], { resguardo: true }).ok, true, "siete días y diez minutos después, sigue valiendo");
+    m.avanzar(21 * 86400 * 1000);
+    assert.equal(m.guardar(e.resguardo, [nota("r-tras-vacaciones")], { resguardo: true }).ok, true);
     m.avanzar(7 * 86400 * 1000);
-    assert.equal(m.guardar(e.resguardo, [nota("r-una-mas")], { resguardo: true }).error, "pase");
+    assert.equal(m.guardar(e.resguardo, [nota("r-una-mas")], { resguardo: true }).error, "pase", "a los treinta y cinco días caduca");
   });
 
   prueba("error «despacio»: dos envíos del mismo usuario en menos de veinte segundos", () => {

@@ -462,7 +462,9 @@ test("si el juego sabe juntar partidas, la biblioteca le da las dos, sube el res
     assert.equal(mundo.hoja("Destrezas")[0].aciertos, 9, "las destrezas del envío en conflicto no han pisado las de la hoja");
     await mundo.pasar(21000);
     assert.deepEqual(mundo.partidaEnHoja(tb.usuario), { guardado: mundo.partidaEnHoja(tb.usuario).guardado, avance: 4, datos: { puntos: 45, niveles: [1, 2, 3, 7] } });
-    assert.equal(mundo.hoja("Destrezas")[0].aciertos, 1, "y suben después, con la partida juntada");
+    // Las destrezas suben después, con la partida juntada, y SE SUMAN: 9 de 10 en un dispositivo y 1 de 10 en el otro son 10 de 20.
+    assert.equal(mundo.hoja("Destrezas")[0].aciertos, 10, "lo practicado en el otro dispositivo no se pisa");
+    assert.equal(mundo.hoja("Destrezas")[0].intentos, 20);
     assert.equal(tb.cuaderno.estado().texto, "Guardado ✔");
   });
 });

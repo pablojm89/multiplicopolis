@@ -61,8 +61,8 @@ test("permisos: el bueno se acepta; el manipulado, el caducado y el firmado con 
   assert.equal(leerPermiso("otra clave", pase.texto, ahora), null);
   assert.ok(leerPermiso("clave de firma", pase.texto, ahora + 2 * 3600 * 1000 - 1));
   assert.equal(leerPermiso("clave de firma", pase.texto, ahora + 2 * 3600 * 1000), null);
-  assert.ok(leerPermiso("clave de firma", resguardo, ahora + 7 * 86400 * 1000 - 1));
-  assert.equal(leerPermiso("clave de firma", resguardo, ahora + 7 * 86400 * 1000), null);
+  assert.ok(leerPermiso("clave de firma", resguardo, ahora + 35 * 86400 * 1000 - 1));
+  assert.equal(leerPermiso("clave de firma", resguardo, ahora + 35 * 86400 * 1000), null);
   // Cambiar una sola letra en cualquier sitio lo invalida.
   for (let i = 0; i < pase.texto.length; i++) {
     const letra = pase.texto[i] === "A" ? "B" : "A";
@@ -107,12 +107,14 @@ test("fechas: el día y la hora son los de España, con el cambio de hora", () =
   assert.equal(diaDeCelda("el viernes"), "");
 });
 
-test("la fecha de un elemento: se acepta si no es futura ni de hace más de diez días", () => {
+test("la fecha de un elemento: se acepta si no es futura ni de hace más de cinco semanas", () => {
   const ahora = Date.UTC(2027, 0, 12, 8, 0);
   assert.deepEqual(fechaAceptada(ahora, "2027-01-09T10:00:00Z"), { ms: Date.UTC(2027, 0, 9, 10), cambiada: false });
   assert.deepEqual(fechaAceptada(ahora, undefined), { ms: ahora, cambiada: false });
   assert.deepEqual(fechaAceptada(ahora, "2027-01-12T08:03:00Z"), { ms: ahora, cambiada: false }, "tres minutos de reloj adelantado se perdonan, pero no se guarda una hora futura");
-  for (const mala of ["2027-01-12T08:06:00Z", "2027-01-02T07:59:00Z", "2020-01-01T00:00:00Z", "mañana", 1700000000000, {}, "x".repeat(50)]) {
+  // Lo que se quedó pendiente antes de unas vacaciones conserva su día: tres semanas después sigue siendo de aquel día.
+  assert.deepEqual(fechaAceptada(ahora, "2026-12-22T10:00:00Z"), { ms: Date.UTC(2026, 11, 22, 10), cambiada: false });
+  for (const mala of ["2027-01-12T08:06:00Z", "2026-12-08T07:59:00Z", "2020-01-01T00:00:00Z", "mañana", 1700000000000, {}, "x".repeat(50)]) {
     assert.deepEqual(fechaAceptada(ahora, mala), { ms: ahora, cambiada: true }, String(mala));
   }
 });
@@ -172,8 +174,8 @@ test("el azar: enteros sin salirse del rango y repartidos, y barajar no pierde n
 test("formas de los identificadores y lectura de celdas escritas a mano", () => {
   for (const bueno of ["r-k3f9x2mq", "propuesta-MAT.3.1.2-t2", "20270112-k3f9", "tabla-7", "g-8843", "0007"]) assert.match(bueno, FORMA_ID);
   for (const malo of ["abc", "=1+1", "-abc", "con espacio", "x".repeat(61), "ñandú", "a/b/c", ""]) assert.doesNotMatch(malo, FORMA_ID);
-  for (const bueno of ["5B-k7m2", "PRUEBA-h2d6", "3A-p4x9"]) assert.match(bueno, FORMA_AULA);
-  for (const malo of ["5B", "5b-k7m2", "5B-K7M2", "5B-k7m", "REFUERZOS9-aaaa"]) assert.doesNotMatch(malo, FORMA_AULA);
+  for (const bueno of ["5B-k7m2", "PRUEBA-h2d6", "3A-p4x9", "5B-k7m2p4x9"]) assert.match(bueno, FORMA_AULA);
+  for (const malo of ["5B", "5b-k7m2", "5B-K7M2", "5B-k7m", "5B-k7m2p", "5B-k7m2p4x9z", "REFUERZOS9-aaaa"]) assert.doesNotMatch(malo, FORMA_AULA);
   assert.equal(textoCorto("  Hola  ", 60), "Hola");
   assert.equal(textoCorto(undefined, 60), "");
   for (const malo of ["dos\nlíneas", "tab\tulado", "x".repeat(61), 7, {}, "raro salto"]) assert.equal(textoCorto(malo, 60), null);

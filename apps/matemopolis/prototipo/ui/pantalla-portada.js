@@ -46,6 +46,8 @@ export function pantallaDelPuesto(raiz, ctx) {
   ponerElPie();
 
   const hoja = crear('section', 'lamina entrada caja blanca', titulo, rotulo, ayuda, numeros, crear('div', 'fila centro', dicho, entrar), pie);
+  // Recién borrado del todo: se dice, para que el maestro sepa que no queda nada.
+  if (ctx.borrado) hoja.append(crear('p', 'texto negrita centrado borrado', ctx.texto('ui.entrada.borrado')));
   if (ctx.anterior) {
     hoja.append(crear('div', 'fila centro guardada',
       crear('p', 'texto suave', ctx.texto('ui.entrada.guardada')),
@@ -67,7 +69,10 @@ export function pantallaDelPuesto(raiz, ctx) {
   }
 
   return {
-    foco: () => botones.get(desde).focus(),
+    // Ningún número empieza con el foco: un Intro (o dos) de quien acaba de sentarse no elige
+    // el puesto 1 por él. Hasta que no se pulsa un número, con su tecla o con el ratón, Intro
+    // no hace nada.
+    foco: () => { if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); },
     actualizar: ponerElPie,
     tecla(ev) {
       if (/^[0-9]$/.test(ev.key)) {
@@ -92,8 +97,11 @@ export function pantallaDeLaPortada(raiz, ctx) {
     barrio.append(crear('div', `solar dormido${conLuz ? ' con-luz' : ''}`,
       crear('span', 'nombre', caja.rotulo),
       hueco(conLuz ? 'luz en la ventana' : 'persiana bajada', conLuz ? 'luz' : ''),
-      chip(estados.dormido, 'raya')));
+      // La Conserjería es la única con luz: su cartel no puede decir «dormido».
+      conLuz ? chip(ctx.texto('ui.portada.con_luz'), 'lleno') : chip(estados.dormido, 'raya')));
   }
+  // Mientras no se pulse «Empezar» se puede volver a elegir número: no se ha apuntado nada.
+  const noEs = boton({ texto: ctx.texto('ui.portada.no_es'), tecla: 'Esc', clase: 'estrecho', id: 'no-es-mi-puesto', alPulsar: () => ctx.cambiarDePuesto() });
   const empezar = boton({
     texto: ctx.texto(paso?.instruccion ?? 'c1.portada.empezar'), clase: 'principal', id: 'empezar',
     alPulsar: () => ctx.hacer({ tipo: 'pulsar', boton: 'empezar' }),
@@ -103,13 +111,15 @@ export function pantallaDeLaPortada(raiz, ctx) {
     crear('p', 'titulo', ctx.texto('c1.portada.subtitulo')),
     crear('p', 'texto', ctx.texto('ui.portada.dormido')),
     empezar,
-    crear('p', 'texto suave', `${ctx.texto('ui.entrada.puesto', { n: ctx.vista.puesto })} · ${ctx.texto('ui.portada.version', { n: ctx.version })}`));
+    crear('div', 'fila centro', crear('p', 'titulo', ctx.texto('ui.entrada.puesto', { n: ctx.vista.puesto })), noEs),
+    crear('p', 'texto suave', ctx.texto('ui.portada.version', { n: ctx.version })));
   raiz.append(crear('section', 'lamina portada', barrio, cartel));
 
   return {
     foco: () => empezar.focus(),
     tecla(ev) {
       if (ev.key === 'Enter') { ctx.hacer({ tipo: 'pulsar', boton: 'empezar' }); return true; }
+      if (ev.key === 'Escape') { ctx.cambiarDePuesto(); return true; }
       return false;
     },
   };

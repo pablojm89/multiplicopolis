@@ -85,10 +85,12 @@ export function montar(tipo, opciones = {}) {
   // Prepara el libro y crea una clase de 5.º con las fechas de los trimestres puestas.
   m.conClase = (datos = {}) => {
     m.maestro("preparar", {});
-    m.clase = m.maestro("nuevaClase", { grupo: datos.grupo || "5B", curso: datos.curso || 5, alumnos: datos.alumnos || 3, reserva: 0 });
+    m.clase = m.maestro("nuevaClase", { grupo: datos.grupo || "5B", curso: datos.curso || 5, alumnos: datos.alumnos || 3, reserva: 0, confirmada: true });
     const n = m.tabla("Clases").length;
     m.teclear("Clases", n, "t1_hasta", "2026-12-22");
     m.teclear("Clases", n, "t2_hasta", "2027-03-19");
+    // «propuestas»: los juegos a los que el maestro admite, en esta clase, una nota ya calculada.
+    if (datos.propuestas) m.teclear("Clases", n, "propuestas", datos.propuestas);
     m.perderMemoria();
     return m.clase;
   };

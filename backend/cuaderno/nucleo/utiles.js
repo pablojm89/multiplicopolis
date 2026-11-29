@@ -17,7 +17,8 @@ export function esEntero(v, min, max) { return typeof v === "number" && isFinite
 
 export const FORMA_ID = /^[A-Za-z0-9][A-Za-z0-9._-]{3,59}$/;
 export const FORMA_USUARIO = /^[a-z]{3,10}-[a-z0-9]{1,9}$/;
-export const FORMA_AULA = /^[A-Z0-9]{1,8}-[a-z0-9]{4}$/;
+// La cola al azar tiene ocho letras en las clases nuevas; las creadas con cuatro siguen valiendo.
+export const FORMA_AULA = /^[A-Z0-9]{1,8}-[a-z0-9]{4}(?:[a-z0-9]{4})?$/;
 export const FORMA_CORTA = /^[A-Za-z0-9][A-Za-z0-9_-]{0,39}$/;
 export const FORMA_DIA = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -42,11 +43,15 @@ export function esNo(v) {
   return s === "no" || s === "false" || s === "falso" || s === "0";
 }
 // Un texto corto de una sola línea (título, nombre de destreza). Devuelve null si no vale.
+// No puede empezar por =, +, -, @ ni por un apóstrofo (tampoco por sus formas anchas): en una hoja de cálculo,
+// o en un archivo que salga de ella hacia Excel o hacia otra herramienta, un texto así puede acabar ejecutado
+// como fórmula. La capa de Google tiene su propia defensa; esta es la que viaja con los datos.
+const EMPIEZA_COMO_FORMULA = /^[=+\-@'\uFF1D\uFF0B\uFF0D\uFF20\uFF07]/;
 export function textoCorto(v, max) {
   if (v === undefined || v === null) return "";
   if (typeof v !== "string") return null;
   const s = v.trim();
-  if (s.length > max || /[\u0000-\u001f\u007f\u2028\u2029]/.test(s)) return null;
+  if (s.length > max || /[\u0000-\u001f\u007f\u2028\u2029]/.test(s) || EMPIEZA_COMO_FORMULA.test(s)) return null;
   return s;
 }
 
@@ -90,6 +95,8 @@ export function actualizadoParaViajar(v) {
   const ms = instanteDeHoja(s);
   return ms === null ? "" : isoDe(ms);
 }
+// «09:41», la hora de España en ese instante.
+export function horaDe(ms) { return diaYHora(ms).slice(11); }
 // El primer instante del día siguiente (hora de España).
 export function finDelDia(ms) {
   const d = new Date(ms + desfase(ms));
@@ -109,6 +116,8 @@ export function diaDeCelda(v) {
   const dia = m ? m[3] + "-" + dos(+m[2]) + "-" + dos(+m[1]) : s.slice(0, 10);
   return esDia(dia) ? dia : "";
 }
+// El día que queda a tantos días de otro («2026-12-22» más 21 es «2027-01-12»).
+export function sumarDias(dia, n) { return new Date(Date.parse(dia + "T12:00:00Z") + n * 86400000).toISOString().slice(0, 10); }
 // Día de la semana de «2027-01-12»: 0 domingo … 6 sábado.
 export function diaDeLaSemana(dia) { return new Date(dia + "T12:00:00Z").getUTCDay(); }
 
@@ -124,6 +133,16 @@ export function calificacionDe(nota) {
   const n = notaEntera(nota);
   return n < 5 ? "IN" : n === 5 ? "SU" : n === 6 ? "BI" : n < 9 ? "NT" : "SB";
 }
+
+/* ── El estado de una destreza cuando el juego no lo dice ────────
+   La misma regla que aplica la biblioteca: menos de 10 intentos, «aprendiendo»; 90 % o más, «dominada»;
+   70 % o más, «le-sale». El nivel sale del estado. */
+export function estadoPorDefecto(aciertos, intentos) {
+  if (!intentos) return "sin-datos";
+  if (intentos < 10) return "aprendiendo";
+  return aciertos / intentos >= 0.9 ? "dominada" : aciertos / intentos >= 0.7 ? "le-sale" : "aprendiendo";
+}
+export const NIVEL_POR_DEFECTO = { "sin-datos": 0, aprendiendo: 1, "por-repasar": 1, "le-sale": 2, dominada: 3 };
 
 /* ── Criterios ────────────────────────────────────────────────── */
 let mapaDeCriterios = null;

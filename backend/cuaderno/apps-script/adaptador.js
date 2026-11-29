@@ -178,6 +178,7 @@ function onOpen() {
     .addItem("Añadir alumnos a esta clase", "menuAnadirAlumnos")
     .addItem("Enlaces de esta clase", "menuEnlaces")
     .addItem("Volver a generar las tarjetas de esta clase", "menuRegenerarTarjetas")
+    .addItem("Quitar esta clase", "menuQuitarClase")
     .addSeparator()
     .addItem("Nueva contraseña", "menuNuevaClave")
     .addItem("Desbloquear toda la clase", "menuDesbloquearClase")
@@ -190,6 +191,7 @@ function onOpen() {
     .addItem("Cerrar todas las sesiones", "menuCerrarSesiones")
     .addSeparator()
     .addItem("Llenar de prueba", "menuLlenarDePrueba")
+    .addItem("Cambiar la fecha de fin de curso", "menuCambiarFin")
     .addItem("Cerrar el curso", "menuCerrarCurso")
     .addToUi();
   try {
@@ -201,12 +203,18 @@ function onOpen() {
   } catch (x) { /* al abrir no se molesta con errores */ }
 }
 
-// La casilla «desbloquear» de la pestaña Alumnos, pensada para marcarla desde el móvil.
+// Lo que el maestro escribe a mano en «Alumnos» o en «Clases» (una baja, una clase cerrada, las fechas de los
+// trimestres) vale al momento: el programa deja de fiarse de lo que recordaba de esas dos pestañas.
+// Y la casilla «desbloquear» de la pestaña Alumnos, pensada para marcarla desde el móvil.
+// (Sin probar en real: si Google no dejara hacer esto en un activador sencillo, una baja escrita a mano tardaría
+// hasta cinco minutos en notarse, que es lo que dura el recuerdo.)
 function onEdit(e) {
-  try {
-    if (e && e.range && e.range.getSheet().getName() !== "Alumnos") return;
-    Cuaderno.atenderCasillas(entorno_());
-  } catch (x) { /* si no se puede ahora, la casilla se atiende cuando ese alumno intente entrar */ }
+  var nombre = "";
+  try { nombre = e && e.range ? e.range.getSheet().getName() : "Alumnos"; } catch (x) { nombre = "Alumnos"; }
+  if (nombre !== "Alumnos" && nombre !== "Clases") return;
+  try { Cuaderno.olvidarRecuerdos(entorno_()); } catch (x) { /* como mucho, el recuerdo caduca solo en cinco minutos */ }
+  if (nombre !== "Alumnos") return;
+  try { Cuaderno.atenderCasillas(entorno_()); } catch (x) { /* si no se puede ahora, la casilla se atiende cuando ese alumno intente entrar */ }
 }
 
 // Lo que se ejecuta solo cada noche.
@@ -285,9 +293,14 @@ function menuPreparar() {
   conAviso_(function () {
     var antes = Cuaderno.estadoDelLibro(entorno_()), opciones = {};
     if (!antes.preparado) {
-      var fin = preguntar_("¿Qué día se borra este curso? Escríbelo como 2027-09-30.", "el 30 de septiembre que cierra este curso");
-      if (fin === null) return;
-      if (/^\d{4}-\d{2}-\d{2}$/.test(fin)) opciones.fin = fin;
+      // La fecha se pregunta hasta que vale: nunca se cambia en silencio por otra.
+      var hoy = Cuaderno.diaDe(Date.now()), porDefecto = Cuaderno.finDeCursoPorDefecto(hoy), pega = "";
+      for (;;) {
+        var fin = preguntar_(pega + "¿Qué día se borra este curso? Escríbelo como 30/09/" + porDefecto.slice(0, 4) + ".", "el " + porDefecto.slice(8) + "/" + porDefecto.slice(5, 7) + "/" + porDefecto.slice(0, 4));
+        if (fin === null) return;
+        if (fin.indexOf("el ") === 0) { opciones.fin = porDefecto; break; }
+        try { opciones.fin = Cuaderno.leerFinDeCurso(fin, hoy); break; } catch (err) { pega = String(err.message) + "\n\n"; }
+      }
     }
     var r = Cuaderno.preparar(entorno_(), opciones);
     if (r.copia) {
@@ -297,8 +310,8 @@ function menuPreparar() {
     }
     try { programarResumenDeNoche_(); } catch (x) { /* sin permiso para programar: el resumen se actualiza desde el menú */ }
     decir_((r.creadas.length ? "Pestañas creadas: " + r.creadas.join(", ") + ".\n" : "Las pestañas ya estaban.\n") +
-      (r.secretos ? "Secretos del libro generados.\n" : "") + "Fin de curso: " + r.fin + ".\n\n" +
-      "Siguiente paso: Implementar → Nueva implementación → Aplicación web, y después Cuaderno → Nueva clase.");
+      (r.secretos ? "Secretos del libro generados.\n" : "") + "Fin de curso (el día en que se borra): " + r.fin + ". Si no es ese, cámbialo en Cuaderno → Cambiar la fecha de fin de curso.\n\n" +
+      "Siguiente paso: sigue la guía de montaje desde el paso 5 (publicar la puerta). Las clases se dan de alta después, desde la página del maestro.");
   });
 }
 
@@ -310,7 +323,11 @@ function menuNuevaClase() {
     if (!curso) return;
     var alumnos = preguntar_("¿Cuántos alumnos? Se crean dos tarjetas más, de reserva.");
     if (!alumnos) return;
-    var r = Cuaderno.nuevaClase(entorno_(), { grupo: grupo, curso: curso, alumnos: Number(alumnos) });
+    var datos = { grupo: grupo, curso: curso, alumnos: Number(alumnos) };
+    var avisos = Cuaderno.avisosDeClaseNueva(entorno_(), datos);
+    if (avisos.length && !confirmar_(avisos.join("\n\n"))) return;
+    datos.confirmada = true;
+    var r = Cuaderno.nuevaClase(entorno_(), datos);
     ensenarTarjetas_(r);   // lo primero: las contraseñas solo se pueden enseñar ahora
     ponerCasillas_();
   });
@@ -332,8 +349,31 @@ function menuRegenerarTarjetas() {
   conAviso_(function () {
     var aula = aulaActiva_();
     if (!aula) return;
-    if (!confirmar_("Voy a dar contraseñas nuevas a toda la clase " + aula + ". Las tarjetas anteriores dejarán de valer. ¿Sigo?")) return;
+    if (!confirmar_("Voy a dar contraseñas nuevas a toda la clase " + aula + ". Los usuarios no cambian: cada niño sigue siendo el mismo usuario, " +
+      "con otra contraseña. Las tarjetas anteriores dejarán de valer, y las nuevas NO llevan número: se reparten por USUARIO, mirando tu llave. ¿Sigo?")) return;
     ensenarTarjetas_(Cuaderno.regenerarTarjetas(entorno_(), { aula: aula }));
+  });
+}
+
+function menuQuitarClase() {
+  conAviso_(function () {
+    var aula = aulaActiva_();
+    if (!aula) return;
+    if (!confirmar_("Voy a quitar la clase " + aula + ". Si nadie ha jugado en ella, la borro entera (con sus usuarios). " +
+      "Si alguien ha jugado, no borro nada: la archivo, deja de admitir entradas y sus notas se quedan en el libro. ¿Sigo?")) return;
+    var r = Cuaderno.quitarClase(entorno_(), { aula: aula });
+    decir_(r.borrada ? "Clase " + aula + " borrada, con sus " + r.usuarios + " usuarios. Nadie había jugado en ella."
+      : "En la clase " + aula + " ya se había jugado: no he borrado nada. Queda archivada (estado «cerrada» en la pestaña Clases). Para abrirla otra vez, escribe «abierta» en esa celda.");
+  });
+}
+
+function menuCambiarFin() {
+  conAviso_(function () {
+    var estado = Cuaderno.estadoDelLibro(entorno_());
+    var fin = preguntar_("El curso se borra el " + estado.fin + ". ¿Qué día nuevo pongo? Escríbelo como 30/09/2027.");
+    if (!fin) return;
+    var r = Cuaderno.cambiarFin(entorno_(), { fin: fin });
+    decir_("Fin de curso: " + r.fin + ". Los dispositivos lo sabrán la próxima vez que hablen con la puerta.");
   });
 }
 
@@ -399,6 +439,8 @@ function menuActualizarResumen() {
   conAviso_(function () {
     var r = Cuaderno.actualizarResumen(entorno_());
     decir_("Resumen actualizado: " + r.filas + " filas (" + r.nuevas + " nuevas, " + r.cambiadas + " cambiadas)." +
+      (r.sinCriterio ? "\n\n" + r.sinCriterio + " notas de la pestaña Notas no entran en el resumen porque no tienen criterio (columna «codigo» vacía). Se quedan guardadas en «Notas»." : "") +
+      (r.separadas ? "\n\nHay " + r.separadas + " avisos nuevos en la pestaña Avisos: la nota que propone un juego y la media de las notas se separan mucho." : "") +
       (r.sinFechas.length ? "\n\nNo he podido calcular estas clases porque faltan las fechas de los trimestres en la pestaña Clases: " + r.sinFechas.join(", ") + "." : ""));
   });
 }
@@ -456,7 +498,10 @@ function sinMarcas_(s) {
   return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 function paginaDeTarjetas_(datos, finalDeLaPuerta) {
-  var todas = datos.tarjetas.map(function (t) { return { titulo: "Tarjeta " + t.tarjeta, usuario: t.usuario, clave: t.clave }; });
+  // Solo las tarjetas de una clase recién creada llevan número. Las demás (contraseñas nuevas, alumnos añadidos)
+  // van por orden de usuario: el libro no sabe qué número tenía cada una.
+  var numeradas = datos.numeradas !== false && datos.tarjetas.every(function (t) { return t.tarjeta > 0; });
+  var todas = datos.tarjetas.map(function (t) { return { titulo: numeradas ? "Tarjeta " + t.tarjeta : datos.soloClaves ? "Contraseña nueva" : "Tarjeta añadida", usuario: t.usuario, clave: t.clave }; });
   if (datos.pantalla) todas.push({ titulo: "Pantalla de la clase", usuario: datos.pantalla.usuario, clave: datos.pantalla.clave });
   var puerta = finalDeLaPuerta ? "<p class='puerta'>Puerta: …" + sinMarcas_(finalDeLaPuerta) + "</p>" : "";
   var tarjetas = todas.map(function (t) {
@@ -466,8 +511,11 @@ function paginaDeTarjetas_(datos, finalDeLaPuerta) {
   var filas = todas.map(function (t) {
     return "<tr><td>" + sinMarcas_(t.titulo) + "</td><td>" + sinMarcas_(t.usuario) + "</td><td>" + sinMarcas_(t.clave) + "</td></tr>";
   }).join("");
-  var paraLaLlave = datos.tarjetas.map(function (t) { return t.tarjeta + "\t" + t.usuario + "\t" + datos.aula; }).join("\n");
-  var conClaves = datos.tarjetas.map(function (t) { return t.tarjeta + "\t" + t.usuario + "\t" + datos.aula + "\t" + t.clave; }).join("\n");
+  var paraLaLlave = datos.tarjetas.map(function (t) { return (numeradas ? t.tarjeta : "") + "\t" + t.usuario + "\t" + datos.aula; }).join("\n");
+  var conClaves = datos.tarjetas.map(function (t) { return (numeradas ? t.tarjeta : "") + "\t" + t.usuario + "\t" + datos.aula + "\t" + t.clave; }).join("\n");
+  var pie = numeradas ? "La tarjeta 1 es para el número 1 de lista. Guarda esta hoja bajo llave."
+    : datos.soloClaves ? "Los usuarios no cambian, solo las contraseñas. Reparte por USUARIO mirando tu llave, no por número de tarjeta. Guarda esta hoja bajo llave."
+      : "Estas tarjetas no llevan número. Apunta a mano de quién es cada una. Guarda esta hoja bajo llave.";
   return "<!doctype html><html lang='es'><head><meta charset='utf-8'><style>" +
     "body{font-family:sans-serif;font-size:14px}button{margin:4px 4px 12px 0;padding:6px 10px}" +
     ".tarjeta{display:inline-block;width:44%;margin:4px;padding:8px;border:1px dashed #555;page-break-inside:avoid}" +
@@ -484,7 +532,7 @@ function paginaDeTarjetas_(datos, finalDeLaPuerta) {
     "<p id='dicho'></p></div>" +
     "<div id='tarjetas'>" + tarjetas + "</div>" +
     "<div id='copia'><h3>Hoja del maestro · clase " + sinMarcas_(datos.aula) + "</h3><table><tr><th>Tarjeta</th><th>Usuario</th><th>Contraseña</th></tr>" + filas + "</table>" +
-    "<p>La tarjeta 1 es para el número 1 de lista. Guarda esta hoja bajo llave.</p></div>" +
+    "<p>" + sinMarcas_(pie) + "</p></div>" +
     "<textarea id='sin' hidden>" + sinMarcas_(paraLaLlave) + "</textarea><textarea id='con' hidden>" + sinMarcas_(conClaves) + "</textarea>" +
     "<script>function copiar(){var t=document.getElementById(document.getElementById('conClaves').checked?'con':'sin').value;" +
     "navigator.clipboard.writeText(t).then(function(){document.getElementById('dicho').textContent='Copiado. Pégalo en la pestaña Llave de «Mi vista»: tarjeta, usuario y aula.';}," +
@@ -498,7 +546,7 @@ function ensenarTarjetas_(datos) {
     SpreadsheetApp.getUi().showModalDialog(pagina, "Tarjetas de la clase " + datos.aula);
   } catch (x) {
     // Si el cuadro no se puede abrir, las contraseñas no se pierden: se enseñan en un aviso sencillo.
-    var lineas = datos.tarjetas.map(function (t) { return "Tarjeta " + t.tarjeta + ": " + t.usuario + " / " + t.clave; });
+    var lineas = datos.tarjetas.map(function (t) { return (t.tarjeta > 0 ? "Tarjeta " + t.tarjeta + ": " : "") + t.usuario + " / " + t.clave; });
     if (datos.pantalla) lineas.push("Pantalla de la clase: " + datos.pantalla.usuario + " / " + datos.pantalla.clave);
     decir_("Clase " + datos.aula + ". Apunta ahora las tarjetas: no se pueden volver a enseñar.\n\n" + lineas.join("\n"));
   }

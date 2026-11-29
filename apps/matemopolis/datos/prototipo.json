@@ -697,7 +697,7 @@
         "clave": "p0.entrada.rotulo",
         "quien": "juego",
         "tipo": "rotulo",
-        "texto": "Escribe el número de tu puesto"
+        "texto": "Pulsa el número de tu puesto"
       },
       {
         "clave": "p0.entrada.boton",

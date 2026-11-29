@@ -11,7 +11,7 @@
 // Las únicas órdenes del núcleo que la página puede pedir. «preparar» y «llenarDePrueba» se quedan en el menú
 // «Cuaderno»: se hacen una vez y con calma.
 var ORDENES_DE_LA_PAGINA_ = ["nuevaClase", "anadirAlumnos", "regenerarTarjetas", "nuevaClave", "desbloquear", "desbloquearClase",
-  "enlacesDeClase", "cerrarCurso", "cerrarSesiones", "copiaDeAlumno", "borrarAlumno"];
+  "enlacesDeClase", "cerrarCurso", "cerrarSesiones", "copiaDeAlumno", "borrarAlumno", "quitarClase", "cambiarFin"];
 
 /* ── Abrir la página ──────────────────────────────────────────── */
 function abrirPaginaDelMaestro() {

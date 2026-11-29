@@ -24,7 +24,7 @@
 //   r = apuntar(r, 'compra', { id: 'panaderia', ... }, reloj.ahoraMs());
 //   resumir(r)            los números de la pantalla de datos
 //   archivo(r)            lo que se descarga: cabecera, sucesos y resumen
-//   nombreDelArchivo(r)   «matemopolis-piloto-P07-2027-01-28.json»
+//   nombreDelArchivo(r)   «matemopolis-piloto-P07-2027-01-28-k3x9qd.json»
 
 export const FORMATO = 'matemopolis-piloto';
 export const VERSION_DEL_FORMATO = 1;
@@ -38,6 +38,9 @@ const FASES_DE_JUEGO = Object.freeze(['parte-a', 'parte-b', 'rato-final']);
 const FASES_DE_LA_JORNADA = Object.freeze(['parte-a', 'parte-b']);
 
 const CLASES_DE_TAREA = Object.freeze(['turno', 'ronda', 'gestion']);
+// Las pantallas del rato final en las que estar quieto no es «mirar sin hacer nada»: con una
+// cuenta delante se piensa, y en las láminas de entrada y del timbre solo se puede leer o esperar.
+const PANTALLAS_QUE_NO_SON_MIRAR = Object.freeze(['tarea', 'entrada-final', 'timbre-final', 'retomar']);
 const VARIANTES = Object.freeze(['con-cuentas', 'sin-cuentas']);
 
 // ---------------------------------------------------------------------------------------------
@@ -160,6 +163,7 @@ const CAMPOS = {
     ms: tipos.entero,
     quitadas: tipos.entero,
     fuera: tipos.entero,
+    saltada: opcional(tipos.siNo), // se atascó y pulsó «Pasar a la siguiente»: no se llegó a juntar
   },
   quieto: {
     seg: tipos.numero, // más de veinte segundos sin tocar nada
@@ -234,6 +238,8 @@ function comprobarHora(ahoraMs) {
 // Crear el registro
 // ---------------------------------------------------------------------------------------------
 
+const SESION = /^[a-z0-9]{6}$/;
+
 const CABECERA = {
   puesto: { vale: (v) => Number.isInteger(v) && v >= 1 && v <= 99, dice: 'el número de puesto, del 1 al 99' },
   fecha: { vale: (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v), dice: 'una fecha AAAA-MM-DD' },
@@ -248,12 +254,14 @@ const CABECERA = {
   minutos_de_la_jornada: { vale: (v) => esEntero(v) && v >= 1, dice: 'los minutos que suman las partes A y B', opcional: true },
   variante_rato_final: { vale: (v) => v === null || VARIANTES.includes(v), dice: `${VARIANTES.join(' o ')}, o null si aún no se sabe`, opcional: true },
   tope_sin_tocar_seg: { vale: (v) => esEntero(v) && v >= 1, dice: 'los segundos de tope por cuenta sin tocar nada', opcional: true },
+  // Seis letras o cifras al azar, sin nada personal: separan dos sesiones que dicen el mismo puesto.
+  sesion: { vale: (v) => typeof v === 'string' && SESION.test(v), dice: 'seis letras minúsculas o cifras al azar', opcional: true },
 };
 
 /**
  * Registro nuevo. «cabecera» lleva { puesto, fecha, version_juego } y, si se saben,
  * { ventana: { ancho, alto }, navegador: { familia, version }, minutos_de_la_jornada,
- * variante_rato_final, tope_sin_tocar_seg }. Nada más: un campo de más (un alias, un nombre)
+ * variante_rato_final, tope_sin_tocar_seg, sesion }. Nada más: un campo de más (un alias, un nombre)
  * se rechaza. «ahoraMs» es la hora de fuera en la que empieza la sesión.
  */
 export function crearRegistro(cabecera, ahoraMs) {
@@ -278,6 +286,7 @@ export function crearRegistro(cabecera, ahoraMs) {
       version_juego: cabecera.version_juego,
       puesto: cabecera.puesto,
       fecha: cabecera.fecha,
+      sesion: cabecera.sesion ?? null,
       ventana: cabecera.ventana ? { ancho: cabecera.ventana.ancho, alto: cabecera.ventana.alto } : null,
       navegador: cabecera.navegador ? { familia: cabecera.navegador.familia, version: cabecera.navegador.version } : null,
       minutos_de_la_jornada: cabecera.minutos_de_la_jornada ?? null,
@@ -429,8 +438,10 @@ export function cambiarDeFase(registro, fase, ahoraMs) {
  * Retoma un registro guardado después de un corte (el navegador se cerró, el ordenador se
  * reinició). El hueco no cuenta: el siguiente suceso cae justo después del último que había.
  * Suma uno a «cortes» en la cabecera y lo deja apuntado como una pestaña que vuelve.
- * Si el corte pilló una tarea o una puerta a medias, se dan por abandonadas: la tarea cuenta
- * hasta su última cuenta, y quien retoma puede empezar otra.
+ * Si el corte pilló una tarea a medias, la tarea sigue abierta: el hilo de la jornada la retoma
+ * con la misma cuenta delante, y sus segundos no cuentan el hueco. Si pilló una puerta abierta,
+ * la puerta se cierra aquí con los segundos que llevaba (hasta el último suceso): quien vuelve
+ * elige otra vez.
  */
 export function retomar(registro, ahoraMs) {
   comprobarHora(ahoraMs);
@@ -441,13 +452,15 @@ export function retomar(registro, ahoraMs) {
     descontado_ms: ahoraMs - e.inicio_ms - e.ultimo_t_ms,
     ultimo_ms: ahoraMs,
     oculta_desde_ms: null,
-    tarea: null,
     puerta: null,
   };
-  const suceso = { t: decima(e.ultimo_t_ms / 1000), tipo: 'pestana', fase: e.fase, oculta: false, corte: true, seg_fuera: decima(fuera / 1000) };
+  const t = decima(e.ultimo_t_ms / 1000);
+  const sucesos = [...registro.sucesos];
+  if (e.puerta) sucesos.push({ t, tipo: 'puerta', fase: e.fase, puerta: e.puerta.puerta, momento: 'sale', seg: decima(Math.max(0, e.ultimo_t_ms - e.puerta.t_ms) / 1000) });
+  sucesos.push({ t, tipo: 'pestana', fase: e.fase, oculta: false, corte: true, seg_fuera: decima(fuera / 1000) });
   return {
     cabecera: { ...registro.cabecera, cortes: registro.cabecera.cortes + 1 },
-    sucesos: [...registro.sucesos, suceso],
+    sucesos,
     estado,
   };
 }
@@ -592,6 +605,8 @@ export function resumir(registro) {
     return {
       id: compra.id,
       fase: compra.fase,
+      // Las tareas acabadas en esa fase después de comprarla: lo que se ha echado una mano con ella en marcha o ya hecha.
+      tareas_despues: sucesos.filter((s) => s.tipo === 'tarea' && s.momento === 'acaba' && s.fase === compra.fase && s.t >= compra.t).length,
       min_compra: minCompra,
       min_mirando: minMirando, // cuándo se habría inaugurado sin echar una mano: compra más duración
       min_terminada: termina && termina.fase === compra.fase ? minutoEn(termina) : null,
@@ -605,14 +620,31 @@ export function resumir(registro) {
 
   // --- Pregunta 2: minutos de obra adelantados por cada minuto de tarea ---
   // Solo cuentan las tareas hechas con una obra en marcha, que son las que traen «adelanto_seg».
-  const conObra = tareas.filter((t) => t.acabada && deLaJornada(t) && t.adelanto_seg !== null && t.adelanto_seg !== undefined);
-  const segDeTarea = decima(suma(conObra.map((t) => t.seg)));
-  const segDeObra = decima(suma(conObra.map((t) => t.adelanto_seg)));
+  // El número que se compara con la raya es el de la parte B y de las tareas empezadas por su
+  // cuenta: las guiadas del primer día no dicen nada de la regla de las chispas (la primera
+  // cuenta ve terminar su tienda de dos minutos a mitad). Y de cada tarea solo cuentan los
+  // segundos con la obra en marcha: si la obra termina dentro de la tarea, el resto de la tarea
+  // ya no puede adelantar nada y no entra en el divisor.
+  const segConObra = (t) => {
+    const fin = t.t + t.seg;
+    const termina = sucesos.find((s) => s.tipo === 'obra' && s.momento === 'termina' && s.t >= t.t && s.t <= fin + 1e-9);
+    return termina ? decima(Math.max(0, termina.t - t.t)) : t.seg;
+  };
+  const numerosDelAdelanto = (lista) => {
+    const conObra = lista.filter((t) => t.acabada && t.adelanto_seg !== null && t.adelanto_seg !== undefined);
+    const segDeTarea = decima(suma(conObra.map(segConObra)));
+    const segDeObra = decima(suma(conObra.map((t) => t.adelanto_seg)));
+    return {
+      tareas_con_obra: conObra.length,
+      seg_de_tarea: segDeTarea,
+      seg_de_obra: segDeObra,
+      min_de_obra_por_min_de_tarea: segDeTarea > 0 ? centesima(segDeObra / segDeTarea) : null,
+    };
+  };
   const adelanto = {
-    tareas_con_obra: conObra.length,
-    seg_de_tarea: segDeTarea,
-    seg_de_obra: segDeObra,
-    min_de_obra_por_min_de_tarea: segDeTarea > 0 ? centesima(segDeObra / segDeTarea) : null,
+    ...numerosDelAdelanto(tareas.filter((t) => t.fase === 'parte-b' && t.llego_por !== 'guiado')),
+    // Con todo (partes A y B, guiadas incluidas): solo para mirar, no para la raya.
+    de_la_jornada: numerosDelAdelanto(tareas.filter(deLaJornada)),
   };
 
   // --- Pregunta 3: tareas empezadas por su cuenta en la parte B ---
@@ -623,6 +655,9 @@ export function resumir(registro) {
     por_su_cuenta: porSuCuenta.length,
     por_clase: Object.fromEntries(CLASES_DE_TAREA.map((clase) => [clase, porSuCuenta.filter((t) => t.clase === clase).length])),
     llego_por: Object.fromEntries(['bocadillo', 'lo-siguiente', 'panel'].map((via) => [via, porSuCuenta.filter((t) => t.llego_por === via).length])),
+    // Las que fue a buscar al mapa (un bocadillo o el panel de una caja). Las de «Lo siguiente»
+    // van aparte: esa lista se las propone, y «sin que nadie se lo diga» no las puede contar.
+    sin_que_se_lo_propongan: porSuCuenta.filter((t) => t.llego_por === 'bocadillo' || t.llego_por === 'panel').length,
     primera_en_el_min: porSuCuenta.length ? minutoEn(porSuCuenta[0]) : null,
   };
 
@@ -666,23 +701,34 @@ export function resumir(registro) {
   const delFinalDeJuego = sucesos.filter((s) => s.fase === 'rato-final');
   const minutosDelFinal = (tramos['rato-final']?.seg ?? 0) / 60;
   const acciones = delFinalDeJuego.filter(esAccion).length;
+  const quietos = delFinalDeJuego.filter((s) => s.tipo === 'quieto');
   const rato_final = {
     variante: cabecera.variante_rato_final,
     min: centesima(minutosDelFinal),
     acciones,
     acciones_por_min: minutosDelFinal > 0 ? centesima(acciones / minutosDelFinal) : null,
-    seg_sin_tocar: decima(suma(delFinalDeJuego.filter((s) => s.tipo === 'quieto').map((s) => s.seg))),
+    seg_sin_tocar: decima(suma(quietos.map((s) => s.seg))),
+    // Pensar una cuenta más de veinte segundos también se apunta como «quieto», y no es
+    // aburrirse: para comparar los dos grupos vale lo quieto FUERA de una tarea, y sin las
+    // láminas en las que solo se puede esperar o leer (la entrada al rato y su timbre).
+    seg_sin_tocar_fuera_de_tarea: decima(suma(quietos.filter((s) => !PANTALLAS_QUE_NO_SON_MIRAR.includes(s.pantalla)).map((s) => s.seg))),
+    seg_sin_tocar_con_cuenta: decima(suma(quietos.filter((s) => s.pantalla === 'tarea').map((s) => s.seg))),
     inauguraciones: delFinalDeJuego.filter((s) => s.tipo === 'inauguracion').length,
   };
 
   // --- Pregunta 7: monedas, con clic y con arrastre ---
   const monedas = {};
   for (const manera of ['clic', 'arrastre']) {
-    const lista = delTipo('monedas').filter((s) => s.manera === manera);
+    const todas = delTipo('monedas').filter((s) => s.manera === manera);
+    const lista = todas.filter((s) => s.saltada !== true); // las que se llegaron a juntar
     const med = mediana(lista.map((s) => s.ms / 1000));
     monedas[manera] = {
       veces: lista.length,
+      saltadas: todas.length - lista.length,
       seg: decima(suma(lista.map((s) => s.ms / 1000))),
+      seg_por_cantidad: lista.length ? decima(suma(lista.map((s) => s.ms / 1000)) / lista.length) : null,
+      // La primera cantidad de cada manera carga con leer las instrucciones: la segunda, aparte.
+      seg_de_la_segunda: lista.length >= 2 ? decima(lista[1].ms / 1000) : null,
       mediana_seg: med === null ? null : decima(med),
       quitadas: suma(lista.map((s) => s.quitadas)),
       fuera: suma(lista.map((s) => s.fuera)),
@@ -700,6 +746,7 @@ export function resumir(registro) {
   return {
     puesto: cabecera.puesto,
     fecha: cabecera.fecha,
+    sesion: cabecera.sesion ?? null,
     version_juego: cabecera.version_juego,
     sucesos: sucesos.length,
     seg_por_fase: Object.fromEntries(Object.entries(tramos).map(([fase, tramo]) => [fase, tramo.seg])),
@@ -726,10 +773,14 @@ export function resumir(registro) {
 // El archivo que se descarga
 // ---------------------------------------------------------------------------------------------
 
-/** «matemopolis-piloto-P07-2027-01-28.json»: el puesto y la fecha, nada más. */
+/**
+ * «matemopolis-piloto-P07-2027-01-28-k3x9qd.json»: el puesto, la fecha y, si la sesión lo
+ * trae, su identificador al azar. Así dos sesiones que dicen el mismo puesto no se pisan al
+ * copiarlas a la misma carpeta. Nada de eso dice quién es nadie.
+ */
 export function nombreDelArchivo(registro) {
-  const { puesto, fecha } = registro.cabecera;
-  return `${FORMATO}-P${String(puesto).padStart(2, '0')}-${fecha}.json`;
+  const { puesto, fecha, sesion } = registro.cabecera;
+  return `${FORMATO}-P${String(puesto).padStart(2, '0')}-${fecha}${sesion ? `-${sesion}` : ''}.json`;
 }
 
 /** Lo que se descarga: la cabecera, los sucesos y el resumen ya calculado. */

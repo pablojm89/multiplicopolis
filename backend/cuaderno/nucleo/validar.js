@@ -7,7 +7,7 @@ import { esObjeto, esEntero, textoCorto, esDia, diaDe, notaDe, calificacionDe, c
 
 function rechazo(id, tipo, motivo) { return { ok: false, id: id, tipo: tipo, motivo: motivo }; }
 
-// La fecha que dice el elemento vale si no es futura ni tiene más de diez días; si no, vale la de llegada.
+// La fecha que dice el elemento vale si no es futura ni tiene más de cinco semanas; si no, vale la de llegada.
 export function fechaAceptada(ahora, cuando) {
   if (cuando === undefined || cuando === null) return { ms: ahora, cambiada: false };
   const ms = typeof cuando === "string" && cuando.length <= 40 ? Date.parse(cuando) : NaN;
@@ -42,10 +42,13 @@ function validarNota(quien, id, d, fecha) {
   const antes = d.antes === true;
   const limpio = { codigo: codigo, criterio: criterio, area: area, clase: clase, titulo: titulo, sello: sello, antes: antes, dia: diaDe(antes ? quien.ahora : fecha.ms) };
   if (clase === "propuesta") {
-    // Una nota ya hecha: solo de los juegos apuntados, con criterio, y con el trimestre en su identificador.
+    // Una nota ya hecha: solo de los juegos apuntados, y solo en las clases donde el maestro ha dicho que ese juego
+    // pone nota (columna «propuestas» de «Clases»); con criterio, y con el trimestre en su identificador.
     const m = /^propuesta-(.+)-t([123])$/.exec(id);
-    if (JUEGOS_CON_PROPUESTA.indexOf(quien.juego) < 0 || !codigo || !m || m[1] !== codigo) return rechazo(id, "nota", "propuesta");
+    if (JUEGOS_CON_PROPUESTA.indexOf(quien.juego) < 0 || (quien.propuestas || []).indexOf(quien.juego) < 0 || !codigo || !m || m[1] !== codigo) return rechazo(id, "nota", "propuesta");
     if (d.nota !== null && d.nota !== undefined && !esEntero(d.nota, 1, 10)) return rechazo(id, "nota", "propuesta");
+    // El trimestre lo decide el programa con las fechas de la clase: vale el de hoy y, unos días, el que acaba de terminar.
+    if ((quien.trimestres || []).indexOf(Number(m[2])) < 0) return rechazo(id, "nota", "trimestre");
     limpio.nota = d.nota === null || d.nota === undefined ? "" : d.nota;
     limpio.calificacion = limpio.nota === "" ? "" : calificacionDe(limpio.nota);
     limpio.aciertos = ""; limpio.intentos = "";
@@ -69,9 +72,20 @@ function validarDestreza(quien, id, d, fecha) {
   if (ESTADOS_DE_DESTREZA.indexOf(d.estado) < 0) return rechazo(id, "destreza", "estado");
   const aciertos = contador(d.aciertos), intentos = contador(d.intentos), dias = d.dias === undefined ? 0 : d.dias;
   if (!esEntero(d.nivel, 0, 4) || aciertos === null || intentos === null || aciertos > intentos || !esEntero(dias, 0, 400)) return rechazo(id, "destreza", "numeros");
+  // «mas»: lo que este dispositivo ha sumado desde su último guardado confirmado, en trozos con identificador.
+  // Con «mas», la hoja suma en lugar de sustituir, y recuerda los identificadores para no contar dos veces un reenvío.
+  let mas = null;
+  if (d.mas !== undefined && d.mas !== null) {
+    const vale = Array.isArray(d.mas) && d.mas.length >= 1 && d.mas.length <= LIMITES.sumas && d.mas.every(function (x) {
+      return esObjeto(x) && typeof x.id === "string" && FORMA_CORTA.test(x.id) && esEntero(x.aciertos, 0, LIMITES.contador) && esEntero(x.intentos, 0, LIMITES.contador) && x.aciertos <= x.intentos;
+    });
+    if (!vale) return rechazo(id, "destreza", "numeros");
+    mas = d.mas.map(function (x) { return { id: x.id, aciertos: x.aciertos, intentos: x.intentos }; });
+  }
   return {
     ok: true, id: id, tipo: "destreza",
-    d: { destreza: destreza, area: area, nombre: nombre, nivel: d.nivel, estado: d.estado, aciertos: aciertos, intentos: intentos, dias: dias, dia: diaDe(fecha.ms) },
+    d: { destreza: destreza, area: area, nombre: nombre, nivel: d.nivel, estado: d.estado, aciertos: aciertos, intentos: intentos, dias: dias, dia: diaDe(fecha.ms),
+      mas: mas, auto: d.auto === true },
   };
 }
 
@@ -80,7 +94,7 @@ function validarSesion(quien, id, d) {
   const minutos = d.minutos === undefined || d.minutos === null ? 0 : d.minutos;
   const actividades = contador(d.actividades), respuestas = contador(d.respuestas), aciertos = contador(d.aciertos);
   if (!esEntero(minutos, 0, 1440) || actividades === null || respuestas === null || aciertos === null || aciertos > respuestas) return rechazo(id, "sesion", "numeros");
-  // El día de la sesión tampoco puede ser futuro ni de hace más de diez días.
+  // El día de la sesión tampoco puede ser futuro ni de hace más de cinco semanas.
   const hoy = diaDe(quien.ahora), limite = diaDe(quien.ahora - DURACION.diasAtras * 86400000);
   const fuera = d.dia > hoy || d.dia < limite;
   return {
@@ -90,7 +104,9 @@ function validarSesion(quien, id, d) {
 }
 
 function validarEvidencia(quien, id, d, fecha) {
-  if (!FORMA_CORTA.test(d.lugar) || !FORMA_CORTA.test(d.actividad) || !FORMA_CORTA.test(d.evento)) return rechazo(id, "evidencia", "forma");
+  // Tienen que ser textos: una lista o un número también «pasan» la forma al convertirse, y acabarían en la celda.
+  const esCorto = function (v) { return typeof v === "string" && FORMA_CORTA.test(v); };
+  if (!esCorto(d.lugar) || !esCorto(d.actividad) || !esCorto(d.evento)) return rechazo(id, "evidencia", "forma");
   const datos = d.datos === undefined ? {} : d.datos;
   if (!esObjeto(datos)) return rechazo(id, "evidencia", "datos");
   const claves = Object.keys(datos);
@@ -132,7 +148,8 @@ function validarPartida(quien, id, d) {
   return { ok: true, id: id, tipo: "partida", d: { hueco: d.hueco, sobre: sobre, avance: d.avance, escrito: escrito } };
 }
 
-// quien = { juego, usuario, aula, curso, estado, donde («aula» o «casa»), deCasa («progreso» o «todo»), ahora }
+// quien = { juego, usuario, aula, curso, estado, donde («aula» o «casa»), deCasa («progreso» o «todo»), ahora,
+//           propuestas (juegos a los que esta clase admite nota ya calculada), trimestres (los que hoy se admiten) }
 export function validarElemento(quien, item) {
   if (!esObjeto(item)) return rechazo("", "", "forma");
   const id = typeof item.id === "string" ? item.id.slice(0, 80) : "";

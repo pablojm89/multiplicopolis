@@ -4,7 +4,10 @@
 //   1. cargar los datos y montar el hilo;
 //   2. pasarle la hora y lo que el niño pulsa (clics y teclas);
 //   3. guardar la sesión después de cada cosa que pasa, y retomarla si el navegador se cerró;
-//   4. elegir qué pantalla toca según lo que diga el hilo, y pintarla.
+//   4. elegir qué pantalla toca según lo que diga el hilo, y pintarla;
+//   5. llevar a las piezas de medida, que son páginas aparte: tras el timbre de la parte B, a
+//      puertas.html; tras el del rato final, a enunciados.html (que manda antes a monedas.html
+//      en los ordenadores que haya dicho el maestro). Ellas vuelven solas al acabar.
 // Ninguna regla del juego vive en esta carpeta: ni un precio, ni una paga, ni una duración.
 
 import { crearHilo } from '../../sim/jornada.js';
@@ -24,8 +27,18 @@ import { pantallaDeDatos } from './pantalla-datos.js';
 // herramientas/lista-de-archivos.js, junto con la lista de archivos para jugar sin internet.
 import { VERSION_DEL_JUEGO } from './version.js';
 import { prepararLaCopia } from './copia.js';
+import { hayOtraPestana } from './pestana-unica.js';
 
 const SEGUNDO = 1000;
+// Pasar de una página del prototipo a otra tarda menos que esto. Si lo guardado es más viejo,
+// o no viene de un cambio de página, es que el navegador se cerró: eso sí es un corte.
+const CORTE_MS = 5000;
+// Las páginas de medida, por la fase en la que se entra en ellas (están al lado de index.html).
+const PAGINAS_DE_MEDIDA = {
+  'ir-a-puertas': 'puertas.html',
+  'ir-a-enunciados': 'enunciados.html',
+  'ir-a-monedas': 'monedas.html',
+};
 const GUARDAR_CADA_TICS = 5;
 // Tras cambiar de pantalla, Intro y Espacio no hacen caso durante este rato: un Intro de
 // inercia (el de confirmar la última cuenta) no pulsa lo primero de la pantalla nueva.
@@ -52,6 +65,9 @@ const app = {
   enRachaQuieta: false, // lleva más de veinte segundos sin tocar nada y ya se ha apuntado un trozo
   anterior: null,
   copia: 'preparando', // cómo va la copia para jugar sin internet (ui/copia.js)
+  porRetomar: null, // la partida de hoy que se cortó: espera a que alguien diga «Seguir»
+  saliendo: false, // la página se va a una pieza de medida: ya no se toca nada
+  borrado: false, // se acaba de borrar del todo: la entrada lo dice
 };
 
 // ---------------------------------------------------------------------------------------------
@@ -100,6 +116,12 @@ function texto(clave, valores) {
   return rellenar(t.texto, valores);
 }
 
+/** Como «texto», con el número «n» dentro: con 1 usa la frase en singular («1 chispa guardada») si la hay. */
+function textoN(clave, n, valores = {}) {
+  const una = `${clave}_una`;
+  return texto(n === 1 && objetoDeTexto(una) ? una : clave, { ...valores, n });
+}
+
 /** El nombre de quien dice un texto. «tendero» es quien atiende en ese lugar. */
 function quienDice(clave, lugar = null) {
   const t = objetoDeTexto(clave);
@@ -145,8 +167,11 @@ function aplicar(accion) {
 function decir(clave, valores = {}, lugar = null) {
   const t = objetoDeTexto(clave);
   if (!t || (t.tipo !== 'bocadillo' && t.tipo !== 'rotulo')) return;
-  app.ui.dichos = [...app.ui.dichos, { quien: quienDice(clave, lugar), texto: texto(clave, valores) }].slice(-2);
+  app.ui.dichos = [...app.ui.dichos, { quien: quienDice(clave, lugar), texto: texto(clave, valores), clave }].slice(-2);
 }
+
+// Los bocadillos de la calle que hablan de una obra en marcha: dejan de ser verdad cuando termina.
+const DICHOS_DE_OBRA = ['ui.calle.obra', 'c1.min5.reme.obra', 'p0.a.reme.nombre', 'ui.calle.farol', 'ui.calle.ronda', 'ui.calle.gestion'];
 
 // Los comodines de los bocadillos del guion, rellenados con lo que hay en la partida.
 function valoresDelGuion() {
@@ -170,14 +195,20 @@ function recibir(avisos) {
         for (const clave of a.dice ?? []) decir(clave, valoresDelGuion());
         break;
       case 'paso-cumplido':
+        // Lo que se decía del paso de antes ya no vale: la calle se queda con lo de ahora.
+        ui.dichos = [];
         if (hayInauguracion && ui.inaugurada) ui.inaugurada.textos.push(...a.textos);
         else for (const clave of a.textos ?? []) decir(clave, valoresDelGuion());
+        break;
+      case 'obra-terminada':
+        ui.dichos = ui.dichos.filter((d) => !DICHOS_DE_OBRA.includes(d.clave));
         break;
       case 'textos':
         for (const clave of a.claves ?? []) decir(clave, valoresDelGuion());
         break;
       case 'inauguracion':
         ui.inaugurada = { id: a.id, textos: [] };
+        ui.dichos = []; // la lámina de la cinta no arrastra el bocadillo de la obra
         break;
       case 'fase':
         ui.puerta = null; // al cambiar de fase, el registro cierra solo la puerta abierta
@@ -202,14 +233,14 @@ function recibir(avisos) {
         break;
       case 'tarea-acaba':
         if (a.id) break; // las guiadas del primer día ya traen su bocadillo en el guion
-        if (a.clase === 'ronda') decir(a.chispas > 0 ? 'ui.calle.ronda' : 'ui.calle.ronda_cero', { n: a.chispas });
+        if (a.clase === 'ronda') decir(a.chispas === 1 ? 'ui.calle.ronda_una' : a.chispas > 0 ? 'ui.calle.ronda' : 'ui.calle.ronda_cero', { n: a.chispas });
         if (a.clase === 'gestion') decir(a.chispas > 0 ? 'ui.calle.gestion' : 'ui.calle.gestion_cero');
         break;
       case 'obra-empezada':
         if (!app.sesion.guion) decir('ui.calle.obra', { lugar: conArticulo(a.id), n: a.minutos });
         break;
       case 'chispas-del-farol':
-        decir('ui.calle.farol', { n: a.chispas, lugar: conArticulo(a.id) });
+        decir(a.chispas === 1 ? 'ui.calle.farol_una' : 'ui.calle.farol', { n: a.chispas, lugar: conArticulo(a.id) });
         break;
       case 'rebosa-el-farol':
         decir('ui.calle.rebosa');
@@ -258,6 +289,7 @@ const FASES_CON_CAMPANA = ['parte-a', 'parte-b', 'rato-final'];
 
 function claveDeAhora() {
   if (app.verDatos) return 'datos';
+  if (app.porRetomar) return 'retomar';
   if (!app.sesion) return 'puesto';
   const v = app.vista;
   const ui = app.ui;
@@ -272,10 +304,12 @@ function claveDeAhora() {
     return 'mapa';
   }
   if (v.fase === 'parte-a') return 'timbre-corto';
-  if (v.fase === 'puertas') return ui.visto['timbre-b'] ? 'puertas' : 'timbre-b';
+  // Las tres puertas, el cajón de monedas y los tres enunciados son páginas aparte.
+  if (v.fase === 'puertas') return ui.visto['timbre-b'] ? 'ir-a-puertas' : 'timbre-b';
   if (v.fase === 'rato-final') return 'timbre-final';
-  if (v.fase === 'enunciados' || v.fase === 'monedas') return 'enunciados';
-  return ui.terminado ? 'datos' : 'terminar';
+  if (v.fase === 'enunciados') return 'ir-a-enunciados';
+  if (v.fase === 'monedas') return 'ir-a-monedas';
+  return ui.terminado ? 'terminado' : 'terminar';
 }
 
 const PANTALLAS = {
@@ -288,8 +322,10 @@ const PANTALLAS = {
 };
 
 function pintar(avisos = []) {
+  if (app.saliendo) return;
   app.vista = app.sesion ? app.hilo.vista(app.sesion) : null;
   const clave = claveDeAhora();
+  if (PAGINAS_DE_MEDIDA[clave]) { irA(PAGINAS_DE_MEDIDA[clave]); return; }
   if (clave !== app.clave) {
     if (app.pantalla) app.pantalla.quitar?.();
     app.clave = clave;
@@ -297,7 +333,7 @@ function pintar(avisos = []) {
     raiz.replaceChildren();
     raiz.className = `pantalla pantalla-${clave}`;
     raiz.setAttribute('data-pantalla', clave);
-    if (app.sesion && clave !== 'datos' && clave !== 'puesto') {
+    if (app.sesion && clave !== 'datos' && clave !== 'puesto' && clave !== 'retomar') {
       try {
         aplicar({ tipo: 'apuntar', suceso: 'pantalla', campos: { pantalla: clave } });
         guardar();
@@ -317,12 +353,27 @@ function pintar(avisos = []) {
 // Empezar, retomar, terminar
 // ---------------------------------------------------------------------------------------------
 
+// Seis letras o cifras al azar para la sesión: separan dos archivos que dicen el mismo puesto.
+// No salen de nada del niño ni del ordenador, y las cuentas no dependen de ellas.
+function identificadorAlAzar() {
+  const letras = 'abcdefghjkmnpqrstuvwxyz23456789';
+  let dados;
+  try {
+    dados = window.crypto.getRandomValues(new Uint32Array(6));
+  } catch {
+    dados = Array.from({ length: 6 }, () => Math.floor(Math.random() * 2 ** 32));
+  }
+  return Array.from(dados, (n) => letras[n % letras.length]).join('');
+}
+
 function empezarSesion(puesto) {
   if (guardado.leer()) guardado.apartar(); // la de otro día no se pierde: queda apartada
+  app.borrado = false;
   const fecha = reloj.hoy();
   app.sesion = app.hilo.nueva({
     puesto,
     semilla: semillaDe(diaEntero(fecha) | 0, 'piloto', puesto),
+    sesion_id: identificadorAlAzar(),
     fecha,
     ahoraMs: reloj.ahoraMs(),
     ventana: { ancho: Math.round(window.innerWidth), alto: Math.round(window.innerHeight) },
@@ -334,17 +385,51 @@ function empezarSesion(puesto) {
   pintar();
 }
 
+// Un corte de verdad (el navegador se cerró, el ordenador se reinició): el hueco no cuenta y
+// la tarea que hubiera a medias sigue donde estaba, con la misma cuenta delante.
 function retomarSesion(guardada) {
   app.sesion = app.hilo.retomar(guardada.sesion, reloj.ahoraMs());
-  app.ui = { ...uiNueva(), ...(guardada.ui ?? {}), puerta: null }; // la puerta abierta se da por abandonada, como en el registro
+  app.ui = { ...uiNueva(), ...(guardada.ui ?? {}), puerta: null }; // la puerta abierta se cierra, como en el registro
   app.ultimoToqueMs = reloj.ahoraMs();
-  // Si pilló una tarea a medias, el hilo la da por abandonada: se dice, para que nadie la busque.
-  if (guardada.sesion.tarea) decir('ui.cortada.tarea');
-  else if (FASES_CON_CAMPANA.includes(app.sesion.fase) && app.sesion.partida.jornada?.abierta) {
+  if (!app.sesion.tarea && FASES_CON_CAMPANA.includes(app.sesion.fase) && app.sesion.partida.jornada?.abierta) {
     const quedan = app.hilo.vista(app.sesion).barra.campana?.quedan_seg ?? 0;
     decir('c1.vuelta.cortada', { n: Math.ceil(quedan / 60) });
   }
   guardar();
+}
+
+// Volver de una pieza de medida (o de cualquier otra página del prototipo) no es un corte: la
+// página anterior dejó apuntado «la pestaña se oculta» al irse, hace un momento. Se sigue sin
+// más: ni se cuenta un corte ni Reme dice que la jornada se cortó.
+function vieneDeOtraPagina(guardada) {
+  const hueco = reloj.ahoraMs() - guardada.sesion.registro.estado.ultimo_ms;
+  return guardada.sesion.oculta === true && hueco >= 0 && hueco <= CORTE_MS;
+}
+
+function seguirTrasCambiarDePagina(guardada) {
+  app.sesion = guardada.sesion;
+  app.ui = { ...uiNueva(), ...(guardada.ui ?? {}) };
+  app.ultimoToqueMs = reloj.ahoraMs();
+  aplicar({ tipo: 'pestana', oculta: false });
+  guardar();
+}
+
+/** Guarda y cambia a otra página del prototipo (una pieza de medida). */
+function irA(direccion) {
+  if (app.saliendo) return;
+  // Se deja apuntado, con su hora, que esta página se va: la siguiente sabe así que viene de un
+  // cambio de página y no de un corte (medida/sesion.js hace lo mismo al volver).
+  try {
+    if (app.sesion && !app.sesion.oculta) aplicar({ tipo: 'pestana', oculta: true });
+  } catch (fallo) {
+    console.error(fallo);
+  }
+  guardar();
+  app.saliendo = true;
+  if (app.pantalla) app.pantalla.quitar?.();
+  raiz.replaceChildren(crear('p', 'cargando', 'Cargando…'));
+  raiz.setAttribute('data-pantalla', 'cargando');
+  window.location.assign(direccion);
 }
 
 function descargar(registro = app.sesion.registro) {
@@ -360,14 +445,37 @@ function descargar(registro = app.sesion.registro) {
   window.setTimeout(() => URL.revokeObjectURL(direccion), 10 * SEGUNDO);
 }
 
-function borrarYEmpezar() {
-  guardado.apartar(); // no se tira: queda apartada, por si hay que volver a descargarla
+function volverALaEntrada() {
   app.sesion = null;
   app.ui = null;
   app.verDatos = null;
+  app.porRetomar = null;
   app.anterior = guardado.leer(guardado.CLAVE_ANTERIOR);
   if (window.location.hash === '#datos') window.history.replaceState(null, '', window.location.pathname + window.location.search);
   pintar();
+}
+
+// «Empezar otra»: la partida de ahora NO se borra. Queda apartada en este navegador, por si
+// hay que volver a descargarla, y se vuelve a la entrada.
+function empezarOtra() {
+  if (guardado.leer()) guardado.apartar();
+  app.borrado = false;
+  volverALaEntrada();
+}
+
+// «Borrar del todo»: el borrado de verdad. No queda ni la sesión, ni la apartada, ni la marca
+// del cajón de monedas. Es del maestro, después de recoger los archivos.
+function borrarDelTodo() {
+  app.borrado = guardado.borrarTodo();
+  volverALaEntrada();
+}
+
+// «No es mi puesto», en la portada y antes de pulsar «Empezar»: la sesión todavía no tiene
+// nada dentro, así que se quita sin apartarla y se vuelve a elegir número.
+function cambiarDePuesto() {
+  if (!app.sesion || app.sesion.fase !== 'entrada') return;
+  guardado.quitar();
+  volverALaEntrada();
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -387,6 +495,7 @@ const contexto = {
   version: VERSION_DEL_JUEGO,
   hacer,
   texto,
+  textoN,
   quienDice,
   nombreDelTendero,
   conArticulo,
@@ -397,7 +506,29 @@ const contexto = {
   resumen: (registro = app.sesion.registro) => reg.resumir(registro),
   empezarSesion,
   descargar,
-  borrarYEmpezar,
+  empezarOtra,
+  borrarDelTodo,
+  cambiarDePuesto,
+  irA,
+  get borrado() { return app.borrado; },
+  get clavesGuardadas() { return guardado.clavesGuardadas(); },
+  /** La partida de hoy que se cortó y espera a «Seguir» (lámina «retomar»). */
+  get porRetomar() { return app.porRetomar; },
+  seguirLaCortada() {
+    const guardada = app.porRetomar;
+    if (!guardada) return;
+    app.porRetomar = null;
+    try {
+      retomarSesion(guardada);
+    } catch (fallo) {
+      console.error(fallo);
+      app.sesion = null;
+      app.anterior = guardada;
+    }
+    pintar();
+  },
+  /** Una lámina que cambia de paso sin cambiar de pantalla: arranca la guarda del doble clic y del Intro de inercia. */
+  cambio() { app.cambioMs = reloj.ahoraMs(); },
   /** Apunta en el registro algo que solo sabe la pantalla (una puerta, un enunciado), sin repintar. */
   apuntar(suceso, campos) {
     try {
@@ -416,7 +547,7 @@ const contexto = {
     pintar();
   },
   /** La partida cuyos datos enseña la pantalla de datos: la que se está mirando o la de ahora. */
-  get datosDe() { return app.verDatos ?? (app.sesion ? { sesion: app.sesion, ui: app.ui } : null); },
+  get datosDe() { return app.verDatos ?? (app.sesion ? { sesion: app.sesion, ui: app.ui } : app.porRetomar); },
   get mirandoDatos() { return app.verDatos !== null; },
   verDatos(guardada) {
     app.verDatos = guardada;
@@ -432,7 +563,7 @@ const contexto = {
 // ---------------------------------------------------------------------------------------------
 
 function tic() {
-  if (!app.sesion || document.hidden) return;
+  if (!app.sesion || document.hidden || app.saliendo || app.verDatos) return;
   const fase = app.sesion.fase;
   if (fase === 'entrada' || fase === 'enunciados' || fase === 'terminar' || fase === 'monedas') return;
   apuntarLoQuieto(false); // antes del tic: si este tic cambia de fase, lo quieto es de la fase que acaba
@@ -496,7 +627,7 @@ function alPulsarConTeclado(ev) {
 }
 
 function alCambiarLaPestana() {
-  if (!app.sesion) return;
+  if (!app.sesion || app.saliendo) return;
   hacer({ tipo: 'pestana', oculta: document.hidden });
   if (!document.hidden) { app.ultimoToqueMs = reloj.ahoraMs(); app.enRachaQuieta = false; } else guardar();
 }
@@ -512,19 +643,29 @@ async function arrancar() {
     console.error(fallo);
     return;
   }
+  // Con el juego ya abierto en otra pestaña, esta avisa y no carga la sesión: las dos
+  // escribirían en el mismo sitio y una pisaría lo de la otra.
+  if (await hayOtraPestana()) {
+    raiz.replaceChildren(crear('section', 'lamina aviso-de-pestana',
+      crear('p', 'grande centrado', textosPropios['ui.pestana.otra'].texto),
+      crear('p', 'titulo centrado', textosPropios['ui.pestana.cierra'].texto)));
+    raiz.setAttribute('data-pantalla', 'otra-pestana');
+    return;
+  }
   app.anterior = guardado.leer(guardado.CLAVE_ANTERIOR);
   const guardada = guardado.leer();
   if (guardada) {
     const terminada = guardada.sesion.fase === 'terminar' && guardada.ui?.terminado === true;
     if (terminada) {
-      // Ya se pulsó «Terminar»: al volver a abrir se ve la pantalla de datos, que dice si el
-      // registro sigue ahí (es la comprobación de la visita de la semana siguiente).
+      // Ya se pulsó «Terminar»: al volver a abrir se ve «Guardado», con la puerta del maestro
+      // a los datos, que dice si el registro sigue ahí (la visita de la semana siguiente).
       app.sesion = guardada.sesion;
       app.ui = { ...uiNueva(), ...guardada.ui };
     } else if (guardada.sesion.registro.cabecera.fecha === reloj.hoy()) {
-      // La partida de hoy se retoma con sus minutos.
       try {
-        retomarSesion(guardada);
+        if (vieneDeOtraPagina(guardada)) seguirTrasCambiarDePagina(guardada); // de una pieza de medida: se sigue sin más
+        else if (guardada.sesion.fase === 'entrada') { app.sesion = guardada.sesion; app.ui = { ...uiNueva(), ...(guardada.ui ?? {}) }; } // aún en la portada: no hay nada que retomar
+        else app.porRetomar = guardada; // un corte de verdad: se pregunta antes de seguir («Puesto 4. Seguimos…»)
       } catch (fallo) {
         console.error(fallo);
         app.sesion = null;
@@ -538,8 +679,8 @@ async function arrancar() {
   // «#datos» al final de la dirección abre la pantalla de datos: es la puerta del maestro.
   const mirarLaDireccion = () => {
     if (window.location.hash !== '#datos') return false;
-    app.verDatos = app.sesion ? { sesion: app.sesion, ui: app.ui } : app.anterior;
-    return true;
+    app.verDatos = app.sesion ? { sesion: app.sesion, ui: app.ui } : (app.porRetomar ?? app.anterior);
+    return Boolean(app.verDatos);
   };
   mirarLaDireccion();
   window.addEventListener('hashchange', () => { if (mirarLaDireccion()) pintar(); });

@@ -142,12 +142,42 @@ test("la lista de la clase trae usuarios inventados con su figura, y se recuerda
     const uno = l.usuarios.find(u => u.usuario === mundo.tarjeta(1).usuario);
     assert.equal(uno.nombre, nombreDeUsuario(mundo.tarjeta(1).usuario));
     assert.ok(Number.isInteger(uno.figura));
+    // Por orden alfabético y con la pantalla de la clase al final: un niño se busca sin leer la lista entera.
+    const alumnos = l.usuarios.slice(0, 4).map(u => u.usuario);
+    assert.deepEqual(alumnos, alumnos.slice().sort());
+    assert.match(l.usuarios[4].usuario, /^pantalla-/);
     d.red.cortada = true;
-    const sinRed = await t.cuaderno.lista();
+    const sinRed = await mundo.conTiempo(t.cuaderno.lista());
     assert.equal(sinRed.ok, true);
     assert.equal(sinRed.sinConexion, true);
     assert.equal(sinRed.usuarios.length, 5);
     assert.equal((await mundo.dispositivo().pestana().cuaderno.lista()).ok, false);
+  });
+});
+
+test("un fallo pasajero de la red al pedir la lista o al entrar no llega al niño: la biblioteca lo repite sola", async () => {
+  await conMundo(async mundo => {
+    const d = mundo.dispositivo(), t = await d.conectada(), tarjeta = mundo.tarjeta(1);
+    // La primera petición se corta; la segunda llega.
+    d.red.guion.push("corte");
+    const l = await mundo.conTiempo(t.cuaderno.lista());
+    assert.equal(l.ok, true);
+    assert.equal(l.sinConexion, undefined, "no se enseña «Hoy no hay conexión»");
+    assert.equal(d.red.peticiones.filter(p => p.cuerpo.accion === "lista").length, 2);
+    // Lo mismo al entrar, con dos fallos seguidos: un corte y una página de error.
+    d.red.guion.push("corte", "<!DOCTYPE html><html><body>Error</body></html>");
+    const r = await mundo.conTiempo(t.cuaderno.entrar({ usuario: tarjeta.usuario, clave: tarjeta.clave }));
+    assert.equal(r.ok, true, JSON.stringify(r));
+    assert.equal(d.red.peticiones.filter(p => p.cuerpo.accion === "entrar").length, 3);
+    // Repetir la entrada no cuenta fallos: en la hoja no hay ningún aviso de bloqueo.
+    assert.equal(mundo.hoja("Avisos").length, 0);
+  });
+  // Una contraseña equivocada no se repite: la respuesta ha llegado, y es «no».
+  await conMundo(async mundo => {
+    const d = mundo.dispositivo(), t = await d.conectada(), tarjeta = mundo.tarjeta(1);
+    const r = await t.cuaderno.entrar({ usuario: tarjeta.usuario, clave: "noes00" });
+    assert.equal(r.error, "clave");
+    assert.equal(d.red.peticiones.filter(p => p.cuerpo.accion === "entrar").length, 1);
   });
 });
 
@@ -160,8 +190,8 @@ test("lo que contesta la puerta no es de fiar: solo pasa lo que tiene forma de u
     ] });
     const l = await t.cuaderno.lista();
     assert.deepEqual(l.usuarios, [
-      { usuario: "lince-27", nombre: "Lince 27", figura: 4 }, { usuario: "nutria-52", nombre: "Nutria 52", figura: 0 }, { usuario: "buho-14", nombre: "Buho 14", figura: 9 },
-    ]);
+      { usuario: "buho-14", nombre: "Búho 14", figura: 9 }, { usuario: "lince-27", nombre: "Lince 27", figura: 4 }, { usuario: "nutria-52", nombre: "Nutria 52", figura: 0 },
+    ], "solo lo que tiene forma de usuario, y por orden alfabético");
     assert.equal(l.curso, "");
     assert.ok(!d.memoria.todo().includes("Nombre Real"), "un nombre que mande la puerta no se guarda");
   });
@@ -229,16 +259,18 @@ test("sin red no se puede entrar: se ofrece jugar sin cuaderno y no se abre lo d
   await conMundo(async mundo => {
     const d = mundo.dispositivo(), t = await d.conectada(), tarjeta = mundo.tarjeta(1);
     d.red.cortada = true;
-    const r = await t.cuaderno.entrar({ usuario: tarjeta.usuario, clave: tarjeta.clave });
+    const r = await mundo.conTiempo(t.cuaderno.entrar({ usuario: tarjeta.usuario, clave: tarjeta.clave }));
     assert.equal(r.ok, false);
     assert.equal(r.error, "sin-conexion");
+    assert.equal(d.red.peticiones.filter(p => p.cuerpo.accion === "entrar").length, 3, "lo ha intentado tres veces antes de decirlo");
     assert.match(r.mensaje, /jugar sin cuaderno/);
     assert.equal(t.cuaderno.quien(), null);
     assert.equal(t.cuaderno.apuntarNota({ id: "r-0001", aciertos: 1, intentos: 1 }).apuntada, false);
     // Una página de error en lugar de la respuesta (lo que hace Google cuando falla) es lo mismo: no confirmado.
     d.red.cortada = false;
-    d.red.guion.push("<!DOCTYPE html><html><body>Error</body></html>");
-    assert.equal((await t.cuaderno.entrar({ usuario: tarjeta.usuario, clave: tarjeta.clave })).error, "sin-conexion");
+    const paginaDeError = "<!DOCTYPE html><html><body>Error</body></html>";
+    d.red.guion.push(paginaDeError, paginaDeError, paginaDeError);
+    assert.equal((await mundo.conTiempo(t.cuaderno.entrar({ usuario: tarjeta.usuario, clave: tarjeta.clave }))).error, "sin-conexion");
     // Y una respuesta que dice «ok» pero habla de otro usuario tampoco se da por buena.
     d.red.guion.push({ ok: true, usuario: "otro-11", aula: mundo.clase.aula, pase: "x".repeat(40), resguardo: "y".repeat(40), caduca: "2030-01-01T00:00:00Z" });
     assert.equal((await t.cuaderno.entrar({ usuario: tarjeta.usuario, clave: tarjeta.clave })).ok, false);
@@ -264,7 +296,9 @@ test("lo que se apunta se guarda primero en el dispositivo y después sube a su 
     assert.equal(d.red.guardados().length, 0, "todavía no ha salido nada");
     assert.equal(t.cuaderno.estado().texto, "Pendiente de guardar (5)");
     assert.equal(d.pendientes()[usuario].items.length, 5);
-    assert.equal(t.juego.preguntas, 0, "de la partida solo se apunta que hay partida por subir");
+    const marcaDePartida = d.pendientes()[usuario].items.find(x => x.tipo === "partida");
+    assert.deepEqual(marcaDePartida.copia, { avance: 2, datos: { puntos: 120, niveles: [1, 2] } }, "de la partida se apunta que hay partida por subir, con una copia por si el ordenador se apaga");
+    assert.equal(t.juego.preguntas, 1);
 
     await mundo.pasar(1000);
     assert.equal(d.red.guardados().length, 1, "todo va en un solo envío");
@@ -305,7 +339,7 @@ test("el ejemplo de uso del diseño (apartado 5.2) funciona tal como está escri
     cuaderno.apuntarNota({ id: "eval-" + evaluacion.id, criterio: "5.1", titulo: evaluacion.titulo, aciertos: 17, intentos: 20 });
     cuaderno.partidaCambiada({ avance: partida.puntos });
     await cuaderno.salir();
-    assert.equal(marca, "");
+    assert.equal(marca, "Todo guardado ✔ Ya puedes cerrar");
     assert.equal(mundo.hoja("Notas")[0].codigo, "LCL.5.5.1");
     assert.equal(mundo.hoja("Notas")[0].nota, 8.5);
     assert.equal(mundo.hoja("Notas")[0].id, "eval-12");
@@ -401,7 +435,7 @@ test("lo que la hoja rechaza sale de la lista, no se reintenta y queda apuntado 
 });
 
 test("una nota propuesta por el juego lleva el criterio y el trimestre que dice el cuaderno", async () => {
-  await conMundo({ grupo: "3A", curso: 3 }, async mundo => {
+  await conMundo({ grupo: "3A", curso: 3, propuestas: "matemopolis" }, async mundo => {
     const t = await mundo.dispositivo().conectada({ juego: "matemopolis" }), tarjeta = mundo.tarjeta(1);
     await t.cuaderno.entrar({ usuario: tarjeta.usuario, clave: tarjeta.clave });
     assert.deepEqual(t.cuaderno.apuntarNota({ clase: "propuesta", criterio: "1.2", nota: 6, titulo: "Propuesta del juego" }), { apuntada: true, id: "propuesta-MAT.3.1.2-t1", codigo: "MAT.3.1.2" });
@@ -488,6 +522,11 @@ test("el código único de un criterio se monta con el área, el curso y el crit
 test("los usuarios y las fechas se leen como los leería un niño", () => {
   assert.equal(nombreDeUsuario("lince-27"), "Lince 27");
   assert.equal(nombreDeUsuario("pantalla-5b"), "Pantalla 5B");
+  // El usuario se teclea sin tildes, pero el nombre que lee el niño va bien escrito.
+  assert.equal(nombreDeUsuario("buho-52"), "Búho 52");
+  assert.equal(nombreDeUsuario("aguila-10"), "Águila 10");
+  assert.equal(nombreDeUsuario("pinguino-31"), "Pingüino 31");
+  assert.equal(nombreDeUsuario("colibri-63"), "Colibrí 63");
   assert.equal(nombreDeUsuario("<b>x</b>"), "");
   assert.equal(nombreDeUsuario(null), "");
   const ahora = Date.parse("2027-01-12T09:00:00Z");

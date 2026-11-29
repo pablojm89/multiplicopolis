@@ -164,7 +164,7 @@
   el("ver-lista").addEventListener("click", function () {
     var puerta = direccion(), aula = el("aula").value.trim();
     if (!puerta) return decir("resultado-lista", "mal", "Falta la dirección de la puerta", ["Escríbela arriba, en el paso 1."]);
-    if (!/^[A-Z0-9]{1,8}-[a-z0-9]{4}$/.test(aula)) return decir("resultado-lista", "mal", "Ese código de clase no tiene la forma esperada", ["Es el grupo, un guion y cuatro letras o cifras, como PRUEBA-h2d6. Cópialo de la pestaña «Clases»."]);
+    if (!/^[A-Z0-9]{1,8}-[a-z0-9]{4}(?:[a-z0-9]{4})?$/.test(aula)) return decir("resultado-lista", "mal", "Ese código de clase no tiene la forma esperada", ["Es el grupo, un guion y cuatro letras o cifras, como PRUEBA-h2d6. Cópialo de la pestaña «Clases»."]);
     trabajando("ver-lista", true);
     pedir(puerta, { v: 3, accion: "lista", aula: aula }).then(function (r) {
       trabajando("ver-lista", false);

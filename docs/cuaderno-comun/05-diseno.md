@@ -4,6 +4,17 @@
 
 Fecha: 29/11/2026. Es la versión definitiva del diseño, después de pasar cuatro revisiones críticas (seguridad, ingeniería, uso diario del maestro y datos de menores). Continúa los documentos `01` a `04` de esta carpeta. Donde este documento y el `03` digan cosas distintas (el orden de trabajo, cómo se calcula la huella, los frenos), manda este.
 
+**Revisado el mismo 29/11/2026, después de construirlo y de una primera ronda de pruebas.** El cuaderno ya está construido en `backend/cuaderno/` (sin Google) y tres probadores lo han atacado: uno desde fuera, otro simulando una clase entera y otro haciendo de maestro que sigue la guía. Lo que encontraron ha cambiado este diseño en doce puntos. Están resumidos en la tabla de abajo y escritos en su apartado. **Hay cuatro que tienes que conocer tú**, porque cambian algo que se te había preguntado o algo que harás con las manos:
+
+| Qué cambia | Antes | Ahora | Dónde |
+|---|---|---|---|
+| **El resguardo dura cinco semanas** | Siete días justos: una clase semanal lo perdía por minutos | Treinta y cinco días. Es más tiempo con el coste que se te pregunta en la pregunta 11 | 3.5 |
+| **Las tarjetas solo llevan número al crear la clase** | «Tarjetas nuevas para toda la clase» volvía a numerar, y la Tarjeta 1 pasaba a ser otro niño | Al dar contraseñas nuevas, los usuarios no cambian y las tarjetas salen sin número: se reparten por usuario | 3.2 |
+| **La nota que calcula un juego (Matemópolis) hay que permitirla clase a clase** | Bastaba decir que el envío era de Matemópolis | Columna `propuestas` de «Clases», vacía por defecto; solo del trimestre de hoy; y aviso si se separa mucho de la media | 2.2, 2.6, 4.6 |
+| **Al sonar el timbre, la pantalla dice cuándo se puede cerrar** | Tras «Salir» la marca se quedaba en blanco aunque quedaran cosas por subir | «Guardando lo de Lince 27… no cierres todavía» y «Todo guardado ✔ Ya puedes cerrar» | 5.4 |
+
+Los otros ocho: los bloqueos por contraseñas falladas quedan también apuntados en la hoja (3.9); las destrezas se suman en lugar de sustituirse (2.7 y 4.5); un título no puede empezar por `=` (4.6); las fechas se respetan hasta cinco semanas atrás (4.6); el dispositivo no borra nada por lo que diga su propio reloj (4.2 y 5.4); el código de una clase tiene una cola de ocho letras (2.2); la fecha de fin de curso se comprueba y se puede cambiar (4.2); y cada pestaña abierta lleva su propia marca de partida, con copia por si el ordenador se apaga (5.1 y 5.3). Lo que se probó y cómo quedó está en `backend/cuaderno/SERVIDOR.md`, apartado 8.
+
 ```
    EN CADA DISPOSITIVO (aula o casa)                 EN GOOGLE (tu cuenta)                      SOLO TÚ
  ┌──────────────────────────────────┐
@@ -102,7 +113,7 @@ Hay dos maneras de mandar, y la diferencia importa:
 | **Dar de alta una clase** | «Cuaderno → Nueva clase». Te pregunta el grupo (`5B`), el curso y cuántos alumnos. Crea los usuarios y las contraseñas, con dos o tres de reserva | Ordenador | 2 min |
 | **Sacar los enlaces de una clase** | «Cuaderno → Enlaces de esta clase» te da dos: el enlace del aula, para conectar los dispositivos, y el enlace para familias (apartado 3.6) | Ordenador | 1 min |
 | **Imprimir las tarjetas** | Al crear la clase se abre la página de tarjetas, numeradas («Tarjeta 1», «Tarjeta 2»…). Imprimes las tarjetas y **tu copia** (apartado 3.2). El programa no puede volver a enseñarlas | Ordenador con impresora | 10 min |
-| **Rellenar la llave** | Antes de clase, y de una vez: la tarjeta 1 es para el número 1 de lista. El botón «Copiar para la llave» te deja la tabla lista para pegarla en «Mi vista» | Ordenador | 5 min |
+| **Rellenar la llave** | Antes de clase, y de una vez: la tarjeta 1 es para el número 1 de lista (solo con las tarjetas de una clase recién creada: las de «Tarjetas nuevas para toda la clase» y las de alumnos añadidos van sin número y se reparten por usuario, apartado 3.2). El botón «Copiar para la llave» te deja la tabla lista para pegarla en «Mi vista» | Ordenador | 5 min |
 | **Contraseña olvidada** | Miras tu copia: en papel, o en «Mi vista» si decidiste guardarlas allí | Papel o móvil | 20 s |
 | **Desbloquear** a quien ha fallado muchas veces | Marcas la casilla `desbloquear` de su fila en «Alumnos». O «Cuaderno → Desbloquear toda la clase» | Móvil u ordenador | 20 s |
 | **Dar una contraseña nueva** (porque alguien la ha visto) | Te pones en su fila y pulsas «Cuaderno → Nueva contraseña». Se enseña una vez. Anula al instante las sesiones que ese alumno tuviera abiertas en cualquier sitio. No lo hagas con la pizarra digital encendida | Ordenador | 1 min |
@@ -145,7 +156,7 @@ Ninguno de los dos se comparte con nadie ni se proyecta en la pizarra, y ninguno
 2. **Columnas del programa a la izquierda, columnas tuyas a la derecha.** En las tablas de abajo, las tuyas van después de la doble barra `‖`. El programa no escribe nunca en ellas.
 3. **El programa busca cada columna por el nombre de su cabecera, no por su posición.** Puedes ordenar filas y añadir columnas tuyas a la derecha. Si al programa le falta una columna suya (porque se ha actualizado), la inserta justo antes de las tuyas. **Nunca aparta ni borra una pestaña que tenga filas:** si no reconoce las cabeceras, no escribe, contesta un error claro y lo apunta en «Avisos». Lo único que no debes hacer es cambiar el nombre de una cabecera del programa.
 4. **Una fila no se duplica nunca, y nadie pisa la fila de otro.** La clave de todas las pestañas empieza por el `usuario` y el `juego`, y el usuario se saca del pase, nunca de lo que diga el envío. Si dos alumnos mandan un resultado con el mismo identificador, son dos filas.
-5. **Nada se convierte solo.** Los códigos (usuarios, criterios, identificadores) van como «texto sin formato», para que `007` no pase a ser 7. Los números (`nota`, `aciertos`, `intentos`, `minutos`) se guardan como números, para que tus tablas dinámicas puedan hacer medias. Y ningún texto puede volverse fórmula: se guarda como texto y, si empieza por `=`, `+`, `-` o `@`, con un apóstrofo delante. Son las dos defensas de `aula.gs` (comprobado hoy ejecutándolo; el comportamiento de Hojas de Google está sin probar en real).
+5. **Nada se convierte solo.** Los códigos (usuarios, criterios, identificadores) van como «texto sin formato», para que `007` no pase a ser 7. Los números (`nota`, `aciertos`, `intentos`, `minutos`) se guardan como números, para que tus tablas dinámicas puedan hacer medias. Y ningún texto puede volverse fórmula. Hay dos barreras. La primera, en el programa: **un título o un nombre que empiece por `=`, `+`, `-`, `@` o un apóstrofo no entra** (se rechaza y se apunta en «Avisos»). Esta es la que viaja con los datos: si un día las notas se descargan o pasan a Excel o a tu herramienta de Séneca, no llevan nada que allí pueda ejecutarse como fórmula. La segunda, en la hoja: todo texto se guarda como «texto sin formato» y, si empezara por uno de esos signos, con un apóstrofo delante; son las dos defensas de `aula.gs` (comprobado hoy ejecutándolo; el comportamiento de Hojas de Google está sin probar en real).
 6. **Ninguna fila por respuesta.** Suben totales y resultados, nunca el diario de cada respuesta.
 7. **`aula`, `usuario`, `curso` y `juego` se llaman igual en todas las pestañas.** Así cualquier tabla dinámica cruza a un mismo alumno entre juegos y áreas con solo filtrar por `usuario`.
 8. **`fecha` es siempre un día** (`2027-01-12`) y **`recibido` es siempre el instante en que llegó, según el reloj de Google.**
@@ -160,14 +171,15 @@ Todos los ejemplos son inventados.
 
 Una fila por clase. Clave: `aula`. Es la lista de aulas que existen: el programa rechaza cualquier otra.
 
-| aula | curso | estado | t1_hasta | t2_hasta | de_casa | creada |
-|---|---|---|---|---|---|---|
-| 5B-k7m2 | 5 | abierta | 2026-12-22 | 2027-03-19 | progreso | 2026-12-01 |
-| 3A-p4x9 | 3 | abierta | 2026-12-22 | 2027-03-19 | progreso | 2026-12-01 |
-| PRUEBA-h2d6 | 5 | abierta | 2026-12-22 | 2027-03-19 | progreso | 2026-11-30 |
+| aula | curso | estado | t1_hasta | t2_hasta | de_casa | propuestas | creada |
+|---|---|---|---|---|---|---|---|
+| 5B-k7m2p4x9 | 5 | abierta | 2026-12-22 | 2027-03-19 | progreso | | 2026-12-01 |
+| 3A-p4x9h2d6 | 3 | abierta | 2026-12-22 | 2027-03-19 | progreso | matemopolis | 2026-12-01 |
+| PRUEBA-h2d6k7m2 | 5 | abierta | 2026-12-22 | 2027-03-19 | progreso | | 2026-11-30 |
 
-- `aula`: el grupo que dices tú (`5B`) más **una cola al azar que añade el programa**. La cola hace que el código no se pueda adivinar: quien tenga el enlace de 5.º B no puede sacar la lista de usuarios de 6.º A. Nadie lo teclea: va dentro del enlace de la clase. No dice el colegio.
-- `estado`: `abierta` o `cerrada`. Una clase cerrada no admite entradas ni envíos.
+- `aula`: el grupo que dices tú (`5B`) más **una cola al azar de ocho letras que añade el programa** (en el resto del documento los ejemplos la llevan corta, `5B-k7m2`, para que se lean). Con ocho letras hay unos 850.000 millones de colas posibles: quien tenga el enlace de 5.º B no puede dar con el código de 6.º A probando. (La primera versión tenía cuatro letras, 923.521 colas, y un probador comprobó que se podía recorrer en horas.) Además, si llegan doscientos códigos que no existen en una hora, el programa lo apunta en «Avisos». Nadie teclea el código: va dentro del enlace de la clase. No dice el colegio.
+- `estado`: `abierta` o `cerrada`. Una clase cerrada no admite entradas ni envíos. La página del maestro la cierra con «Quitar esta clase» cuando ya se ha jugado en ella (queda archivada, con sus notas); si nadie ha jugado, ese mismo botón la borra entera. Si la escribes a mano, vale al momento (apartado 3.5).
+- `propuestas`: **vacía en casi todas las clases.** Es la lista de juegos a los que, en esa clase, admites una nota ya calculada por el propio juego (apartado 2.6, tipo `propuesta`). Hoy solo puede ser `matemopolis`. La escribes tú. Sin ella, el programa rechaza esas notas: así un alumno que ha entrado por otro juego no puede guardar «como Matemópolis» un 10 que tape todas sus notas.
 - `t1_hasta` y `t2_hasta`: el último día del primer y del segundo trimestre. Las escribes tú. De ahí sale a qué trimestre pertenece cada nota. Si faltan, «Actualizar resumen» no calcula y te lo dice.
 - `de_casa`: qué se guarda de lo que esa clase juega en casa. `progreso` (lo normal): solo la partida, las destrezas y el día. `todo`: también notas, minutos y evidencias, marcados `casa`. Lo cambias tú, y si lo cambias hay que decirlo en la nota a las familias.
 
@@ -190,15 +202,16 @@ Una fila por usuario. Clave: `usuario` (no se repite en todo el libro). Las fila
 
 Una fila por usuario. Clave: `usuario`. Está aparte de «Alumnos» para que no salgan juntas.
 
-| usuario | huella | cambiada | cerrado |
-|---|---|---|---|
-| lince-27 | v1$k9QxT1…$Zm3aP8… | 2026-12-01 | |
-| nutria-52 | v1$b2LmR7…$Qe91Xc… | 2027-01-10 | casa 2027-01-12 |
-| pantalla-5b | v1$w8HnD4…$Lt55Vg… | 2026-12-01 | |
+| usuario | huella | cambiada | cerrado | bloqueos |
+|---|---|---|---|---|
+| lince-27 | v1$k9QxT1…$Zm3aP8… | 2026-12-01 | | aula 2027-01-12: 1 bloqueos, 0 fallos, hasta 09:47 |
+| nutria-52 | v1$b2LmR7…$Qe91Xc… | 2027-01-10 | casa 2027-01-12 | casa 2027-01-12: 3 bloqueos, 0 fallos |
+| pantalla-5b | v1$w8HnD4…$Lt55Vg… | 2026-12-01 | | |
 
 - `huella`: tres trozos separados por `$`: versión del método, sal y resumen (apartado 3.3). De aquí no se puede sacar la contraseña sin el ingrediente secreto, que no está en la hoja.
 - `cambiada`: el día de la última contraseña. Va también dentro de cada pase: por eso una contraseña nueva anula los pases anteriores de ese alumno, y solo los suyos.
 - `cerrado`: vacío, o para qué entradas está cerrado ese usuario hasta mañana (apartado 3.9). Se vacía al desbloquear.
+- `bloqueos`: lo de hoy, por cada origen (aula o casa): cuántos bloqueos lleva, cuántos fallos sueltos y hasta qué hora dura el bloqueo. Está en la hoja porque la memoria rápida de Google olvida (apartado 3.9). Se vacía al desbloquear, y lo de días pasados no cuenta.
 
 ### 2.5 Tareas (segunda entrega: llega con Multiplicópolis)
 
@@ -231,8 +244,8 @@ Es la pestaña central. **Una fila por resultado y criterio.** Clave: `usuario` 
 - `calificacion`: sale **siempre de la nota redondeada a un número entero**, con la tabla oficial: IN del 1 al 4, SU el 5, BI el 6, NT el 7 y el 8, SB el 9 y el 10 (artículo 12.6 de la Orden, leído en el diseño de Matemópolis). **Los medios se redondean hacia arriba:** un 4,5 es un 5, Suficiente. Es la misma regla que ya elegiste para Matemópolis; se te vuelve a preguntar porque ahora vale para todos los juegos (pregunta 10).
 - `codigo` puede ir **vacío** (segunda y tercera fila): es una nota que todavía no tiene criterio, como los exámenes de Multiplicópolis o las evaluaciones de Verbópolis. Se guarda, pero no entra en el «Resumen».
 - La segunda y la tercera fila tienen **el mismo `id`** porque son el mismo examen, hecho por dos alumnos. Son dos filas porque la clave empieza por el usuario.
-- `tipo`: lo que era (`caso`, `encargo`, `academia`, `examen`, `aventura`, `inicial`…), de una lista cerrada. El tipo `propuesta` es especial: es una nota **ya calculada por el juego para un criterio y un trimestre**. El programa solo la admite de los juegos apuntados para ello (hoy, solo `matemopolis`).
-- `titulo`: un texto corto, de 60 letras como mucho y en una sola línea.
+- `tipo`: lo que era (`caso`, `encargo`, `academia`, `examen`, `aventura`, `inicial`…), de una lista cerrada. El tipo `propuesta` es especial: es una nota **ya calculada por el juego para un criterio y un trimestre**. El programa solo la admite de los juegos apuntados para ello (hoy, solo `matemopolis`), **solo en las clases donde tú has escrito ese juego en la columna `propuestas`** (apartado 2.2) y **solo del trimestre de hoy** (o del que acaba de terminar, durante 21 días), según las fechas de «Clases».
+- `titulo`: un texto corto, de 60 letras como mucho, en una sola línea y que no empiece por `=`, `+`, `-`, `@` ni por un apóstrofo (apartado 2.1, regla 5).
 - `donde`: `aula`, `casa` o `antes`. **Lo decide el programa, no el juego:** es `aula` solo si el envío trae la credencial de aula (apartado 3.6). Las notas de `casa` solo existen en las clases donde tú has puesto `de_casa` = `todo`. `antes` es un resultado antiguo, de un perfil que tú has aceptado enlazar (apartado 6.5).
 - `sello`: los puntos del sello del maestro de La Lupa (de 0 a 4), si lo hay.
 - **Una nota ya recibida no cambia.** Si el mismo resultado vuelve con otros aciertos, el programa conserva la primera, suma uno a `cambios` y lo apunta en «Avisos». Lo único que se actualiza es el `sello`. La excepción es la `propuesta`, que el juego recalcula: de esa se guarda la última.
@@ -244,16 +257,19 @@ Es la pestaña central. **Una fila por resultado y criterio.** Clave: `usuario` 
 
 El progreso de aprendizaje. **Una fila por alumno, juego y destreza.** Clave: `usuario` + `juego` + `destreza`.
 
-| aula | usuario | curso | juego | area | destreza | nombre | nivel | estado | aciertos | intentos | dias | ultimo_dia | actualizado | ‖ | nivel_maestro |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 3A-p4x9 | buho-14 | 3 | multiplicopolis | MAT | tabla-7 | Tabla del 7 | 2 | aprendiendo | 31 | 44 | 5 | 2027-01-14 | 2027-01-14 10:21 | ‖ | |
-| 5B-k7m2 | lince-27 | 5 | lalupa | LCL | tilde-agudas | Tilde en las agudas | 3 | dominada | 58 | 61 | 7 | 2027-01-12 | 2027-01-12 09:41 | ‖ | |
-| 5B-k7m2 | lince-27 | 5 | verbopolis | LCL | preterito-imperfecto | Pretérito imperfecto | 1 | por-repasar | 12 | 21 | 3 | 2027-01-11 | 2027-01-11 17:02 | ‖ | 2 |
+| aula | usuario | curso | juego | area | destreza | nombre | nivel | estado | aciertos | intentos | dias | ultimo_dia | actualizado | sumados | ‖ | nivel_maestro |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 3A-p4x9 | buho-14 | 3 | multiplicopolis | MAT | tabla-7 | Tabla del 7 | 2 | aprendiendo | 31 | 44 | 5 | 2027-01-14 | 2027-01-14 10:21 | q7t2k9 m3w8xa | ‖ | |
+| 5B-k7m2 | lince-27 | 5 | lalupa | LCL | tilde-agudas | Tilde en las agudas | 3 | dominada | 58 | 61 | 7 | 2027-01-12 | 2027-01-12 09:41 | k3f9x2 | ‖ | |
+| 5B-k7m2 | lince-27 | 5 | verbopolis | LCL | preterito-imperfecto | Pretérito imperfecto | 1 | por-repasar | 12 | 21 | 3 | 2027-01-11 | 2027-01-11 17:02 | | ‖ | 2 |
 
 - `destreza`: el identificador que usa el juego. `nombre`: cómo se lee (60 letras como mucho). Donde dos juegos trabajan lo mismo, **usan el mismo identificador**: el contrato lleva una lista corta de nombres compartidos (las tablas, los tiempos verbales, las reglas de ortografía).
 - `estado`: una de cinco palabras, las mismas en todos los juegos: `sin-datos`, `aprendiendo`, `le-sale`, `dominada` o `por-repasar`. Cada juego traduce las suyas.
 - `nivel`: el número del juego (estrellas, lupas, medalla del 0 al 4).
-- **La fila se sustituye entera** (nivel, estado y contadores a la vez) cada vez que el juego guarda. No se queda «el mayor de cada número»: una destreza puede empeorar, y la fila tiene que decirlo. Las destrezas viajan en el mismo paquete que la partida de la que salen, y el programa solo las sustituye si acepta esa partida (apartado 4.5). Así la hoja refleja siempre la última partida buena.
+- **Los aciertos y los intentos se suman; no se sustituyen.** Cada dispositivo manda lo que el alumno ha sumado allí desde su último guardado confirmado, y la hoja lo añade a lo que tenga. Así lo que un niño practica en casa por la tarde y lo que quedó sin subir en el ordenador del aula por la mañana no se pisan, lleguen en el orden que lleguen (apartado 4.5). La primera versión sustituía la fila entera por el último total que llegaba, y un probador comprobó que la práctica de casa se borraba: 5 de 10 en la hoja cuando lo cierto era 14 de 20. No se queda «el mayor de cada número»: una destreza puede empeorar, y la fila lo dice, porque `nivel` y `estado` sí son los del último guardado (si los calcula la biblioteca, los recalcula la hoja con sus totales).
+- `sumados` (del programa): los identificadores de los últimos añadidos que ya ha contado, para que un reenvío no cuente dos veces. No se toca.
+- Las destrezas viajan en el mismo paquete que la partida de la que salen, y el programa solo las admite si acepta esa partida (apartado 4.5).
+- Un juego que lleve él mismo la cuenta completa puede seguir mandando sus totales: entonces sí se sustituye la fila, y vale lo último que llega.
 - El programa rechaza lo imposible: más aciertos que intentos, niveles fuera de 0 a 4 o números negativos.
 - `nivel_maestro` (tuya): si la escribes, es lo que reciben los juegos en lugar de `nivel`. Sirve para corregir una destreza que el juego da por dominada y no lo está.
 - **Esta pestaña es lo que interconecta los juegos.** Al entrar, cada juego recibe las destrezas de su alumno en todos los juegos. Las usa como pista para proponer repaso, **nunca para saltarse algo que da nota**. Y a ti te da, filtrando por `usuario`, el mapa de un niño en las tres áreas.
@@ -322,7 +338,8 @@ La pestaña que resume las notas para el trimestre. **Una fila por alumno, crite
 - `copiada` (tuya o de tu herramienta): el día en que la pasaste a Séneca.
 - El trimestre de cada nota sale de su `fecha` y de las fechas de «Clases».
 - Va por juego porque en Séneca lo cómodo es **una actividad evaluable por juego y trimestre**; Séneca ya hace después la media entre actividades (documento `seneca-exportacion.md`, apartado 4.1).
-- Al terminar, el programa apunta en «Avisos» lo que conviene mirar: las notas que no tienen ninguna sesión de ese día y ese juego, y los días en que todas las sesiones de una clase llegaron como `casa` (señal de que las tabletas del aula están conectadas con el enlace equivocado).
+- Al terminar, el programa apunta en «Avisos» lo que conviene mirar: las notas que no tienen ninguna sesión de ese día y ese juego; los días en que todas las sesiones de una clase llegaron como `casa` (señal de que las tabletas del aula están conectadas con el enlace equivocado); y **los criterios en que la nota que propone un juego y la media de las notas se separan tres puntos o más**: `del_juego` manda sobre la media, y una sola fila no debe tapar todas las demás sin que tú lo veas antes de Séneca.
+- «Actualizar resumen» dice también **cuántas notas se han quedado fuera por no tener criterio**, para que un resumen vacío no parezca un fallo.
 
 ### 2.12 Avisos
 
@@ -363,7 +380,8 @@ Las fórmulas que leen de un libro a otro son funciones normales de Hojas de Goo
 
 ### 3.1 Qué es un usuario
 
-- **Un animal y un número de dos cifras:** `lince-27`, `nutria-52`, `buho-14`. En pantalla se lee «Lince 27».
+- **Un animal y un número de dos cifras:** `lince-27`, `nutria-52`, `buho-14`. En pantalla se lee «Lince 27». El usuario se teclea sin tildes (`buho-14`), pero en pantalla el nombre va bien escrito («Búho 14»): un niño no debe leer una falta de ortografía en su propio nombre.
+- **Dentro de una clase no se repite el animal** (hay 60 y una clase no llega): con tres «Medusa» en la lista, un niño de ocho años entra en el usuario de su compañero. Y la lista de la pantalla de entrada sale por orden alfabético, con la pantalla de la clase al final.
 - **Lo genera el programa** desde una lista cerrada de unos 60 animales y los números del 10 al 99: 5.400 combinaciones, de sobra para un maestro. Nadie lo teclea para crearlo y no se repite en todo el libro.
 - **No sale de nada real.** El número es al azar: **no es el número de lista**, ni iniciales, ni fecha de nacimiento.
 - **Es el mismo en todos los juegos.** Eso, y nada más, es lo que hace que un mismo alumno se cruce entre juegos y áreas.
@@ -387,6 +405,8 @@ Las fórmulas que leen de un libro a otro son funciones normales de Hojas de Goo
 
 - **Guardarlas en «Mi vista» es decisión tuya** (pregunta 3). A favor: las lees desde el móvil. En contra: quedan escritas en un libro de Google junto a la llave; quien entre en tu cuenta o vea ese libro abierto las ve todas. Lo que no cambia en ningún caso: **en el buzón, que es el libro abierto a internet, no hay nunca una contraseña legible.**
 - **Las tarjetas van numeradas** («Tarjeta 1», «Tarjeta 2»…) en un orden al azar que no es el de la pestaña «Alumnos», y el número de tarjeta no se guarda en el buzón. Tú rellenas la llave antes de clase (la tarjeta 1 es para el número 1 de lista) y en el aula solo repartes.
+- **El número de tarjeta solo existe en esa primera hoja.** Como el buzón no lo guarda, el programa no puede repetirlo después. Por eso «Tarjetas nuevas para toda la clase» **no cambia los usuarios, solo las contraseñas**, y sus tarjetas salen **sin número**, por orden de usuario: se reparten por usuario, mirando la llave. Lo mismo con «Añadir alumnos»: tarjetas sin número, y apuntas a mano de quién es cada una. (La primera versión volvía a numerar: la «Tarjeta 1» pasaba a ser otro usuario mientras la hoja seguía diciendo «la tarjeta 1 es para el número 1 de lista». Repartiendo así, cada niño habría entrado con el usuario de otro.)
+- La hoja del maestro trae, debajo de la tabla por número de tarjeta, los mismos usuarios por orden alfabético: es como los ordena la página, y así se busca a cualquiera en el papel.
 - **Imprime en el centro y no guardes la página como archivo.** Si la guardas, bórrala ese mismo día.
 - Para 1.º y 2.º se usa la misma tarjeta; si teclearla resulta difícil, se puede añadir más adelante una contraseña de dibujos (decisión 9).
 
@@ -416,7 +436,7 @@ Cuando la contraseña es buena, el programa devuelve dos permisos firmados. El d
 | | El pase | El resguardo |
 |---|---|---|
 | **Para qué sirve** | Jugar, guardar y recibir lo propio | **Solo para subir** lo que ese alumno dejó pendiente en ese dispositivo. No deja leer nada |
-| **Cuánto dura** | Dos horas | Siete días, o hasta que su lista de pendientes queda vacía |
+| **Cuánto dura** | Dos horas | Treinta y cinco días, o hasta que su lista de pendientes queda vacía |
 | **Dónde vive** | En la memoria de la pestaña | Junto a la lista de pendientes de ese usuario |
 | **Cuándo se borra** | Al pulsar «Salir» o «No soy yo», a los diez minutos sin tocar nada en un dispositivo del aula, y al caducar | Cuando ya no queda nada de ese usuario por subir |
 
@@ -424,10 +444,11 @@ Cuando la contraseña es buena, el programa devuelve dos permisos firmados. El d
 - **Cada envío lleva el permiso dentro**, y el programa saca el usuario **del permiso**, no de lo que diga el envío. Por eso nadie puede guardar ni leer en nombre de otro.
 - **Por qué dos horas y no una jornada.** Una clase dura una hora. Y la memoria de la pestaña no se borra tan fácilmente como parece: sobrevive a recargar y a «restaurar pestañas» (leído por los revisores en la documentación de Mozilla), y un juego instalado a pantalla completa, como La Lupa (comprobado en su `manifest.webmanifest`), no tiene pestaña que cerrar. Con un pase de diez horas, el grupo de las 10:00 se encontraría dentro al alumno de las 9:00.
 - **Por qué existe el resguardo.** Suena el timbre y seis niños bajan la tapa con «Pendiente de guardar (2)». Sus pases caducan o se borran solos. Sin resguardo, lo suyo esperaría a que cada uno volviera a entrar en esa misma tableta, y si las tabletas rotan podría no salir nunca. Con resguardo, sube solo en cuanto alguien abre cualquier juego en ese dispositivo, y funciona el botón «Enviar ahora» de la zona del maestro.
-- **Lo que cuesta el resguardo, y tienes que aceptarlo tú** (pregunta 11): durante esos días, quien use ese dispositivo y sepa programar podría subir resultados falsos a nombre del alumno anterior. No puede leer nada suyo. Si no lo aceptas, se quita: entonces «Enviar ahora» desaparece y lo pendiente espera siempre al niño.
+- **Por qué cinco semanas y no una.** Con siete días justos, una clase que tiene informática una vez por semana vuelve a ese ordenador a los siete días: si esta semana empieza diez minutos más tarde que la anterior, el resguardo ya ha caducado y lo pendiente se queda esperando a que ese mismo alumno se siente en ese mismo ordenador (ejecutado por un probador: a los 6 días y 23 horas subía; a los 7 días y 10 minutos, no). Treinta y cinco días cubren la clase semanal y unas vacaciones por medio.
+- **Lo que cuesta el resguardo, y tienes que aceptarlo tú** (pregunta 11): durante esos días, que ahora son treinta y cinco, quien use ese dispositivo y sepa programar podría subir resultados falsos a nombre del alumno anterior. No puede leer nada suyo. Si no lo aceptas, se quita: entonces «Enviar ahora» desaparece y lo pendiente espera siempre al niño.
 - **«Nueva contraseña» anula los permisos anteriores de ese alumno,** y solo los suyos: el programa compara el día que va dentro del permiso con el de la pestaña «Accesos».
 - «Cerrar todas las sesiones» cambia la clave de firma y anula todos los permisos repartidos.
-- Un alumno dado de `baja` o una clase `cerrada` dejan de poder guardar aunque el permiso no haya caducado.
+- Un alumno dado de `baja` o una clase `cerrada` dejan de poder guardar aunque el permiso no haya caducado. Si lo escribes a mano en la hoja, vale **al momento** siempre que el programa se entere de la edición (Google avisa al programa cuando editas una celda; sin probar en real). Si no se enterara, tardaría como mucho cinco minutos, que es lo que el programa recuerda cada ficha para no leer la hoja en cada guardado. Para que sea inmediato en cualquier caso: «Nueva contraseña» o «Borrar a este alumno».
 
 ### 3.6 La credencial de aula y los dos enlaces
 
@@ -485,7 +506,8 @@ El programa solo puede contar por usuario. Cuenta por separado las entradas que 
 | La tercera | Quince minutos | Cerrado para fuera hasta el día siguiente |
 | La cuarta | Cerrado para el aula hasta el día siguiente | — |
 
-- **Tú abres antes cuando quieras:** la casilla `desbloquear` del alumno (pensada para el móvil) o «Cuaderno → Desbloquear toda la clase».
+- **Los bloqueos de hoy quedan apuntados en la hoja,** no solo en la memoria rápida de Google, que olvida a las seis horas sin tocarla (y cuando quiere). En la pestaña «Accesos» queda, por cada origen, cuántos bloqueos lleva hoy ese usuario, cuántos fallos sueltos y hasta qué hora está bloqueado. Sin eso, quien parase justo antes del fallo que cierra «hasta mañana» y esperase seis horas volvía a empezar desde el primer escalón: un probador midió 56 contraseñas en un día desde fuera, donde este apartado dice 15. Con el arreglo, el mismo guion da 15 desde fuera y 20 desde el aula, parando o sin parar; y un bloqueo de quince minutos sigue en pie aunque la memoria pierda sus datos. El precio: cada contraseña fallada escribe una celda (antes, entrar no escribía nunca en la hoja). Si la hoja está ocupada más de tres segundos, queda solo lo de la memoria.
+- **Tú abres antes cuando quieras:** la casilla `desbloquear` del alumno (pensada para el móvil) o «Cuaderno → Desbloquear toda la clase». **La casilla perdona una sola vez:** si el programa no consigue desmarcarla porque la hoja está ocupada, la da por atendida durante diez minutos y sigue contando fallos. (Antes, mientras la casilla siguiera marcada, no había límite.)
 - **Repetir la misma contraseña equivocada no cuenta como fallo nuevo.** Un niño de 3.º que teclea cinco veces lo mismo con una letra cambiada no se queda fuera. (El programa recuerda unos minutos la huella del último intento fallido, no el intento.)
 - **El intento se apunta antes de comprobar la contraseña,** con un cerrojo muy corto solo para el contador. Sin eso, treinta intentos lanzados a la vez podrían colarse todos antes de que se contara ninguno (supuesto, sin probar en real).
 - **Mismo mensaje** para «ese usuario no existe» y para «contraseña equivocada», y no se cuentan fallos de usuarios que no existen.
@@ -570,14 +592,15 @@ No necesita permiso. Es lo que usa «Probar conexión».
 ```
 
 - `libro`: el identificador de este libro. Si un dispositivo tenía guardado otro, aparta lo viejo (apartado 5.6).
-- `fin`: el día en que se borra el curso. Te lo pregunta «Preparar» al crear el libro (por defecto, el 30 de septiembre). Pasado ese día, la biblioteca borra sola del dispositivo lo que tenga del cuaderno.
+- `fin`: el día en que se borra el curso. Te lo pregunta «Preparar» al crear el libro (por defecto, el 30 de septiembre). Se puede escribir como `30/09/2027` o como `2027-09-30`; **no se admite una fecha que ya ha pasado ni una a más de catorce meses**, y si no vale se vuelve a preguntar en vez de usar otra en silencio. Se cambia después con «Cuaderno → Cambiar la fecha de fin de curso» o en la página del maestro.
+- Pasado ese día, la biblioteca borra del dispositivo lo que tenga del cuaderno, **pero no por lo que diga el reloj del dispositivo.** Un ordenador con la pila gastada puede arrancar creyendo que es otro año. Cuando el reloj del dispositivo dice que el curso ha acabado, la biblioteca pregunta con `hola`: solo borra si la **hora de Google** de esa respuesta es posterior al `fin` que trae esa misma respuesta (o si dice `abierto: false`). Sin respuesta, no borra nada. Y antes de borrar intenta subir lo que hubiera pendiente. (La primera versión borraba por el reloj del dispositivo: un probador perdió así dos notas sin subir con solo poner el reloj en hora.)
 - `tipos`: los tipos de elemento que este programa entiende. Los juegos se actualizan solos al publicarse y el programa lo pegas tú a mano, así que lo normal es que el juego vaya por delante. Si un juego nuevo quiere mandar un tipo que el programa todavía no conoce, la biblioteca **no lo envía ni lo pierde**: lo conserva y avisa en la zona del maestro, «Hay que actualizar el programa de la hoja».
 
 Además, si abres la dirección de la puerta en el navegador, sale ese mismo texto. Sirve para ver de un vistazo si está viva.
 
 ### 4.3 `lista`: los usuarios de una clase
 
-No necesita permiso, pero sí el código de aula completo, con su cola. Solo devuelve usuarios inventados y su figurita.
+No necesita permiso, pero sí el código de aula completo, con su cola de ocho letras. Solo devuelve usuarios inventados y su figurita. Los códigos que no existen se cuentan: a los doscientos en una hora, se apunta en «Avisos».
 
 ```json
 { "v": 3, "accion": "lista", "aula": "5B-k7m2" }
@@ -628,9 +651,9 @@ Un paquete con el permiso y hasta 40 elementos. Hay cinco tipos, uno por pestañ
 | `tipo` | Va a | Qué pasa si ya existía esa fila (de ese mismo usuario) |
 |---|---|---|
 | `nota` | Notas | Se queda la primera; solo se actualiza el `sello` (la `propuesta` sí se sustituye) |
-| `destreza` | Destrezas | Se sustituye entera, si se acepta la partida del mismo paquete |
+| `destreza` | Destrezas | Se le suma lo nuevo (o se sustituye, si el juego manda totales), si se acepta la partida del mismo paquete |
 | `sesion` | Sesiones | Se queda el mayor de cada contador |
-| `evidencia` | Evidencias | No se hace nada: ya estaba |
+| `evidencia` | Evidencias | No se hace nada: ya estaba (se busca en todo lo recibido en los últimos 36 días) |
 | `partida` | Partidas | Se guarda si continúa lo que hay; si no, «conflicto» |
 
 ```json
@@ -672,7 +695,23 @@ Esta regla existe porque lo normal es que el niño cierre la pestaña justo cuan
 
 **Cuando el conflicto es de verdad,** la biblioteca llama a la función de juntar del juego (La Lupa ya la tiene) y vuelve a enviar. Si el juego no sabe juntar, como Matemópolis con dos barrios, **se queda la de mayor `avance`** y, a igualdad, la que ya está en la hoja. **Nunca se pregunta al alumno** y nunca se usa la hora del dispositivo para decidir. La partida no se junta en el servidor: así hay una sola función de juntar por juego, y el programa no necesita saber nada de cada juego.
 
-**Las destrezas van con su partida.** El juego las calcula a partir de la partida ya juntada. Si la partida del paquete entra en conflicto, sus destrezas vuelven aplazadas y se recalculan después de juntar. En los juegos sin partida, vale la última que llega.
+**Las destrezas van con su partida.** Si la partida del paquete entra en conflicto, sus destrezas vuelven aplazadas y suben después, con la partida ya juntada.
+
+**Las destrezas se suman.** Cada destreza viaja con un campo `mas`: una lista corta de añadidos, cada uno con su identificador y con los aciertos y los intentos que ese dispositivo ha sumado desde su último guardado confirmado.
+
+```json
+{ "id": "tilde-agudas", "tipo": "destreza",
+  "datos": { "area": "LCL", "destreza": "tilde-agudas", "nombre": "Tilde en las agudas", "nivel": 2, "estado": "le-sale",
+             "aciertos": 24, "intentos": 30, "dias": 7, "auto": true,
+             "mas": [ { "id": "k3f9x2", "aciertos": 9, "intentos": 10 } ] } }
+```
+
+- El programa suma cada añadido a lo que hay en la hoja y apunta su identificador en la columna `sumados` (recuerda los ocho últimos). **Un añadido que ya está apuntado no se vuelve a sumar:** por eso un reenvío, o una respuesta que se perdió, no cuenta dos veces.
+- La biblioteca nunca toca un añadido que ya ha viajado: lo que el alumno hace después va en un añadido nuevo.
+- `aciertos` e `intentos` son el total que cree ese dispositivo; con `mas`, el programa no los usa. Con `"auto": true` (el estado lo calculó la biblioteca, no el juego), el programa recalcula `estado` y `nivel` con los totales de la hoja.
+- Sin `mas`, la fila se sustituye entera, como en la primera versión. Es añadir un campo: cabe en la versión 3 (apartado 4.8).
+
+**Las evidencias repetidas se buscan por fecha.** La primera versión miraba solo las últimas 2.000 filas de «Evidencias», que comparten todas las clases; un probador metió 2.200 filas de otros alumnos entre un envío y su reintento, y la evidencia se escribió dos veces. Ahora el programa mira todo lo recibido en los últimos 36 días (lo que dura el resguardo, y un día más), y con esas mismas filas cuenta el tope diario.
 
 ### 4.6 Lo que el programa comprueba antes de guardar
 
@@ -683,19 +722,22 @@ La lista cerrada de campos no basta: hay que mirar también lo que llevan dentro
 - `juego`, `area`, `clase` y `estado` salen de listas cerradas.
 - `codigo` tiene que existir para el área y el curso del alumno.
 - Los identificadores, de 4 a 60 letras, cifras y guiones.
-- `titulo` y `nombre`: 60 letras como mucho, en una línea.
+- `titulo` y `nombre`: 60 letras como mucho, en una línea, y sin empezar por `=`, `+`, `-`, `@` ni por un apóstrofo.
+- `lugar`, `actividad` y `evento` de una evidencia: tienen que ser textos (una lista o un número no valen), con forma de identificador corto.
 - `datos` de una evidencia: 600 caracteres, y solo números, sí o no e identificadores cortos.
 - La partida: sin los campos prohibidos del apartado 2.10.
 - Del usuario `pantalla`, solo evidencias.
 - De un envío sin credencial de aula, solo partida, destrezas y la sesión del día sin minutos, salvo que la clase tenga `de_casa` = `todo`.
 
-**Fechas:** el programa acepta la fecha que dice el elemento si no es futura y no es más de diez días anterior al momento en que llega. Si no, usa la fecha de llegada y lo apunta en «Avisos». Así una tableta con el reloj en 2020 no manda las notas a un trimestre que no existe, y nadie elige el trimestre de su nota.
+**Fechas:** el programa acepta la fecha que dice el elemento si no es futura y no es más de **treinta y cinco días** anterior al momento en que llega (lo mismo que dura el resguardo). Si no, usa la fecha de llegada y lo apunta en «Avisos». Así una tableta con el reloj en 2020 no manda las notas a un trimestre que no existe, y nadie elige el trimestre de su nota. (La primera versión decía diez días: lo que se quedaba pendiente la última clase antes de Navidad subía en enero con fecha de enero y contaba para el segundo trimestre. Lo ejecutó un probador.)
+
+**La nota ya calculada (`propuesta`)** es la única que no sale de aciertos e intentos, así que se mira más: el juego tiene que estar en la columna `propuestas` de esa clase; el trimestre de su identificador tiene que ser el de hoy según las fechas de «Clases» (o el anterior, durante los 21 días siguientes a su final); y si las fechas de los trimestres no están escritas, no se admite ninguna. Se acepta que un alumno pueda inflarse una nota mandando ejercicios falsos (apartado 3.10), pero no que con una sola fila elija su nota y su trimestre.
 
 **Topes por usuario,** para que un alumno con su permiso no pueda llenar la hoja ni tenerla ocupada (calculado por los revisores: sin topes, unos 50.000 envíos llenan el libro entero):
 
 | Tope | Valor | Si se pasa |
 |---|---|---|
-| Tiempo mínimo entre dos envíos del mismo usuario | 20 segundos | Error `despacio`, sin llegar a pedir turno para escribir |
+| Tiempo mínimo entre dos envíos del mismo usuario | 20 segundos (3 después de un conflicto de partida, para que la partida ya juntada pueda volver enseguida) | Error `despacio`, sin llegar a pedir turno para escribir |
 | Notas nuevas al día | 60 | Lo que sobra queda aplazado hasta mañana y se apunta en «Avisos» |
 | Evidencias al día | 200 | Igual |
 | Sesiones nuevas al día | 10 | Igual |
@@ -761,13 +803,13 @@ Un archivo, `cuaderno.js`: módulo de JavaScript sin dependencias, igual para to
 | `pantallaDeEntrada(elemento)` | La entrada completa ya hecha. Devuelve la sesión, o nada si el alumno juega sin cuaderno |
 | `lista()` y `entrar({ usuario, clave })` | Lo mismo, por piezas, para el juego que pinte su propia entrada |
 | `quien()` | Quién está dentro ahora |
-| `salir()` | Intenta un último envío y borra el pase |
+| `salir()` | Sube lo del alumno y borra el pase. Espera hasta medio minuto: si la puerta dice «despacio», espera lo que dice y vuelve a enviar; si la partida choca con la de otro dispositivo, la junta y la reenvía con el pase todavía vivo. Lo que quede sigue subiendo solo, con el resguardo |
 | `sesion.partida(hueco)` | La partida que ha traído la entrada |
-| `partidaCambiada({ hueco, avance })` | Avisa de que hay partida nueva por subir. **La biblioteca no guarda una copia:** se la pide al juego en el momento de enviar |
+| `partidaCambiada({ hueco, avance })` | Avisa de que hay partida nueva por subir. La biblioteca se la pide al juego en el momento de enviar y, además, **guarda una copia en el dispositivo** en ese mismo momento (si la partida es grande, como mucho cada cinco segundos), por si el ordenador se apaga de golpe |
 | `apuntarResultado({ actividad, destrezas, minutos, evidencia })` | Lo que ha pasado en una actividad. Suma a la sesión de hoy, anota las destrezas y, si se pide, deja una evidencia |
 | `apuntarNota({ id, criterio, aciertos, intentos, titulo, clase })` | Una nota por criterio. La biblioteca monta el código único con el área y el curso del alumno |
 | `destrezas()` | Las destrezas del alumno en todos los juegos, tal como llegaron al entrar |
-| `estado()` y `alCambiar(funcion)` | Para pintar «Guardando…», «Guardado ✔» o «Pendiente de guardar (3)» |
+| `estado()` y `alCambiar(funcion)` | Para pintar «Guardando…», «Guardado ✔» o «Pendiente de guardar (3)» y, cuando el alumno ya ha salido, «Guardando lo de Lince 27… no cierres todavía» o «Todo guardado ✔ Ya puedes cerrar» |
 | `enviarAhora()` | Envía sin esperar. Para el botón del maestro |
 | `borrarDispositivo()` | Envía lo que pueda y quita de este dispositivo todo lo del cuaderno y lo de los juegos |
 | `nota()`, `calificacion()`, `codigoDeCriterio()` | La escala común, para que ningún juego la repita |
@@ -796,12 +838,12 @@ El juego no sabe nada de direcciones, permisos, reintentos ni hojas. El `id` de 
 - Todo lo que se apunta **se guarda primero en el dispositivo** y después se intenta subir.
 - **Solo se borra de la lista lo que el programa confirma.**
 - La lista es **por usuario** y lleva al lado su resguardo. Sale con el pase si el alumno está dentro y, si no, con el resguardo.
-- Lo que se actualiza (la sesión de hoy, una destreza) ocupa un solo sitio en la lista: lo nuevo sustituye a lo viejo. De la partida solo se apunta «hay partida por subir». Así la lista no crece y un envío típico ocupa uno o dos mil caracteres (supuesto, a partir de la medida de 1.250 del documento `03`).
-- **Cuándo envía:** al terminar una actividad, respetando el `ritmo`; al pulsar «Salir»; al volver la conexión; al abrir cualquier juego en un dispositivo donde hay pendientes de alguien; y **al cerrar u ocultar la pestaña**, siempre, aunque ya haya otro envío en marcha (repetir no duplica).
+- Lo que se actualiza (la sesión de hoy, una destreza) ocupa un solo sitio en la lista: lo nuevo sustituye a lo viejo. De la partida se apunta «hay partida por subir», con una copia al lado (se borra en cuanto la hoja confirma). La primera versión no guardaba copia mientras se jugaba, solo al ocultar o cerrar la página, y un apagón se llevaba lo jugado desde el último guardado: un probador perdió así dos niveles. El coste es sitio en la memoria del navegador (una partida por alumno con cosas sin subir). Así la lista no crece y un envío típico ocupa uno o dos mil caracteres (supuesto, a partir de la medida de 1.250 del documento `03`).
+- **Cuándo envía:** al terminar una actividad, respetando el `ritmo`; al pulsar «Salir»; al volver la conexión; al abrir cualquier juego en un dispositivo donde hay pendientes de alguien; y **al cerrar u ocultar la pestaña**, siempre, aunque ya haya otro envío en marcha (repetir no duplica) y **aunque el alumno ya haya pulsado «Salir»**: entonces el envío de cierre va con el resguardo.
 - **El envío de cierre** lo termina el navegador aunque la página se cierre, pero admite poco: 64 KiB, que son bytes y no letras (una «ñ» ocupa dos). Lleva primero notas, sesión y destrezas, que son pequeñas, y la partida solo si cabe. Sin probar en tabletas.
 - **Si hay atraso,** no espera el `ritmo`: envía un paquete cada 20 segundos hasta ponerse al día. El `ritmo` es para los envíos durante el juego.
 - **Si la respuesta es «ocupado»:** espera entre 5 y 15 segundos, al azar, y dobla la espera cada vez hasta cinco minutos. Si no hay red: 15 segundos, 30, un minuto… hasta cinco. El azar evita que toda la clase reintente a la vez.
-- **Varias pestañas.** Todos los juegos comparten la misma lista. Para que dos pestañas no envíen lo mismo a la vez, el turno de envío se pide al navegador con su cerrojo entre pestañas. La lista se lee de la memoria del navegador cada vez, nunca de una copia. Y cada pestaña recuerda sobre qué guardado está su partida, para que una pestaña atrasada provoque un conflicto en vez de pisar a la otra en silencio.
+- **Varias pestañas.** Todos los juegos comparten la misma lista. Para que dos pestañas no envíen lo mismo a la vez, el turno de envío se pide al navegador con su cerrojo entre pestañas. La lista se lee de la memoria del navegador cada vez, nunca de una copia. Y cada pestaña lleva **su propia marca** de «partida por subir» y recuerda sobre qué guardado está su partida, para que una pestaña atrasada provoque un conflicto en vez de pisar a la otra en silencio. (En la primera versión la marca era una sola para todas las pestañas: con una pestaña duplicada, la que enviaba borraba la marca y la otra creía que lo suyo ya estaba guardado.) Una pestaña duplicada empieza, además, su propia fila de «Sesiones», para que los minutos de las dos se sumen.
 - **Si la memoria del navegador se llena** (todos los juegos comparten unos 5 MiB): la marca lo dice en rojo, se avisa en la zona del maestro y la biblioteca borra lo ya confirmado de usuarios que llevan semanas sin entrar. Nunca borra en silencio algo sin enviar.
 
 ### 5.4 Cuándo se cierra la sesión y qué queda en el dispositivo
@@ -810,11 +852,12 @@ El juego no sabe nada de direcciones, permisos, reintentos ni hojas. El `id` de 
 |---|---|
 | Se abre o se recarga un juego con un pase vivo | Pregunta «¿Eres Lince 27?». «No soy yo» cierra la sesión |
 | Diez minutos sin tocar nada, en un dispositivo del aula | Envía lo pendiente, borra el pase y vuelve a la entrada. (El usuario `pantalla` no se cierra por esto: la pizarra puede pasar un rato sin que nadie la toque) |
-| «Salir» | Envía lo pendiente y borra el pase |
+| «Salir» | Envía lo pendiente y borra el pase. Mientras sube, la pantalla dice «Guardando… no cierres todavía». **Después de salir la marca no se queda en blanco:** si queda algo de ese alumno, dice «Guardando lo de Lince 27… no cierres todavía» y, cuando ya está todo, «Todo guardado ✔ Ya puedes cerrar». Sale también en la pantalla de entrada. Si no hay red: «No hay conexión. Lo que falta se queda en este dispositivo y subirá solo. Avisa a tu maestro» |
 | El pase caduca (dos horas) | Pide entrar otra vez. Lo pendiente sigue en su lista |
 | **El alumno sale de un dispositivo del aula y todo lo suyo está confirmado** | Llama a `olvidar`: en ese dispositivo **no queda la partida de nadie**. La partida ya está en la hoja y vuelve al entrar, allí o en cualquier otro |
 | Llega la lista de la clase y un usuario ya no está | Borra del dispositivo lo que quedara de él |
-| Ha pasado la fecha de fin de curso, o la puerta dice `cerrado` | Borra del dispositivo todo lo del cuaderno |
+| La puerta dice `cerrado`, o confirma con su propia hora que ha pasado la fecha de fin de curso | Intenta subir lo pendiente y borra del dispositivo todo lo del cuaderno. Por el reloj del dispositivo solo, no se borra nada (apartado 4.2) |
+| El reloj del ordenador da un salto (alguien lo pone en hora a mitad de sesión) | No pasa nada: el rato sin tocar y la caducidad del pase se miden con un contador que no salta, y la sesión del día sigue en una sola fila |
 
 En los dispositivos de casa, que son de la familia, la partida se queda guardada: no hay un «siguiente alumno».
 
@@ -823,7 +866,7 @@ En los dispositivos de casa, que son de la familia, la partida se queda guardada
 | Situación | Qué hace |
 |---|---|
 | Hay sesión abierta y se va la red | Sigue jugando. La marca dice «Pendiente de guardar». Sube al volver |
-| No hay red al llegar | No se puede entrar: «Hoy no hay conexión con el cuaderno. Puedes jugar sin cuaderno» |
+| No hay red al llegar | No se puede entrar: «Hoy no hay conexión con el cuaderno. Puedes jugar sin cuaderno». Antes de decirlo, la biblioteca repite sola la petición dos veces (al segundo y medio y, si vuelve a fallar, tres segundos después): un fallo pasajero de la red no llega al niño |
 | La entrada falla por bloqueo o porque la hoja está ocupada | Lo mismo: se ofrece jugar sin cuaderno |
 | No hay cuaderno conectado | El juego funciona como hoy |
 
@@ -860,6 +903,8 @@ Por qué copia y no una dirección común: un juego no puede romperse porque cam
 ## 6. Qué cambia en cada juego y en qué orden
 
 ### 6.1 Antes de todo, y fuera del diseño (esta semana)
+
+**Sigue sin hacer a 29/11/2026, y solo lo puedes hacer tú con tu cuenta.** Un probador ha vuelto a comprobar hoy que en el repositorio siguen escritas, y por tanto publicadas en GitHub Pages, la dirección completa de la puerta antigua y el código de maestro, en `apps/multiplicopolis/app.js` (líneas 5 y 6) y en el repositorio de Verbópolis (`app.js`, líneas 8 y 9). No se han copiado aquí ni se ha llamado a esas direcciones. **Trata ese código de maestro como conocido por cualquiera.** El orden importa: primero mirar las dos hojas, después archivar las dos implementaciones en Google y solo entonces quitar las dos líneas del código.
 
 Mirar las hojas actuales de **Verbópolis** y **Multiplicópolis**. Si hay nombres reales o contraseñas de niños, cerrar esas puertas y contárselo a la dirección antes de borrar nada (documento `04`, apartado 5).
 
@@ -1068,7 +1113,7 @@ Este apartado aplica el documento `04`, que sigue mandando. No es un dictamen ju
 | Usuarios, huellas de contraseña, llave y tu copia de las tarjetas | El curso. En septiembre, todo nuevo |
 | Progreso de juego (destrezas y partidas) | El curso. **No pasa de un curso al siguiente:** los usuarios son nuevos y el programa solo puede tocar su propio libro. En septiembre todos empiezan de cero (pregunta 13) |
 | Alumno que se va o familia que se opone | Sus filas se borran en un mes como mucho, después de pasar a Séneca lo que cuente |
-| Lo que queda en los dispositivos | La biblioteca lo borra sola pasada la fecha de fin de curso |
+| Lo que queda en los dispositivos | La biblioteca lo borra pasada la fecha de fin de curso, cuando la puerta se lo confirma con la hora de Google (apartado 4.2) |
 
 ### 9.4 Cómo se borra un curso, y cómo se abre el siguiente
 
@@ -1217,7 +1262,8 @@ Si fallan la 1, la 2 o la 3, no se tira el diseño de las hojas: los juegos sigu
 - **Guardar sobre la marcha, con ritmo.** Cada dispositivo manda como mucho una petición cada `ritmo` segundos (por defecto, 120) y nunca dos a la vez. Así, al sonar el timbre a cada alumno le queda solo lo último.
 - **Reintentos pronto y con azar,** para que no vuelvan todos juntos.
 - **Lo que el programa lee muchas veces lo recuerda unos minutos** en su memoria rápida: la lista de clases, quién está de baja y el día de cada contraseña.
-- **En «Evidencias»,** que es la pestaña grande y que nadie edita, solo busca repetidos en las últimas 2.000 filas.
+- **En «Evidencias»,** que es la pestaña grande y que nadie edita, busca repetidos solo en lo recibido en los últimos 36 días: lee primero la columna `recibido`, que es una lectura barata, para saber desde qué fila mirar. (La primera versión miraba las últimas 2.000 filas y un reenvío podía duplicarse, apartado 4.5.)
+- **Lo que ha encarecido la primera ronda de pruebas** (sin medir en Google): una contraseña fallada escribe ahora una celda de «Accesos»; y una destreza que llega con añadidos lee su fila antes de escribirla. Entrar con la contraseña buena sigue sin escribir nada.
 
 **La cuenta** (ejecutada hoy otra vez: una simulación de la cola con 200 repeticiones por caso, una sesión de 40 minutos y todos los alumnos enviando en los 5 segundos del timbre; es un modelo, no una medida):
 
@@ -1266,7 +1312,7 @@ Si fallan la 1, la 2 o la 3, no se tira el diseño de las hojas: los juegos sigu
 | 7 | **El buzón guarda solo la huella. La copia de las contraseñas la guarda el maestro:** en papel (recomendado) o en «Mi vista» (si él lo decide) | Pablo pidió que estuvieran «almacenados», y sin copia una contraseña olvidada para la clase. Pero el libro abierto a internet no puede ser una lista de contraseñas | **Sí** (pregunta 3) |
 | 8 | **El maestro no entra por la puerta pública.** Lo suyo es el menú de la hoja (en ordenador) y, para lo urgente de clase, su copia y una casilla | No existe ninguna petición que devuelva una clase entera. A cambio, los paneles de aula pasan a la hoja | **Sí** |
 | 9 | Una sola forma de contraseña para todos los cursos; los dibujos para 1.º y 2.º, solo si hace falta | Lo más simple primero | Sí |
-| 10 | **Pase de dos horas** en la pestaña; se pregunta «¿Eres Lince 27?» al abrir; en el aula se cierra solo a los diez minutos sin tocar. **Resguardo de siete días** que solo sirve para subir lo pendiente | Con dispositivos compartidos, el siguiente no puede encontrarse dentro al anterior; y lo que quedó sin subir no puede depender de que el niño vuelva a esa tableta | **Sí** (pregunta 11: el coste del resguardo) |
+| 10 | **Pase de dos horas** en la pestaña; se pregunta «¿Eres Lince 27?» al abrir; en el aula se cierra solo a los diez minutos sin tocar. **Resguardo de treinta y cinco días** (eran siete; ver apartado 3.5) que solo sirve para subir lo pendiente | Con dispositivos compartidos, el siguiente no puede encontrarse dentro al anterior; y lo que quedó sin subir no puede depender de que el niño vuelva a esa tableta | **Sí** (pregunta 11: el coste del resguardo) |
 | 11 | **Sin red y sin sesión abierta, solo se juega sin cuaderno.** En los dispositivos del aula no queda la partida de nadie una vez confirmada | Sin contraseña comprobada no se abre lo de nadie. Es lo que se le va a decir a la dirección y a las familias | **Sí** (pregunta 12) |
 | 12 | Las partidas las junta el juego, no el servidor. Cada guardado dice en cuáles se apoya. Si no se pueden juntar, gana el mayor avance y nunca se pregunta al niño | Una sola función de juntar por juego; cerrar la pestaña no provoca conflictos falsos | No |
 | 13 | **El programa nuevo solo habla la versión 3.** Los protocolos viejos no se migran ni se imitan | El 2 no tiene datos reales; el 1 no confirma y sus servidores no están en ningún repositorio | Sí |
@@ -1291,6 +1337,23 @@ Si fallan la 1, la 2 o la 3, no se tira el diseño de las hojas: los juegos sigu
 | 32 | **«Para Séneca» no se construye hasta saber qué herramienta la va a leer,** y nacerá sin nombres | Diseñarla a ciegas sería trabajo que puede tirarse; los nombres solo salen con el visto bueno de la dirección | **Sí** (pregunta 6) |
 | 33 | **Fuera de la primera entrega:** «Tareas» (llega con Multiplicópolis) y parejas (llegan con Matemópolis). **No se hacen:** una petición para leer a mitad de sesión, repetir la firma de la huella, pasar progreso de un curso a otro y copiar resúmenes a Notion | Ninguna hace falta para empezar, y cada pieza de menos es un sitio menos donde equivocarse | No |
 
+**Decisiones añadidas el 29/11/2026, después de la primera ronda de pruebas.** Todas salen de un fallo que un probador reprodujo; cada una tiene su prueba automática en `backend/cuaderno/`.
+
+| N.º | Elección | Motivo | ¿La confirma Pablo? |
+|---|---|---|---|
+| 34 | Los bloqueos de hoy se apuntan en la hoja, además de en la memoria rápida | La memoria olvida a las seis horas: se podían probar 56 contraseñas al día en lugar de 15 | No |
+| 35 | La nota ya calculada por un juego solo entra en las clases que tú apuntas (columna `propuestas`), solo del trimestre de hoy, y el resumen avisa si se separa tres puntos de la media | Un alumno podía guardar «como Matemópolis» un 10 para cualquier trimestre | **Sí** (pregunta 14) |
+| 36 | Las destrezas suben como añadidos y la hoja suma | Lo practicado en casa borraba lo de clase, o al revés | No |
+| 37 | Resguardo de treinta y cinco días, y fechas respetadas hasta treinta y cinco días atrás | Con siete días, una clase semanal lo perdía por minutos; con diez, lo de antes de Navidad cambiaba de trimestre | **Sí** (pregunta 11) |
+| 38 | Las tarjetas solo llevan número al crear la clase. Al dar contraseñas nuevas, los usuarios no cambian y se reparte por usuario | Volver a numerar cruzaba a los alumnos sin ningún aviso | No |
+| 39 | El dispositivo no borra nada por lo que diga su reloj: pregunta a la puerta | Un ordenador con la pila gastada borraba lo que tenía sin subir | No |
+| 40 | Un título o un nombre que empiece por `=`, `+`, `-`, `@` o un apóstrofo se rechaza | La defensa de Hojas no viaja con los datos cuando salen hacia Excel o hacia otra herramienta | No |
+| 41 | Código de clase con cola de ocho letras, y aviso al llegar doscientos códigos que no existen en una hora | Con cuatro letras se podía dar con la clase de otro probando | No |
+| 42 | Después de «Salir», la pantalla dice de quién sigue subiendo algo y cuándo se puede cerrar; «Salir» espera hasta medio minuto | Al timbre, casi toda la clase cerraba con cosas sin subir y sin saberlo | No |
+| 43 | Cada pestaña lleva su marca de partida, y la partida se copia en el dispositivo mientras se juega | Una pestaña duplicada pisaba a la otra; un apagón se llevaba lo último | No |
+| 44 | La fecha de fin de curso se comprueba al escribirla y se puede cambiar; una clase repetida se pregunta antes de crearla y la que sobra se puede quitar | Una fecha equivocada dejaba a la clase sin cuaderno; una clase repetida no se podía distinguir ni quitar | No |
+| 45 | **No se hace todavía:** la tabla «Para Séneca» y la llave dentro de «Mi vista». Sigue dependiendo de la pregunta 6 | Un probador lo echó en falta (hoy hay que buscar cada usuario en el papel), pero su forma depende de tu herramienta | **Sí** (pregunta 6) |
+
 ### 12.2 Preguntas para Pablo
 
 | N.º | Pregunta | Si no contestas, se hace esto |
@@ -1305,9 +1368,11 @@ Si fallan la 1, la 2 o la 3, no se tira el diseño de las hojas: los juegos sigu
 | 8 | ¿Cuándo puedes hacer la prueba de quince minutos con la cuenta del centro? ¿Y qué dispositivos hay en el aula: ordenadores que se borran al apagar, tabletas, iPad? | No se construye nada más allá del programa mínimo hasta que esté hecha |
 | 9 | ¿A cuántos grupos das clase con estos juegos? Las tarjetas, la llave y la conexión de dispositivos se repiten por cada grupo, y en Educación Física pueden ser muchos | Se supone que entre dos y cuatro |
 | 10 | Una media de 4,5 se convierte en un 5, Suficiente. ¿De acuerdo con que los medios suban, como en Matemópolis? | Sí |
-| 11 | ¿Aceptas el resguardo? Lo que un niño dejó pendiente sube solo durante siete días, aunque él no vuelva a esa tableta. A cambio, en esos días alguien que sepa programar podría subir resultados falsos a su nombre desde esa tableta | Sí |
+| 11 | ¿Aceptas el resguardo? Lo que un niño dejó pendiente sube solo durante **treinta y cinco días** (en la primera versión eran siete, y una clase semanal lo perdía por minutos), aunque él no vuelva a esa tableta. A cambio, en esos días alguien que sepa programar podría subir resultados falsos a su nombre desde esa tableta. Si cinco semanas te parece mucho, se puede dejar en quince días: cubre la clase semanal, pero no unas vacaciones | Sí |
 | 12 | ¿Aceptas que, sin internet, solo se pueda jugar sin cuaderno? El día que falle la red en el aula, los alumnos no continúan su partida | Sí |
 | 13 | ¿Aceptas que en septiembre todos empiecen de cero, también si sigues con el mismo grupo? | Sí |
+
+| 14 | En las clases que usen Matemópolis, ¿quieres que la nota del trimestre que calcula el juego entre en el cuaderno? Hay que apuntarlo clase a clase (columna `propuestas`) | No entra en ninguna clase hasta que la apuntes |
 
 Quedan para más adelante, sin frenar nada: el criterio de Matemáticas de los exámenes de Multiplicópolis, el de Lengua de las evaluaciones de Verbópolis, y la fecha de borrado que tenga fijada el centro.
 

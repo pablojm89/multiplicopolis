@@ -142,10 +142,16 @@ ol.pasos li { margin-bottom: 7px; }
 .tarjeta .mano i { flex: 1; border-bottom: 1px solid #777; height: 6mm; }
 .tarjeta .pie { font-size: 8pt; color: #444; margin: 0; }
 .sin-linea .tarjeta .mano { visibility: hidden; }
+/* Las filas van apretadas para que una clase de 30 (con sus tarjetas de reserva y la pantalla) quepa en una hoja. */
+.copia-del-maestro h3 { margin: 0 0 2mm; font-size: 12pt; }
 .copia-del-maestro table { width: auto; min-width: 150mm; }
-.copia-del-maestro th, .copia-del-maestro td { border: 1px solid #777; padding: 2mm 3mm; font-size: 11pt; color: #000; }
-.copia-del-maestro td.tecla { font-family: ui-monospace, Menlo, Consolas, "Courier New", monospace; font-size: 12pt; }
+.copia-del-maestro th, .copia-del-maestro td { border: 1px solid #777; padding: .9mm 3mm; font-size: 10pt; line-height: 1.15; color: #000; }
+.copia-del-maestro td.tecla { font-family: ui-monospace, Menlo, Consolas, "Courier New", monospace; font-size: 10.5pt; }
 .copia-del-maestro td.a-mano { min-width: 55mm; }
+.copia-del-maestro p { margin: 2mm 0; font-size: 9.5pt; }
+.indice-por-usuario h4 { margin: 3mm 0 1mm; font-size: 9.5pt; }
+.indice-por-usuario ol { list-style: none; margin: 0; padding: 0; columns: 4; column-gap: 6mm; font-size: 8.5pt; line-height: 1.25; color: #000; }
+.indice-por-usuario li { break-inside: avoid; }
 
 /* ── Al imprimir: solo la hoja elegida ───────────────────────── */
 @page { size: A4; margin: 10mm; }

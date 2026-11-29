@@ -23,9 +23,15 @@
 //   prefijos      (opcional) otros prefijos de la memoria del navegador que «Borrar este dispositivo» también borra
 //
 // LO QUE EL DISEÑO DEJABA ABIERTO Y AQUÍ HA QUEDADO FIJADO (decisiones de quien lo construyó, todas con su prueba)
-//   · De la partida solo se apunta «hay partida por subir» y se le pide al juego al enviar. Pero cuando el juego
-//     puede dejar de estar para preguntarle (página oculta o cerrada, «Salir», sesión que se cierra sola) se guarda
-//     una copia junto a la lista de pendientes; sin ella el resguardo no podría subirla. Se borra al confirmarse.
+//   · De la partida se apunta «hay partida por subir» y se le pide al juego al enviar. Además se guarda una copia
+//     junto a la lista de pendientes: unos segundos después de cada partidaCambiada() (si no es enorme) y siempre
+//     que el juego puede dejar de estar para preguntarle (página oculta o cerrada, «Salir», sesión que se cierra
+//     sola). Sin copia, un apagón se llevaría lo jugado desde el último guardado. Se borra al confirmarse.
+//   · Cada página abierta lleva su propia marca de «partida por subir»: así dos pestañas con el mismo alumno
+//     provocan un conflicto y se juntan, en vez de pisarse.
+//   · Las destrezas no suben como totales sino como «lo sumado aquí desde el último guardado» (campo «mas»), y la
+//     hoja lo suma: lo practicado en casa y en clase no se pisa, llegue en el orden que llegue.
+//   · Del dispositivo no se borra nada por lo que diga su reloj: pasado el fin de curso se pregunta a la puerta.
 //   · Al juego solo se le pregunta por la partida de los huecos que ha avisado con partidaCambiada() en esta página:
 //     así nunca sube, a nombre de un alumno, lo que tenga cargado un juego recién abierto.
 //   · En la memoria de la pestaña, junto al pase, van la partida que trajo la entrada, las destrezas y los contadores
@@ -68,19 +74,25 @@ const TIEMPOS = {
   respuesta: 45000,        // más de 45 segundos sin respuesta es «no confirmado»
   ritmo: 120,              // segundos entre dos envíos durante el juego, si la puerta no dice otra cosa
   atraso: 20,              // segundos entre dos paquetes cuando hay atraso
+  trasConflicto: 3.5,      // segundos hasta reenviar una partida recién juntada tras un conflicto (la puerta lo admite a los tres)
   sinTocar: 10 * 60000,    // en el aula, la sesión se cierra sola a los diez minutos sin tocar nada
   vigilar: 30000,          // cada cuánto se mira si hay que cerrar la sesión, y cada cuánto deja su latido quien está dentro
   latido: 150000,          // sin latido en este tiempo, las otras pestañas dan por hecho que ese alumno ya no está
-  salir: 10000,            // lo más que espera «Salir» al último envío
+  salir: 30000,            // lo que espera «Salir» a que suba lo del alumno; después sigue subiendo solo, con el resguardo
+  salirMaximo: 60000,      // …y lo más que espera si lo que falta se sabe que acaba enseguida (un «despacio», una partida recién juntada)
+  copia: 5000,             // cada cuánto, como mucho, se guarda copia de una partida GRANDE mientras se juega (una pequeña, cada vez)
+  paciencia: [1500, 3000], // esperas antes de repetir sola una petición de lista o de entrada que ha fallado al momento
+  falloRapido: 10000,      // un fallo de red que tarda menos que esto se reintenta; uno más lento ya ha hecho esperar bastante
+  sinTocarMaximo: 86400000, // un salto del reloj mayor que un día no es un rato sin tocar: es que alguien ha puesto el reloj en hora
   sinRed: [15, 30, 60, 120, 240, 300],   // segundos de espera cuando no hay red
   ocupado: [5, 15],        // primera espera, al azar entre estos segundos, cuando la hoja está ocupada; luego se dobla
   maximo: 300,             // ninguna espera pasa de cinco minutos
 };
-const TOPES = { elementos: 40, envio: 900000, baliza: 60000, sobre: 20, avisos: 30, titulo: 60, diasSinVenir: 21 };
+const TOPES = { elementos: 40, envio: 900000, baliza: 60000, sobre: 20, avisos: 30, titulo: 60, diasSinVenir: 21, copia: 200000, copiaSiempre: 30000, sumas: 8 };
 
 const FORMA_ID = /^[A-Za-z0-9][A-Za-z0-9._-]{3,59}$/;
 const FORMA_USUARIO = /^[a-z]{3,10}-[a-z0-9]{1,9}$/;
-const FORMA_AULA = /^[A-Z0-9]{1,8}-[a-z0-9]{4}$/;
+const FORMA_AULA = /^[A-Z0-9]{1,8}-[a-z0-9]{4}(?:[a-z0-9]{4})?$/;   // la cola tiene ocho letras; las clases antiguas, cuatro
 const FORMA_CORTA = /^[A-Za-z0-9][A-Za-z0-9_-]{0,39}$/;
 const FORMA_PERMISO = /^[A-Za-z0-9_.-]{20,600}$/;
 const FORMA_CREDENCIAL = /^[A-Za-z0-9_-]{8,200}$/;
@@ -118,11 +130,16 @@ export function codigoDeCriterio(area, curso, criterio) {
   if (!/^\d{1,2}\.\d{1,2}$/.test(c) || AREAS.indexOf(area) < 0 || !/^[1-6]$/.test(String(curso))) return "";
   return area + "." + curso + "." + c;
 }
+// El usuario se teclea sin tildes («buho-52»), pero el nombre que lee el niño va bien escrito («Búho 52»).
+const CON_TILDE = {
+  buho: "búho", tejon: "tejón", halcon: "halcón", aguila: "águila", delfin: "delfín", libelula: "libélula", camaleon: "camaleón", leon: "león",
+  pinguino: "pingüino", gorrion: "gorrión", jabali: "jabalí", liron: "lirón", salmon: "salmón", tiburon: "tiburón", tucan: "tucán", colibri: "colibrí",
+};
 // «lince-27» se lee «Lince 27». Solo se pinta lo que tiene forma de usuario.
 export function nombreDeUsuario(usuario) {
   if (typeof usuario !== "string" || !FORMA_USUARIO.test(usuario)) return "";
-  const [animal, cola] = usuario.split("-");
-  return animal.charAt(0).toUpperCase() + animal.slice(1) + " " + cola.toUpperCase();
+  const [animal, cola] = usuario.split("-"), leido = CON_TILDE[animal] || animal;
+  return leido.charAt(0).toUpperCase() + leido.slice(1) + " " + cola.toUpperCase();
 }
 // «5B-k7m2» se lee «5B»: la cola al azar no le dice nada a nadie.
 export function grupoDeAula(aula) { return typeof aula === "string" && FORMA_AULA.test(aula) ? aula.split("-")[0] : ""; }
@@ -181,9 +198,12 @@ function marcaDe(texto) {
   for (let i = 0; i < texto.length; i++) { h ^= texto.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
   return h.toString(36) + "-" + texto.length;
 }
-// Un título o un nombre de destreza: una línea, 60 letras como mucho.
+// Un título o un nombre de destreza: una línea, 60 letras como mucho. No puede empezar por =, +, -, @ ni por un
+// apóstrofo (la hoja lo rechazaría: en una hoja de cálculo un texto así puede acabar como fórmula), así que se le
+// quitan esos signos del principio.
 function textoCorto(v) {
-  return String(v === undefined || v === null ? "" : v).replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, " ").trim().slice(0, TOPES.titulo);
+  return String(v === undefined || v === null ? "" : v).replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, " ")
+    .replace(/^[\s=+\-@'\uFF1D\uFF0B\uFF0D\uFF20\uFF07]+/, "").trim().slice(0, TOPES.titulo);
 }
 function puertaValida(direccion) {
   try {
@@ -216,6 +236,8 @@ function entornoDelNavegador() {
     memoriaDePestana: seguro(() => g.sessionStorage),
     pedir: (direccion, opciones) => g.fetch(direccion, opciones),
     ahora: () => Date.now(),
+    // Un contador que no salta cuando alguien pone el reloj en hora: para medir ratos, no para saber qué día es.
+    monotono: () => (g.performance && typeof g.performance.now === "function" ? g.performance.now() : Date.now()),
     despues: (funcion, ms) => g.setTimeout(funcion, ms),
     cancelar: id => g.clearTimeout(id),
     aleatorio: () => Math.random(),
@@ -248,6 +270,8 @@ export function crearCuaderno(opciones = {}) {
     olvidar: typeof opciones.olvidar === "function" ? opciones.olvidar : null,   // borra lo que el juego guarda de un usuario
   };
   const e = Object.assign(entornoDelNavegador(), opciones.entorno || {});
+  // Quien trae su propio reloj (las pruebas) y no dice otra cosa, mide los ratos con ese mismo reloj.
+  if (opciones.entorno && opciones.entorno.ahora && !opciones.entorno.monotono) e.monotono = e.ahora;
   const prefijosDeJuegos = JUEGOS.map(j => j + "-").concat(juego + "-", opciones.prefijos || []);
   const idDePestana = idAlAzar(8);
 
@@ -263,10 +287,16 @@ export function crearCuaderno(opciones = {}) {
   let parado = null;            // un error que no se arregla reintentando: { error, mensaje }
   let maximoPorEnvio = TOPES.elementos;
   let prisa = false;            // quedó algo fuera del último paquete, o hubo que juntar partidas: no se espera el ritmo
+  let trasConflicto = false;    // el último envío trajo un conflicto de partida: la juntada se reenvía enseguida
+  let vida = null;              // cuánto le queda al pase, medido desde esta página: { mono, reloj, queda }
   const vivas = new Set();      // huecos cuya partida ha cambiado en esta página: solo de esos se le pregunta al juego
   let lleno = false;            // la memoria del navegador no admite más
   let esperaDeLatido = 0;       // milisegundos hasta que se pueda subir lo de quien parece seguir dentro en otra pestaña
-  let tocado = e.ahora();       // la última vez que alguien tocó algo
+  let tocado = e.monotono(), tocadoEnReloj = e.ahora();   // la última vez que alguien tocó algo (en el contador que no salta, y en el reloj)
+  let saliendo = null;          // «Salir» está subiendo lo último (su promesa): la sesión sigue viva hasta que termine
+  let despedido = "";           // el último que ha salido en esta página: la marca sigue hablando de lo suyo hasta que sube
+  let finPorConfirmar = false;  // el reloj del dispositivo dice que el curso ha acabado: falta que lo confirme la puerta
+  const copias = new Map();     // por hueco: cuándo se guardó la última copia de la partida y si hay una programada
   const sombra = new Map();     // lo que no se ha podido escribir en la memoria del navegador: no se pierde mientras la página siga abierta
   const oyentes = new Set(), alSalirOyentes = new Set();
 
@@ -395,7 +425,11 @@ export function crearCuaderno(opciones = {}) {
     const ms = typeof hora === "string" && hora.length <= 40 ? Date.parse(hora) : NaN;
     if (isNaN(ms)) return;
     // Va en su propia clave: cambia con cada respuesta, y así no se reescribe la conexión cada vez.
-    if (conectado()) escribir(K.reloj, { desfase: Math.round(ms - (salio + llego) / 2) });
+    const antes = desfaseDelReloj(), nuevo = Math.round(ms - (salio + llego) / 2);
+    if (conectado()) escribir(K.reloj, { desfase: nuevo });
+    // Si el reloj del dispositivo estaba muy mal, o lo acaban de poner en hora a mitad de sesión, el día de la
+    // sesión abierta se corrige sin empezar otra fila: la fila de hoy sigue siendo una sola.
+    if (Math.abs(nuevo - antes) > 3600000 && sesion && sesion.contadores && sesion.contadores.dia !== hoy()) { sesion.contadores.dia = hoy(); guardarSesion(); }
   }
   function hoy() { return diaDe(ahoraDeGoogle()); }
 
@@ -419,6 +453,16 @@ export function crearCuaderno(opciones = {}) {
       return r;
     } catch (x) { return null; }
     finally { e.cancelar(tope); }
+  }
+  // Para pedir la lista y para entrar: un fallo pasajero de la red no debe enseñarle al niño «Hoy no hay conexión».
+  // Si la petición falla al momento, se repite sola un par de veces. (Repetir una entrada no hace daño: la misma
+  // contraseña equivocada no cuenta dos veces como fallo.) Guardar tiene sus propios reintentos.
+  async function pedirConPaciencia(cuerpo) {
+    for (let intento = 0; ; intento++) {
+      const empieza = e.monotono(), r = await pedir(cuerpo);
+      if (r || intento >= TIEMPOS.paciencia.length || e.monotono() - empieza > TIEMPOS.falloRapido) return r;
+      await new Promise(hecho => e.despues(hecho, TIEMPOS.paciencia[intento]));
+    }
   }
   const sinRespuesta = () => ({ ok: false, error: "sin-conexion", mensaje: MENSAJES["sin-conexion"] });
   function falloDe(r) {
@@ -519,7 +563,29 @@ export function crearCuaderno(opciones = {}) {
     return null;
   }
 
-  // Pasado el fin de curso, o si la puerta dice «cerrado»: se borra del dispositivo todo lo del cuaderno.
+  // El reloj del dispositivo dice que ha pasado el fin de curso. Un reloj puede estar mal (una pila gastada, un
+  // ordenador que arranca en otro año), así que POR EL RELOJ DEL DISPOSITIVO NO SE BORRA NADA: se pregunta a la
+  // puerta, que trae la hora de Google y la fecha de fin de curso de ahora. Sin respuesta, no se borra.
+  // Y antes de borrar se intenta subir lo que estuviera pendiente.
+  async function confirmarFinDeCurso() {
+    const r = await pedir({ v: VERSION, accion: "hola" });
+    if (!r) { finPorConfirmar = true; return { confirmado: false, motivo: "sin-conexion" }; }   // se volverá a preguntar
+    finPorConfirmar = false;
+    if (!r.ok) { tratarErrorGeneral(r); return { confirmado: r.error === "cerrado", motivo: r.error }; }
+    if (r.abierto === false) { borrarLoDelCuaderno("cerrado"); return { confirmado: true, motivo: "cerrado" }; }
+    apuntarLibro(r.libro, r.fin, r.tipos);
+    const horaDeGoogle = typeof r.hora === "string" && r.hora.length <= 40 ? Date.parse(r.hora) : NaN;
+    const fin = typeof r.fin === "string" && FORMA_DIA.test(r.fin) ? r.fin : "";
+    if (!fin || isNaN(horaDeGoogle) || !(diaDe(horaDeGoogle) > fin)) return { confirmado: false, motivo: "sigue-abierto" };
+    if (cuantosPendientes()) {
+      guardarCopiasDePartida();
+      await conTope(enviar({ todos: true, forzado: true }), TIEMPOS.respuesta);
+    }
+    borrarLoDelCuaderno("fin-de-curso");
+    return { confirmado: true, motivo: "fin-de-curso" };
+  }
+
+  // La puerta ha confirmado que el curso ha acabado, o dice «cerrado»: se borra del dispositivo todo lo del cuaderno.
   function borrarLoDelCuaderno(motivo) {
     const clases = leer(K.clase, {}), pend = leerPendientes(), usuarios = new Set(Object.keys(pend));
     Object.keys(clases).forEach(aula => (clases[aula].usuarios || []).forEach(x => usuarios.add(x.usuario)));
@@ -543,8 +609,11 @@ export function crearCuaderno(opciones = {}) {
   function clases() { const c = conexion(); return c ? c.clases.map(x => ({ aula: x.aula, grupo: grupoDeAula(x.aula), curso: x.curso || "" })) : []; }
   function limpiarUsuarios(lista) {
     // Lo que contesta la puerta no es de fiar: solo pasa lo que tiene forma de usuario, y la figura como número.
+    // Y por orden alfabético, con la pantalla de la clase al final: un niño se busca en la lista sin leerla entera.
+    const esPantalla = u => u.usuario.indexOf("pantalla-") === 0;
     return (Array.isArray(lista) ? lista : []).filter(u => esObjeto(u) && typeof u.usuario === "string" && FORMA_USUARIO.test(u.usuario)).slice(0, 60)
-      .map(u => ({ usuario: u.usuario, nombre: nombreDeUsuario(u.usuario), figura: esEntero(u.figura, 0, 99) ? u.figura : 0 }));
+      .map(u => ({ usuario: u.usuario, nombre: nombreDeUsuario(u.usuario), figura: esEntero(u.figura, 0, 99) ? u.figura : 0 }))
+      .sort((a, b) => (esPantalla(a) !== esPantalla(b) ? (esPantalla(a) ? 1 : -1) : a.usuario < b.usuario ? -1 : a.usuario > b.usuario ? 1 : 0));
   }
   function listaGuardada(aula) {
     const g = leer(K.clase, {})[aula];
@@ -555,7 +624,7 @@ export function crearCuaderno(opciones = {}) {
     if (!c) return { ok: false, error: "sin-cuaderno", mensaje: MENSAJES["sin-cuaderno"] };
     const aula = pedido.aula || c.clases[0].aula;
     if (!c.clases.some(x => x.aula === aula)) return { ok: false, error: "aula", mensaje: MENSAJES.aula };
-    const r = await pedir({ v: VERSION, accion: "lista", aula });
+    const r = await pedirConPaciencia({ v: VERSION, accion: "lista", aula });
     if (!r) {   // sin red: vale la lista que ya se conocía, para que se vea quién es quién
       const guardada = listaGuardada(aula);
       return guardada ? Object.assign(guardada, { sinConexion: true, mensaje: MENSAJES["sin-conexion"] }) : sinRespuesta();
@@ -590,11 +659,11 @@ export function crearCuaderno(opciones = {}) {
     const guardadas = leer(K.clase, {});
     const aula = pedido.aula || (c.clases.find(x => ((guardadas[x.aula] || {}).usuarios || []).some(u => u.usuario === usuario)) || c.clases[0]).aula;
     if (!c.clases.some(x => x.aula === aula)) return { ok: false, error: "aula", mensaje: MENSAJES.aula };
-    if (sesion) await salir({ motivo: "otro-entra" });
+    if (sesion) await salir({ motivo: "otro-entra", sinEsperas: true });
     if (porConfirmar) soltarSesionGuardada("otro-entra");
     const cuerpo = { v: VERSION, accion: "entrar", juego, aula, usuario, clave };
     if (c.credencial) cuerpo.credencial = c.credencial;
-    const r = await pedir(cuerpo);
+    const r = await pedirConPaciencia(cuerpo);
     if (!r) return sinRespuesta();
     if (!r.ok) return tratarErrorGeneral(r) || falloDe(r);
     // La respuesta tiene que tener la forma esperada y hablar de quien ha entrado; si no, no se da por buena.
@@ -609,7 +678,7 @@ export function crearCuaderno(opciones = {}) {
       estado: r.estado === "pantalla" ? "pantalla" : "activo",
       trimestre: esEntero(r.trimestre, 1, 3) ? r.trimestre : null, resguardo: r.resguardo,
       libro: (conexion() || {}).libro || "", ritmo: esEntero(Math.round(Number(r.ritmo)), 20, 3600) ? Math.round(Number(r.ritmo)) : TIEMPOS.ritmo,
-      entrada: idAlAzar(4), contadores: null, partidas: {}, bases: {}, ultima: "", destrezas: limpiarDestrezas(r.destrezas),
+      entrada: idAlAzar(4), pestana: idDePestana, contadores: null, partidas: {}, bases: {}, ultima: "", destrezas: limpiarDestrezas(r.destrezas),
     };
     const deLaHoja = {};
     (Array.isArray(r.partidas) ? r.partidas : []).forEach(p => {
@@ -621,9 +690,25 @@ export function crearCuaderno(opciones = {}) {
     const cargas = [];
     cambiarPendientes(pend => {
       const u = pend[usuario] = Object.assign({ items: [] }, pend[usuario], { aula, resguardo: r.resguardo, vivo: ahoraDeGoogle(), olvidado: [] });
+      u.pestanas = Object.assign({}, u.pestanas, { [idDePestana]: ahoraDeGoogle() });
       // Lo que quedó sin subir en este dispositivo se casa con lo que hay en la hoja.
       HUECOS.forEach(hueco => {
-        const hoja = deLaHoja[hueco] || null, i = u.items.findIndex(x => x.k === "partida|" + juego + "|" + hueco), marca = i >= 0 ? u.items[i] : null;
+        const hoja = deLaHoja[hueco] || null;
+        // Puede haber quedado más de una marca de partida (de varias pestañas): se quedan en una, la más nueva, con
+        // las copias de todas juntadas. Desde ahora es de esta página.
+        const marcas = u.items.filter(x => esPartidaDe(x, hueco)).sort((a, b) => (a.t || 0) - (b.t || 0));
+        const marca = marcas.length ? marcas[marcas.length - 1] : null;
+        if (marca) {
+          let junta = null;
+          marcas.forEach(m => {
+            const c = esObjeto(m.copia) && esObjeto(m.copia.datos) ? { avance: m.copia.avance || 0, datos: m.copia.datos } : null;
+            if (c) junta = junta ? juntarPartidas(hueco, c, junta) : c;
+          });
+          u.items = u.items.filter(x => !esPartidaDe(x, hueco) || x === marca);
+          if (junta && marcas.length > 1) { marca.copia = { avance: junta.avance, datos: junta.datos }; marca.avance = junta.avance; }
+          marca.k = claveDePartida(hueco); marca.pestana = idDePestana;
+        }
+        const i = marca ? u.items.indexOf(marca) : -1;
         nueva.bases[hueco] = { confirmado: hoja ? hoja.guardado : "" };
         if (!marca) { if (hoja) nueva.partidas[hueco] = { avance: hoja.avance, datos: hoja.datos, origen: "hoja" }; return; }
         delete marca.espera;
@@ -642,13 +727,23 @@ export function crearCuaderno(opciones = {}) {
           else { marca.avance = junta.avance; marca.copia = { avance: junta.avance, datos: junta.datos }; marca.n = (marca.n || 0) + 1; nueva.partidas[hueco] = { avance: junta.avance, datos: junta.datos, origen: "juntada" }; }
         }
       });
-      // Las destrezas que aún no han subido son más nuevas que las de la hoja.
-      u.items.filter(x => x.tipo === "destreza").forEach(x => ponerDestreza(nueva.destrezas, Object.assign({ juego: x.juego }, x.datos)));
+      // Las destrezas que aún no han subido: a lo que dice la hoja se le suma lo hecho en este dispositivo. Nunca
+      // se pisa lo de la hoja con un total de aquí, que puede ser más viejo que lo practicado en otro sitio.
+      u.items.filter(x => x.tipo === "destreza").forEach(x => {
+        if (Array.isArray(x.mas) && x.mas.length) {
+          const base = nueva.destrezas.find(y => y.juego === x.juego && y.destreza === x.id) || { aciertos: 0, intentos: 0 };
+          const aciertos = Math.min(100000, base.aciertos + x.mas.reduce((n, t) => n + t.a, 0));
+          x.datos = Object.assign({}, x.datos, { aciertos, intentos: Math.max(aciertos, Math.min(100000, base.intentos + x.mas.reduce((n, t) => n + t.n, 0))) });
+        }
+        const { auto: _auto, ...limpio } = x.datos;
+        ponerDestreza(nueva.destrezas, Object.assign({ juego: x.juego }, limpio));
+      });
       cargas.push(u.items.length);
     });
     modificar(K.clase, {}, todas => { const cl = todas[aula] = todas[aula] || { curso: nueva.curso, usuarios: [], vistos: {} }; (cl.vistos = cl.vistos || {})[usuario] = hoy(); });
-    sesion = nueva; porConfirmar = null; sugerido = "";
-    tocado = e.ahora();
+    sesion = nueva; porConfirmar = null; sugerido = ""; despedido = "";
+    empezarVida();
+    actividad();
     guardarSesion();
     vigilar();
     avisar();
@@ -708,11 +803,18 @@ export function crearCuaderno(opciones = {}) {
   function sesionPorConfirmar() { return porConfirmar ? { usuario: porConfirmar.usuario, nombre: nombreDeUsuario(porConfirmar.usuario) } : null; }
   function seguir() {
     if (!porConfirmar) return laSesion();
-    sesion = porConfirmar; porConfirmar = null;
+    sesion = porConfirmar; porConfirmar = null; despedido = "";
     // Si quedó una copia de la partida sin subir (se hace al ocultar o recargar la página), es lo más nuevo.
     const u = leerPendientes()[sesion.usuario];
     ((u && u.items) || []).forEach(x => { if (x.tipo === "partida" && x.juego === juego && esObjeto(x.copia) && esObjeto(x.copia.datos)) sesion.partidas[x.hueco] = { avance: x.copia.avance || 0, datos: x.copia.datos, origen: "dispositivo" }; });
-    tocado = e.ahora();
+    // «Duplicar pestaña» copia la memoria de la pestaña: si la página de la que viene esta sesión sigue viva, esta
+    // es su gemela y empieza su propia fila de sesión (otras cuatro letras), para que los minutos de las dos se
+    // sumen en vez de quedarse el mayor. Si es la misma página recargada, sigue con su fila.
+    const gemelaViva = sesion.pestana && sesion.pestana !== idDePestana && u && u.pestanas && u.pestanas[sesion.pestana] > ahoraDeGoogle() - TIEMPOS.latido;
+    if (gemelaViva) { sesion.entrada = idAlAzar(4); sesion.contadores = null; }
+    sesion.pestana = idDePestana;
+    empezarVida();
+    actividad();
     cambiarPendientes(pend => { deUsuario(pend, sesion); });
     guardarSesion();
     vigilar();
@@ -723,7 +825,7 @@ export function crearCuaderno(opciones = {}) {
   async function noSoyYo() {
     sugerido = "";
     if (porConfirmar) soltarSesionGuardada("no-soy-yo");
-    else if (sesion) await salir({ motivo: "no-soy-yo" });
+    else if (sesion) await salir({ motivo: "no-soy-yo", sinEsperas: true });
   }
   // Borra un pase encontrado al abrir, sin llegar a usarlo. Al juego no se le pregunta nada: todavía no tiene
   // cargada la partida de nadie. Lo que ese alumno dejó pendiente sube después con su resguardo.
@@ -733,6 +835,7 @@ export function crearCuaderno(opciones = {}) {
     if (!g) return;
     try { e.memoriaDePestana.removeItem(K.sesion); } catch (x) { /* nada */ }
     cambiarPendientes(pend => { if (pend[g.usuario]) pend[g.usuario].vivo = 0; });
+    despedido = g.usuario;
     repasarOlvidos();
     alSalirOyentes.forEach(f => llamar(f, { motivo, usuario: g.usuario }));
     avisar();
@@ -740,15 +843,44 @@ export function crearCuaderno(opciones = {}) {
   }
 
   /* ── Salir y cerrar la sesión ─────────────────────────────────── */
-  async function salir(pedido = {}) {
+  // «Salir» sube lo del alumno antes de borrar el pase, y no se da por hecho a la primera:
+  //   · si la puerta dice «despacio» (acababa de salir otro envío), espera lo que dice y vuelve a enviar;
+  //   · si la partida choca con la de otro dispositivo, con el pase todavía vivo la puerta devuelve la de la hoja,
+  //     se juntan y se reenvía en el momento, en vez de quedarse esperando a que el alumno vuelva a ese ordenador.
+  // Espera medio minuto (un minuto, como mucho, si lo que falta acaba enseguida). Lo que quede sigue subiendo solo, con el resguardo, y la marca lo sigue
+  // diciendo («Guardando lo de Lince 27… no cierres todavía») hasta «Todo guardado ✔ Ya puedes cerrar».
+  // Con «sinEsperas» (entra otro alumno, «No soy yo») hace un solo intento, para no tener esperando al siguiente.
+  function salir(pedido = {}) {
     const s = sesion;
-    if (!s) return { ok: true, pendientes: 0 };
-    guardarCopiasDePartida();
-    // Un último envío, sin que «Salir» se quede colgado si la hoja tarda.
-    if (enCurso) await conTope(enCurso, TIEMPOS.salir);
-    if (sesion === s && cuantosPendientes(s.usuario)) await conTope(enviar({ usuario: s.usuario, forzado: true }), TIEMPOS.salir);
-    if (sesion === s) cerrarSesion(pedido.motivo || "salir");
-    return { ok: true, pendientes: cuantosPendientes(s.usuario) };
+    if (!s) return Promise.resolve({ ok: true, pendientes: 0 });
+    if (saliendo) return saliendo;
+    const tarea = (async () => {
+      guardarCopiasDePartida();
+      avisar();
+      // Dos límites. Hasta medio minuto se espera lo que haga falta (la hoja ocupada, la cola del timbre). Pasado ese
+      // tiempo solo se sigue por algo que se sabe que acaba enseguida: un «despacio» de la puerta, o una partida recién
+      // juntada con la de otro dispositivo, que sin el pase se quedaría aquí esperando al alumno. Nunca más de un minuto.
+      const empezo = e.monotono(), blando = pedido.sinEsperas ? 10000 : TIEMPOS.salir, duro = pedido.sinEsperas ? 10000 : TIEMPOS.salirMaximo;
+      for (;;) {
+        const pasado = e.monotono() - empezo;
+        if (sesion !== s || !cuantosEnviables(s.usuario) || pasado >= duro) break;
+        const res = await conTope(enCurso || enviar({ usuario: s.usuario, forzado: true }), duro - pasado);
+        if (!res || sesion !== s || !cuantosEnviables(s.usuario) || pedido.sinEsperas) break;
+        // Sin red, o con un error que no se arregla reintentando, no tiene sentido hacer esperar al alumno.
+        if (res.fallo === "red" || res.fallo === "interno" || res.fallo === "parado" || res.fallo === "biblioteca") break;
+        const ahora = e.ahora();
+        const espera = reintento.hasta > ahora ? reintento.hasta - ahora : Math.max(0, ultimoEnvio + (trasConflicto ? TIEMPOS.trasConflicto : TIEMPOS.atraso) * 1000 - ahora) + 500;
+        const alTerminar = e.monotono() - empezo + espera, acabaPronto = res.fallo === "despacio" || trasConflicto;
+        if (alTerminar >= duro || (alTerminar >= blando && !acabaPronto)) break;
+        await new Promise(hecho => e.despues(hecho, espera));
+      }
+      if (sesion === s) cerrarSesion(pedido.motivo || "salir");
+      return { ok: true, pendientes: cuantosPendientes(s.usuario) };
+    })();
+    saliendo = tarea;
+    const alAcabar = () => { if (saliendo === tarea) saliendo = null; avisar(); };
+    tarea.then(alAcabar, alAcabar);
+    return tarea;
   }
   function conTope(promesa, ms) {
     return new Promise(hecho => {
@@ -763,27 +895,50 @@ export function crearCuaderno(opciones = {}) {
     guardarCopiasDePartida();
     sesion = null;
     vivas.clear();
+    copias.forEach(c => { if (c.temporizador) e.cancelar(c.temporizador); });
+    copias.clear();
     guardarSesion();
-    cambiarPendientes(pend => { if (pend[s.usuario]) pend[s.usuario].vivo = 0; });
+    cambiarPendientes(pend => { dejarDeLatir(pend[s.usuario]); });
+    despedido = s.usuario;
     repasarOlvidos();
     if (vigilante) { e.cancelar(vigilante); vigilante = null; }
     alSalirOyentes.forEach(f => llamar(f, { motivo, usuario: s.usuario }));
     avisar();
     programar();
   }
-  // De la partida solo se apunta «hay partida por subir». La copia se hace cuando el juego puede dejar de estar
-  // para preguntarle: al ocultar o cerrar la página y al cerrar la sesión. Se borra en cuanto la hoja la confirma.
-  function guardarCopiasDePartida() {
+  // De la partida se apunta «hay partida por subir» y se guarda una copia junto a la marca: cada pocos segundos
+  // mientras se juega (si no es enorme: «tope») y siempre que el juego puede dejar de estar para preguntarle (al
+  // ocultar o cerrar la página y al cerrar la sesión). Así, si el ordenador se apaga de golpe, lo jugado desde el
+  // último guardado no se pierde. La copia se borra en cuanto la hoja confirma la partida.
+  function guardarCopiasDePartida(soloHueco, tope) {
     const s = sesion;
-    if (!s || !delJuego.partida) return;
+    let largo = 0;
+    if (!s || !delJuego.partida) return largo;
     cambiarPendientes(pend => {
       ((pend[s.usuario] || {}).items || []).forEach(x => {
-        if (x.tipo !== "partida" || x.juego !== juego || !vivas.has(x.hueco)) return;
+        if (x.tipo !== "partida" || x.juego !== juego || x.pestana !== idDePestana || !vivas.has(x.hueco) || (soloHueco && x.hueco !== soloHueco)) return;
         const datos = partidaDelJuego(x.hueco);
-        if (datos) x.copia = { avance: x.avance || 0, datos };
+        if (!datos) return;
+        const letras = tope ? JSON.stringify(datos).length : 0;
+        largo = Math.max(largo, letras);
+        if (tope && letras > tope) return;
+        x.copia = { avance: x.avance || 0, datos };
       });
     });
+    return largo;
   }
+  // La copia mientras se juega. Una partida pequeña (lo normal) se copia en cada partidaCambiada(), en el momento:
+  // un apagón no se lleva ni el último nivel. Una grande, como mucho cada pocos segundos, para no frenar el juego.
+  function copiarPronto(hueco) {
+    const c = copias.get(hueco) || { ultima: -Infinity, temporizador: null, largo: 0 };
+    copias.set(hueco, c);
+    const hacer = () => { c.temporizador = null; c.ultima = e.monotono(); c.largo = guardarCopiasDePartida(hueco, TOPES.copia); };
+    if (c.largo <= TOPES.copiaSiempre || e.monotono() - c.ultima >= TIEMPOS.copia) { if (c.temporizador) e.cancelar(c.temporizador); hacer(); }
+    else if (!c.temporizador) c.temporizador = e.despues(hacer, Math.max(0, c.ultima + TIEMPOS.copia - e.monotono()));
+  }
+  // Las marcas de partida son de cada página abierta: dos pestañas con el mismo alumno llevan cada una la suya.
+  const claveDePartida = hueco => "partida|" + juego + "|" + hueco + "|" + idDePestana;
+  const esPartidaDe = (x, hueco) => x.tipo === "partida" && x.juego === juego && x.hueco === hueco;
   function partidaDelJuego(hueco) {
     try { const d = delJuego.partida ? delJuego.partida({ hueco }) : null; return esObjeto(d) ? copia(d) : null; }
     catch (x) { console.error("[cuaderno] la función «partida» del juego ha fallado", x); return null; }
@@ -818,11 +973,28 @@ export function crearCuaderno(opciones = {}) {
   function comprobarSesion() {
     const s = sesion;
     if (!s) return;
-    if (s.caduca <= ahoraDeGoogle()) { cerrarSesion("caducada"); return; }
+    if (!paseVivo()) { cerrarSesion("caducada"); return; }
     // La pizarra de la clase puede pasar un rato sin que nadie la toque: no se cierra por esto.
-    if (s.donde === "aula" && s.estado !== "pantalla" && e.ahora() - tocado >= TIEMPOS.sinTocar) salir({ motivo: "inactividad" });
+    if (s.donde === "aula" && s.estado !== "pantalla" && ratoSinTocar() >= TIEMPOS.sinTocar) salir({ motivo: "inactividad" });
   }
-  function actividad() { tocado = e.ahora(); }
+  function actividad() { tocado = e.monotono(); tocadoEnReloj = e.ahora(); }
+  // El pase caduca a las dos horas, que pone Google. Desde que esta página tiene la sesión, lo que le queda se mide
+  // igual que el rato sin tocar: con el contador que no salta y, si el portátil ha estado dormido, con el reloj.
+  // Así un reloj que salta seis años no da el pase por caducado (ni uno que salta hacia atrás lo alarga).
+  function empezarVida() { vida = sesion ? { mono: e.monotono(), reloj: e.ahora(), queda: sesion.caduca - ahoraDeGoogle() } : null; }
+  function paseVivo() {
+    if (!sesion) return false;
+    if (!vida) return sesion.caduca > ahoraDeGoogle();
+    const quieto = e.monotono() - vida.mono, segunReloj = e.ahora() - vida.reloj;
+    return (segunReloj > quieto && segunReloj < TIEMPOS.sinTocarMaximo ? segunReloj : quieto) < vida.queda;
+  }
+  // Cuánto hace que nadie toca nada. Se mide con el contador que no salta: si alguien pone el reloj en hora a mitad
+  // de sesión, no parece que hayan pasado años. Con el portátil dormido ese contador puede pararse, y entonces vale
+  // el reloj, siempre que el salto sea creíble para una siesta (menos de un día y hacia delante).
+  function ratoSinTocar() {
+    const quieto = e.monotono() - tocado, segunReloj = e.ahora() - tocadoEnReloj;
+    return segunReloj > quieto && segunReloj < TIEMPOS.sinTocarMaximo ? segunReloj : quieto;
+  }
 
   /* ── Apuntar: todo se guarda primero en el dispositivo ────────── */
   function sesionParaApuntar() { return sesion && conectado() ? sesion : null; }
@@ -840,9 +1012,24 @@ export function crearCuaderno(opciones = {}) {
     // Quien está dentro deja su latido y, si otra pestaña le hubiera pisado la ficha, vuelve a poner su resguardo.
     const ahora = ahoraDeGoogle();
     if (!(u.vivo > ahora - 20000)) u.vivo = ahora;
+    // Además del latido del alumno, cada página deja el suyo: así se sabe si la página dueña de una marca sigue abierta.
+    const pestanas = u.pestanas = esObjeto(u.pestanas) ? u.pestanas : {};
+    Object.keys(pestanas).forEach(id => { if (!(pestanas[id] > ahora - TIEMPOS.latido)) delete pestanas[id]; });
+    if (!(pestanas[idDePestana] > ahora - 20000)) pestanas[idDePestana] = ahora;
     if (!u.resguardo && s.resguardo) u.resguardo = s.resguardo;
     return u;
   }
+  // Esta página deja de dar señales por ese alumno. Si no queda ninguna otra página suya abierta, se da por salido
+  // y lo suyo puede subirlo cualquier otra pestaña con el resguardo, sin esperar a que caduque el latido.
+  function dejarDeLatir(u) {
+    if (!u) return;
+    const ahora = ahoraDeGoogle(), pestanas = esObjeto(u.pestanas) ? u.pestanas : {};
+    delete pestanas[idDePestana];
+    Object.keys(pestanas).forEach(id => { if (!(pestanas[id] > ahora - TIEMPOS.latido)) delete pestanas[id]; });
+    u.pestanas = pestanas;
+    if (!Object.keys(pestanas).length) u.vivo = 0;
+  }
+  const paginaViva = (u, id, ahora) => !!id && esObjeto(u.pestanas) && u.pestanas[id] > ahora - TIEMPOS.latido;
   // Un alumno está dentro en otra pestaña si esa pestaña ha dejado su latido hace poco. Lo suyo lo sube su pestaña:
   // las demás no lo tocan, para que dos pestañas no cambien a la vez la misma lista.
   function enOtraPestana(u, usuario, ahora) { return !(sesion && sesion.usuario === usuario) && u.vivo > ahora - TIEMPOS.latido; }
@@ -919,7 +1106,7 @@ export function crearCuaderno(opciones = {}) {
       return d.evidencia ? apuntarEvidencia(Object.assign({ actividad: d.actividad }, d.evidencia)) : no("pantalla");
     }
     const dia = hoy(), progreso = soloProgreso(s), lasDestrezas = Array.isArray(d.destrezas) ? d.destrezas : [];
-    const nuevas = [];
+    const nuevas = [], sumas = [];
     let respuestas = 0, aciertos = 0;
     lasDestrezas.forEach(x => {
       const id = esObjeto(x) ? x.destreza : null;
@@ -937,12 +1124,23 @@ export function crearCuaderno(opciones = {}) {
         nivel: x.nivel !== undefined ? x.nivel : NIVEL_POR_DEFECTO[estado], estado, aciertos: total.aciertos, intentos: total.intentos,
         dias: Math.min(400, antes.ultimo_dia === dia ? Math.max(1, antes.dias) : antes.dias + 1), ultimo_dia: dia,
       });
+      // Lo que sube no es el total, sino lo sumado en esta actividad: la hoja lo añade a lo que tenga. Con «totales»
+      // el número es del juego y sustituye. «auto»: el estado lo ha calculado la biblioteca, y la hoja lo recalcula.
+      sumas.push(x.totales ? null : { a, n, auto: x.estado === undefined && x.nivel === undefined });
       if (!x.totales) { respuestas += n; aciertos += a; }
     });
     if (esEntero(d.respuestas, 0, 100000)) respuestas = d.respuestas;
     if (esEntero(d.aciertos, 0, 100000)) aciertos = Math.min(d.aciertos, respuestas);
     // La sesión de hoy: una fila por alumno, juego, día y entrada. Dentro de la fila los contadores solo crecen.
-    if (!s.contadores || s.contadores.dia !== dia) s.contadores = { dia, minutos: 0, actividades: 0, respuestas: 0, aciertos: 0 };
+    // El identificador de la fila se fija al empezarla: si después se corrige el reloj, la fila sigue siendo la misma.
+    // Y si el día cambia porque el reloj ha dado un salto (el reloj dice que ha pasado mucho más, o mucho menos, que
+    // el contador que no salta), no es un día nuevo: se sigue en la misma fila, y la hoja pondrá la fecha buena.
+    const cont = s.contadores;
+    const salto = cont && cont.dia !== dia && cont.pagina === idDePestana && Math.abs((e.ahora() - cont.reloj) - (e.monotono() - cont.mono)) > 3600000;
+    if (salto) { cont.dia = dia; cont.reloj = e.ahora(); cont.mono = e.monotono(); }
+    else if (!cont || cont.dia !== dia) {
+      s.contadores = { dia, id: dia.replace(/-/g, "") + "-" + s.entrada, pagina: idDePestana, reloj: e.ahora(), mono: e.monotono(), minutos: 0, actividades: 0, respuestas: 0, aciertos: 0 };
+    }
     const c = s.contadores;
     c.minutos = Math.min(1440, c.minutos + (typeof d.minutos === "number" && d.minutos > 0 && isFinite(d.minutos) ? d.minutos : 0));
     c.actividades = Math.min(100000, c.actividades + 1);
@@ -950,7 +1148,7 @@ export function crearCuaderno(opciones = {}) {
     c.aciertos = Math.min(c.respuestas, c.aciertos + aciertos);
     nuevas.forEach(x => ponerDestreza(s.destrezas, x));
     guardarSesion();
-    const idDeSesion = dia.replace(/-/g, "") + "-" + s.entrada;
+    const idDeSesion = c.id || dia.replace(/-/g, "") + "-" + s.entrada;
     const evidencia = d.evidencia && !progreso ? datosDeEvidencia(d.evidencia, typeof d.actividad === "string" && FORMA_CORTA.test(d.actividad) ? d.actividad : undefined) : null;
     const idDeEvidencia = evidencia ? (typeof d.evidencia.id === "string" && FORMA_ID.test(d.evidencia.id) ? d.evidencia.id : "ev-" + idAlAzar(10)) : "";
     if (d.evidencia && !progreso && !evidencia) descartadas.push("evidencia");
@@ -958,9 +1156,20 @@ export function crearCuaderno(opciones = {}) {
       const u = deUsuario(pend, s);
       // De casa se guarda solo el día: ni minutos ni contadores.
       ponerItem(u, { k: "sesion|" + juego + "|" + idDeSesion, juego, tipo: "sesion", id: idDeSesion, datos: progreso ? { dia } : { dia, minutos: Math.round(c.minutos), actividades: c.actividades, respuestas: c.respuestas, aciertos: c.aciertos } });
-      nuevas.forEach(x => {
+      nuevas.forEach((x, i) => {
         const { juego: _j, ultimo_dia: _u, ...datos } = x;
-        ponerItem(u, { k: "destreza|" + juego + "|" + x.destreza, juego, tipo: "destreza", id: x.destreza, datos });
+        const k = "destreza|" + juego + "|" + x.destreza, antes = u.items.find(y => y.k === k), suma = sumas[i];
+        let mas = null;
+        if (suma) {
+          // Los añadidos van en trozos con identificador. Un trozo que ya ha viajado no se toca (puede estar contado
+          // en la hoja aunque la respuesta se perdiera): lo nuevo va en un trozo nuevo.
+          mas = antes && Array.isArray(antes.mas) ? antes.mas.map(t => Object.assign({}, t)) : [];
+          const ultimo = mas[mas.length - 1];
+          if (ultimo && !ultimo.enviado) { ultimo.a += suma.a; ultimo.n += suma.n; } else mas.push({ id: idAlAzar(6), a: suma.a, n: suma.n });
+          while (mas.length > TOPES.sumas) { const viejo = mas.shift(); mas[0].a += viejo.a; mas[0].n += viejo.n; }
+          if (suma.auto) datos.auto = true;
+        }
+        ponerItem(u, { k, juego, tipo: "destreza", id: x.destreza, datos, mas });
       });
       if (evidencia) ponerItem(u, { k: "evidencia|" + juego + "|" + idDeEvidencia, juego, tipo: "evidencia", id: idDeEvidencia, datos: evidencia });
     });
@@ -977,11 +1186,12 @@ export function crearCuaderno(opciones = {}) {
     if (HUECOS.indexOf(hueco) < 0) return no("hueco");
     if (!delJuego.partida) return no("sin-partida");
     cambiarPendientes(pend => {
-      const u = deUsuario(pend, s), k = "partida|" + juego + "|" + hueco, i = u.items.findIndex(x => x.k === k);
+      const u = deUsuario(pend, s), k = claveDePartida(hueco), i = u.items.findIndex(x => x.k === k);
       const antes = i >= 0 ? u.items[i] : { confirmado: (s.bases[hueco] || {}).confirmado || "", enviados: [], avance: (s.partidas[hueco] || {}).avance || 0 };
-      ponerItem(u, { k, juego, tipo: "partida", hueco, confirmado: antes.confirmado || "", enviados: antes.enviados || [], avance: esEntero(d.avance, 0, 1e9) ? d.avance : antes.avance || 0 });
+      ponerItem(u, { k, juego, tipo: "partida", hueco, pestana: idDePestana, confirmado: antes.confirmado || "", enviados: antes.enviados || [], avance: esEntero(d.avance, 0, 1e9) ? d.avance : antes.avance || 0 });
     });
     vivas.add(hueco);
+    copiarPronto(hueco);
     avisar(); programar();
     return { apuntada: true };
   }
@@ -990,6 +1200,10 @@ export function crearCuaderno(opciones = {}) {
   function cuantosPendientes(usuario) {
     const pend = leerPendientes();
     return Object.keys(pend).reduce((n, u) => n + (!usuario || u === usuario ? (pend[u].items || []).length : 0), 0);
+  }
+  // Lo de un usuario que se puede enviar ahora mismo (sin contar lo que espera a mañana o a que vuelva a entrar).
+  function cuantosEnviables(usuario) {
+    return paquetes().reduce((n, p) => n + (!usuario || p.usuario === usuario ? p.crudos.length : 0), 0);
   }
   const ORDEN = { partida: 0, destreza: 1, nota: 2, sesion: 3, evidencia: 4 };
   const ORDEN_DE_CIERRE = { nota: 0, sesion: 1, destreza: 2, evidencia: 3, partida: 4 };
@@ -1000,17 +1214,26 @@ export function crearCuaderno(opciones = {}) {
     if (!c || !c.libro) return [];
     const pend = leerPendientes(), ahora = ahoraDeGoogle(), conocidos = tiposConocidos(), out = [];
     esperaDeLatido = 0;
-    const conSesion = sesion && sesion.caduca > ahora ? sesion.usuario : "";
+    const conSesion = sesion && paseVivo() ? sesion.usuario : "";
     Object.keys(pend).sort((a, b) => (a === conSesion ? -1 : b === conSesion ? 1 : 0)).forEach(usuario => {
       const u = pend[usuario], conPase = usuario === conSesion, permiso = conPase ? sesion.pase : u.resguardo;
       if (!permiso || !Array.isArray(u.items)) return;
       if (!conPase && enOtraPestana(u, usuario, ahora)) { if (u.items.length) esperaDeLatido = Math.max(esperaDeLatido, u.vivo + TIEMPOS.latido - ahora); return; }
-      const porJuego = {};
-      u.items.forEach(it => {
+      const porJuego = {}, partidasPuestas = {};
+      // Las marcas de partida de esta página van primero: de cada juego y hueco solo sale una partida por paquete.
+      const esMia = it => it.tipo === "partida" && it.pestana === idDePestana && it.juego === juego;
+      u.items.slice().sort((a, b) => (esMia(b) ? 1 : 0) - (esMia(a) ? 1 : 0)).forEach(it => {
         if (conocidos.indexOf(it.tipo) < 0) return;                               // el programa de la hoja aún no lo entiende: espera
         if (typeof it.espera === "number" && it.espera > ahora) return;           // se pasó un tope de hoy: espera a mañana
         if (it.espera === "entrada" || it.parado) return;                         // espera a que el alumno vuelva a entrar
-        if (it.tipo === "partida" && !(conPase && it.juego === juego && vivas.has(it.hueco)) && !esObjeto(it.copia)) return;
+        if (it.tipo === "partida") {
+          const delJuegoAbierto = conPase && esMia(it) && vivas.has(it.hueco);    // se le puede pedir al juego ahora mismo
+          if (!delJuegoAbierto && !esObjeto(it.copia)) return;                    // ni juego a quien preguntar ni copia: no hay qué subir
+          if (!esMia(it) && paginaViva(u, it.pestana, ahora)) return;             // es de otra página que sigue abierta: la sube ella
+          const hueco = it.juego + "|" + it.hueco;
+          if (partidasPuestas[hueco]) return;                                     // otra marca del mismo hueco: irá en un paquete siguiente
+          partidasPuestas[hueco] = true;
+        }
         (porJuego[it.juego] = porJuego[it.juego] || []).push(it);
       });
       Object.keys(porJuego).sort((a, b) => (a === juego ? -1 : b === juego ? 1 : 0)).forEach(j => out.push({ usuario, juego: j, conPase, permiso, crudos: porJuego[j] }));
@@ -1021,14 +1244,14 @@ export function crearCuaderno(opciones = {}) {
   function preparar(p, opc = {}) {
     const orden = opc.cierre ? ORDEN_DE_CIERRE : ORDEN, desfase = desfaseDelReloj();
     const crudos = p.crudos.slice().sort((a, b) => orden[a.tipo] - orden[b.tipo]).slice(0, opc.cierre ? TOPES.elementos : maximoPorEnvio);
-    const items = [], sinFuente = [];
+    const items = [], sinFuente = [], conSumas = [];
     let largo = 200 + p.permiso.length;
     const cabe = texto => (opc.cierre ? bytesDe(texto) : texto.length) + largo <= (opc.cierre ? TOPES.baliza : TOPES.envio);
     crudos.forEach(it => {
       const cuando = isoDe(Math.min(it.t + desfase, ahoraDeGoogle()));
       let envio, partida = null;
       if (it.tipo === "partida") {
-        const datos = p.conPase && it.juego === juego && vivas.has(it.hueco) ? partidaDelJuego(it.hueco) : null;
+        const datos = p.conPase && it.juego === juego && it.pestana === idDePestana && vivas.has(it.hueco) ? partidaDelJuego(it.hueco) : null;
         const fuente = datos ? { avance: it.avance || 0, datos } : esObjeto(it.copia) ? { avance: it.copia.avance || 0, datos: it.copia.datos } : null;
         if (!fuente || !esObjeto(fuente.datos)) { sinFuente.push(it.k); return; }   // el juego dice que no hay partida que subir
         const marca = marcaDe(JSON.stringify(fuente.datos) + "|" + fuente.avance);
@@ -1037,18 +1260,24 @@ export function crearCuaderno(opciones = {}) {
         const sobre = [it.confirmado].concat(it.enviados || []).filter((x, i, l) => x && x !== id && l.indexOf(x) === i).slice(-TOPES.sobre);
         envio = { id, tipo: "partida", cuando, datos: { hueco: it.hueco, sobre, avance: fuente.avance, datos: fuente.datos } };
         partida = { id, marca };
+      } else if (it.tipo === "destreza" && Array.isArray(it.mas) && it.mas.length) {
+        // La destreza sube con lo sumado aquí («mas»), no como un total que pise lo de la hoja.
+        envio = { id: it.id, tipo: it.tipo, cuando, datos: Object.assign({}, it.datos, { mas: it.mas.map(t => ({ id: t.id, aciertos: t.a, intentos: t.n })) }) };
       } else envio = { id: it.id, tipo: it.tipo, cuando, datos: it.datos };
       const texto = JSON.stringify(envio);
       if (!cabe(texto) && (items.length || opc.cierre)) return;   // lo que no cabe va en el paquete siguiente
       largo += (opc.cierre ? bytesDe(texto) : texto.length) + 1;
       items.push({ k: it.k, n: it.n, envio, partida });
+      if (envio.datos.mas) conSumas.push(it.k);
     });
     // Cada guardado dice en cuáles se apoya: antes de salir se apunta que este identificador ya ha viajado.
     const partidas = items.filter(x => x.partida);
-    if (partidas.length || sinFuente.length) {
+    if (partidas.length || sinFuente.length || conSumas.length) {
       cambiarPendientes(pend => {
         const u = pend[p.usuario];
         if (u && sinFuente.length) u.items = (u.items || []).filter(y => sinFuente.indexOf(y.k) < 0);
+        // Los añadidos que salen quedan marcados: ya no se les suma nada más, porque la hoja puede haberlos contado.
+        ((u && u.items) || []).forEach(y => { if (conSumas.indexOf(y.k) >= 0 && Array.isArray(y.mas)) y.mas.forEach(t => { t.enviado = true; }); });
         partidas.forEach(x => {
           const marca = ((pend[p.usuario] || {}).items || []).find(y => y.k === x.k);
           if (!marca) return;
@@ -1145,6 +1374,7 @@ export function crearCuaderno(opciones = {}) {
     ultimoEnvio = e.ahora();
     if (r.ok) {
       prisa = p.crudos.length > items.length;   // no ha cabido todo: lo que falta no espera el ritmo
+      trasConflicto = false;
       asentar(p, items, r);
       maximoPorEnvio = TOPES.elementos;
       return { fallo: "" };
@@ -1195,6 +1425,12 @@ export function crearCuaderno(opciones = {}) {
           }
           // Si ha cambiado mientras el envío iba de camino, lo nuevo sigue pendiente.
           if (actual.n === it.n) u.items.splice(i, 1);
+          else if (Array.isArray(it.envio.datos.mas) && Array.isArray(actual.mas)) {
+            // De una destreza que ha seguido sumando, salen los añadidos que la hoja acaba de contar.
+            const contados = it.envio.datos.mas.map(t => t.id);
+            actual.mas = actual.mas.filter(t => contados.indexOf(t.id) < 0);
+            if (!actual.mas.length) u.items.splice(i, 1);
+          }
         } else if (s.que === "rechazado") {
           u.items.splice(i, 1);
           apuntarAviso("rechazo", (typeof s.x.mensaje === "string" ? s.x.mensaje.slice(0, 200) : "La hoja ha rechazado un elemento.") + " No se ha guardado.", p.usuario);
@@ -1209,11 +1445,16 @@ export function crearCuaderno(opciones = {}) {
           const junta = hoja.datos ? juntarPartidas(actual.hueco, mia, hoja) : mia;
           actual.confirmado = hoja.guardado; actual.enviados = []; delete actual.ultimo;
           if (junta === hoja) u.items.splice(i, 1);
-          else { prisa = true; actual.avance = junta.avance; actual.copia = { avance: junta.avance, datos: junta.datos }; actual.n = (actual.n || 0) + 1; actual.t = e.ahora(); }
+          else {
+            prisa = true; trasConflicto = true; actual.avance = junta.avance; actual.copia = { avance: junta.avance, datos: junta.datos }; actual.n = (actual.n || 0) + 1; actual.t = e.ahora();
+            // La partida juntada es ahora la de este juego: la marca pasa a ser de esta página, que es quien la tiene cargada.
+            if (enSesion && actual.pestana !== idDePestana) { actual.k = claveDePartida(actual.hueco); actual.pestana = idDePestana; }
+          }
           if (enSesion) {
             enSesion.bases[actual.hueco] = { confirmado: hoja.guardado };
             enSesion.partidas[actual.hueco] = { avance: junta.avance, datos: junta.datos, origen: junta === hoja ? "hoja" : "juntada" };
-            if (junta !== mia) cargas.push({ hueco: actual.hueco, avance: junta.avance, datos: copia(junta.datos) });
+            // Solo se le cambia la partida al juego abierto si la marca era de esta página.
+            if (junta !== mia && (!actual.pestana || actual.pestana === idDePestana)) cargas.push({ hueco: actual.hueco, avance: junta.avance, datos: copia(junta.datos) });
           }
         }
       });
@@ -1237,7 +1478,7 @@ export function crearCuaderno(opciones = {}) {
     // Hay atraso si queda algo de quien ya no está, o más de un paquete: entonces no se espera el ritmo.
     const atraso = prisa || lista.length > 1 || !lista[0].conPase || lista[0].crudos.length > maximoPorEnvio;
     const espera = reintento.hasta > ahora ? reintento.hasta - ahora
-      : Math.max(pronto === undefined ? 500 : pronto, ultimoEnvio + (atraso ? TIEMPOS.atraso : ritmo) * 1000 - ahora);
+      : Math.max(pronto === undefined ? 500 : pronto, ultimoEnvio + (trasConflicto ? TIEMPOS.trasConflicto : atraso ? TIEMPOS.atraso : ritmo) * 1000 - ahora);
     temporizador = e.despues(() => { temporizador = null; enviar(); }, espera);
   }
   function pararTemporizadores() {
@@ -1260,16 +1501,20 @@ export function crearCuaderno(opciones = {}) {
 
   // El envío de cierre: lo termina el navegador aunque la página se cierre, pero admite poco (64 KiB, en bytes).
   // Lleva primero notas, sesión y destrezas, y la partida solo si cabe. No se sabe si llega: nada sale de la lista.
+  // Sale también cuando ya no hay sesión (el alumno pulsó «Salir» y cierra antes de que acabe de subir): entonces
+  // va con el resguardo de quien tenga algo pendiente.
   function alOcultar() {
-    if (!sesion || !conectado()) return false;
-    guardarCopiasDePartida();
+    if (!conectado()) return false;
+    if (sesion) guardarCopiasDePartida();
     // Al cerrar, el navegador avisa dos veces seguidas (página oculta y página que se va): basta un envío.
     if (e.ahora() - ultimoCierre < 3000) return false;
-    const p = paquetes().find(x => x.conPase && x.juego === juego) || paquetes().find(x => x.conPase);
+    const lista = paquetes();
+    const p = lista.find(x => x.conPase && x.juego === juego) || lista.find(x => x.conPase) || (sesion ? null : lista[0]);
     if (!p) return false;
     const items = preparar(p, { cierre: true });
     if (!items.length) return false;
-    const cuerpo = { v: VERSION, accion: "guardar", juego: p.juego, pase: p.permiso, items: items.map(x => x.envio) };
+    const cuerpo = { v: VERSION, accion: "guardar", juego: p.juego, items: items.map(x => x.envio) };
+    cuerpo[p.conPase ? "pase" : "resguardo"] = p.permiso;
     const c = conexion();
     if (c.credencial) cuerpo.credencial = c.credencial;
     ultimoCierre = e.ahora();
@@ -1287,10 +1532,22 @@ export function crearCuaderno(opciones = {}) {
     if (s) {
       if (lleno) { clase = "lleno"; texto = "No queda sitio para guardar. Avisa a tu maestro."; }
       else if (!mios) { clase = "guardado"; texto = "Guardado ✔"; }
+      else if (saliendo) { clase = "guardando"; texto = "Guardando… no cierres todavía"; }
       else if (enCurso) { clase = "guardando"; texto = "Guardando…"; }
       else { clase = "pendiente"; texto = "Pendiente de guardar (" + mios + ")"; }
+    } else if (despedido || todos) {
+      // Nadie dentro, pero la marca no se queda en blanco: al sonar el timbre el alumno tiene que saber cuándo
+      // puede cerrar. Mientras lo de quien acaba de salir sigue subiendo, lo dice; y al terminar, también.
+      const suyos = despedido ? cuantosPendientes(despedido) : 0, nombre = nombreDeUsuario(despedido);
+      const subiendo = !parado && (cuantosEnviables() > 0 || (!!enCurso && todos > 0) || esperaDeLatido > 0);
+      if (lleno) { clase = "lleno"; texto = "No queda sitio para guardar. Avisa a tu maestro."; }
+      else if (subiendo && reintento.fallosDeRed >= 2) { clase = "sin-red"; texto = "No hay conexión. Lo que falta se queda en este dispositivo y subirá solo. Avisa a tu maestro."; }
+      else if (subiendo) { clase = "saliendo"; texto = (suyos ? "Guardando lo de " + nombre : "Guardando lo que faltaba") + "… no cierres todavía"; }
+      else if (suyos) { clase = "pendiente"; texto = "Queda algo de " + nombre + " sin guardar. Avisa a tu maestro."; }
+      else if (despedido) { clase = "todo-guardado"; texto = "Todo guardado ✔ Ya puedes cerrar"; }
     }
-    return { conectado: true, sesion: s ? { usuario: s.usuario, nombre: nombreDeUsuario(s.usuario) } : null, pendientes: s ? mios : todos, deOtros: todos - mios, enviando: !!enCurso, clase, texto, lleno, aviso };
+    return { conectado: true, sesion: s ? { usuario: s.usuario, nombre: nombreDeUsuario(s.usuario) } : null, pendientes: s ? mios : todos, deOtros: todos - mios, enviando: !!enCurso, saliendo: !!saliendo,
+      despedido: !s && despedido ? { usuario: despedido, nombre: nombreDeUsuario(despedido) } : null, clase, texto, lleno, aviso };
   }
   function alCambiar(funcion) { oyentes.add(funcion); llamar(funcion, estado()); return () => oyentes.delete(funcion); }
   function alSalir(funcion) { alSalirOyentes.add(funcion); return () => alSalirOyentes.delete(funcion); }
@@ -1377,8 +1634,8 @@ export function crearCuaderno(opciones = {}) {
   function arrancar() {
     if (!e.memoria) return;   // sin memoria del navegador no hay cuaderno: el juego funciona sin él
     const c = conexion();
-    // Pasado el fin de curso, la biblioteca borra sola del dispositivo lo que tenga del cuaderno.
-    if (c && c.fin && FORMA_DIA.test(c.fin) && hoy() > c.fin) borrarLoDelCuaderno("fin-de-curso");
+    // Si el reloj de este dispositivo dice que el curso ha acabado, se le pregunta a la puerta antes de borrar nada.
+    if (c && c.fin && FORMA_DIA.test(c.fin) && hoy() > c.fin) { finPorConfirmar = true; confirmarFinDeCurso().catch(() => { finPorConfirmar = true; }); }
     mirarEnlace();
     mirarSesionGuardada();
     if (!conectado()) return;
@@ -1389,8 +1646,14 @@ export function crearCuaderno(opciones = {}) {
   function escuchar() {
     const v = e.ventana, d = e.documento;
     if (v && typeof v.addEventListener === "function") {
-      v.addEventListener("online", () => { reintento = { hasta: 0, fallosDeRed: 0, vecesOcupado: 0 }; programar(5000 * e.aleatorio()); });
-      v.addEventListener("pagehide", () => { alOcultar(); });
+      v.addEventListener("online", () => {
+        reintento = { hasta: 0, fallosDeRed: 0, vecesOcupado: 0 };
+        if (finPorConfirmar) confirmarFinDeCurso().catch(() => { finPorConfirmar = true; });
+        programar(5000 * e.aleatorio());
+      });
+      // La página se va (se cierra o se recarga): sale el envío de cierre y esta página deja de dar señales, para
+      // que lo que quede lo pueda subir enseguida otra pestaña, o este mismo juego al volver a abrirse.
+      v.addEventListener("pagehide", () => { alOcultar(); if (sesion) { const s = sesion; cambiarPendientes(pend => { dejarDeLatir(pend[s.usuario]); }); } });
       v.addEventListener("storage", ev => { if (!ev || !ev.key || ev.key.indexOf("cuaderno-") === 0) { avisar(); programar(); } });
     }
     if (d && typeof d.addEventListener === "function") {
@@ -1406,6 +1669,8 @@ export function crearCuaderno(opciones = {}) {
     juego, area,
     // conexión
     conectado, clases, enlacePendiente, aceptarEnlace, rechazarEnlace, probarConexion, desconectar,
+    // el fin de curso que dice el reloj del dispositivo, pendiente de que lo confirme la puerta (para pruebas y para la zona del maestro)
+    finDeCursoPorConfirmar: () => finPorConfirmar, confirmarFinDeCurso,
     // entrar y salir
     pantallaDeEntrada, lista, listaGuardada, entrar, quien, salir, sesionPorConfirmar, seguir, noSoyYo, alSalir, actividad,
     usuarioSugerido: () => (sugerido ? { usuario: sugerido, nombre: nombreDeUsuario(sugerido) } : null),

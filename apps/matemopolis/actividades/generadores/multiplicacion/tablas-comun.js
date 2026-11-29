@@ -215,9 +215,16 @@ export function crearGeneradorDeTablas({ destreza, version, tablas, lugares, mas
     return directa(base, palabras);
   }
 
+  // En el escalón 2 la tabla puede hacer de número de grupos: «10 bandejas de 9» (tabla del 10).
+  // Contar de 9 en 9 es justo lo que no se sabe todavía: la pista y el problema más pequeño le
+  // dan la vuelta («es lo mismo que 9 bandejas de 10») y cuentan por el número de la tabla.
+  // Con la tabla del 2, del 3 o del 4 no hace falta: doblar o sumar dos o tres veces ya es fácil.
+  const laTablaAgrupa = ({ escalon, datos }) => escalon === 2 && datos.grupos === datos.tabla && datos.grupos >= 5 && datos.cabe >= 2 && datos.cabe !== datos.grupos;
+
   // Escalones 1 y 2: «7 bolsas de 5 picos», o «7 × 5» en la ronda.
   function directa(base, e) {
     const { grupos: g, cabe: c, total } = base.datos;
+    const dadaLaVuelta = laTablaAgrupa(base);
     const enLaObra = base.lugar === 'obra';
     const hayDibujo = base.escalon === 1 || !enLaObra;
     const seCuenta = base.escalon === 1 && !base.sinContar;
@@ -237,8 +244,22 @@ export function crearGeneradorDeTablas({ destreza, version, tablas, lugares, mas
       solucion: { [clave]: total },
       comprobacion: comoSuma(g, c),
       errores,
-      pista: g < 2 || c < 2 ? 'Piensa en hileras de azulejos.' : `Cuenta de ${c} en ${c}, ${e.unGrupo} cada vez.`,
-      masPequeno: pequenoDeDirecta(e, g, c),
+      pista: g < 2 || c < 2 ? 'Piensa en hileras de azulejos.'
+        : dadaLaVuelta ? `Es lo mismo que ${c} ${e.grupos} de ${g}. Cuenta de ${g} en ${g}.`
+          : `Cuenta de ${c} en ${c}, ${e.unGrupo} cada vez.`,
+      masPequeno: dadaLaVuelta ? pequenoDadoLaVuelta(e, g, c) : pequenoDeDirecta(e, g, c),
+    };
+  }
+
+  // El problema más pequeño de «g grupos de c» cuando «g» es la tabla: se le da la vuelta y se
+  // pide un hecho de esa tabla por 1, 2 o 5, que son los que ya se saben.
+  function pequenoDadoLaVuelta(e, g, c) {
+    const pocos = c >= 6 ? 5 : c >= 3 ? 2 : 1;
+    const esos = pocos === 1 ? e.unGrupo : `${pocos} ${e.grupos}`;
+    return {
+      texto: `Es lo mismo que ${c} ${e.grupos} de ${g}. ¿${e.cuantasCosas} ${e.cosas} hay en ${esos} de ${g}?`,
+      solucion: { hay: sumaRepetida(pocos, g) },
+      unidad: e.cosas,
     };
   }
 
@@ -309,6 +330,9 @@ export function crearGeneradorDeTablas({ destreza, version, tablas, lugares, mas
       return `Compruébalo: ¿con ${dada === 1 ? e.unGrupo : `${dada} ${e.grupos}`} de ${c} salen ${total}?`;
     }
     if (g < 2 || c < 2) return 'Casi. Piensa en hileras de azulejos.';
+    // Con el dibujo tapado, un grupo de más es leer el cartel como «los que hay debajo del paño».
+    if (cuenta.dibujo && cuenta.dibujo.contables === false && dada === (g + 1) * c) return `Son ${g} ${e.grupos} en total, no ${g + 1}. Mira el cartel.`;
+    if (laTablaAgrupa(cuenta)) return `Casi. Es lo mismo que ${c} ${e.grupos} de ${g}: cuenta de ${g} en ${g}.`;
     return `Casi. Cuenta de ${c} en ${c}, ${e.unGrupo} cada vez.`;
   }
 
@@ -356,4 +380,18 @@ export function crearGeneradorDeTablas({ destreza, version, tablas, lugares, mas
   }
 
   return Object.freeze({ lugares: Object.freeze([...lugares]), variantes, errores: erroresDeTablas, generar, reconocerError, gemela, esGemela });
+}
+
+/**
+ * Elige el ejemplo resuelto de «Enséñame uno». «lista» trae dos por escalón: el del mapa de
+ * destrezas y otro con otros números; cada uno dice sus dos números en «numeros».
+ * Sale el del mapa, salvo que sea la cuenta que el niño tiene delante (los mismos dos números)
+ * o dé su misma respuesta: entonces sale el otro. El ejemplo es siempre de OTRA cuenta.
+ */
+export function elegirEjemplo(lista, cuenta = null) {
+  const pareja = (numeros) => [...numeros].sort((a, b) => a - b).join('×');
+  const coincide = (ej) => Boolean(cuenta && cuenta.datos && cuenta.solucion)
+    && (pareja(ej.numeros) === pareja([cuenta.datos.grupos, cuenta.datos.cabe]) || Object.values(ej.solucion)[0] === Object.values(cuenta.solucion)[0]);
+  const { numeros, ...elegido } = coincide(lista[0]) ? lista[1] : lista[0];
+  return { ...elegido, texto: { situacion: [...elegido.texto.situacion], pregunta: elegido.texto.pregunta }, pasos: [...elegido.pasos], solucion: { ...elegido.solucion } };
 }

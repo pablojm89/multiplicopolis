@@ -45,6 +45,52 @@ export function guardar(sesion, ui, clave = CLAVE) {
   }
 }
 
+/** El principio de todas las claves del prototipo en la memoria del navegador. */
+export const PREFIJO = 'matemopolis-p0-';
+
+/** Quita solo la sesión de ahora, sin apartarla (una que aún no ha empezado no deja nada que guardar). */
+export function quitar(clave = CLAVE) {
+  const m = memoria();
+  if (!m) return;
+  try {
+    m.removeItem(clave);
+  } catch {
+    // sin memoria no hay nada que quitar
+  }
+}
+
+/** Las claves del prototipo que hay ahora mismo en la memoria del navegador. */
+export function clavesGuardadas() {
+  const m = memoria();
+  if (!m) return [];
+  try {
+    const claves = [];
+    for (let i = 0; i < m.length; i += 1) {
+      const clave = m.key(i);
+      if (typeof clave === 'string' && clave.startsWith(PREFIJO)) claves.push(clave);
+    }
+    return claves;
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * El borrado de verdad (tarea 14 del plan; apartado 11.5): quita de este navegador TODO lo del
+ * prototipo: la sesión, la que estuviera apartada y la marca del cajón de monedas. No deja copia.
+ * Devuelve true si después no queda ninguna clave con el prefijo del prototipo.
+ */
+export function borrarTodo() {
+  const m = memoria();
+  if (!m) return false;
+  try {
+    for (const clave of clavesGuardadas()) m.removeItem(clave);
+  } catch {
+    return false;
+  }
+  return clavesGuardadas().length === 0;
+}
+
 /** Aparta la sesión guardada (para no perder su registro) y deja el sitio libre para otra. */
 export function apartar() {
   const m = memoria();

@@ -1,0 +1,4 @@
+# Lo que guarda el servidor de pruebas con «--archivo»: las pestañas y los SECRETOS del libro de prueba.
+# No se sube nunca. (Y en el servidor de pruebas no se cargan nunca datos reales.)
+*.datos.json
+datos.json

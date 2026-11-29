@@ -82,7 +82,7 @@ export const TEXTOS_DE_MEDIDA = Object.freeze([
   { clave: 'med.mon.cajon_arrastre', quien: 'juego', tipo: 'rotulo', texto: 'El cajón: arrastra las monedas con el ratón' },
   { clave: 'med.mon.quitar', quien: 'juego', tipo: 'boton', texto: 'Quitar la última' },
   { clave: 'med.mon.listo', quien: 'juego', tipo: 'boton', texto: 'Listo (Intro)' },
-  { clave: 'med.mon.aun_no', quien: 'reme', tipo: 'bocadillo', texto: 'Todavía no es {dinero}. Cuenta otra vez.' },
+  { clave: 'med.mon.aun_no', quien: 'reme', tipo: 'bocadillo', texto: 'No sale {dinero}. Cuenta otra vez.' },
   { clave: 'med.mon.bien', quien: 'reme', tipo: 'bocadillo', texto: 'Eso es: {dinero}.' },
   { clave: 'med.mon.arrastrala', quien: 'reme', tipo: 'bocadillo', texto: 'Llévala hasta el platillo sin soltar el botón.' },
   { clave: 'med.mon.quitar_arrastre', quien: 'juego', tipo: 'rotulo', texto: 'Para quitar una, arrástrala fuera del platillo.' },

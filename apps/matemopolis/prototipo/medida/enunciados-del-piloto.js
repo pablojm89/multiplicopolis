@@ -62,8 +62,9 @@ export const ENUNCIADOS = Object.freeze([
   // --- El final: tres para todos, de 20, 25 y 30 palabras, escritos para el piloto ---
   {
     id: 'final-20-molletes-del-horno', para: 'final', palabras: 20, plantilla: 'molletes-del-horno', literal: false, valores: { a: 40, b: 25 },
-    frases: ['Rafa tenía 40 molletes en el mostrador.', 'Luego saca 25 del horno para el recreo.'],
-    pregunta: '¿Cuántos molletes tiene ahora Rafa?', operacion: 'sumar', cuenta: '40 + 25',
+    // Sin doble lectura: «saca 25 para el recreo» se leía también como que se los llevan.
+    frases: ['Rafa tenía 40 molletes en el mostrador.', 'Del horno salen otros 25 y los pone allí.'],
+    pregunta: '¿Cuántos molletes hay ahora?', operacion: 'sumar', cuenta: '40 + 25',
   },
   {
     id: 'final-25-filas-de-lechugas', para: 'final', palabras: 25, plantilla: 'filas-de-lechugas', literal: false, valores: { f: 4, c: 6 },

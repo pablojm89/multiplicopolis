@@ -162,18 +162,104 @@ for (const tipo of MONTAJES) {
     assert.match(m.filas("Avisos")[0].detalle, /Hay que actualizar el programa de la hoja/);
   });
 
-  prueba("nota: un título que empieza por «=» se guarda como texto, no como fórmula", () => {
+  prueba("un título o un nombre que empieza por =, +, -, @ o un apóstrofo no se guarda: fuera de la hoja podría volverse fórmula", () => {
     const { m, a } = conDos();
-    const titulos = ["=HYPERLINK(\"http://x\")", "+34 600", "-5", "@todos", "007", "5-11", "2027-01-12", "'comilla", "true"];
-    guardar(m, a.pase, titulos.map((titulo, i) => nota("r-titulo-" + i, { titulo })));
+    // La defensa de la capa de Google (un apóstrofo delante) no viaja con los datos: si las notas se descargan o
+    // pasan a otra herramienta, el texto volvería a empezar por «=». Por eso el programa no lo deja entrar.
+    const malos = ["=1+1", "=HYPERLINK(\"http://ejemplo.invalid\",\"ver\")", "+34600000000", "-2+3", "@SUM(1)", "'=A1", "  =A1", "\uFF1DA1", "\uFF0B1"];
+    const r = guardar(m, a.pase, malos.map((titulo, i) => nota("r-malo-" + i, { titulo })));
+    assert.equal(r.recibidos, 0);
+    assert.deepEqual(motivos(r), malos.map(() => "titulo"));
+    assert.match(r.rechazados[0].mensaje, /empieza por un signo/);
+    assert.equal(m.tabla("Notas").length, 0);
+    const d = guardar(m, a.pase, [destreza("d-formula", { nombre: "=HYPERLINK(\"http://ejemplo.invalid\",\"ver\")" }), destreza("d-buena", { nombre: "Tabla del 7 (2 = dos)" })]);
+    assert.deepEqual(d.rechazados.map(x => [x.id, x.motivo]), [["d-formula", "titulo"]]);
+    assert.deepEqual(m.tabla("Destrezas").map(f => f.nombre), ["Tabla del 7 (2 = dos)"]);
+    // Lo que no empieza por un signo se guarda tal cual, como texto.
+    const titulos = ["007", "5-11", "2027-01-12", "true", "Sumas: 3 + 4 = 7", "a@b", "¿-5 o +5?"];
+    assert.equal(guardar(m, a.pase, titulos.map((titulo, i) => nota("r-titulo-" + i, { titulo }))).recibidos, titulos.length);
     assert.deepEqual(m.tabla("Notas").map(f => f.titulo), titulos);
     for (const f of m.tabla("Notas")) assert.equal(typeof f.titulo, "string");
     if (tipo === "gs") assert.deepEqual(m.doble.hoja("Notas").formulas(), []);
   });
 
+  prueba("evidencia: «lugar», «actividad» y «evento» tienen que ser textos; una lista o un número no llegan a la celda", () => {
+    const { m, a } = conDos();
+    const r = guardar(m, a.pase, [
+      evidencia("e-lista", { lugar: ["pista"] }), evidencia("e-lista-doble", { actividad: [["relevos"]] }), evidencia("e-numero", { evento: 123 }),
+      evidencia("e-si", { lugar: true }), evidencia("e-objeto", { lugar: { toString: "pista" } }), evidencia("e-buena"),
+    ]);
+    assert.equal(r.recibidos, 1);
+    assert.deepEqual(r.rechazados.map(x => [x.id, x.motivo]), [["e-lista", "forma"], ["e-lista-doble", "forma"], ["e-numero", "forma"], ["e-si", "forma"], ["e-objeto", "forma"]]);
+    const filas = m.tabla("Evidencias");
+    assert.deepEqual(filas.map(f => f.id), ["e-buena"]);
+    for (const campo of ["lugar", "actividad", "evento"]) assert.equal(typeof filas[0][campo], "string");
+  });
+
+  prueba("evidencia: un reenvío no duplica aunque entre medias hayan entrado miles de filas de otros", () => {
+    const m = montar(tipo);
+    m.conClase({ alumnos: 12 });
+    const a = m.entrar(1);
+    assert.equal(guardar(m, a.pase, [evidencia("e-primera")], { juego: "pabellon" }).recibidos, 1);
+    // Once compañeros mandan 200 evidencias cada uno: 2.200 filas ajenas por medio.
+    for (let n = 2; n <= 12; n++) {
+      const e = m.entrar(n);
+      for (let lote = 0; lote < 5; lote++) {
+        assert.equal(guardar(m, e.pase, Array.from({ length: 40 }, (_, i) => evidencia("e-" + n + "-" + lote + "-" + i)), { juego: "pabellon" }).recibidos, 40);
+      }
+    }
+    assert.equal(m.tabla("Evidencias").length, 2201);
+    // La tableta de A, que se quedó sin red, reenvía la suya con el resguardo: ya estaba.
+    assert.equal(guardar(m, a.resguardo, [evidencia("e-primera")], { juego: "pabellon", resguardo: true }).recibidos, 1);
+    assert.equal(m.tabla("Evidencias").filter(f => f.id === "e-primera").length, 1, "la misma evidencia no se escribe dos veces");
+    // Y tres semanas después, lo mismo (el resguardo dura cinco).
+    m.avanzar(21 * 86400000);
+    assert.equal(guardar(m, a.resguardo, [evidencia("e-primera"), evidencia("e-nueva")], { juego: "pabellon", resguardo: true }).recibidos, 2);
+    assert.equal(m.tabla("Evidencias").filter(f => f.usuario === a.usuario).length, 2);
+    // El tope del día también se cuenta bien con filas ajenas por medio.
+    const b = m.entrar(2);
+    m.avanzar(-21 * 86400000);
+    const sobra = guardar(m, b.pase, [evidencia("e-una-de-mas")], { juego: "pabellon" });
+    assert.deepEqual(sobra.aplazados.map(x => x.motivo), ["tope"]);
+  });
+
+  prueba("destreza con «mas»: la hoja suma lo hecho en cada sitio, llegue en el orden que llegue, y un reenvío no cuenta dos veces", () => {
+    const { m, a } = conDos();
+    const sumar = (id, aciertos, intentos, extra = {}) => destreza("tilde-llanas", { nivel: 1, estado: "aprendiendo", auto: true, aciertos, intentos, mas: [{ id, aciertos, intentos }], ...extra });
+    const enHoja = () => { const f = m.tabla("Destrezas").find(x => x.destreza === "tilde-llanas"); return [f.aciertos, f.intentos, f.estado, f.nivel]; };
+    // En clase: 5 de 10.
+    assert.equal(guardar(m, a.pase, [sumar("aula01", 5, 10)]).recibidos, 1);
+    assert.deepEqual(enHoja(), [5, 10, "aprendiendo", 1]);
+    // En casa, esa tarde: 9 de 10 más. El dispositivo de casa cree que el total es 14 de 20.
+    assert.equal(guardar(m, a.pase, [sumar("casa01", 9, 10, { aciertos: 14, intentos: 20 })], { enCasa: true }).recibidos, 1);
+    assert.deepEqual(enHoja(), [14, 20, "le-sale", 2]);
+    // Al día siguiente sube, con el resguardo, lo que había quedado pendiente en el ordenador del aula: el mismo
+    // añadido de ayer (que ya estaba contado) y otro de 2 de 5 que no llegó a subir. Su «total» es viejo: 7 de 15.
+    m.avanzar(20 * 3600000);
+    const tarde = destreza("tilde-llanas", { nivel: 1, estado: "aprendiendo", auto: true, aciertos: 7, intentos: 15, mas: [{ id: "aula01", aciertos: 5, intentos: 10 }, { id: "aula02", aciertos: 2, intentos: 5 }] });
+    assert.equal(guardar(m, a.resguardo, [tarde], { resguardo: true }).recibidos, 1);
+    assert.deepEqual(enHoja(), [16, 25, "aprendiendo", 1], "5 + 9 + 2 de 10 + 10 + 5: lo de casa no se ha borrado y lo de ayer no se ha contado dos veces");
+    // Repetir el mismo envío no cambia nada.
+    assert.equal(guardar(m, a.resguardo, [tarde], { resguardo: true }).recibidos, 1);
+    assert.deepEqual(enHoja(), [16, 25, "aprendiendo", 1]);
+    assert.equal(m.tabla("Destrezas").find(x => x.destreza === "tilde-llanas").sumados, "aula01 casa01 aula02");
+    // Sin «mas» (el juego manda sus totales), la fila se sustituye como siempre.
+    const otraVez = m.entrar(1);
+    assert.deepEqual(otraVez.destrezas.map(d => [d.destreza, d.aciertos, d.intentos]), [["tilde-llanas", 16, 25]], "al entrar, el juego recibe los totales de la hoja");
+    assert.equal(guardar(m, otraVez.pase, [destreza("tilde-llanas", { nivel: 3, estado: "dominada", aciertos: 40, intentos: 41 })]).recibidos, 1);
+    assert.deepEqual(enHoja(), [40, 41, "dominada", 3]);
+    // Un «mas» mal formado se rechaza.
+    const malos = guardar(m, otraVez.pase, [
+      destreza("d-mala-1", { mas: [{ id: "x1", aciertos: 3, intentos: 2 }] }), destreza("d-mala-2", { mas: "5" }),
+      destreza("d-mala-3", { mas: [] }), destreza("d-mala-4", { mas: [{ id: "=1+1", aciertos: 1, intentos: 1 }] }),
+      destreza("d-mala-5", { mas: Array.from({ length: 9 }, (_, i) => ({ id: "t" + i, aciertos: 1, intentos: 1 })) }),
+    ]);
+    assert.deepEqual(motivos(malos), ["numeros", "numeros", "numeros", "numeros", "numeros"]);
+  });
+
   prueba("nota propuesta: solo de Matemópolis, entera, una por criterio y trimestre, y se sustituye", () => {
     const m = montar(tipo);
-    m.conClase({ curso: 3, grupo: "3A" });
+    m.conClase({ curso: 3, grupo: "3A", propuestas: "matemopolis" });
     const e = m.entrar(1, { juego: "matemopolis" });
     const propuesta = (trimestre, valor) => ({ id: "propuesta-MAT.3.1.2-t" + trimestre, tipo: "nota", datos: { codigo: "MAT.3.1.2", clase: "propuesta", nota: valor, titulo: "Nota del trimestre" } });
     assert.equal(guardar(m, e.pase, [propuesta(1, 5), propuesta(2, 6)], { juego: "matemopolis" }).recibidos, 2);
@@ -194,6 +280,40 @@ for (const tipo of MONTAJES) {
       { id: "propuesta-sin-codigo-t1", tipo: "nota", datos: { clase: "propuesta", nota: 7 } },
     ], { juego: "matemopolis" });
     assert.deepEqual(motivos(r), ["propuesta", "propuesta", "propuesta", "propuesta", "propuesta"]);
+  });
+
+  prueba("nota propuesta: solo en las clases donde el maestro lo ha dicho, y solo del trimestre de ahora", () => {
+    const propuesta = (codigo, trimestre, valor) => ({ id: "propuesta-" + codigo + "-t" + trimestre, tipo: "nota", datos: { codigo, clase: "propuesta", nota: valor, titulo: "Nota del trimestre" } });
+    // Una clase corriente: la columna «propuestas» está vacía y no se admite ninguna nota ya calculada. Así, quien
+    // ha entrado por La Lupa no puede guardar «como Matemópolis» un 10 que tape todas sus notas.
+    const m = montar(tipo);
+    m.conClase();
+    const a = m.entrar(1);
+    const r = guardar(m, a.pase, [propuesta("MAT.5.1.1", 2, 10)], { juego: "matemopolis" });
+    assert.deepEqual(motivos(r), ["propuesta"]);
+    assert.match(r.rechazados[0].mensaje, /En esta clase ese juego no puede mandar una nota ya calculada/);
+    assert.equal(m.tabla("Notas").length, 0);
+    assert.equal(m.filas("Avisos").filter(f => f.tipo === "rechazo").length, 1);
+    // Con el juego apuntado en la clase, entra la del trimestre de ahora; la de un trimestre que no ha empezado, no.
+    // (Hoy es 12 de enero: segundo trimestre. El primero acabó el 22 de diciembre, hace 21 días: último día de gracia.)
+    const m2 = montar(tipo);
+    m2.conClase({ propuestas: "Matemopolis, lalupa" });   // escrito a mano; «lalupa» no es un juego que pueda proponer: se ignora
+    const b = m2.entrar(1);
+    const r2 = guardar(m2, b.pase, [propuesta("MAT.5.1.1", 2, 7), propuesta("MAT.5.1.1", 3, 10), propuesta("MAT.5.1.1", 1, 6)], { juego: "matemopolis" });
+    assert.equal(r2.recibidos, 2);
+    assert.deepEqual(r2.rechazados.map(x => [x.id, x.motivo]), [["propuesta-MAT.5.1.1-t3", "trimestre"]]);
+    assert.deepEqual(motivos(guardar(m2, b.pase, [propuesta("LCL.5.5.1", 2, 10)], { juego: "lalupa" })), ["propuesta"]);
+    // Al día siguiente ya han pasado los días de gracia: la del primer trimestre no se puede cambiar.
+    m2.avanzar(24 * 3600000);
+    const c = m2.entrar(1);
+    assert.deepEqual(motivos(guardar(m2, c.pase, [propuesta("MAT.5.1.1", 1, 10)], { juego: "matemopolis" })), ["trimestre"]);
+    assert.equal(m2.filas("Notas").find(f => f.id === "propuesta-MAT.5.1.1-t1").nota, 6);
+    // Sin las fechas de los trimestres en «Clases», el programa no sabe en qué trimestre está: no admite ninguna.
+    const m3 = montar(tipo);
+    m3.conClase({ propuestas: "matemopolis" });
+    m3.teclear("Clases", 1, "t1_hasta", "");
+    m3.perderMemoria();
+    assert.deepEqual(motivos(guardar(m3, m3.entrar(1).pase, [propuesta("MAT.5.1.1", 2, 7)], { juego: "matemopolis" })), ["trimestre"]);
   });
 
   prueba("nota de un perfil antiguo: va marcada «antes», con la fecha del día en que sube", () => {
@@ -312,6 +432,24 @@ for (const tipo of MONTAJES) {
     // Después de juntar, el juego reenvía apoyándose en lo que hay en la hoja.
     assert.equal(guardar(m, a.pase, [partida("g-junta", { sobre: ["g-0002", "g-otro-9"], avance: 9, datos: { paso: "junto" } })]).recibidos, 1);
     assert.equal(m.tabla("Partidas").length, 1);
+  });
+
+  prueba("partida: después de un conflicto, la partida ya juntada puede volver a los tres segundos (y solo ella se libra de los veinte)", () => {
+    const { m, a } = conDos();
+    assert.equal(guardar(m, a.pase, [partida("g-0001", { datos: { paso: 1 } })]).recibidos, 1);
+    assert.equal(guardar(m, a.pase, [partida("g-0002", { sobre: ["g-0001"], avance: 2, datos: { paso: 2 } })]).recibidos, 1);
+    const choque = guardar(m, a.pase, [partida("g-otro-9", { sobre: ["g-0001"], avance: 3, datos: { paso: 9 } })]);
+    assert.equal(choque.conflictos.length, 1);
+    // A los dos segundos todavía es pronto; a los tres y medio, entra.
+    m.avanzar(2000);
+    const pronto = m.guardar(a.pase, [partida("g-junta-1", { sobre: ["g-0002"], avance: 3, datos: { paso: 9, juntada: true } })]);
+    assert.deepEqual([pronto.error, pronto.espera], ["despacio", 1]);
+    m.avanzar(1500);
+    assert.equal(m.guardar(a.pase, [partida("g-junta-1", { sobre: ["g-0002"], avance: 3, datos: { paso: 9, juntada: true } })]).recibidos, 1);
+    assert.equal(m.tabla("Partidas")[0].guardado, "g-junta-1");
+    // Un guardado corriente vuelve a exigir sus veinte segundos.
+    m.avanzar(4000);
+    assert.equal(m.guardar(a.pase, [nota("r-pronto")]).error, "despacio");
   });
 
   prueba("partida: una respuesta perdida y un reenvío no dan un conflicto falso", () => {
@@ -441,8 +579,14 @@ for (const tipo of MONTAJES) {
   });
 
   /* ── Fechas y topes ── */
-  prueba("la fecha del elemento vale si no es futura ni de hace más de diez días; si no, vale la de llegada y se avisa", () => {
+  prueba("la fecha del elemento vale si no es futura ni de hace más de cinco semanas; si no, vale la de llegada y se avisa", () => {
     const { m, a } = conDos();
+    // Lo que se quedó pendiente la última clase antes de Navidad sube en enero con su fecha de diciembre.
+    assert.equal(guardar(m, a.pase, [{ ...nota("r-antes-de-navidad"), cuando: "2026-12-22T09:00:00Z" }, { ...sesion("20261222-navi", { dia: "2026-12-22" }) }]).recibidos, 2);
+    assert.equal(m.tabla("Notas")[0].fecha, "2026-12-22");
+    assert.equal(m.tabla("Sesiones")[0].fecha, "2026-12-22");
+    assert.equal(m.filas("Avisos").filter(f => f.tipo === "fecha").length, 0);
+    m.teclear("Notas", 1, "id", "r-ya-mirada");   // para que las comprobaciones de abajo cuenten solo las suyas
     guardar(m, a.pase, [
       { ...nota("r-de-hace-3"), cuando: "2027-01-09T10:00:00Z" },
       { ...nota("r-del-2020"), cuando: "2020-05-05T10:00:00Z" },
@@ -451,7 +595,7 @@ for (const tipo of MONTAJES) {
       { ...nota("r-fecha-rara"), cuando: "mañana" },
       { ...nota("r-medianoche"), cuando: "2027-01-10T23:30:00Z" },   // en España ya es día 11
     ]);
-    assert.deepEqual(m.tabla("Notas").map(f => f.fecha), ["2027-01-09", "2027-01-12", "2027-01-12", "2027-01-12", "2027-01-12", "2027-01-11"]);
+    assert.deepEqual(m.tabla("Notas").slice(1).map(f => f.fecha), ["2027-01-09", "2027-01-12", "2027-01-12", "2027-01-12", "2027-01-12", "2027-01-11"]);
     const aviso = m.filas("Avisos").find(f => f.tipo === "fecha");
     assert.equal(aviso.veces, 3);
   });

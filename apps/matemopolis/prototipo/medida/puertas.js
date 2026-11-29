@@ -185,9 +185,11 @@ function montar(m) {
     function pintarBarrio() {
       barrio.setAttribute('data-lado', lado);
       barrio.replaceChildren(...cajas.map((c) => {
-        // Antes: el barrio dormido, con luz solo en la Conserjería. Después: como está ahora.
-        const estado = lado === 'antes' ? (c.clase === 'conserjeria' ? 'abierto' : 'dormido') : (c.estado === 'abierto' ? 'abierto' : 'dormido');
-        return con(crear('div', `solar caja-de-decorar ${estado}`, crear('span', 'nombre', c.rotulo), chip(estados[estado], estado === 'abierto' ? 'lleno' : 'raya')), { 'data-caja': c.id, 'data-estado': estado });
+        // Antes: el barrio dormido, con luz solo en la Conserjería. Después: como está ahora,
+        // con su estado de verdad (un Huerto en obras dice EN OBRAS, no DORMIDO).
+        const estado = lado === 'antes' ? (c.clase === 'conserjeria' ? 'abierto' : 'dormido') : (estados[c.estado] ? c.estado : 'dormido');
+        const pinta = estado === 'abierto' ? 'abierto' : 'dormido';
+        return con(crear('div', `solar caja-de-decorar ${pinta}`, crear('span', 'nombre', c.rotulo), chip(estados[estado], estado === 'abierto' ? 'lleno' : estado === 'dormido' ? 'raya' : 'acento')), { 'data-caja': c.id, 'data-estado': estado });
       }));
       mando.replaceChildren(
         boton({ texto: t('med.album.antes'), tecla: 'A', clase: lado === 'antes' ? 'elegida' : '', id: 'album-antes', alPulsar: () => poner('antes') }),

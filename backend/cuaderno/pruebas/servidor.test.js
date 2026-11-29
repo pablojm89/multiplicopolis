@@ -169,6 +169,40 @@ test("las órdenes de prueba: ver las hojas, hacer de maestro, mover el reloj y 
   });
 });
 
+test("las direcciones de pruebas solo se atienden desde este mismo ordenador: una página de fuera ni las lee ni manda órdenes", async () => {
+  await conServidor({}, async ({ s }) => {
+    const desde = (origen, ruta, cuerpo) => fetch(s.base + ruta, { method: cuerpo ? "POST" : "GET", headers: origen ? { Origin: origen } : {}, body: cuerpo ? JSON.stringify(cuerpo) : undefined });
+    // Una página de otro sitio abierta en el mismo navegador: no recibe las hojas ni la credencial, y sus órdenes no se cumplen.
+    for (const ruta of ["/_pruebas/hojas", "/_pruebas/conexion", "/_pruebas/estado"]) {
+      const r = await desde("https://sitio.example", ruta);
+      assert.equal(r.status, 403, ruta);
+      assert.equal(r.headers.get("access-control-allow-origin"), null);
+      assert.ok(!(await r.text()).includes(s.credencial()));
+    }
+    const orden = await desde("https://sitio.example", "/_pruebas/maestro", { orden: "cerrarCurso", datos: {} });
+    assert.equal(orden.status, 403);
+    assert.equal((await enviar(s.puerta, { v: 3, accion: "hola" })).abierto, true, "el curso sigue abierto");
+    // La página del maestro de pruebas, servida desde este ordenador, sí.
+    for (const origen of ["http://localhost:4321", "http://127.0.0.1:5000"]) {
+      const r = await desde(origen, "/_pruebas/conexion");
+      assert.equal(r.status, 200);
+      assert.equal(r.headers.get("access-control-allow-origin"), origen);
+      assert.equal((await r.json()).credencial, s.credencial());
+    }
+    // La puerta de los alumnos sigue contestando a cualquiera, como la de Google.
+    const puerta = await fetch(s.puerta, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8", Origin: "https://ejemplo.github.io" }, body: JSON.stringify({ v: 3, accion: "hola" }), redirect: "manual" });
+    assert.equal(puerta.headers.get("access-control-allow-origin"), "*");
+  });
+});
+
+test("lo que guarda el servidor de pruebas en un archivo (con los secretos del libro de prueba) no se sube al repositorio", () => {
+  const ignorados = readFileSync(new URL("../.gitignore", import.meta.url), "utf8");
+  assert.match(ignorados, /^\*\.datos\.json$/m);
+  const guia = readFileSync(new URL("../SERVIDOR.md", import.meta.url), "utf8");
+  assert.match(guia, /no se cargan nunca datos reales/);
+  assert.match(guia, /\.datos\.json/);
+});
+
 test("con un archivo, los datos sobreviven a apagar y encender el servidor", async () => {
   const carpeta = mkdtempSync(join(tmpdir(), "cuaderno-"));
   const archivo = join(carpeta, "cuaderno-de-pruebas.json");

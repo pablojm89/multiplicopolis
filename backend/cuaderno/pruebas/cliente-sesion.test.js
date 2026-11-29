@@ -38,7 +38,8 @@ test("«Salir» envía lo pendiente y borra el pase; en un dispositivo del aula 
     assert.deepEqual(queda.items, []);
     assert.equal(queda.resguardo, undefined, "sin nada por subir, el resguardo se borra");
     assert.ok(!d.memoria.todo().includes('"puntos"'), "en la memoria del navegador no queda la partida");
-    assert.equal(t.cuaderno.estado().texto, "");
+    assert.equal(t.cuaderno.estado().texto, "Todo guardado ✔ Ya puedes cerrar", "la marca no se queda en blanco: dice que ya se puede cerrar");
+    assert.equal(t.cuaderno.estado().clase, "todo-guardado");
     // Ya fuera, lo que el juego intente apuntar no va a ningún sitio.
     assert.equal(t.cuaderno.apuntarNota({ id: "r-0002", aciertos: 1, intentos: 1 }).motivo, "sin-cuaderno");
     // Al volver a entrar, en ese dispositivo o en otro, la partida vuelve de la hoja.
@@ -103,16 +104,61 @@ test("lo que un alumno dejó pendiente sube solo con su resguardo en cuanto algu
   });
 });
 
-test("cerrar la pestaña sin pulsar «Salir» tampoco pierde nada", async () => {
+test("cerrar la pestaña sin pulsar «Salir» tampoco pierde nada, y lo suyo sube en cuanto se abre otra página", async () => {
   await conMundo(async mundo => {
     const d = mundo.dispositivo(), t = await dentro(mundo, d, 1);
     d.red.cortada = true;
     jugar(t, 20, "r-0001");
-    t.ventana.emitir("pagehide");          // baja la tapa: la página desaparece con el pase dentro
+    t.ventana.emitir("pagehide");          // cierra la pestaña: la página avisa de que se va, con el pase dentro
     mundo.apagado(1000);
     d.red.cortada = false;
     const nueva = d.pestana();               // otra pestaña, otra memoria de pestaña
     assert.equal(nueva.cuaderno.sesionPorConfirmar(), null);
+    // La página que se fue dejó dicho que se iba: no hay que esperar a que caduque su latido.
+    assert.match(nueva.cuaderno.estado().texto, /Guardando lo que faltaba… no cierres todavía/);
+    await mundo.pasar(25000);
+    assert.equal(mundo.hoja("Notas").length, 1);
+    assert.deepEqual(mundo.partidaEnHoja(t.usuario).datos, { puntos: 20, niveles: [1, 2] });
+    assert.deepEqual(d.pendientes()[t.usuario].items, []);
+    assert.deepEqual(nueva.juego.olvidados, [t.usuario], "y, ya confirmado, en el dispositivo del aula no queda su partida");
+  });
+});
+
+test("si el ordenador se apaga de golpe, lo jugado desde el último guardado no se pierde: tampoco la partida", async () => {
+  await conMundo(async mundo => {
+    const d = mundo.dispositivo(), t = await dentro(mundo, d, 1);
+    jugar(t, 10, "r-0001");
+    await t.cuaderno.enviarAhora();
+    assert.deepEqual(mundo.partidaEnHoja(t.usuario).datos, { puntos: 10, niveles: [1] });
+    // Hace dos niveles más y, sin que el navegador avise de nada (ni página oculta ni página que se va), se va la luz.
+    await mundo.pasarJugando(t, 30000);
+    jugar(t, 20, "r-0002");
+    await mundo.pasar(1000);
+    jugar(t, 30, "r-0003");                 // un segundo después del anterior, y tres segundos antes del apagón
+    mundo.apagado(3000);
+    const marca = d.pendientes()[t.usuario].items.find(x => x.tipo === "partida");
+    assert.deepEqual(marca.copia.datos, { puntos: 30, niveles: [1, 2, 3] }, "junto a la marca de «partida por subir» hay una copia de la partida");
+    // Al día siguiente alguien abre el juego en ese ordenador, sin entrar.
+    mundo.apagado(20 * 3600000);
+    const nueva = d.pestana({ memoriaDePestana: memoriaDeMentira() });
+    await mundo.pasar(30000);
+    assert.deepEqual(mundo.partidaEnHoja(t.usuario).datos, { puntos: 30, niveles: [1, 2, 3] }, "la partida sube con el resguardo, entera");
+    assert.equal(mundo.hoja("Notas").length, 3);
+    assert.deepEqual(d.pendientes()[t.usuario].items, []);
+    assert.equal(nueva.cuaderno.estado().pendientes, 0);
+  });
+});
+
+test("con la página abierta en otra pestaña (o con la tapa bajada), lo de ese alumno espera a su pestaña un par de minutos", async () => {
+  await conMundo(async mundo => {
+    const d = mundo.dispositivo(), t = await dentro(mundo, d, 1);
+    d.red.cortada = true;
+    jugar(t, 20, "r-0001");
+    t.documento.visibilityState = "hidden";
+    t.documento.emitir("visibilitychange");   // baja la tapa: la página se queda dormida, sin avisar de que se va
+    mundo.apagado(1000);
+    d.red.cortada = false;
+    const nueva = d.pestana();
     // Durante un par de minutos podría seguir dentro en la otra pestaña, y lo suyo lo sube su pestaña: no se toca.
     await mundo.pasar(60000);
     assert.equal(mundo.hoja("Notas").length, 0);
@@ -122,7 +168,6 @@ test("cerrar la pestaña sin pulsar «Salir» tampoco pierde nada", async () => 
     assert.equal(mundo.hoja("Notas").length, 1);
     assert.deepEqual(mundo.partidaEnHoja(t.usuario).datos, { puntos: 20, niveles: [1, 2] });
     assert.deepEqual(d.pendientes()[t.usuario].items, []);
-    assert.deepEqual(nueva.juego.olvidados, [t.usuario], "y, ya confirmado, en el dispositivo del aula no queda su partida");
   });
 });
 
@@ -429,16 +474,76 @@ test("pasado el fin de curso, o si la puerta dice «cerrado», se borra del disp
   });
   await conMundo(async mundo => {
     const d = mundo.dispositivo(), t = await dentro(mundo, d, 1);
+    assert.match(d.leer("cuaderno-conexion").fin, /^\d{4}-09-30$/);
+    // El maestro adelanta el fin de curso a dentro de cinco días, y el dispositivo lo aprende al hablar con la puerta.
+    const fin = new Date(mundo.reloj.ahora() + 5 * 86400000).toISOString().slice(0, 10);
+    mundo.servidor.maestro("cambiarFin", { fin });
+    await t.cuaderno.probarConexion();
+    assert.equal(d.leer("cuaderno-conexion").fin, fin);
     d.red.cortada = true;
-    jugar(t, 20);
-    const fin = d.leer("cuaderno-conexion").fin;
-    assert.match(fin, /^\d{4}-09-30$/);
-    // La tableta se queda en un armario hasta octubre.
-    mundo.apagado(Date.parse(fin + "T23:00:00Z") - mundo.reloj.ahora() + 2 * 86400000);
-    const enOctubre = d.pestana({ memoriaDePestana: memoriaDeMentira() });
-    assert.equal(enOctubre.cuaderno.conectado(), false);
+    jugar(t, 20, "r-0001");
+    t.ventana.emitir("pagehide");
+    // La tableta se queda una semana en un armario. Al encenderla sin red, NO se borra nada: que el curso ha
+    // acabado lo tiene que confirmar la puerta, no el reloj del dispositivo.
+    mundo.apagado(7 * 86400000);
+    const sinRed = d.pestana({ memoriaDePestana: memoriaDeMentira() });
+    await mundo.pasar(1000);
+    assert.equal(sinRed.cuaderno.conectado(), true);
+    assert.equal(sinRed.cuaderno.finDeCursoPorConfirmar(), true);
+    assert.equal(d.pendientes()[t.usuario].items.length, 4, "lo pendiente sigue en el dispositivo");
+    // Con red, la puerta lo confirma (su reloj dice lo mismo): primero sube lo pendiente y después se borra todo.
+    d.red.cortada = false;
+    const r = await mundo.conTiempo(sinRed.cuaderno.confirmarFinDeCurso());
+    assert.deepEqual(r, { confirmado: true, motivo: "fin-de-curso" });
+    assert.equal(sinRed.cuaderno.conectado(), false);
     assert.deepEqual(d.memoria.claves(), []);
-    assert.equal(d.red.guardados().length, d.red.guardados().filter(p => p.cuando < Date.parse(fin)).length, "no se intenta subir nada después");
+    assert.equal(mundo.hoja("Notas").length, 1, "lo que estaba sin subir ha subido antes de borrar");
+    assert.deepEqual(mundo.partidaEnHoja(t.usuario).datos, { puntos: 20, niveles: [1, 2] });
+  });
+});
+
+test("un reloj equivocado no borra nada: si el ordenador cree que es otro año, se pregunta a la puerta y todo sigue en su sitio", async () => {
+  // El ordenador arranca creyendo que es 2020 (una pila gastada). El alumno juega, se cae la wifi y cierra.
+  await conMundo(async mundo => {
+    const seisAnios = 6 * 365 * 86400000;
+    const d = mundo.dispositivo({ errorDeReloj: -seisAnios }), t = await dentro(mundo, d, 1);
+    jugar(t, 10, "r-0001");
+    await t.cuaderno.enviarAhora();
+    await mundo.pasarJugando(t, 30000);
+    d.red.cortada = true;
+    jugar(t, 20, "r-0002");
+    jugar(t, 30, "r-0003");
+    t.ventana.emitir("pagehide");
+    mundo.apagado(1000);
+    const antes = d.pendientes()[t.usuario].items.length;
+    assert.ok(antes >= 5, "quedan sin subir dos notas, la sesión, la destreza y la partida");
+    // Alguien pone el reloj en hora. Para la biblioteca, que guardaba «el reloj va seis años atrasado», ahora parece 2032.
+    d.errorDeReloj = 0;
+    d.red.cortada = false;
+    const despues = d.pestana({ memoriaDePestana: memoriaDeMentira() });
+    assert.equal(despues.cuaderno.conectado(), true, "no se borra la conexión con la clase");
+    assert.equal(d.pendientes()[t.usuario].items.length, antes, "ni lo que estaba sin subir");
+    assert.equal(despues.cuaderno.finDeCursoPorConfirmar(), true);
+    // La puerta contesta con la hora de Google: el curso sigue abierto. No se borra nada y lo pendiente sube.
+    await mundo.pasar(30000);
+    assert.equal(despues.cuaderno.finDeCursoPorConfirmar(), false);
+    assert.equal(despues.cuaderno.conectado(), true);
+    assert.equal(mundo.hoja("Notas").length, 3, "las dos notas que faltaban están en la hoja");
+    assert.deepEqual(mundo.partidaEnHoja(t.usuario).datos, { puntos: 30, niveles: [1, 2, 3] });
+  });
+  // Al revés: el reloj está bien y un día aparece once meses adelantado.
+  await conMundo(async mundo => {
+    const d = mundo.dispositivo(), t = await dentro(mundo, d, 1);
+    d.red.cortada = true;
+    jugar(t, 20, "r-0001");
+    t.ventana.emitir("pagehide");
+    mundo.apagado(1000);
+    d.errorDeReloj = 335 * 86400000;
+    d.red.cortada = false;
+    const despues = d.pestana({ memoriaDePestana: memoriaDeMentira() });
+    await mundo.pasar(30000);
+    assert.equal(despues.cuaderno.conectado(), true);
+    assert.equal(mundo.hoja("Notas").length, 1);
   });
 });
 

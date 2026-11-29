@@ -25,7 +25,14 @@
 //   datos        los números: { total, cabe, llenas, sobran } (cuántas se llenan del todo y
 //                cuántos quedan sueltos, se pregunte lo que se pregunte)
 //   errores[i]   además de «respuesta» y «codigo»: «pista», con los números de esa cuenta
-//   masPequeno   además de «texto» y «solucion»: «unidad»
+//   masPequeno   además de «texto» y «solucion»: «unidad» y, si la cuenta lleva dibujo, «dibujo»:
+//                cómo hay que pintarlo mientras se responde ({ llenas }), para que el texto y
+//                el dibujo hablen de lo mismo
+//
+// EL PROBLEMA MÁS PEQUEÑO DEL REPARTO JUSTO DEPENDE DE LO QUE EL NIÑO HA PUESTO
+//   «masPequenoSegun(cuenta, respuesta)» lo escribe con las bolsas que el niño ha llenado de
+//   verdad: «Has llenado 2 cajas. ¿Cuántos lápices quedan por meter?». Nunca dice que ha
+//   llenado las que no ha llenado, y la respuesta es la que se lee en el dibujo.
 import { crearAzar, semillaDe } from '../../../nucleo/azar.js';
 
 export const destreza = 'repartir-en-cajas-con-resto'; // el mismo id que en datos/mapa-destrezas.json
@@ -234,7 +241,9 @@ function llenasYSobran(base) {
       comprobacion: `${llenas} × ${cabe} = ${total}`,
       errores: [errorDe(base, 'aun-cabe-otra', { llenas: llenas - 1 })],
       pista: `Llena ${e.grupos} de ${cabe} hasta que no quede nada.`,
-      masPequeno: { texto: `Ya has llenado ${llenas - 1}. ¿${e.cuantasCosas} ${e.cosas} quedan por meter?`, solucion: { quedan: cabe }, unidad: e.cosas },
+      // Vale se haya hecho lo que se haya hecho (también con «Ayuda», sin tocar nada): no dice
+      // que el niño ha llenado nada. Si ya ha llenado alguna, manda «masPequenoSegun».
+      masPequeno: { texto: `Llena ${unGrupo(e)} de ${cabe}. ¿${e.cuantasCosas} ${e.cosas} quedan por meter?`, solucion: { quedan: total - cabe }, unidad: e.cosas, dibujo: { llenas: 1 } },
     };
   }
   const tecleada = base.escalon === 3; // en el escalón alto no hay dibujo que deje contar
@@ -253,8 +262,44 @@ function llenasYSobran(base) {
     ],
     // Sin dibujo no hay bolsas que llenar: la pista habla de contar a saltos.
     pista: tecleada ? `Cuenta de ${cabe} en ${cabe} sin pasarte de ${total}.` : `Llena ${e.grupos} de ${cabe} hasta que no llegue para ${e.otra}.`,
-    masPequeno: { texto: `Con ${llenas} ${e.grupos} ${e.llenos} llevas ${llenas * cabe}. ¿${e.cuantasCosas} faltan hasta ${total}?`, solucion: { faltan: sobran }, unidad: e.cosas },
+    masPequeno: {
+      texto: `Con ${llenas} ${e.grupos} ${e.llenos} llevas ${llenas * cabe}. ¿${e.cuantasCosas} faltan hasta ${total}?`, solucion: { faltan: sobran }, unidad: e.cosas,
+      ...(tecleada ? {} : { dibujo: { llenas } }),
+    },
   };
+}
+
+/** «una bolsa» o «un banco»: el artículo sale de la concordancia escrita en la escena. */
+function unGrupo(e) {
+  return `${e.otra === 'otra' ? 'una' : 'un'} ${e.grupo}`;
+}
+
+/**
+ * El problema más pequeño, escrito con lo que el niño ha puesto. Solo cambia en el reparto
+ * justo que se llena con clics (escalón 1): ahí el texto cuenta las bolsas que ha llenado de
+ * verdad y pregunta por lo que queda en el montón, que es lo que se ve en el dibujo.
+ *   respuesta   lo que dijo el niño ({ llenas: 2 }), o null si pidió ayuda sin poner nada
+ * Si no ha llenado ninguna (o la respuesta no se entiende), devuelve el de la cuenta.
+ */
+export function masPequenoSegun(cuenta, respuesta) {
+  if (cuenta.escalon !== 1 || !cuenta.dibujo) return cuenta.masPequeno;
+  const e = ESCENAS[cuenta.lugar];
+  const { total, cabe, llenas } = cuenta.datos;
+  const puestas = respuesta?.llenas;
+  if (!Number.isInteger(puestas) || puestas < 1 || puestas >= llenas) return cuenta.masPequeno;
+  return {
+    texto: `Has llenado ${tantos(puestas, e)}. ¿${e.cuantasCosas} ${e.cosas} quedan por meter?`,
+    solucion: { quedan: total - quitandoBolsas(total, cabe, puestas) },
+    unidad: e.cosas,
+    dibujo: { llenas: puestas },
+  };
+}
+
+/** Lo que se ha metido al llenar «bolsas» bolsas de «cabe», contando bolsa a bolsa. */
+function quitandoBolsas(total, cabe, bolsas) {
+  let metidos = 0;
+  for (let i = 0; i < bolsas && metidos + cabe <= total; i += 1) metidos += cabe;
+  return metidos;
 }
 
 // Escalón 3: «25 alumnos y cajas de 12 lápices. ¿Cuántas cajas hacen falta para que todos tengan lápiz?»
@@ -350,14 +395,47 @@ const EJEMPLOS = Object.freeze({
   },
 });
 
+// El segundo ejemplo de cada escalón, con otros números: sale cuando la cuenta de delante es
+// la del primero (o da su misma respuesta), para que «Enséñame uno» no la enseñe resuelta.
+const OTROS_EJEMPLOS = Object.freeze({
+  1: {
+    variante: 'exacto', lugar: 'panaderia', cabe: 5, llenas: 3, sobran: 0,
+    pasos: ['Busco en la tabla del 5 el que da 15.', '3 × 5 = 15, así que 15 ÷ 5 = 3.', 'No sobra ninguno: 3 bolsas llenas.'],
+    respuesta: '3 bolsas',
+  },
+  2: {
+    variante: 'llenas-y-sobran', lugar: 'panaderia', cabe: 6, llenas: 3, sobran: 4,
+    pasos: ['Busco en la tabla del 6 sin pasarme de 22.', '3 × 6 = 18 y 4 × 6 = 24, que se pasa.', 'De 18 a 22 van 4: sobran 4 molletes.', 'Son 3 bolsas llenas. La prueba: 3 × 6 + 4 = 22.'],
+    respuesta: '3 bolsas llenas y sobran 4 molletes',
+  },
+  3: {
+    variante: 'hace-falta-una-mas', lugar: 'papeleria', cabe: 10, llenas: 3, sobran: 2,
+    pasos: ['Con 3 cajas hay 3 × 10 = 30 lápices.', '30 no llega para 32: faltan 2.', 'Con 4 cajas hay 4 × 10 = 40, y llega.', 'Hacen falta 4 cajas.'],
+    respuesta: '4 cajas',
+  },
+});
+
+/** Dice si un ejemplo enseñaría resuelta la cuenta de delante: los mismos números o la misma respuesta. */
+function coincideCon(elegido, cuenta) {
+  if (!cuenta || !cuenta.datos) return false;
+  const total = elegido.llenas * elegido.cabe + elegido.sobran;
+  if (cuenta.datos.total === total && cuenta.datos.cabe === elegido.cabe) return true;
+  const delEjemplo = fabricar({ semilla: 0, escalon: cuenta.escalon, variante: elegido.variante, lugar: elegido.lugar, sinContar: false, cabe: elegido.cabe, llenas: elegido.llenas, sobran: elegido.sobran }).solucion;
+  const claves = Object.keys(cuenta.solucion ?? {});
+  return claves.length > 0 && claves.every((id) => cuenta.solucion[id] === delEjemplo[id]);
+}
+
 /**
  * El ejemplo resuelto de «Enséñame uno», paso a paso, en estilo tradicional y con los números
  * del mapa de destrezas. El enunciado lo escribe el mismo programa que escribe las cuentas.
+ * «cuenta» es la que el niño tiene delante: si el ejemplo del mapa es esa misma (o da su misma
+ * respuesta), sale el segundo ejemplo, con otros números. El ejemplo es siempre de OTRA cuenta.
  */
-export function ejemplo(escalon) {
-  const elegido = Number.isInteger(escalon) ? EJEMPLOS[escalon] : null;
-  if (!elegido) throw new RangeError(`Escalón desconocido: ${escalon}`);
+export function ejemplo(escalon, cuenta = null) {
+  const delMapa = Number.isInteger(escalon) ? EJEMPLOS[escalon] : null;
+  if (!delMapa) throw new RangeError(`Escalón desconocido: ${escalon}`);
+  const elegido = coincideCon(delMapa, cuenta) ? OTROS_EJEMPLOS[escalon] : delMapa;
   const { variante, lugar, cabe, llenas, sobran, pasos, respuesta } = elegido;
-  const cuenta = fabricar({ semilla: 0, escalon, variante, lugar, sinContar: false, cabe, llenas, sobran });
-  return { estilo: 'tradicional', texto: cuenta.texto, dibujo: cuenta.dibujo, pasos: [...pasos], solucion: cuenta.solucion, respuesta };
+  const hecha = fabricar({ semilla: 0, escalon, variante, lugar, sinContar: false, cabe, llenas, sobran });
+  return { estilo: 'tradicional', texto: hecha.texto, dibujo: hecha.dibujo, pasos: [...pasos], solucion: hecha.solucion, respuesta };
 }

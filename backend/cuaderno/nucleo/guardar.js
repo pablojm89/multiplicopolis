@@ -2,11 +2,11 @@
 // La clave de toda fila empieza por el usuario del permiso, nunca por lo que diga el envío.
 
 import { LIMITES, TOPES, DURACION, MOTIVOS } from "./constantes.js";
-import { fallo, texto, numero, diaYHora } from "./utiles.js";
+import { fallo, texto, numero, diaYHora, diaDe, estadoPorDefecto, NIVEL_POR_DEFECTO } from "./utiles.js";
 import { textosIguales } from "./firma.js";
 import { abrirTabla, columnaDe, filaDe, ponerCampos, ponerCola, anadirFilas, conEscritura, avisar } from "./tablas.js";
 import { ajustesDe, leerPermiso } from "./permisos.js";
-import { quienGuarda, partidaParaViajar } from "./acceso.js";
+import { quienGuarda, partidaParaViajar, trimestresAdmitidos } from "./acceso.js";
 import { validarElemento } from "./validar.js";
 
 export function guardar(ctx, peticion) {
@@ -25,6 +25,7 @@ export function guardar(ctx, peticion) {
     // Dónde se ha jugado lo decide el programa: es «aula» solo si el envío trae la credencial de aula.
     donde: typeof peticion.credencial === "string" && textosIguales(peticion.credencial, ajustes.credencial) ? "aula" : "casa",
     deCasa: sabido.clase.de_casa, ahora: ctx.ahora, conPase: conPase,
+    propuestas: sabido.clase.propuestas || [], trimestres: trimestresAdmitidos(sabido.clase, ctx.hoy),
   };
   const salida = { recibidos: 0, rechazados: [], aplazados: [], conflictos: [], ritmo: ajustes.ritmo };
   if (!peticion.items.length) return salida;
@@ -52,7 +53,7 @@ export function guardar(ctx, peticion) {
   });
   if (fechasCambiadas) {
     avisar(ctx, { tipo: "fecha", aula: quien.aula, usuario: quien.usuario, juego: quien.juego, veces: fechasCambiadas,
-      detalle: "Fecha futura o de hace más de diez días. Se ha usado la de llegada" });
+      detalle: "Fecha futura o de hace más de cinco semanas. Se ha usado la de llegada" });
   }
   if (!hayBuenos) return salida;
 
@@ -75,6 +76,11 @@ export function guardar(ctx, peticion) {
   if (!hecho) {
     ctx.e.memoria.borrar("ult:" + quien.usuario);   // no ha llegado a escribir: el reintento no debe chocar con «despacio»
     throw fallo("ocupado");
+  }
+  // Tras un conflicto de partida, el dispositivo junta las dos y la reenvía: se le deja hacerlo a los tres segundos,
+  // para que al sonar el timbre «Salir» pueda terminar sin esperar otros veinte.
+  if (salida.conflictos.length) {
+    ctx.e.memoria.escribir("ult:" + quien.usuario, String(ctx.ahora - (TOPES.entreEnvios - TOPES.trasConflicto) * 1000), TOPES.entreEnvios);
   }
   return salida;
 }
@@ -152,7 +158,11 @@ function guardarPartidas(ctx, quien, t, items, salida) {
   return todasDentro;
 }
 
-/* ── Destrezas: la fila se sustituye entera ───────────────────── */
+/* ── Destrezas ──────────────────────────────────────────────────
+   Sin «mas», la fila se sustituye entera: el juego manda sus totales y vale lo último que llega.
+   Con «mas», los aciertos y los intentos SE SUMAN a los que hay en la hoja: así lo que un alumno practica en casa
+   y lo que practica en clase no se pisan, lleguen en el orden que lleguen. La columna «sumados» recuerda los
+   identificadores de los últimos añadidos, para que un reenvío no cuente dos veces. */
 function guardarDestrezas(ctx, quien, t, items, salida) {
   const mias = lasMias(ctx, t, quien, ["destreza"]);
   const nuevas = [], sitioNueva = Object.create(null);
@@ -162,6 +172,24 @@ function guardarDestrezas(ctx, quien, t, items, salida) {
       aula: quien.aula, usuario: quien.usuario, curso: quien.curso, juego: quien.juego, area: d.area, destreza: d.destreza, nombre: d.nombre,
       nivel: d.nivel, estado: d.estado, aciertos: d.aciertos, intentos: d.intentos, dias: d.dias, ultimo_dia: d.dia, actualizado: instanteVisible(ctx, quien),
     };
+    if (d.mas) {
+      const sitio = mias.sitio[d.destreza];
+      const antes = sitio ? filaDe(ctx, t, sitio) : d.destreza in sitioNueva ? nuevas[sitioNueva[d.destreza]] : null;
+      const yaSumados = antes ? texto(antes.sumados).split(" ").filter(Boolean) : [];
+      let aciertos = antes ? numero(antes.aciertos) || 0 : 0, intentos = antes ? numero(antes.intentos) || 0 : 0;
+      d.mas.forEach(function (x) {
+        if (yaSumados.indexOf(x.id) >= 0) return;   // este añadido ya estaba contado: es un reenvío
+        aciertos += x.aciertos; intentos += x.intentos;
+        yaSumados.push(x.id);
+      });
+      campos.aciertos = Math.min(LIMITES.contador, aciertos);
+      campos.intentos = Math.min(LIMITES.contador, Math.max(intentos, campos.aciertos));
+      campos.sumados = yaSumados.slice(-LIMITES.sumas).join(" ");
+      // Los días no retroceden: si otro dispositivo ya había contado más, se queda el mayor.
+      if (antes) campos.dias = Math.max(d.dias, numero(antes.dias) || 0);
+      // Si el estado lo había calculado la biblioteca con la regla por defecto, se recalcula con los totales de la hoja.
+      if (d.auto) { campos.estado = estadoPorDefecto(campos.aciertos, campos.intentos); campos.nivel = NIVEL_POR_DEFECTO[campos.estado]; }
+    }
     if (mias.sitio[d.destreza]) ponerCampos(ctx, t, mias.sitio[d.destreza], campos);
     else if (d.destreza in sitioNueva) nuevas[sitioNueva[d.destreza]] = campos;
     else if (mias.cuantas + nuevas.length >= TOPES.destrezas) { rechazar(ctx, quien, salida, r.id, "destreza", "demasiadas"); return; }
@@ -243,8 +271,12 @@ function guardarSesiones(ctx, quien, t, items, salida) {
 
 /* ── Evidencias: solo se añaden ───────────────────────────────── */
 function guardarEvidencias(ctx, quien, t, items, salida) {
-  // Es la pestaña grande y nadie la edita: los repetidos se buscan solo en las últimas filas.
-  const desde = Math.max(1, t.filas - LIMITES.evidenciasRecientes + 1);
+  // Es la pestaña grande. Los repetidos se buscan por FECHA, no por número de filas: en todo lo recibido en las
+  // últimas semanas (lo que dura el resguardo, y un día más), entren por medio las filas que entren de otros.
+  // Primero se lee solo la columna «recibido» para saber desde qué fila mirar; lo normal es que sea el final.
+  const limite = diaDe(ctx.ahora - LIMITES.diasDeRepetidos * 86400000), recibidos = columnaDe(ctx, t, "recibido");
+  let desde = recibidos.length + 1;
+  for (let r = 0; r < recibidos.length; r++) { if (texto(recibidos[r]).slice(0, 10) >= limite) { desde = r + 1; break; } }
   const mias = lasMias(ctx, t, quien, ["id"], desde);
   const nuevas = [], enEsteEnvio = Object.create(null);
   items.forEach(function (r) {

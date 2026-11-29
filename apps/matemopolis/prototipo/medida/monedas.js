@@ -21,7 +21,7 @@ const raiz = document.getElementById('pantalla');
 const FASES_EN_LAS_QUE_VALE = ['monedas', 'enunciados', 'terminar'];
 // Menos que esto no es arrastrar: es un clic que se ha movido un poco.
 const ARRASTRE_MINIMO_PX = 6;
-// Si una cantidad se atasca, a partir de aquí se ofrece pasar a la siguiente (no se apunta).
+// Si una cantidad se atasca, a partir de aquí se ofrece pasar a la siguiente (se apunta como «saltada»).
 const OFRECER_PASAR_SEG = 90;
 
 function dibujarMoneda(moneda, etiqueta = 'span') {
@@ -66,6 +66,7 @@ function montar(m) {
   let pieza = null; // { tecla(ev), segundo() }
 
   const orden = cajon.ordenDelPuesto(m.sesion.puesto);
+  // Las ya vistas: las juntadas y las saltadas (una saltada tampoco se vuelve a pedir).
   const hechas = () => m.sesion.registro.sucesos.filter((s) => s.tipo === 'monedas');
   const pendientes = (saltadas) => orden.filter((o, i) => !saltadas.includes(i) && !hechas().some((s) => s.manera === o.manera && s.cantidad === o.cantidad));
   const saltadas = [];
@@ -236,6 +237,7 @@ function montar(m) {
     }
     function pasar() {
       saltadas.push(indice);
+      m.apuntar('monedas', cajon.sucesoDeSaltada(platillo, m.ahoraMs()));
       dejarDeEscuchar();
       pintarSiguiente();
     }

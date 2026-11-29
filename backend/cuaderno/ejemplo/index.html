@@ -227,7 +227,9 @@ function terminarRonda() {
     destrezas: [{ destreza: "tabla-" + tabla, nombre: "Tabla del " + tabla, aciertos, intentos: PREGUNTAS }],
     evidencia: { lugar: "ejemplo", evento: "ronda", datos: { tabla, aciertos } },
   });
-  cuaderno.apuntarNota({ id: "ronda-" + Date.now().toString(36), titulo: "Tabla del " + tabla, aciertos, intentos: PREGUNTAS, clase: "practica" });
+  // La nota lleva un criterio de evaluación (aquí el 2.2 de Matemáticas, solo como ejemplo: cada juego elige los
+  // suyos). Sin criterio la nota se guarda en «Notas», pero no entra en el «Resumen» del trimestre.
+  cuaderno.apuntarNota({ id: "ronda-" + Date.now().toString(36), criterio: "2.2", titulo: "Tabla del " + tabla, aciertos, intentos: PREGUNTAS, clase: "practica" });
   cuaderno.partidaCambiada({ avance: partida.rondas });
   // El guardado local del juego, como hoy: el perfil sin cuaderno, o la copia de quien está dentro.
   try { localStorage.setItem(sesion ? "ejemplo-de-" + sesion.usuario : "ejemplo-local", JSON.stringify(partida)); } catch { /* sin sitio */ }

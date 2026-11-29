@@ -53,8 +53,9 @@ test("la página que se abre en la hoja es una sola pieza: no pide ningún otro 
   assert.ok(!/<script[^>]*\bsrc=/i.test(pagina));
   assert.ok(!/@import|url\(/i.test(pagina));
   assert.ok(!/https?:\/\/(?!127\.0\.0\.1|script\.google\.com\/macros\/s\/…)[a-z0-9.-]+\.[a-z]{2,}/i.test(pagina.replace(/https:\/\/…github\.io\/…\//g, "")), "La página no debe nombrar ningún sitio de fuera");
-  assert.equal(pagina.match(/<script>/g).length, 1);
-  assert.equal(pagina.match(/<\/script>/g).length, 1);
+  // Dos guiones, los dos dentro de la página: el aviso de «no se abre con doble clic» y la página en sí.
+  assert.equal(pagina.match(/<script>/g).length, 2);
+  assert.equal(pagina.match(/<\/script>/g).length, 2);
 });
 
 test("«Abrir la página del maestro» enseña la página en un cuadro de la hoja", () => {
@@ -139,7 +140,7 @@ test("orden: dar de alta una clase devuelve las tarjetas y pone las casillas", (
   const r = m.gs.llamar("maestroOrden", "nuevaClase", { grupo: "5b", curso: 5, alumnos: 25, reserva: 2 });
   assert.equal(r.ok, true);
   assert.equal(r.resultado.tarjetas.length, 27);
-  assert.match(r.resultado.aula, /^5B-[a-z0-9]{4}$/);
+  assert.match(r.resultado.aula, /^5B-[a-z0-9]{8}$/);
   assert.equal(m.tabla("Alumnos").length, 28);
   // Las contraseñas no quedan escritas en ninguna pestaña: solo su huella.
   const todo = JSON.stringify(["Clases", "Alumnos", "Accesos", "Avisos"].map(n => m.matriz(n)));
