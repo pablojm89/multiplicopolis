@@ -13,6 +13,33 @@
 //   import { crearCuaderno } from "./cuaderno/cuaderno.js";
 //   const cuaderno = crearCuaderno({ juego: "verbopolis", area: "LCL", partida: () => ({ puntos }) });
 //   const sesion = await cuaderno.pantallaDeEntrada(document.querySelector("#entrada"));   // nada = sin cuaderno
+//
+// LO QUE EL JUEGO LE DA A crearCuaderno
+//   juego, area   el nombre fijo del juego («lalupa»…) y la sigla del área («LCL», «MAT», «EFI»…)
+//   partida       función que monta lo que sube, campo a campo: ({ hueco }) → objeto. Es la partida de quien juega AHORA
+//   juntar        (opcional) une dos partidas: ({ hueco, mia, hoja }) → { avance, datos }. Sin ella gana la de mayor avance
+//   recibir       (opcional) carga en el juego una partida que llega a mitad de sesión: ({ hueco, avance, datos })
+//   olvidar       (opcional) borra del dispositivo lo que el juego guarda de un usuario: (usuario)
+//   prefijos      (opcional) otros prefijos de la memoria del navegador que «Borrar este dispositivo» también borra
+//
+// LO QUE EL DISEÑO DEJABA ABIERTO Y AQUÍ HA QUEDADO FIJADO (decisiones de quien lo construyó, todas con su prueba)
+//   · De la partida solo se apunta «hay partida por subir» y se le pide al juego al enviar. Pero cuando el juego
+//     puede dejar de estar para preguntarle (página oculta o cerrada, «Salir», sesión que se cierra sola) se guarda
+//     una copia junto a la lista de pendientes; sin ella el resguardo no podría subirla. Se borra al confirmarse.
+//   · Al juego solo se le pregunta por la partida de los huecos que ha avisado con partidaCambiada() en esta página:
+//     así nunca sube, a nombre de un alumno, lo que tenga cargado un juego recién abierto.
+//   · En la memoria de la pestaña, junto al pase, van la partida que trajo la entrada, las destrezas y los contadores
+//     de la sesión del día, para poder seguir después de recargar.
+//   · El pase vale para todos los juegos, pero la partida que trae la entrada es la de un solo juego y no hay
+//     petición para leer a mitad de sesión: al pasar a otro juego se propone el mismo usuario y se pide la contraseña.
+//   · Si el juego no dice el estado de una destreza, se calcula: menos de 10 intentos «aprendiendo»; 90 % o más
+//     «dominada»; 70 % o más «le-sale». El nivel sale del estado (0 a 3).
+//   · Además de las claves del diseño hay cuatro más: cuaderno-avisos, cuaderno-apartado, cuaderno-turno y
+//     cuaderno-reloj. Y «cuaderno-pendientes» no es una clave sino una familia: una por usuario y una por elemento,
+//     para que dos pestañas que apuntan a la vez no se pisen (pasaba en un navegador de verdad).
+//   · Quien está dentro deja un latido cada medio minuto. Lo suyo lo sube su propia pestaña; las demás solo suben,
+//     con el resguardo, lo de quien lleva dos minutos y medio sin dar señales o ha salido.
+//   · Las parejas no están (el diseño las deja para Matemópolis y el programa de la hoja todavía las rechaza).
 
 export const VERSION = 3;
 
@@ -28,11 +55,12 @@ const HUECOS = ["principal", "casa"];
 const K = {
   conexion: "cuaderno-conexion",      // la puerta, las clases, el libro, el fin de curso y, en el aula, la credencial
   clase: "cuaderno-clase",            // la lista de usuarios de cada clase conectada
-  pendientes: "cuaderno-pendientes",  // lo que falta por subir de cada usuario, con su resguardo
+  pendientes: "cuaderno-pendientes",  // lo que falta por subir: «cuaderno-pendientes:<usuario>» (su ficha, con el resguardo) y «…:<usuario>:<elemento>»
   enlaces: "cuaderno-enlaces",        // qué perfil antiguo ha pedido cada usuario y cuáles ha aceptado el maestro
   avisos: "cuaderno-avisos",          // lo que el maestro tiene que ver en la zona del maestro
   apartado: "cuaderno-apartado",      // pendientes de otro libro (otro curso, o el de prueba): no se suben nunca
   turno: "cuaderno-turno",            // quién envía, cuando el navegador no tiene cerrojo entre pestañas
+  reloj: "cuaderno-reloj",            // cuánto se equivoca el reloj del dispositivo respecto al de Google
   sesion: "cuaderno-sesion",          // (memoria de la pestaña) el pase y lo que trajo la entrada
 };
 
@@ -41,7 +69,8 @@ const TIEMPOS = {
   ritmo: 120,              // segundos entre dos envíos durante el juego, si la puerta no dice otra cosa
   atraso: 20,              // segundos entre dos paquetes cuando hay atraso
   sinTocar: 10 * 60000,    // en el aula, la sesión se cierra sola a los diez minutos sin tocar nada
-  vigilar: 30000,          // cada cuánto se mira si hay que cerrar la sesión
+  vigilar: 30000,          // cada cuánto se mira si hay que cerrar la sesión, y cada cuánto deja su latido quien está dentro
+  latido: 150000,          // sin latido en este tiempo, las otras pestañas dan por hecho que ese alumno ya no está
   salir: 10000,            // lo más que espera «Salir» al último envío
   sinRed: [15, 30, 60, 120, 240, 300],   // segundos de espera cuando no hay red
   ocupado: [5, 15],        // primera espera, al azar entre estos segundos, cuando la hoja está ocupada; luego se dobla
@@ -228,13 +257,15 @@ export function crearCuaderno(opciones = {}) {
   let enlace = null;            // la conexión que trae el enlace con el que se ha abierto la página
   let enCurso = null;           // el envío que está en marcha, si lo hay
   let temporizador = null, vigilante = null;
-  let ultimoEnvio = -Infinity;  // cuándo salió el último envío de esta pestaña
+  let ultimoEnvio = -Infinity;  // cuándo contestó la hoja al último envío de esta pestaña
+  let ultimoCierre = -Infinity; // cuándo salió el último envío de cierre
   let reintento = { hasta: 0, fallosDeRed: 0, vecesOcupado: 0 };
   let parado = null;            // un error que no se arregla reintentando: { error, mensaje }
   let maximoPorEnvio = TOPES.elementos;
   let prisa = false;            // quedó algo fuera del último paquete, o hubo que juntar partidas: no se espera el ritmo
   const vivas = new Set();      // huecos cuya partida ha cambiado en esta página: solo de esos se le pregunta al juego
   let lleno = false;            // la memoria del navegador no admite más
+  let esperaDeLatido = 0;       // milisegundos hasta que se pueda subir lo de quien parece seguir dentro en otra pestaña
   let tocado = e.ahora();       // la última vez que alguien tocó algo
   const sombra = new Map();     // lo que no se ha podido escribir en la memoria del navegador: no se pierde mientras la página siga abierta
   const oyentes = new Set(), alSalirOyentes = new Set();
@@ -254,8 +285,8 @@ export function crearCuaderno(opciones = {}) {
       return v === null || v === undefined ? porDefecto : v;
     } catch (x) { return porDefecto; }
   }
-  function escribir(clave, valor) {
-    const texto = JSON.stringify(valor);
+  function escribir(clave, valor) { return escribirTexto(clave, JSON.stringify(valor)); }
+  function escribirTexto(clave, texto) {
     for (let intento = 0; intento < 2; intento++) {
       try {
         e.memoria.setItem(clave, texto);
@@ -269,12 +300,48 @@ export function crearCuaderno(opciones = {}) {
     if (!lleno) { lleno = true; apuntarAviso("memoria", "La memoria del navegador está llena. Lo pendiente se conserva mientras esta página siga abierta."); }
     return false;
   }
-  function quitar(clave) { sombra.delete(clave); try { e.memoria.removeItem(clave); } catch (x) { /* nada */ } }
+  function quitar(clave) {
+    sombra.delete(clave);
+    if (lleno && !sombra.size) lleno = false;
+    try { e.memoria.removeItem(clave); } catch (x) { /* nada */ }
+  }
   function modificar(clave, porDefecto, cambio) {
     const v = leer(clave, porDefecto), r = cambio(v);
-    escribir(clave, v);
+    if (v !== null && v !== undefined) escribir(clave, v);   // lo que no existía y sigue sin existir no se escribe
     return r;
   }
+  // LA LISTA DE PENDIENTES no es una sola clave: hay una por usuario (su ficha: aula, resguardo, latido) y otra
+  // por cada elemento. Así dos pestañas que apuntan a la vez no se pisan: cada una escribe solo las claves que toca.
+  function leerPendientes() {
+    const prefijo = K.pendientes + ":", pend = {};
+    const claves = clavesConPrefijo(e.memoria, [prefijo]);
+    sombra.forEach((_, clave) => { if (clave.indexOf(prefijo) === 0 && claves.indexOf(clave) < 0) claves.push(clave); });
+    claves.forEach(clave => {
+      const resto = clave.slice(prefijo.length), corte = resto.indexOf(":"), usuario = corte < 0 ? resto : resto.slice(0, corte);
+      const v = leer(clave, null);
+      if (!FORMA_USUARIO.test(usuario) || !esObjeto(v)) return;
+      const u = pend[usuario] = pend[usuario] || { items: [] };
+      if (corte < 0) Object.assign(u, v, { items: u.items }); else if (typeof v.k === "string") u.items.push(v);
+    });
+    Object.keys(pend).forEach(usuario => pend[usuario].items.sort((a, b) => (a.t || 0) - (b.t || 0) || (a.k < b.k ? -1 : 1)));
+    return pend;
+  }
+  function clavesDePendientes(pend) {
+    const mapa = new Map();
+    Object.keys(pend).forEach(usuario => {
+      const { items, ...ficha } = pend[usuario];
+      mapa.set(K.pendientes + ":" + usuario, JSON.stringify(ficha));
+      (items || []).forEach(it => mapa.set(K.pendientes + ":" + usuario + ":" + it.k, JSON.stringify(it)));
+    });
+    return mapa;
+  }
+  function cambiarPendientes(cambio) {
+    const pend = leerPendientes(), antes = clavesDePendientes(pend), r = cambio(pend), despues = clavesDePendientes(pend);
+    antes.forEach((_, clave) => { if (!despues.has(clave)) quitar(clave); });
+    despues.forEach((texto, clave) => { if (antes.get(clave) !== texto) escribirTexto(clave, texto); });
+    return r;
+  }
+  function quitarPendientes() { clavesConPrefijo(e.memoria, [K.pendientes + ":"]).concat([...sombra.keys()].filter(k => k.indexOf(K.pendientes + ":") === 0)).forEach(quitar); }
   function leerDePestana() { try { const t = e.memoriaDePestana.getItem(K.sesion); return t ? JSON.parse(t) : null; } catch (x) { return null; } }
   function guardarSesion() {
     try { if (sesion) e.memoriaDePestana.setItem(K.sesion, JSON.stringify(sesion)); else e.memoriaDePestana.removeItem(K.sesion); }
@@ -283,21 +350,20 @@ export function crearCuaderno(opciones = {}) {
   // Si la memoria se llena: se borra lo ya confirmado de quienes llevan semanas sin entrar. Nunca algo sin enviar.
   function hacerSitio() {
     try {
-      const pend = JSON.parse(e.memoria.getItem(K.pendientes) || "{}"), clases = JSON.parse(e.memoria.getItem(K.clase) || "{}");
+      const pend = leerPendientes(), clases = JSON.parse(e.memoria.getItem(K.clase) || "{}");
       const limite = diaDe(ahoraDeGoogle() - TOPES.diasSinVenir * 86400000);
       Object.keys(clases).forEach(aula => {
         const vistos = clases[aula].vistos || {};
         Object.keys(vistos).forEach(usuario => {
           const u = pend[usuario];
-          if (vistos[usuario] < limite && !(u && u.items && u.items.length) && !(sesion && sesion.usuario === usuario)) {
+          if (vistos[usuario] < limite && !(u && u.items.length) && !(sesion && sesion.usuario === usuario)) {
             olvidarEnElJuego(usuario);
             delete vistos[usuario];
-            delete pend[usuario];
+            e.memoria.removeItem(K.pendientes + ":" + usuario);
           }
         });
       });
       e.memoria.setItem(K.clase, JSON.stringify(clases));
-      e.memoria.setItem(K.pendientes, JSON.stringify(pend));
     } catch (x) { /* si ni esto cabe, queda la sombra */ }
   }
   function olvidarEnElJuego(usuario) {
@@ -323,11 +389,13 @@ export function crearCuaderno(opciones = {}) {
   }
   function conectado() { return !!conexion(); }
   // Las horas las pone Google: con la hora de cada respuesta se sabe cuánto se equivoca el reloj del dispositivo.
-  function ahoraDeGoogle() { const c = e.memoria ? leer(K.conexion, null) : null; return e.ahora() + ((c && Number(c.desfase)) || 0); }
+  function desfaseDelReloj() { const r = e.memoria ? leer(K.reloj, null) : null; return (r && Number(r.desfase)) || 0; }
+  function ahoraDeGoogle() { return e.ahora() + desfaseDelReloj(); }
   function ajustarReloj(hora, salio, llego) {
     const ms = typeof hora === "string" && hora.length <= 40 ? Date.parse(hora) : NaN;
     if (isNaN(ms)) return;
-    modificar(K.conexion, null, c => { if (c) c.desfase = Math.round(ms - (salio + llego) / 2); });
+    // Va en su propia clave: cambia con cada respuesta, y así no se reescribe la conexión cada vez.
+    if (conectado()) escribir(K.reloj, { desfase: Math.round(ms - (salio + llego) / 2) });
   }
   function hoy() { return diaDe(ahoraDeGoogle()); }
 
@@ -393,7 +461,7 @@ export function crearCuaderno(opciones = {}) {
   async function aceptarEnlace() {
     const p = enlace;
     if (!p || !(p.tipo === "nueva" || p.tipo === "clase" || p.tipo === "credencial")) return { ok: false };
-    const c = conexion() || { v: VERSION, puerta: p.puerta, libro: "", fin: "", credencial: "", clases: [], desfase: 0 };
+    const c = conexion() || { v: VERSION, puerta: p.puerta, libro: "", fin: "", credencial: "", clases: [] };
     if (!c.clases.some(x => x.aula === p.aula)) c.clases.push({ aula: p.aula });
     if (p.credencial) c.credencial = p.credencial;
     escribir(K.conexion, c);
@@ -423,7 +491,7 @@ export function crearCuaderno(opciones = {}) {
     const c = conexion();
     if (!c) return;
     if (c.libro && c.libro !== libro) {
-      const pend = leer(K.pendientes, {});
+      const pend = leerPendientes();
       const conAlgo = Object.keys(pend).filter(u => pend[u].items && pend[u].items.length);
       if (conAlgo.length) {
         const apartado = {};
@@ -432,7 +500,7 @@ export function crearCuaderno(opciones = {}) {
         apuntarAviso("libro", "Este dispositivo tenía cosas sin subir de otro cuaderno (otro curso, o el de prueba). Se han apartado y no se suben.");
       }
       Object.keys(leer(K.clase, {})).forEach(aula => (leer(K.clase, {})[aula].usuarios || []).forEach(x => olvidarEnElJuego(x.usuario)));
-      quitar(K.pendientes); quitar(K.clase); quitar(K.enlaces);
+      quitarPendientes(); quitar(K.clase); quitar(K.enlaces);
       if (sesion || porConfirmar) { sesion = null; porConfirmar = null; guardarSesion(); }
     }
     modificar(K.conexion, null, x => {
@@ -453,7 +521,7 @@ export function crearCuaderno(opciones = {}) {
 
   // Pasado el fin de curso, o si la puerta dice «cerrado»: se borra del dispositivo todo lo del cuaderno.
   function borrarLoDelCuaderno(motivo) {
-    const clases = leer(K.clase, {}), pend = leer(K.pendientes, {}), usuarios = new Set(Object.keys(pend));
+    const clases = leer(K.clase, {}), pend = leerPendientes(), usuarios = new Set(Object.keys(pend));
     Object.keys(clases).forEach(aula => (clases[aula].usuarios || []).forEach(x => usuarios.add(x.usuario)));
     usuarios.forEach(olvidarEnElJuego);
     const habia = sesion;
@@ -498,7 +566,7 @@ export function crearCuaderno(opciones = {}) {
     const antes = (leer(K.clase, {})[aula] || {}).usuarios || [];
     const fuera = antes.map(u => u.usuario).filter(u => !usuarios.some(x => x.usuario === u));
     if (fuera.length) {
-      modificar(K.pendientes, {}, pend => { fuera.forEach(u => { delete pend[u]; }); });
+      cambiarPendientes(pend => { fuera.forEach(u => { delete pend[u]; }); });
       fuera.forEach(olvidarEnElJuego);
     }
     modificar(K.clase, {}, todas => {
@@ -539,7 +607,7 @@ export function crearCuaderno(opciones = {}) {
       curso: /^[1-6]$/.test(String(r.curso)) ? String(r.curso) : "",
       donde: r.donde === "aula" ? "aula" : "casa", de_casa: r.de_casa === "todo" ? "todo" : "progreso",
       estado: r.estado === "pantalla" ? "pantalla" : "activo",
-      trimestre: esEntero(r.trimestre, 1, 3) ? r.trimestre : null,
+      trimestre: esEntero(r.trimestre, 1, 3) ? r.trimestre : null, resguardo: r.resguardo,
       libro: (conexion() || {}).libro || "", ritmo: esEntero(Math.round(Number(r.ritmo)), 20, 3600) ? Math.round(Number(r.ritmo)) : TIEMPOS.ritmo,
       entrada: idAlAzar(4), contadores: null, partidas: {}, bases: {}, ultima: "", destrezas: limpiarDestrezas(r.destrezas),
     };
@@ -551,8 +619,8 @@ export function crearCuaderno(opciones = {}) {
     });
     if (deLaHoja.principal) nueva.ultima = deLaHoja.principal.actualizado;
     const cargas = [];
-    modificar(K.pendientes, {}, pend => {
-      const u = pend[usuario] = Object.assign({ items: [] }, pend[usuario], { aula, resguardo: r.resguardo, dentro: caduca, olvidado: [] });
+    cambiarPendientes(pend => {
+      const u = pend[usuario] = Object.assign({ items: [] }, pend[usuario], { aula, resguardo: r.resguardo, vivo: ahoraDeGoogle(), olvidado: [] });
       // Lo que quedó sin subir en este dispositivo se casa con lo que hay en la hoja.
       HUECOS.forEach(hueco => {
         const hoja = deLaHoja[hueco] || null, i = u.items.findIndex(x => x.k === "partida|" + juego + "|" + hueco), marca = i >= 0 ? u.items[i] : null;
@@ -642,9 +710,10 @@ export function crearCuaderno(opciones = {}) {
     if (!porConfirmar) return laSesion();
     sesion = porConfirmar; porConfirmar = null;
     // Si quedó una copia de la partida sin subir (se hace al ocultar o recargar la página), es lo más nuevo.
-    const u = leer(K.pendientes, {})[sesion.usuario];
+    const u = leerPendientes()[sesion.usuario];
     ((u && u.items) || []).forEach(x => { if (x.tipo === "partida" && x.juego === juego && esObjeto(x.copia) && esObjeto(x.copia.datos)) sesion.partidas[x.hueco] = { avance: x.copia.avance || 0, datos: x.copia.datos, origen: "dispositivo" }; });
     tocado = e.ahora();
+    cambiarPendientes(pend => { deUsuario(pend, sesion); });
     guardarSesion();
     vigilar();
     avisar();
@@ -663,7 +732,7 @@ export function crearCuaderno(opciones = {}) {
     porConfirmar = null;
     if (!g) return;
     try { e.memoriaDePestana.removeItem(K.sesion); } catch (x) { /* nada */ }
-    modificar(K.pendientes, {}, pend => { if (pend[g.usuario]) pend[g.usuario].dentro = 0; });
+    cambiarPendientes(pend => { if (pend[g.usuario]) pend[g.usuario].vivo = 0; });
     repasarOlvidos();
     alSalirOyentes.forEach(f => llamar(f, { motivo, usuario: g.usuario }));
     avisar();
@@ -695,7 +764,7 @@ export function crearCuaderno(opciones = {}) {
     sesion = null;
     vivas.clear();
     guardarSesion();
-    modificar(K.pendientes, {}, pend => { if (pend[s.usuario]) pend[s.usuario].dentro = 0; });
+    cambiarPendientes(pend => { if (pend[s.usuario]) pend[s.usuario].vivo = 0; });
     repasarOlvidos();
     if (vigilante) { e.cancelar(vigilante); vigilante = null; }
     alSalirOyentes.forEach(f => llamar(f, { motivo, usuario: s.usuario }));
@@ -707,7 +776,7 @@ export function crearCuaderno(opciones = {}) {
   function guardarCopiasDePartida() {
     const s = sesion;
     if (!s || !delJuego.partida) return;
-    modificar(K.pendientes, {}, pend => {
+    cambiarPendientes(pend => {
       ((pend[s.usuario] || {}).items || []).forEach(x => {
         if (x.tipo !== "partida" || x.juego !== juego || !vivas.has(x.hueco)) return;
         const datos = partidaDelJuego(x.hueco);
@@ -725,10 +794,10 @@ export function crearCuaderno(opciones = {}) {
     const c = conexion();
     if (!c) return;
     const ahora = ahoraDeGoogle(), porOlvidar = [];
-    modificar(K.pendientes, {}, pend => {
+    cambiarPendientes(pend => {
       Object.keys(pend).forEach(usuario => {
         const u = pend[usuario];
-        if ((sesion && sesion.usuario === usuario) || u.dentro > ahora) return;   // está dentro, aquí o en otra pestaña
+        if ((sesion && sesion.usuario === usuario) || enOtraPestana(u, usuario, ahora)) return;   // está dentro, aquí o en otra pestaña
         const items = u.items || [];
         if (!items.length) delete u.resguardo;
         if (!c.credencial) { if (!items.length) delete pend[usuario]; return; }     // en casa la partida se queda: no hay un «siguiente alumno»
@@ -744,7 +813,7 @@ export function crearCuaderno(opciones = {}) {
     if (vigilante) e.cancelar(vigilante);
     vigilante = null;
     if (!sesion) return;
-    vigilante = e.despues(() => { vigilante = null; comprobarSesion(); vigilar(); }, TIEMPOS.vigilar);
+    vigilante = e.despues(() => { vigilante = null; comprobarSesion(); if (sesion) cambiarPendientes(pend => { deUsuario(pend, sesion); }); vigilar(); }, TIEMPOS.vigilar);
   }
   function comprobarSesion() {
     const s = sesion;
@@ -766,7 +835,17 @@ export function crearCuaderno(opciones = {}) {
     item.t = e.ahora();
     if (i >= 0) u.items[i] = Object.assign({}, u.items[i], item); else u.items.push(item);
   }
-  function deUsuario(pend, s) { return pend[s.usuario] = pend[s.usuario] || { aula: s.aula, items: [], dentro: s.caduca, olvidado: [] }; }
+  function deUsuario(pend, s) {
+    const u = pend[s.usuario] = pend[s.usuario] || { aula: s.aula, items: [], olvidado: [] };
+    // Quien está dentro deja su latido y, si otra pestaña le hubiera pisado la ficha, vuelve a poner su resguardo.
+    const ahora = ahoraDeGoogle();
+    if (!(u.vivo > ahora - 20000)) u.vivo = ahora;
+    if (!u.resguardo && s.resguardo) u.resguardo = s.resguardo;
+    return u;
+  }
+  // Un alumno está dentro en otra pestaña si esa pestaña ha dejado su latido hace poco. Lo suyo lo sube su pestaña:
+  // las demás no lo tocan, para que dos pestañas no cambien a la vez la misma lista.
+  function enOtraPestana(u, usuario, ahora) { return !(sesion && sesion.usuario === usuario) && u.vivo > ahora - TIEMPOS.latido; }
 
   function apuntarNota(d = {}) {
     const s = sesionParaApuntar();
@@ -794,7 +873,7 @@ export function crearCuaderno(opciones = {}) {
       if (d.antes === true) datos.antes = true;
     }
     if (typeof id !== "string" || !FORMA_ID.test(id)) return no("id");
-    modificar(K.pendientes, {}, pend => ponerItem(deUsuario(pend, s), { k: "nota|" + juego + "|" + id + "|" + codigo, juego, tipo: "nota", id, datos }));
+    cambiarPendientes(pend => ponerItem(deUsuario(pend, s), { k: "nota|" + juego + "|" + id + "|" + codigo, juego, tipo: "nota", id, datos }));
     avisar(); programar();
     return { apuntada: true, id, codigo };
   }
@@ -819,7 +898,7 @@ export function crearCuaderno(opciones = {}) {
     if (soloProgreso(s)) return no("casa");
     const datos = datosDeEvidencia(ev), id = ev.id === undefined ? "ev-" + idAlAzar(10) : ev.id;
     if (!datos || typeof id !== "string" || !FORMA_ID.test(id)) return no("forma");
-    modificar(K.pendientes, {}, pend => ponerItem(deUsuario(pend, s), { k: "evidencia|" + juego + "|" + id, juego, tipo: "evidencia", id, datos }));
+    cambiarPendientes(pend => ponerItem(deUsuario(pend, s), { k: "evidencia|" + juego + "|" + id, juego, tipo: "evidencia", id, datos }));
     avisar(); programar();
     return { apuntada: true, id };
   }
@@ -875,7 +954,7 @@ export function crearCuaderno(opciones = {}) {
     const evidencia = d.evidencia && !progreso ? datosDeEvidencia(d.evidencia, typeof d.actividad === "string" && FORMA_CORTA.test(d.actividad) ? d.actividad : undefined) : null;
     const idDeEvidencia = evidencia ? (typeof d.evidencia.id === "string" && FORMA_ID.test(d.evidencia.id) ? d.evidencia.id : "ev-" + idAlAzar(10)) : "";
     if (d.evidencia && !progreso && !evidencia) descartadas.push("evidencia");
-    modificar(K.pendientes, {}, pend => {
+    cambiarPendientes(pend => {
       const u = deUsuario(pend, s);
       // De casa se guarda solo el día: ni minutos ni contadores.
       ponerItem(u, { k: "sesion|" + juego + "|" + idDeSesion, juego, tipo: "sesion", id: idDeSesion, datos: progreso ? { dia } : { dia, minutos: Math.round(c.minutos), actividades: c.actividades, respuestas: c.respuestas, aciertos: c.aciertos } });
@@ -897,7 +976,7 @@ export function crearCuaderno(opciones = {}) {
     const hueco = d.hueco === undefined ? "principal" : d.hueco;
     if (HUECOS.indexOf(hueco) < 0) return no("hueco");
     if (!delJuego.partida) return no("sin-partida");
-    modificar(K.pendientes, {}, pend => {
+    cambiarPendientes(pend => {
       const u = deUsuario(pend, s), k = "partida|" + juego + "|" + hueco, i = u.items.findIndex(x => x.k === k);
       const antes = i >= 0 ? u.items[i] : { confirmado: (s.bases[hueco] || {}).confirmado || "", enviados: [], avance: (s.partidas[hueco] || {}).avance || 0 };
       ponerItem(u, { k, juego, tipo: "partida", hueco, confirmado: antes.confirmado || "", enviados: antes.enviados || [], avance: esEntero(d.avance, 0, 1e9) ? d.avance : antes.avance || 0 });
@@ -909,7 +988,7 @@ export function crearCuaderno(opciones = {}) {
 
   /* ── La lista de pendientes y los paquetes ────────────────────── */
   function cuantosPendientes(usuario) {
-    const pend = leer(K.pendientes, {});
+    const pend = leerPendientes();
     return Object.keys(pend).reduce((n, u) => n + (!usuario || u === usuario ? (pend[u].items || []).length : 0), 0);
   }
   const ORDEN = { partida: 0, destreza: 1, nota: 2, sesion: 3, evidencia: 4 };
@@ -919,11 +998,13 @@ export function crearCuaderno(opciones = {}) {
   function paquetes() {
     const c = conexion();
     if (!c || !c.libro) return [];
-    const pend = leer(K.pendientes, {}), ahora = ahoraDeGoogle(), conocidos = tiposConocidos(), out = [];
+    const pend = leerPendientes(), ahora = ahoraDeGoogle(), conocidos = tiposConocidos(), out = [];
+    esperaDeLatido = 0;
     const conSesion = sesion && sesion.caduca > ahora ? sesion.usuario : "";
     Object.keys(pend).sort((a, b) => (a === conSesion ? -1 : b === conSesion ? 1 : 0)).forEach(usuario => {
       const u = pend[usuario], conPase = usuario === conSesion, permiso = conPase ? sesion.pase : u.resguardo;
       if (!permiso || !Array.isArray(u.items)) return;
+      if (!conPase && enOtraPestana(u, usuario, ahora)) { if (u.items.length) esperaDeLatido = Math.max(esperaDeLatido, u.vivo + TIEMPOS.latido - ahora); return; }
       const porJuego = {};
       u.items.forEach(it => {
         if (conocidos.indexOf(it.tipo) < 0) return;                               // el programa de la hoja aún no lo entiende: espera
@@ -938,7 +1019,7 @@ export function crearCuaderno(opciones = {}) {
   }
   // Convierte un paquete en el envío. La partida se pide ahora al juego (o sale de la copia, si el alumno ya no está).
   function preparar(p, opc = {}) {
-    const orden = opc.cierre ? ORDEN_DE_CIERRE : ORDEN, desfase = (conexion() || {}).desfase || 0;
+    const orden = opc.cierre ? ORDEN_DE_CIERRE : ORDEN, desfase = desfaseDelReloj();
     const crudos = p.crudos.slice().sort((a, b) => orden[a.tipo] - orden[b.tipo]).slice(0, opc.cierre ? TOPES.elementos : maximoPorEnvio);
     const items = [], sinFuente = [];
     let largo = 200 + p.permiso.length;
@@ -965,7 +1046,7 @@ export function crearCuaderno(opciones = {}) {
     // Cada guardado dice en cuáles se apoya: antes de salir se apunta que este identificador ya ha viajado.
     const partidas = items.filter(x => x.partida);
     if (partidas.length || sinFuente.length) {
-      modificar(K.pendientes, {}, pend => {
+      cambiarPendientes(pend => {
         const u = pend[p.usuario];
         if (u && sinFuente.length) u.items = (u.items || []).filter(y => sinFuente.indexOf(y.k) < 0);
         partidas.forEach(x => {
@@ -1075,13 +1156,13 @@ export function crearCuaderno(opciones = {}) {
       case "pase":
         // El permiso ya no vale. Lo pendiente no se borra: con pase, hay que entrar otra vez; con resguardo, espera al alumno.
         if (p.conPase) { if (sesion && sesion.usuario === p.usuario) cerrarSesion("caducada"); }
-        else modificar(K.pendientes, {}, pend => { if (pend[p.usuario]) delete pend[p.usuario].resguardo; });
+        else cambiarPendientes(pend => { if (pend[p.usuario]) delete pend[p.usuario].resguardo; });
         return { fallo: "pase" };
       case "grande":
         // Se reparte en varios envíos. Si ya iba un solo elemento, ese elemento no cabrá nunca.
         if (items.length > 1) maximoPorEnvio = Math.max(1, Math.floor(items.length / 2));
         else {
-          modificar(K.pendientes, {}, pend => { const it = ((pend[p.usuario] || {}).items || []).find(x => x.k === items[0].k); if (it) it.parado = "grande"; });
+          cambiarPendientes(pend => { const it = ((pend[p.usuario] || {}).items || []).find(x => x.k === items[0].k); if (it) it.parado = "grande"; });
           apuntarAviso("rechazo", "Un elemento pasa del tamaño máximo y no se puede subir. Se conserva en el dispositivo.", p.usuario);
         }
         return { fallo: "grande" };
@@ -1101,7 +1182,7 @@ export function crearCuaderno(opciones = {}) {
     const apuntar = (lista, que) => (Array.isArray(lista) ? lista : []).forEach(x => { if (esObjeto(x) && typeof x.id === "string") suerte[(que === "conflicto" ? "partida" : x.tipo) + "|" + x.id] = { que, x }; });
     apuntar(r.rechazados, "rechazado"); apuntar(r.aplazados, "aplazado"); apuntar(r.conflictos, "conflicto");
     const enSesion = sesion && sesion.usuario === p.usuario && p.juego === juego ? sesion : null, cargas = [];
-    modificar(K.pendientes, {}, pend => {
+    cambiarPendientes(pend => {
       const u = pend[p.usuario];
       if (!u || !Array.isArray(u.items)) return;
       items.forEach(it => {
@@ -1147,7 +1228,11 @@ export function crearCuaderno(opciones = {}) {
     if (temporizador) { e.cancelar(temporizador); temporizador = null; }
     if (enCurso || parado || !conectado()) return;
     const lista = paquetes();
-    if (!lista.length) return;
+    if (!lista.length) {
+      // Hay cosas de alguien que parece seguir dentro en otra pestaña: se vuelve a mirar cuando su latido caduque.
+      if (esperaDeLatido > 0) temporizador = e.despues(() => { temporizador = null; programar(1000); }, esperaDeLatido + 1000);
+      return;
+    }
     const ahora = e.ahora(), ritmo = (sesion && sesion.ritmo) || TIEMPOS.ritmo;
     // Hay atraso si queda algo de quien ya no está, o más de un paquete: entonces no se espera el ritmo.
     const atraso = prisa || lista.length > 1 || !lista[0].conPase || lista[0].crudos.length > maximoPorEnvio;
@@ -1178,6 +1263,8 @@ export function crearCuaderno(opciones = {}) {
   function alOcultar() {
     if (!sesion || !conectado()) return false;
     guardarCopiasDePartida();
+    // Al cerrar, el navegador avisa dos veces seguidas (página oculta y página que se va): basta un envío.
+    if (e.ahora() - ultimoCierre < 3000) return false;
     const p = paquetes().find(x => x.conPase && x.juego === juego) || paquetes().find(x => x.conPase);
     if (!p) return false;
     const items = preparar(p, { cierre: true });
@@ -1185,6 +1272,7 @@ export function crearCuaderno(opciones = {}) {
     const cuerpo = { v: VERSION, accion: "guardar", juego: p.juego, pase: p.permiso, items: items.map(x => x.envio) };
     const c = conexion();
     if (c.credencial) cuerpo.credencial = c.credencial;
+    ultimoCierre = e.ahora();
     try { return e.baliza(c.puerta, JSON.stringify(cuerpo)) !== false; } catch (x) { return false; }
   }
 
@@ -1210,7 +1298,7 @@ export function crearCuaderno(opciones = {}) {
 
   /* ── La zona del maestro ──────────────────────────────────────── */
   function resumen() {
-    const c = conexion(), pend = leer(K.pendientes, {});
+    const c = conexion(), pend = leerPendientes();
     return {
       conectado: !!c, puerta: c ? "…" + finalDeLaPuerta(c.puerta) : "", delAula: !!(c && c.credencial), libro: c ? c.libro || "" : "", fin: c ? c.fin || "" : "",
       clases: clases(),
@@ -1228,7 +1316,7 @@ export function crearCuaderno(opciones = {}) {
     if (sesion) cerrarSesion("desconectado");
     porConfirmar = null;
     try { e.memoriaDePestana.removeItem(K.sesion); } catch (x) { /* nada */ }
-    quitar(K.conexion); quitar(K.clase);
+    quitar(K.conexion); quitar(K.clase); quitar(K.reloj);
     pararTemporizadores();
     avisar();
   }
@@ -1240,7 +1328,7 @@ export function crearCuaderno(opciones = {}) {
       if (enCurso) await conTope(enCurso, TIEMPOS.salir);
       await conTope(enviar({ todos: true, forzado: true }), TIEMPOS.respuesta);
     }
-    const pend = leer(K.pendientes, {}), quedan = cuantosPendientes();
+    const pend = leerPendientes(), quedan = cuantosPendientes();
     if (quedan && !opc.aunqueSePierda) {
       const paraDescargar = {};
       Object.keys(pend).forEach(u => { if ((pend[u].items || []).length) paraDescargar[u] = { aula: pend[u].aula, items: pend[u].items }; });

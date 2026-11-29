@@ -190,7 +190,7 @@ test("entrar con usuario y contraseña abre la sesión; la contraseña no se gua
     assert.ok(!todo.includes(tarjeta.clave), "la contraseña no queda en la memoria del navegador ni en la de la pestaña");
     assert.ok(t.memoriaDePestana.getItem("cuaderno-sesion").includes('"pase"'), "el pase vive en la memoria de la pestaña");
     assert.ok(!d.memoria.todo().includes(JSON.parse(t.memoriaDePestana.getItem("cuaderno-sesion")).pase), "y no en la memoria compartida");
-    assert.ok(d.leer("cuaderno-pendientes")[tarjeta.usuario].resguardo, "el resguardo se guarda junto a la lista de pendientes");
+    assert.ok(d.pendientes()[tarjeta.usuario].resguardo, "el resguardo se guarda junto a la lista de pendientes");
     // El envío de entrada no lleva nada secreto en la dirección.
     assert.ok(d.red.peticiones.every(p => p.direccion === mundo.servidor.puerta && p.tipo === "text/plain;charset=utf-8"));
   });
@@ -263,14 +263,14 @@ test("lo que se apunta se guarda primero en el dispositivo y después sube a su 
     assert.equal(t.cuaderno.partidaCambiada({ avance: 2 }).apuntada, true);
     assert.equal(d.red.guardados().length, 0, "todavía no ha salido nada");
     assert.equal(t.cuaderno.estado().texto, "Pendiente de guardar (5)");
-    assert.equal(d.leer("cuaderno-pendientes")[usuario].items.length, 5);
+    assert.equal(d.pendientes()[usuario].items.length, 5);
     assert.equal(t.juego.preguntas, 0, "de la partida solo se apunta que hay partida por subir");
 
     await mundo.pasar(1000);
     assert.equal(d.red.guardados().length, 1, "todo va en un solo envío");
     assert.equal(t.cuaderno.estado().texto, "Guardado ✔");
     assert.ok(marcas.includes("Guardando…"), "mientras sube, la marca dice «Guardando…»");
-    assert.deepEqual(d.leer("cuaderno-pendientes")[usuario].items, []);
+    assert.deepEqual(d.pendientes()[usuario].items, []);
 
     const [n] = mundo.hoja("Notas");
     assert.deepEqual([n.usuario, n.juego, n.area, n.codigo, n.criterio, n.nota, n.calificacion, n.aciertos, n.intentos, n.tipo, n.titulo, n.donde, n.sello, n.id],
@@ -337,7 +337,7 @@ test("la sesión del día y las destrezas ocupan un solo sitio en la lista, y su
     const d = mundo.dispositivo(), t = await d.conectada(), tarjeta = mundo.tarjeta(1);
     await t.cuaderno.entrar({ usuario: tarjeta.usuario, clave: tarjeta.clave });
     for (let i = 0; i < 4; i++) t.cuaderno.apuntarResultado({ actividad: "ronda", minutos: 2.4, destrezas: [{ destreza: "tilde-agudas", aciertos: 4, intentos: 5 }, { destreza: "tilde-llanas", aciertos: 1, intentos: 5 }] });
-    assert.equal(d.leer("cuaderno-pendientes")[tarjeta.usuario].items.length, 3, "una sesión y dos destrezas, no doce elementos");
+    assert.equal(d.pendientes()[tarjeta.usuario].items.length, 3, "una sesión y dos destrezas, no doce elementos");
     await t.cuaderno.enviarAhora();
     // Sigue jugando después de que la hoja lo confirmara: los totales siguen creciendo, no empiezan de cero.
     t.cuaderno.apuntarResultado({ actividad: "ronda", minutos: 2.4, destrezas: [{ destreza: "tilde-agudas", aciertos: 5, intentos: 5 }] });
@@ -368,10 +368,10 @@ test("lo que la biblioteca sabe que es imposible no llega a la lista, y el juego
     assert.equal(c.partidaCambiada({ hueco: "con-zorro-61", avance: 1 }).motivo, "hueco", "las parejas no están en esta entrega");
     assert.equal(c.apuntarEvidencia({ lugar: "pista", evento: "partido", datos: { frase: "esto es una frase entera" } }).motivo, "forma");
     assert.deepEqual(c.apuntarResultado({ actividad: "x", destrezas: [{ destreza: "t", aciertos: 1, intentos: 1 }, { destreza: "tabla-7", aciertos: 3, intentos: 2 }] }).descartadas, ["t", "tabla-7"]);
-    assert.equal(d.leer("cuaderno-pendientes")[tarjeta.usuario].items.length, 1, "solo ha quedado la sesión del día");
+    assert.equal(d.pendientes()[tarjeta.usuario].items.length, 1, "solo ha quedado la sesión del día");
     // Un título largo o con saltos de línea se recorta en lugar de perder la nota.
     c.apuntarNota({ id: "r-0002", aciertos: 1, intentos: 3, titulo: "Uno\nDos " + "x".repeat(100) });
-    const titulo = d.leer("cuaderno-pendientes")[tarjeta.usuario].items.find(x => x.id === "r-0002").datos.titulo;
+    const titulo = d.pendientes()[tarjeta.usuario].items.find(x => x.id === "r-0002").datos.titulo;
     assert.equal(titulo.length, 60);
     assert.ok(!titulo.includes("\n"));
   });
@@ -425,7 +425,7 @@ test("desde casa sube solo lo necesario para seguir: partida, destrezas y el dí
     t.cuaderno.apuntarResultado({ actividad: "caso-2", minutos: 25, destrezas: [{ destreza: "tilde-agudas", aciertos: 3, intentos: 4 }], evidencia: { lugar: "casa", evento: "hecho" } });
     t.juego.estado = { puntos: 7, niveles: [1] };
     t.cuaderno.partidaCambiada({ hueco: "casa", avance: 1 });
-    const enviado = d.leer("cuaderno-pendientes")[tarjeta.usuario].items.find(x => x.tipo === "sesion");
+    const enviado = d.pendientes()[tarjeta.usuario].items.find(x => x.tipo === "sesion");
     assert.deepEqual(Object.keys(enviado.datos), ["dia"], "de casa no sale del dispositivo ni un minuto");
     await t.cuaderno.enviarAhora();
     assert.equal(mundo.hoja("Notas").length, 0);

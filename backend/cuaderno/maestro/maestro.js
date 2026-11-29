@@ -594,7 +594,7 @@ function sinConexion() {
     h("ol", { class: "pasos" }, [
       h("li", {}, "Abre en un ordenador el libro «Cuaderno» de este curso."),
       h("li", {}, "Arriba, en los menús, pulsa «Maestro» y después «Abrir la página del maestro»."),
-      h("li", {}, "Si ese menú no aparece, sigue el paso 7 de la guía de montaje (GUIA-DE-MONTAJE.md)."),
+      h("li", {}, "Si ese menú no aparece, sigue el paso 7 del apartado 2 de la guía de montaje (GUIA-DE-MONTAJE.md)."),
     ]),
     h("p", { class: "ayuda" }, "Para probarla sin Google: arranca el servidor de pruebas y abre esta misma página con «?pruebas=http://127.0.0.1:8787» al final de la dirección."),
   ]);

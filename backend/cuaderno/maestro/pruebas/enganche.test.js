@@ -33,6 +33,20 @@ test("el enganche no llama a ningún sitio de internet, no apunta nada en regist
   }
 });
 
+test("los dos archivos pueden vivir en el mismo proyecto: ningún nombre de primer nivel se repite", () => {
+  // Lo que va dentro de «var X = (function () { … })();» no es de primer nivel: se quita antes de mirar.
+  const nombresDe = texto => [...texto.replace(/^(var [\w$]+ = )\(function \(\) \{\n[\s\S]*?\n\}\)\(\);$/gm, "$1null;").matchAll(/^(?:function|var|const|let|class) ([A-Za-z_$][\w$]*)/gm)].map(m => m[1]);
+  const delPrograma = nombresDe(readFileSync(new URL("../../apps-script/listo-para-pegar/cuaderno.gs", import.meta.url), "utf8"));
+  const delMaestro = nombresDe(PROGRAMA + "var PAGINA_DEL_MAESTRO_");
+  assert.ok(delPrograma.includes("Cuaderno") && delPrograma.includes("onOpen") && delPrograma.includes("entorno_"));
+  assert.deepEqual(delMaestro.filter(n => delPrograma.includes(n)), []);
+  assert.equal(new Set(delMaestro).size, delMaestro.length);
+  // El enganche no trae sus propios «al abrir», «al editar» ni puerta: esos son del programa.
+  for (const reservado of ["onOpen", "onEdit", "onInstall", "doGet", "doPost"]) assert.ok(!delMaestro.includes(reservado), reservado);
+  // Y lo que usa del programa sigue existiendo allí.
+  for (const usado of ["entorno_", "direccionDeLaPuerta_", "ponerCasillas_"]) assert.ok(delPrograma.includes(usado), "el adaptador ya no tiene " + usado);
+});
+
 test("la página que se abre en la hoja es una sola pieza: no pide ningún otro archivo", () => {
   const pagina = paginaEnUnaPieza();
   assert.ok(!/<link\b/i.test(pagina));

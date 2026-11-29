@@ -11,7 +11,7 @@
 //     se abre el juego. Nunca se mezclan archivos de dos versiones.
 'use strict';
 
-const VERSION = 'p0.4-5ac8b6';
+const VERSION = 'p0.5-54f049';
 const PREFIJO = 'matemopolis-p0-copia-';
 const COPIA = PREFIJO + VERSION;
 const PORTADA = 'index.html';
@@ -44,7 +44,7 @@ const ARCHIVOS = [
   ["medida/operaciones.js", '3930689d8b00d9da0e98b701ea67a661b3b8e5d393a5c98c8f237e081ac6e985', 'text/javascript; charset=utf-8'],
   ["medida/puertas.js", 'e7208a8c4d6f7e0093ccce2403bb486ca5bb0e9b73d522b1ba988465ff2d9b62', 'text/javascript; charset=utf-8'],
   ["medida/sesion.js", '7ca35fd96df0ac5b091d2db6732c30f1c91bf19086f24836a2b9fa08441c4f66', 'text/javascript; charset=utf-8'],
-  ["medida/textos.js", '99588cf42b1df8bd713cafba8454df434075fc4846196937ea7afa6ef5c18176', 'text/javascript; charset=utf-8'],
+  ["medida/textos.js", '946371460909af229c05905ee5a0771dc53e00e7d4be10daeb5b7ba78b0cd483', 'text/javascript; charset=utf-8'],
   ["monedas.html", '6a357f7e66a6508eb773ea9822a1466b1e41e095fede07137ea7c25d41700d41', 'text/html; charset=utf-8'],
   ["puertas.html", 'e354324fb4b72f1fc3de004d25568c1eb61215dc114349d2219a19a32d96da00', 'text/html; charset=utf-8'],
   ["ui/arranque.js", '13cd2ec040df427c34b020c61fd6a1192fb2037c79118057ec73da0ff8bea0dc', 'text/javascript; charset=utf-8'],
@@ -58,7 +58,7 @@ const ARCHIVOS = [
   ["ui/pantalla-tarea.js", 'cb0eac0982a6e0636aedf05c9e4199f6d31b43bcfe5e108946e1e6857ed3da39', 'text/javascript; charset=utf-8'],
   ["ui/piezas.js", '841f834bdac674805b0f3a8e6d9e40f15ff832df64f8b7730e1bf371275023a4', 'text/javascript; charset=utf-8'],
   ["ui/textos.js", '57e40171c3bdb39c4ec8205de1f775372cf6e3d86e9160fdd70a1e3c636f0d8b', 'text/javascript; charset=utf-8'],
-  ["ui/version.js", '4b0b75cbfe31937a64e7b44f8c943a20933327fc17ec70bf62bf59aaf0d91cc3', 'text/javascript; charset=utf-8'],
+  ["ui/version.js", 'f79f731395c83a02c4bd54a5adcd442139844fdf06898706b755495c0daf6b33', 'text/javascript; charset=utf-8'],
   ["../sim/economia.js", '19254dc58748497c501d5dae994007ab9f64c9d4da44ba7a5facdca017bcbac4', 'text/javascript; charset=utf-8'],
   ["../sim/jornada.js", 'ececaaaa34f53f1f0eec2159b37e1ab88c9faa15fcf3362a4c189ca8778977be', 'text/javascript; charset=utf-8'],
 ];

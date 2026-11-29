@@ -1,0 +1,504 @@
+// Prueba de la herramienta que lee los archivos del piloto (tarea 18 de
+// diseno/09-entrega-0-prototipo.md): herramientas/analizar-piloto.js.
+//
+//   1. Las rayas del apartado 10 del plan, una a una y en su borde, con medidas puestas a mano.
+//   2. De un archivo jugado por un robot salen las medidas, calculadas aquí por otro camino.
+//   3. Con diez archivos jugados por robots escribe la tabla y marca qué filas salen mal.
+//   4. Lo que no es un archivo del piloto, lo repetido y lo retocado se dice, y no rompe nada.
+//
+// Los archivos de los robots se escriben en una carpeta temporal de fuera del repositorio y
+// se borran al acabar: los del piloto de verdad no entran nunca en él.
+
+import { describe, it, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import * as reg from '../nucleo/registro.js';
+import { semillaDe } from '../nucleo/azar.js';
+import { montarHilo, leerDatos, jugarSesion, ROBOTS_DEL_PROTOTIPO } from '../herramientas/robot-prototipo.js';
+import { RAYAS, ROBOT_MEDIO, juzgar, medidasDe, analizar, escribir, leerRutas, mediana, num } from '../herramientas/analizar-piloto.js';
+import { jugarConMedida, CLASE_DE_ROBOTS } from './apoyo/robot-de-medida.js';
+
+const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const HERRAMIENTA = path.join(RAIZ, 'herramientas', 'analizar-piloto.js');
+const hilo = montarHilo(leerDatos());
+
+// Un puesto «normal», con todas sus medidas dentro de las rayas. Cada prueba cambia lo suyo.
+function unPuesto(puesto, cambios = {}) {
+  return {
+    puesto, fases: ['entrada', 'parte-a', 'parte-b', 'puertas', 'rato-final', 'enunciados', 'terminar'],
+    seg_por_cliente: 35, mediana_turno_seg: 30, mediana_ronda_seg: 15, respuestas: 26, a_la_primera: 22, parte_a_la_primera: 22 / 26,
+    con_tarea: 0.5, con_tarea_en_b: 0.6,
+    min_de_obra_por_min_de_tarea: 4, tareas_con_obra: 3,
+    huerto: { min_compra: 1.3, min_mirando: 25.3, min_terminada: 8.5, min_inauguracion: 8.6, inaugurada_en: 'parte-b', tareas_despues: 3 },
+    por_su_cuenta: 4,
+    primera_puerta: puesto % 2 ? 'operaciones' : 'decorar', sitio_de_la_primera: (puesto % 3) + 1, seg_en_puertas: { decorar: 100, operaciones: 150 },
+    enunciados: [{ palabras: 20, seg: 12, acerto: true }, { palabras: 25, seg: 15, acerto: true }, { palabras: 30, seg: 18, acerto: true }],
+    lectura_mas_lenta_seg: 18, lectura_mediana_seg: 15, enunciados_de_la_puerta: 0,
+    decisiones: 3, compras_en_b: 4,
+    variante: puesto % 2 ? 'con-cuentas' : 'sin-cuentas', acciones_por_min: 2, seg_sin_tocar: 30, inauguraciones_del_final: 1,
+    monedas: { clic: { veces: 0, seg_por_cantidad: null, quitadas: 0, fuera: 0 }, arrastre: { veces: 0, seg_por_cantidad: null, quitadas: 0, fuera: 0 } },
+    primer_acierto_seg: 50, primera_inauguracion_seg: 100, abrio_la_cancela: true, inauguraciones_en_b: 2,
+    ...cambios,
+  };
+}
+const clase = (cuantos, cambio = () => ({})) => Array.from({ length: cuantos }, (_, i) => unPuesto(i + 1, cambio(i + 1)));
+const estadoDe = (puestos, n) => juzgar(puestos).filas.find((f) => f.n === n).estado;
+const otra = (puestos, id) => juzgar(puestos).otras.find((o) => o.id === id).estado;
+
+// =============================================================================================
+describe('1. Las rayas del apartado 10 del plan, en su borde', () => {
+  it('una clase normal no cruza ninguna raya, y la fila de las monedas dice que faltan datos', () => {
+    const { filas, otras, n } = juzgar(clase(10));
+    assert.equal(n, 10);
+    assert.deepEqual(filas.map((f) => f.n), [1, 2, 3, 4, 5, 6, 7]);
+    assert.deepEqual(filas.map((f) => f.estado), ['bien', 'bien', 'bien', 'bien', 'bien', 'bien', 'faltan-datos']);
+    assert.deepEqual(otras.map((o) => o.estado), ['bien', 'bien', 'bien']);
+    for (const f of filas) {
+      assert.ok(f.que_se_hace && f.lo_mira_el_maestro, `a la fila ${f.n} le falta qué se hace o qué mira el maestro`);
+      assert.ok(f.resultado.length > 20);
+    }
+  });
+
+  it('fila 1: la mediana de la clase fuera de 20 a 60 segundos por cliente, o la mitad sin llegar a 15 respuestas', () => {
+    assert.equal(estadoDe(clase(10, () => ({ seg_por_cliente: 20 })), 1), 'bien');
+    assert.equal(estadoDe(clase(10, () => ({ seg_por_cliente: 19.9 })), 1), 'mal');
+    assert.equal(estadoDe(clase(10, () => ({ seg_por_cliente: 60 })), 1), 'bien');
+    assert.equal(estadoDe(clase(10, () => ({ seg_por_cliente: 60.1 })), 1), 'mal');
+    // Es la mediana, no el peor: cuatro muy lentos no la mueven.
+    assert.equal(estadoDe(clase(10, (p) => ({ seg_por_cliente: p <= 4 ? 120 : 35 })), 1), 'bien');
+    assert.equal(estadoDe(clase(10, (p) => ({ respuestas: p <= 4 ? 14 : 26 })), 1), 'bien');
+    assert.equal(estadoDe(clase(10, (p) => ({ respuestas: p <= 5 ? 14 : 26 })), 1), 'mal');
+    assert.equal(estadoDe(clase(10, (p) => ({ respuestas: p <= 5 ? 15 : 26 })), 1), 'bien');
+    assert.equal(estadoDe(clase(10, () => ({ seg_por_cliente: null })), 1), 'faltan-datos');
+    assert.equal(juzgar(clase(10)).filas[0].supuesto, true, 'la raya de la fila 1 es un supuesto del plan');
+  });
+
+  it('fila 2: alguien que acierta la mitad o más adelanta menos de dos minutos por minuto de tarea', () => {
+    const con = (cambios) => clase(10, (p) => (p === 7 ? cambios : {}));
+    assert.equal(estadoDe(con({ parte_a_la_primera: 0.5, min_de_obra_por_min_de_tarea: 1.99 }), 2), 'mal');
+    assert.equal(estadoDe(con({ parte_a_la_primera: 0.5, min_de_obra_por_min_de_tarea: 2 }), 2), 'bien');
+    assert.equal(estadoDe(con({ parte_a_la_primera: 0.49, min_de_obra_por_min_de_tarea: 1 }), 2), 'bien', 'quien acierta menos de la mitad no cuenta para esta raya');
+    assert.equal(estadoDe(con({ parte_a_la_primera: 0.9, min_de_obra_por_min_de_tarea: null }), 2), 'bien', 'quien no ha hecho tareas con obra no cuenta');
+    assert.match(juzgar(con({ parte_a_la_primera: 0.8, min_de_obra_por_min_de_tarea: 1.5 })).filas[1].por_que, /P07/);
+  });
+
+  it('fila 2: alguien que compró el Huerto en los tres primeros minutos e hizo dos tareas no lo inaugura', () => {
+    const huerto = (cambios) => clase(10, (p) => (p === 4 ? { huerto: { min_compra: 1.3, min_mirando: 25.3, min_terminada: null, min_inauguracion: null, inaugurada_en: null, tareas_despues: 2, ...cambios } } : {}));
+    assert.equal(estadoDe(huerto({}), 2), 'mal');
+    assert.match(juzgar(huerto({})).filas[1].por_que, /P04 compró el Huerto/);
+    assert.equal(estadoDe(huerto({ min_compra: 3 }), 2), 'mal');
+    assert.equal(estadoDe(huerto({ min_compra: 3.1 }), 2), 'bien', 'lo compró tarde');
+    assert.equal(estadoDe(huerto({ tareas_despues: 1 }), 2), 'bien', 'solo hizo una tarea');
+    // Terminado con la cinta sin cortar al sonar el timbre: no es un fallo de la regla, pero se dice.
+    const sinCinta = huerto({ min_terminada: 17.5, inaugurada_en: 'rato-final' });
+    assert.equal(estadoDe(sinCinta, 2), 'bien');
+    assert.match(juzgar(sinCinta).filas[1].resultado, /con la cinta sin cortar al sonar el timbre: P04/);
+    assert.equal(estadoDe(clase(10, () => ({ huerto: null, min_de_obra_por_min_de_tarea: null })), 2), 'faltan-datos');
+  });
+
+  it('fila 3: menos de 6 de 10 empiezan una tarea por su cuenta (y a proporción con otro número de archivos)', () => {
+    const solos = (cuantos, de = 10) => clase(de, (p) => ({ por_su_cuenta: p <= cuantos ? 1 : 0 }));
+    assert.equal(estadoDe(solos(5), 3), 'mal');
+    assert.equal(estadoDe(solos(6), 3), 'bien');
+    assert.equal(estadoDe(solos(2, 5), 3), 'mal');
+    assert.equal(estadoDe(solos(3, 5), 3), 'bien');
+    assert.equal(estadoDe(solos(4, 8), 3), 'mal'); // 4 de 8 es menos del 60 %
+    assert.equal(estadoDe(solos(5, 8), 3), 'bien');
+    assert.match(juzgar(solos(6)).filas[2].resultado, /al menos una tarea en la parte B: 6 de 10\. Dos o más: 0 de 10/);
+    assert.equal(estadoDe(clase(3, () => ({ fases: ['entrada', 'parte-a'] })), 3), 'faltan-datos');
+  });
+
+  it('fila 4: menos de un tercio elige primero las matemáticas (3 o menos de 10)', () => {
+    const mates = (cuantos, de = 10) => clase(de, (p) => ({ primera_puerta: p <= cuantos ? 'operaciones' : 'album' }));
+    assert.equal(estadoDe(mates(3), 4), 'mal');
+    assert.equal(estadoDe(mates(4), 4), 'bien');
+    assert.equal(estadoDe(mates(3, 9), 4), 'bien', 'tres de nueve es justo un tercio');
+    assert.equal(estadoDe(mates(2, 9), 4), 'mal');
+    // Quien no abre ninguna puerta cuenta en el total: no ha elegido las matemáticas.
+    assert.equal(estadoDe(clase(10, (p) => ({ primera_puerta: p <= 3 ? 'operaciones' : null })), 4), 'mal');
+    assert.match(juzgar(clase(10, (p) => ({ primera_puerta: p <= 3 ? 'operaciones' : null }))).filas[3].resultado, /ninguna, 7/);
+    assert.equal(estadoDe(clase(10, () => ({ primera_puerta: null })), 4), 'faltan-datos');
+  });
+
+  it('fila 5: el cuarto más lento (con diez, el tercero) pasa de unos 40 segundos en su enunciado más lento', () => {
+    const lentos = (segundos, de = 10) => clase(de, (p) => ({ lectura_mas_lenta_seg: segundos[p - 1] ?? 15, lectura_mediana_seg: 12 }));
+    assert.equal(estadoDe(lentos([90, 80, 40]), 5), 'bien', 'el tercero tarda 40: no pasa de 40');
+    assert.equal(estadoDe(lentos([90, 80, 40.1]), 5), 'mal');
+    assert.equal(estadoDe(lentos([200, 200]), 5), 'bien', 'dos muy lentos no bastan: se mira el tercero');
+    assert.match(juzgar(lentos([90, 80, 41])).filas[4].resultado, /El 3\.º más lento de 10 \(P03\) tarda 41 s/);
+    // Con cuatro archivos, el cuarto más lento es el primero; con ocho, el segundo.
+    assert.equal(estadoDe(lentos([41], 4), 5), 'mal');
+    assert.equal(estadoDe(lentos([41], 8), 5), 'bien');
+    assert.equal(estadoDe(lentos([41, 41], 8), 5), 'mal');
+    assert.equal(estadoDe(clase(10, () => ({ lectura_mas_lenta_seg: null, enunciados: [] })), 5), 'faltan-datos');
+  });
+
+  it('fila 6: la mediana de decisiones es menor de tres, o el grupo sin cuentas pasa quieto el doble', () => {
+    assert.equal(estadoDe(clase(10, (p) => ({ decisiones: p <= 5 ? 2 : 3 })), 6), 'mal'); // mediana 2,5
+    assert.equal(estadoDe(clase(10, (p) => ({ decisiones: p <= 4 ? 2 : 3 })), 6), 'bien');
+    const quietos = (sin, con) => clase(10, (p) => ({ seg_sin_tocar: p % 2 ? con : sin }));
+    assert.equal(estadoDe(quietos(100, 50), 6), 'mal');
+    assert.equal(estadoDe(quietos(99, 50), 6), 'bien');
+    assert.equal(estadoDe(quietos(0, 0), 6), 'bien', 'nadie se queda quieto: no aburre');
+    assert.equal(estadoDe(quietos(40, 0), 6), 'mal');
+    const texto = juzgar(clase(10)).filas[5].resultado;
+    assert.match(texto, new RegExp(`llega a tres en ${ROBOT_MEDIO.llega_a_tres} de ${ROBOT_MEDIO.de} partidas`), 'la fila 6 se lee al lado del robot medio');
+    assert.match(texto, /con cuentas \(5\)/);
+    assert.match(texto, /sin cuentas \(5\)/);
+  });
+
+  it('fila 7: el cajón de monedas no tiene raya; se dan los segundos, lo quitado y lo soltado fuera', () => {
+    const conMonedas = clase(10, (p) => (p <= 3 ? { monedas: { clic: { veces: 2, seg_por_cantidad: 8 + p, quitadas: 1, fuera: 0 }, arrastre: { veces: 2, seg_por_cantidad: 12 + p, quitadas: 0, fuera: 2 } } } : {}));
+    const f7 = juzgar(conMonedas).filas[6];
+    assert.equal(f7.estado, 'sin-raya');
+    assert.match(f7.resultado, /Lo hacen 3 \(P01, P02, P03\)/);
+    assert.match(f7.resultado, /clic: 10 s por cantidad, 3 quitadas y 0 soltadas fuera en 6 cantidades/);
+    assert.match(f7.resultado, /arrastre: 14 s por cantidad, 0 quitadas y 6 soltadas fuera en 6 cantidades/);
+  });
+
+  it('fuera de la tabla: los primeros minutos, el indicador del 60 % y el más lento', () => {
+    assert.equal(otra(clase(10, () => ({ primer_acierto_seg: 59 })), 'primeros-minutos'), 'bien');
+    assert.equal(otra(clase(10, () => ({ primer_acierto_seg: 60 })), 'primeros-minutos'), 'mal');
+    assert.equal(otra(clase(10, () => ({ primera_inauguracion_seg: 119 })), 'primeros-minutos'), 'bien');
+    assert.equal(otra(clase(10, () => ({ primera_inauguracion_seg: 120 })), 'primeros-minutos'), 'mal');
+    assert.equal(otra(clase(10, () => ({ primer_acierto_seg: null })), 'primeros-minutos'), 'mal', 'si nadie acierta en la parte A, el objetivo no sale');
+    assert.equal(otra(clase(10, () => ({ con_tarea_en_b: 0.55 })), 'indicador-60'), 'bien');
+    assert.equal(otra(clase(10, () => ({ con_tarea_en_b: 0.54 })), 'indicador-60'), 'mal');
+    assert.equal(otra(clase(10, () => ({ con_tarea_en_b: 0.65 })), 'indicador-60'), 'bien');
+    assert.equal(otra(clase(10, () => ({ con_tarea_en_b: 0.66 })), 'indicador-60'), 'mal');
+    assert.equal(otra(clase(10, (p) => ({ inauguraciones_en_b: p === 1 ? 1 : 2 })), 'el-mas-lento'), 'bien');
+    assert.equal(otra(clase(10, (p) => ({ inauguraciones_en_b: p === 1 ? 0 : 2 })), 'el-mas-lento'), 'mal');
+    assert.match(juzgar(clase(10, (p) => ({ inauguraciones_en_b: p === 1 ? 0 : 2 }))).otras[2].resultado, /quien menos, 0 \(P01\)/);
+  });
+
+  it('las rayas son las del plan', () => {
+    assert.deepEqual({ ...RAYAS.seg_por_cliente }, { desde: 20, hasta: 60 });
+    assert.equal(RAYAS.respuestas_como_poco, 15);
+    assert.equal(RAYAS.min_de_obra_por_min_de_tarea, 2);
+    assert.equal(RAYAS.por_su_cuenta, 0.6);
+    assert.equal(RAYAS.lectura_seg, 40);
+    assert.equal(RAYAS.decisiones, 3);
+    assert.deepEqual({ ...RAYAS.con_tarea }, { desde: 0.55, hasta: 0.65 });
+    const plan = fs.readFileSync(path.join(RAIZ, 'diseno/09-entrega-0-prototipo.md'), 'utf8');
+    for (const frase of ['Son menos de 6 de 10', '3 o menos de 10', 'Pasa de unos 40 segundos', 'La mediana es menor de tres', 'fuera de los 20 a 60 segundos por cliente', 'no llega a 15 respuestas']) {
+      assert.ok(plan.includes(frase), `el plan ya no dice «${frase}»: hay que repasar las rayas de herramientas/analizar-piloto.js`);
+    }
+  });
+
+  it('los números se escriben a la española, y la mediana es la de siempre', () => {
+    assert.equal(num(3.14159, 2), '3,14');
+    assert.equal(num(30), '30');
+    assert.equal(num(null), '—');
+    assert.equal(mediana([5, 1, 3]), 3);
+    assert.equal(mediana([4, 1, 3, 2]), 2.5);
+    assert.equal(mediana([null, 7, undefined]), 7);
+    assert.equal(mediana([]), null);
+  });
+});
+
+// =============================================================================================
+describe('2. De un archivo jugado por un robot salen sus medidas', () => {
+  const c = CLASE_DE_ROBOTS.find((x) => x.puesto === 2);
+  const { archivo } = jugarConMedida(hilo, { ...c, semilla: 42 });
+  const m = medidasDe(archivo, 'P02');
+  const s = archivo.sucesos;
+  const de = (tipo, fase) => s.filter((x) => x.tipo === tipo && (!fase || x.fase === fase));
+
+  it('sirve, no tiene pegas y su resumen coincide con el recalculado', () => {
+    assert.equal(m.sirve, true);
+    assert.deepEqual(m.pegas, []);
+    assert.deepEqual(m.avisos, []);
+    assert.equal(m.puesto, 2);
+    assert.equal(m.termino, true);
+    assert.equal(m.sucesos, s.length);
+  });
+
+  it('las cuentas, contadas aquí suceso a suceso', () => {
+    const cuentas = s.filter((x) => x.tipo === 'cuenta' && ['parte-a', 'parte-b'].includes(x.fase) && x.precipitada !== true);
+    assert.equal(m.respuestas, cuentas.length);
+    assert.equal(m.a_la_primera, cuentas.filter((x) => x.a_la_primera).length);
+    const turnos = s.filter((x) => x.tipo === 'tarea' && x.momento === 'acaba' && x.clase === 'turno' && ['parte-a', 'parte-b'].includes(x.fase));
+    const segundos = turnos.reduce((a, t) => a + t.seg, 0);
+    const clientes = cuentas.filter((x) => x.clase === 'turno').length;
+    assert.ok(Math.abs(m.seg_por_cliente - segundos / clientes) < 0.06, `segundos por cliente: ${m.seg_por_cliente} y aquí sale ${segundos / clientes}`);
+  });
+
+  it('las tareas por su cuenta, las decisiones y el Huerto', () => {
+    assert.equal(m.por_su_cuenta, de('tarea', 'parte-b').filter((x) => x.momento === 'empieza' && x.llego_por !== 'guiado').length);
+    assert.equal(m.decisiones, de('compra', 'parte-b').filter((x) => x.podia_tambien.length >= 1).length);
+    const compra = de('compra', 'parte-b').find((x) => x.id === 'huerto');
+    const inicioDeB = s.find((x) => x.tipo === 'fase' && x.a === 'parte-b').t;
+    assert.ok(Math.abs(m.huerto.min_compra - (compra.t - inicioDeB) / 60) < 0.006);
+    assert.ok(Math.abs(m.huerto.min_mirando - ((compra.t - inicioDeB) / 60 + compra.minutos)) < 0.011);
+    assert.equal(m.huerto.tareas_despues, de('tarea', 'parte-b').filter((x) => x.momento === 'acaba' && x.t >= compra.t).length);
+    const cinta = de('inauguracion', 'parte-b').find((x) => x.id === 'huerto');
+    assert.ok(cinta && Math.abs(m.huerto.min_inauguracion - (cinta.t - inicioDeB) / 60) < 0.006);
+    assert.equal(m.inauguraciones_en_b, de('inauguracion', 'parte-b').length);
+  });
+
+  it('las puertas, los enunciados y las monedas, con lo que hizo el robot', () => {
+    assert.equal(m.primera_puerta, 'operaciones');
+    assert.deepEqual(m.seg_en_puertas, { operaciones: 180, decorar: 90 });
+    assert.deepEqual(m.enunciados.map((e) => e.palabras).sort(), [20, 25, 30]);
+    assert.equal(m.lectura_mas_lenta_seg, 18); // 30 palabras a 0,6 segundos
+    assert.equal(m.lectura_mediana_seg, 15);
+    assert.equal(m.enunciados_de_la_puerta, 5);
+    assert.deepEqual(m.monedas.clic, { veces: 2, seg_por_cantidad: 9, quitadas: 0, fuera: 0 });
+    assert.deepEqual(m.monedas.arrastre, { veces: 2, seg_por_cantidad: 14, quitadas: 2, fuera: 4 });
+    assert.equal(m.variante, 'sin-cuentas');
+    assert.equal(m.seg_sin_tocar, 30);
+  });
+
+  it('una decisión es una compra hecha en la parte B cuando se podía pagar otra cosa; las demás no cuentan', () => {
+    let r = reg.cambiarDeFase(reg.crearRegistro({ puesto: 5, fecha: '2027-01-28', version_juego: 'p0' }, 0), 'parte-a', 1000);
+    r = reg.apuntar(r, 'compra', { id: 'panaderia', precio: 50, ladrillos: 80, minutos: 2, podia_tambien: ['papeleria'] }, 2000); // parte A: no cuenta
+    r = reg.cambiarDeFase(r, 'parte-b', 400000);
+    r = reg.apuntar(r, 'compra', { id: 'huerto', precio: 240, ladrillos: 280, minutos: 24, podia_tambien: ['fuente', 'porche'] }, 460000);
+    r = reg.apuntar(r, 'compra', { id: 'fuente', precio: 40, ladrillos: 45, minutos: 5, podia_tambien: [] }, 900000);
+    r = reg.apuntar(r, 'compra', { id: 'porche', precio: 50, ladrillos: 95, minutos: 10, podia_tambien: ['albero'] }, 1200000);
+    const medidas = medidasDe(JSON.parse(reg.textoDelArchivo(r)));
+    assert.equal(medidas.compras_en_b, 3);
+    assert.equal(medidas.decisiones, 2);
+    assert.equal(medidas.huerto.min_compra, 1);
+    assert.equal(medidas.huerto.min_mirando, 25);
+    assert.equal(medidas.huerto.min_inauguracion, null);
+  });
+
+  it('un corte de décimas es un cambio de página; uno largo es un corte de verdad', () => {
+    let r = reg.cambiarDeFase(reg.crearRegistro({ puesto: 5, fecha: '2027-01-28', version_juego: 'p0' }, 0), 'parte-a', 1000);
+    r = reg.retomar(r, 1400); // el juego retoma al volver de una página de medida
+    r = reg.retomar(r, 61400); // el ordenador se reinició
+    const medidas = medidasDe(JSON.parse(reg.textoDelArchivo(r)));
+    assert.equal(medidas.cortes, 2);
+    assert.equal(medidas.cortes_de_verdad, 1);
+  });
+});
+
+// =============================================================================================
+describe('3. Con diez archivos jugados por robots escribe la tabla y marca qué filas salen mal', () => {
+  let carpeta;
+  let analisis;
+  let texto;
+  const archivos = [];
+
+  before(() => {
+    carpeta = fs.mkdtempSync(path.join(os.tmpdir(), 'matemopolis-piloto-'));
+    for (const c of CLASE_DE_ROBOTS) {
+      const { sesion, archivo } = jugarConMedida(hilo, { ...c, semilla: 40 + c.puesto });
+      archivos.push(archivo);
+      fs.writeFileSync(path.join(carpeta, reg.nombreDelArchivo(sesion.registro)), reg.textoDelArchivo(sesion.registro));
+    }
+    analisis = analizar(leerRutas([carpeta]));
+    texto = escribir(analisis);
+  });
+  after(() => fs.rmSync(carpeta, { recursive: true, force: true }));
+
+  it('lee los diez, sin avisos', () => {
+    assert.equal(analisis.n, 10);
+    assert.deepEqual(analisis.puestos.map((p) => p.puesto), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    assert.deepEqual(analisis.avisos, []);
+    assert.equal(fs.readdirSync(carpeta).length, 10);
+  });
+
+  it('las siete filas tienen con qué decidir, y la de las monedas no tiene raya', () => {
+    assert.deepEqual(analisis.filas.map((f) => f.n), [1, 2, 3, 4, 5, 6, 7]);
+    for (const f of analisis.filas.slice(0, 6)) assert.ok(['bien', 'mal'].includes(f.estado), `la fila ${f.n} dice «${f.estado}»`);
+    assert.equal(analisis.filas[6].estado, 'sin-raya');
+    assert.deepEqual(analisis.mal, analisis.filas.filter((f) => f.estado === 'mal').map((f) => f.n));
+  });
+
+  it('cada fila sale mal o bien según su raya, calculada aquí con los archivos y por otro camino', () => {
+    const r = archivos.map((a) => a.resumen);
+    const estado = (n) => analisis.filas.find((f) => f.n === n).estado;
+    // 1: mediana de segundos por cliente y cuántos no llegan a 15 respuestas.
+    const seg = mediana(r.map((x) => x.respuestas.por_clase.turno.seg_con_todo_por_cuenta));
+    const pocas = r.filter((x) => x.respuestas.respuestas < 15).length;
+    assert.equal(estado(1), seg < 20 || seg > 60 || pocas >= 5 ? 'mal' : 'bien');
+    // 2: quien acierta la mitad y adelanta poco, o quien compró pronto el Huerto, hizo dos tareas y no lo terminó.
+    const adelantaPoco = r.some((x) => x.respuestas.a_la_primera / x.respuestas.respuestas >= 0.5 && x.adelanto.min_de_obra_por_min_de_tarea !== null && x.adelanto.min_de_obra_por_min_de_tarea < 2);
+    const sinHuerto = archivos.some((a) => {
+      const obra = a.resumen.obras.find((o) => o.id === 'huerto' && o.fase === 'parte-b');
+      if (!obra || obra.min_compra > 3 || obra.min_terminada !== null || obra.min_inauguracion !== null) return false;
+      const compra = a.sucesos.find((s) => s.tipo === 'compra' && s.id === 'huerto' && s.fase === 'parte-b');
+      return a.sucesos.filter((s) => s.tipo === 'tarea' && s.momento === 'acaba' && s.fase === 'parte-b' && s.t >= compra.t).length >= 2;
+    });
+    assert.equal(estado(2), adelantaPoco || sinHuerto ? 'mal' : 'bien');
+    assert.equal(estado(2), 'mal', 'el robot que lo falla todo hace tareas y no termina el Huerto: la fila tiene que marcarlo');
+    assert.match(analisis.filas[1].por_que, /P10/);
+    // 3: el que solo mira no empieza ninguna tarea; los otros nueve, sí.
+    const solos = r.filter((x) => x.tareas_en_b.por_su_cuenta >= 1).length;
+    assert.equal(solos, 9);
+    assert.equal(estado(3), 'bien');
+    // 4: cuatro eligen primero las operaciones (los puestos 2, 3 y 6 de la clase de robots… y nadie más).
+    const mates = r.filter((x) => x.puertas.primera === 'operaciones').length;
+    assert.equal(mates, CLASE_DE_ROBOTS.filter((c) => c.puertas[0]?.[0] === 'operaciones').length);
+    assert.equal(estado(4), mates * 3 < 10 ? 'mal' : 'bien');
+    assert.equal(estado(4), 'mal');
+    // 5: el tercero más lento, en su enunciado más lento.
+    const tercero = r.map((x) => Math.max(...x.enunciados.del_final.map((e) => e.seg))).sort((a, b) => b - a)[2];
+    assert.equal(tercero, 30 * 0.9); // 45 y 36 son los dos lentos; el tercero lee a 0,9 segundos por palabra
+    assert.equal(estado(5), tercero > 40 ? 'mal' : 'bien');
+    assert.match(analisis.filas[4].resultado, /El 3\.º más lento de 10 \(P09\) tarda 27 s/);
+    // 6: la mediana de decisiones, y lo quieto de cada grupo.
+    const decisiones = mediana(r.map((x) => x.decisiones.con_dos_o_mas));
+    const quieto = (variante) => { const g = r.filter((x) => x.rato_final.variante === variante); return g.reduce((a, x) => a + x.rato_final.seg_sin_tocar, 0) / g.length; };
+    assert.equal(quieto('con-cuentas'), 0);
+    assert.equal(quieto('sin-cuentas'), (30 + 45 + 25 + 60 + 40) / 5);
+    assert.equal(estado(6), 'mal', 'el grupo sin cuentas está quieto y el otro no');
+    assert.equal(decisiones < 3, /la mediana de decisiones/.test(analisis.filas[5].por_que));
+    // 7: tres puestos hacen el cajón.
+    assert.match(analisis.filas[6].resultado, /Lo hacen 3 \(P02, P05, P07\)/);
+    assert.match(analisis.filas[6].resultado, /clic: 9 s por cantidad, 2 quitadas y 0 soltadas fuera en 6 cantidades/);
+    assert.match(analisis.filas[6].resultado, /arrastre: 12 s por cantidad, 2 quitadas y 6 soltadas fuera en 6 cantidades/);
+  });
+
+  it('la tabla escrita tiene sus siete filas, marca las que salen mal y deja en blanco la columna del maestro', () => {
+    assert.match(texto, /^# Matemópolis · piloto de la entrega 0/);
+    assert.match(texto, /\*\*Resumen\.\*\* 10 archivos/);
+    const filas = texto.split('\n').filter((l) => /^\| [1-7] \|/.test(l));
+    assert.equal(filas.length, 7);
+    for (const f of analisis.filas) {
+      const linea = filas[f.n - 1];
+      assert.equal(linea.split('|').length, 10, `la fila ${f.n} no tiene sus ocho columnas`);
+      assert.equal(linea.includes('**SALE MAL**'), f.estado === 'mal', `la fila ${f.n} está mal marcada`);
+      assert.ok(linea.includes('______'), `la fila ${f.n} no deja sitio para lo que mira el maestro`);
+    }
+    assert.ok(texto.includes(`Salen mal las filas ${analisis.mal.join(', ')} de la tabla.`));
+    assert.match(texto, /## Tres cosas más que también se miran/);
+    assert.match(texto, /Segundos por cliente, con todo, de menor a mayor: \d/);
+    assert.match(texto, /Borrar los archivos del piloto/);
+    assert.doesNotMatch(texto, /## Puesto a puesto/, 'lo de cada puesto solo sale si se pide');
+    assert.doesNotMatch(texto, /undefined|NaN|\[object/);
+    const conPuestos = escribir(analisis, { porPuesto: true });
+    assert.match(conPuestos, /## Puesto a puesto/);
+    assert.equal(conPuestos.split('\n').filter((l) => /^\| P\d\d \|/.test(l)).length, 10);
+    assert.doesNotMatch(conPuestos, /undefined|NaN|\[object/);
+  });
+
+  it('desde la línea de órdenes: escribe la tabla en un archivo, y lo de cada puesto no lo escribe dentro del repositorio', () => {
+    const salida = path.join(carpeta, 'tabla.md');
+    const r = spawnSync(process.execPath, [HERRAMIENTA, carpeta, `--salida=${salida}`], { encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /10 archivos; filas que salen mal: /);
+    assert.equal(fs.readFileSync(salida, 'utf8'), texto);
+    const porPantalla = spawnSync(process.execPath, [HERRAMIENTA, carpeta], { encoding: 'utf8' });
+    assert.equal(porPantalla.status, 0);
+    assert.equal(porPantalla.stdout, texto);
+    const dentro = path.join(RAIZ, 'pruebas', 'tabla-que-no-debe-existir.md');
+    try {
+      const prohibido = spawnSync(process.execPath, [HERRAMIENTA, carpeta, '--por-puesto', `--salida=${dentro}`], { encoding: 'utf8' });
+      assert.equal(fs.existsSync(dentro), false, 'ha escrito lo de cada puesto dentro del repositorio');
+      assert.equal(prohibido.status, 1);
+      assert.match(prohibido.stderr, /no se escribe dentro del repositorio/);
+    } finally {
+      fs.rmSync(dentro, { force: true }); // si la herramienta falla y lo escribe, no se queda ahí
+    }
+    const sinNada = spawnSync(process.execPath, [HERRAMIENTA], { encoding: 'utf8' });
+    assert.equal(sinNada.status, 1);
+    assert.match(sinNada.stdout, /^Uso: /);
+  });
+
+  it('también lee los diez archivos que escribe el robot del prototipo tal cual (sin piezas de medida de verdad)', () => {
+    const otra = fs.mkdtempSync(path.join(os.tmpdir(), 'matemopolis-robots-'));
+    try {
+      const reparto = ['medio', 'medio', 'rapido', 'lento', 'medio', 'lento', 'rapido', 'medio', 'miron', 'falla_todo'];
+      reparto.forEach((id, i) => {
+        const { sesion } = jugarSesion(hilo, { robot: ROBOTS_DEL_PROTOTIPO[id], semilla: semillaDe(1, 'archivo', i), puesto: i + 1 });
+        fs.writeFileSync(path.join(otra, reg.nombreDelArchivo(sesion.registro)), reg.textoDelArchivo(sesion.registro));
+      });
+      const a = analizar(leerRutas([otra]));
+      assert.equal(a.n, 10);
+      assert.deepEqual(a.avisos, []);
+      assert.equal(a.filas.length, 7);
+      assert.equal(a.filas[6].estado, 'faltan-datos', 'el robot del prototipo no hace el cajón de monedas');
+      assert.equal(escribir(a).split('\n').filter((l) => /^\| [1-7] \|/.test(l)).length, 7);
+    } finally {
+      fs.rmSync(otra, { recursive: true, force: true });
+    }
+  });
+});
+
+// =============================================================================================
+describe('4. Lo que no cuadra se dice, y no rompe nada', () => {
+  const bueno = (puesto) => jugarConMedida(hilo, { puesto, robot: 'rapido', semilla: 9, puertas: [['album', 30]] }).archivo;
+
+  it('sin archivos lo dice y no escribe ninguna tabla', () => {
+    const a = analizar([]);
+    assert.equal(a.n, 0);
+    assert.match(a.avisos.join(' '), /No hay ningún archivo del piloto que leer/);
+    assert.doesNotMatch(escribir(a), /\| 1 \|/);
+  });
+
+  it('con menos de diez avisa de que las rayas van a proporción', () => {
+    const a = analizar([1, 2, 3].map((p) => ({ nombre: `p${p}.json`, leido: bueno(p) })));
+    assert.equal(a.n, 3);
+    assert.match(a.avisos.join(' '), /Hay 3 archivos, no diez \(P01, P02, P03\)/);
+    assert.equal(a.filas.length, 7);
+  });
+
+  it('un archivo que no es del piloto, uno roto y uno que no existe no entran, y se dice cuál', () => {
+    const carpeta = fs.mkdtempSync(path.join(os.tmpdir(), 'matemopolis-raros-'));
+    try {
+      fs.writeFileSync(path.join(carpeta, 'matemopolis-piloto-P01-2027-01-28.json'), JSON.stringify(bueno(1)));
+      fs.writeFileSync(path.join(carpeta, 'matemopolis-piloto-P02-2027-01-28.json'), '{ esto no es json');
+      fs.writeFileSync(path.join(carpeta, 'matemopolis-piloto-P03-2027-01-28.json'), JSON.stringify({ cabecera: { formato: 'otra-cosa' }, sucesos: [] }));
+      fs.writeFileSync(path.join(carpeta, 'notas.txt'), 'esto no se mira');
+      fs.writeFileSync(path.join(carpeta, 'otro.json'), '{}');
+      const leidos = leerRutas([carpeta, path.join(carpeta, 'no-esta.json')]);
+      assert.equal(leidos.length, 4, 'de la carpeta solo se cogen los que se llaman como los del piloto');
+      const a = analizar(leidos);
+      assert.equal(a.n, 1);
+      const avisos = a.avisos.join('\n');
+      assert.match(avisos, /P02-2027-01-28\.json: no se puede leer/);
+      assert.match(avisos, /P03-2027-01-28\.json: no es un archivo del piloto/);
+      assert.match(avisos, /no-esta\.json: no existe/);
+    } finally {
+      fs.rmSync(carpeta, { recursive: true, force: true });
+    }
+  });
+
+  it('con dos archivos del mismo puesto se queda con el más largo, y lo dice', () => {
+    const largo = bueno(4);
+    const corto = { ...largo, sucesos: largo.sucesos.slice(0, 20) };
+    const a = analizar([{ nombre: 'corto.json', leido: corto }, { nombre: 'largo.json', leido: largo }]);
+    assert.equal(a.n, 1);
+    assert.equal(a.puestos[0].nombre, 'largo.json');
+    assert.match(a.avisos.join(' '), /Hay dos archivos del puesto 4: se usa largo\.json/);
+  });
+
+  it('un resumen retocado no cuela: se usa el que sale de los sucesos', () => {
+    const tocado = bueno(5);
+    const de_verdad = tocado.resumen.respuestas.respuestas;
+    tocado.resumen = { ...tocado.resumen, respuestas: { ...tocado.resumen.respuestas, respuestas: 99 } };
+    const a = analizar([{ nombre: 'tocado.json', leido: tocado }]);
+    assert.equal(a.puestos[0].respuestas, de_verdad);
+    assert.match(a.avisos.join(' '), /el resumen del archivo no coincide/);
+  });
+
+  it('un archivo con un nombre dentro se señala, y uno a medias dice que no llegó a «Terminar»', () => {
+    const conNombre = bueno(6);
+    conNombre.sucesos[3] = { ...conNombre.sucesos[3], alias: 'x' };
+    const aMedias = bueno(7);
+    aMedias.sucesos = aMedias.sucesos.filter((s) => s.fase === 'entrada' || s.fase === 'parte-a');
+    const a = analizar([{ nombre: 'con-nombre.json', leido: conNombre }, { nombre: 'a-medias.json', leido: aMedias }]);
+    const avisos = a.avisos.join('\n');
+    assert.match(avisos, /con-nombre\.json: \d+ pegas al repasarlo/);
+    assert.match(avisos, /no puede llevar alias ni nombres/);
+    assert.match(avisos, /No llegan a «Terminar»: P07/);
+    assert.equal(a.filas.length, 7, 'la tabla sale igual, con lo que haya');
+    assert.doesNotMatch(escribir(a), /undefined|NaN/);
+  });
+
+  it('archivos de días o de versiones distintas se avisan', () => {
+    const uno = bueno(1);
+    const otro = bueno(2);
+    otro.cabecera = { ...otro.cabecera, fecha: '2027-02-04', version_juego: 'p0.2' };
+    const avisos = analizar([{ nombre: 'a.json', leido: uno }, { nombre: 'b.json', leido: otro }]).avisos.join('\n');
+    assert.match(avisos, /días distintos: 2027-01-28, 2027-02-04/);
+    assert.match(avisos, /versiones distintas del juego/);
+  });
+});

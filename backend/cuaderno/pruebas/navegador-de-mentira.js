@@ -11,7 +11,7 @@ import { crearCuaderno } from "../cliente/cuaderno.js";
 export function memoriaDeMentira(tope = Infinity) {
   const datos = new Map();
   return {
-    tope, escrituras: 0,
+    tope, escrituras: 0, escritas: [],   // «escritas»: las claves que se han ido escribiendo, por orden
     get length() { return datos.size; },
     key: i => [...datos.keys()][i] ?? null,
     getItem: k => (datos.has(k) ? datos.get(k) : null),
@@ -21,6 +21,7 @@ export function memoriaDeMentira(tope = Infinity) {
       datos.forEach((valor, clave) => { if (clave !== k) total += valor.length + clave.length; });
       if (total > this.tope) { const err = new Error("La memoria del navegador está llena"); err.name = "QuotaExceededError"; throw err; }
       this.escrituras++;
+      this.escritas.push(k);
       datos.set(k, texto);
     },
     removeItem: k => { datos.delete(k); },
@@ -174,6 +175,17 @@ export async function mundoDePruebas(opciones = {}) {
         return t;
       },
       leer: clave => JSON.parse(memoria.getItem(clave) || "null"),
+      // La lista de pendientes de cada usuario, juntando su ficha y sus elementos (van en claves separadas).
+      pendientes() {
+        const pend = {}, prefijo = "cuaderno-pendientes:";
+        memoria.claves().filter(k => k.startsWith(prefijo)).forEach(clave => {
+          const resto = clave.slice(prefijo.length), corte = resto.indexOf(":"), usuario = corte < 0 ? resto : resto.slice(0, corte);
+          const u = pend[usuario] = pend[usuario] || { items: [] }, v = JSON.parse(memoria.getItem(clave));
+          if (corte < 0) Object.assign(u, v, { items: u.items }); else u.items.push(v);
+        });
+        Object.values(pend).forEach(u => u.items.sort((x, y) => (x.t || 0) - (y.t || 0) || (x.k < y.k ? -1 : 1)));
+        return pend;
+      },
     };
     return d;
   }

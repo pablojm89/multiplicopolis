@@ -1,0 +1,224 @@
+/* LA PANTALLA DE ENTRADA COMÚN DEL CUADERNO (la pinta entrada.js)
+   Cada juego la viste con sus colores cambiando estas variables en su propia hoja de estilos:
+
+     .cuaderno-entrada { --cuaderno-acento: #7a3db8; --cuaderno-fondo: #fdf6e3; }
+
+   No carga ninguna letra ni imagen de otro sitio. La letra es la del juego. */
+.cuaderno-entrada,
+.cuaderno-marca {
+  --cuaderno-fondo: #f4f1ea;          /* el fondo del panel */
+  --cuaderno-tarjeta: #ffffff;        /* el fondo de los botones de usuario y de la casilla */
+  --cuaderno-tinta: #1b2530;          /* el texto */
+  --cuaderno-tinta-suave: #4d5a67;    /* el texto secundario */
+  --cuaderno-acento: #1c5db8;         /* el botón principal y el foco */
+  --cuaderno-acento-tinta: #ffffff;   /* el texto del botón principal */
+  --cuaderno-borde: #b9c2cc;
+  --cuaderno-error: #a8261d;
+  --cuaderno-error-fondo: #fdeceb;
+  --cuaderno-bien: #1a6b3d;
+  --cuaderno-bien-fondo: #e3f4ea;
+  --cuaderno-espera: #7a4d00;
+  --cuaderno-espera-fondo: #fff1cf;
+  --cuaderno-radio: 14px;
+}
+
+.cuaderno-entrada {
+  box-sizing: border-box;
+  width: min(1080px, 100%);
+  margin: 0 auto;
+  padding: clamp(16px, 3vw, 28px);
+  background: var(--cuaderno-fondo);
+  color: var(--cuaderno-tinta);
+  border-radius: calc(var(--cuaderno-radio) + 6px);
+  font-family: inherit;
+  font-size: 1.125rem;
+  line-height: 1.4;
+  text-align: center;
+}
+.cuaderno-entrada *,
+.cuaderno-entrada *::before,
+.cuaderno-entrada *::after { box-sizing: border-box; }
+
+/* ── Cabecera ── */
+.cuaderno-cabecera { margin: 0 0 18px; }
+.cuaderno-juego {
+  margin: 0 0 4px;
+  color: var(--cuaderno-tinta-suave);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.cuaderno-titulo {
+  margin: 0;
+  font-size: clamp(1.6rem, 4vw, 2.2rem);
+  line-height: 1.15;
+  font-weight: 800;
+  text-wrap: balance;
+}
+.cuaderno-titulo:focus { outline: none; }
+.cuaderno-debajo { margin: 6px 0 0; color: var(--cuaderno-tinta-suave); font-size: 1rem; font-weight: 600; }
+
+.cuaderno-texto,
+.cuaderno-ayuda,
+.cuaderno-ultima,
+.cuaderno-puerta { max-width: 34em; margin: 10px auto; text-wrap: pretty; }
+.cuaderno-ayuda { color: var(--cuaderno-tinta-suave); font-size: 1rem; }
+.cuaderno-ultima { font-size: 1.25rem; }
+.cuaderno-puerta { font-size: 1.25rem; }
+.cuaderno-puerta strong {
+  display: inline-block;
+  padding: 2px 12px;
+  background: var(--cuaderno-tarjeta);
+  border: 2px solid var(--cuaderno-borde);
+  border-radius: 8px;
+  font-family: ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
+  font-size: 1.5rem;
+  letter-spacing: 0.08em;
+}
+
+/* ── Avisos ── */
+.cuaderno-error {
+  max-width: 34em;
+  margin: 12px auto;
+  padding: 10px 14px;
+  background: var(--cuaderno-error-fondo);
+  color: var(--cuaderno-error);
+  border-radius: 10px;
+  font-weight: 600;
+  text-wrap: pretty;
+}
+.cuaderno-error:empty { display: none; }
+
+/* ── Botones ── */
+.cuaderno-boton {
+  min-height: 54px;
+  padding: 10px 24px;
+  border: 2px solid transparent;
+  border-radius: var(--cuaderno-radio);
+  font: inherit;
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.cuaderno-boton:disabled { cursor: default; opacity: 0.6; }
+.cuaderno-boton:focus-visible,
+.cuaderno-casilla:focus-visible {
+  outline: 4px solid var(--cuaderno-acento);
+  outline-offset: 3px;
+}
+.cuaderno-boton-principal { background: var(--cuaderno-acento); color: var(--cuaderno-acento-tinta); min-width: 180px; }
+.cuaderno-boton-principal:hover:not(:disabled) { filter: brightness(1.12); }
+.cuaderno-boton-suave { background: var(--cuaderno-tarjeta); color: var(--cuaderno-tinta); border-color: var(--cuaderno-borde); }
+.cuaderno-boton-suave:hover:not(:disabled) { border-color: var(--cuaderno-tinta-suave); }
+.cuaderno-boton-enlace {
+  min-height: 0;
+  padding: 4px 6px;
+  background: none;
+  color: var(--cuaderno-acento);
+  border: 0;
+  font-size: 1rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.cuaderno-botones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 18px;
+}
+.cuaderno-botones:empty { display: none; }
+.cuaderno-pie { margin-top: 22px; }
+
+/* ── La lista de usuarios ── */
+.cuaderno-lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  text-align: center;
+}
+.cuaderno-usuario {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 92px;
+  padding: 10px 8px;
+  background: var(--cuaderno-tarjeta);
+  color: var(--cuaderno-tinta);
+  border-color: var(--cuaderno-borde);
+  font-size: 1.1rem;
+}
+.cuaderno-usuario:hover { border-color: var(--cuaderno-acento); }
+.cuaderno-usuario:active { transform: translateY(1px); }
+.cuaderno-usuario-pantalla { border-style: dashed; color: var(--cuaderno-tinta-suave); }
+.cuaderno-figura { width: 42px; height: 42px; flex: none; }
+.cuaderno-nombre { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+
+/* ── Las clases ── */
+.cuaderno-clases { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+.cuaderno-boton-clase {
+  min-width: 132px;
+  min-height: 96px;
+  background: var(--cuaderno-tarjeta);
+  color: var(--cuaderno-tinta);
+  border-color: var(--cuaderno-borde);
+  font-size: 2rem;
+}
+.cuaderno-boton-clase:hover { border-color: var(--cuaderno-acento); }
+
+/* ── La contraseña ── */
+.cuaderno-quien .cuaderno-figura { width: 84px; height: 84px; }
+.cuaderno-quien { margin: 4px 0 10px; }
+.cuaderno-etiqueta { display: block; margin: 8px 0 8px; font-size: 1.25rem; font-weight: 700; }
+.cuaderno-casilla {
+  width: min(340px, 100%);
+  height: 64px;
+  padding: 0 14px;
+  background: var(--cuaderno-tarjeta);
+  color: var(--cuaderno-tinta);
+  border: 2px solid var(--cuaderno-tinta-suave);
+  border-radius: var(--cuaderno-radio);
+  font: inherit;
+  font-size: 1.7rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-align: center;
+}
+
+/* ── La marca de guardado ── */
+.cuaderno-marca {
+  display: inline-block;
+  padding: 6px 14px;
+  background: var(--cuaderno-tarjeta);
+  color: var(--cuaderno-tinta);
+  border: 2px solid var(--cuaderno-borde);
+  border-radius: 999px;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.cuaderno-marca[hidden] { display: none; }
+.cuaderno-marca[data-estado="guardado"] { background: var(--cuaderno-bien-fondo); color: var(--cuaderno-bien); border-color: var(--cuaderno-bien); }
+.cuaderno-marca[data-estado="pendiente"],
+.cuaderno-marca[data-estado="guardando"] { background: var(--cuaderno-espera-fondo); color: var(--cuaderno-espera); border-color: var(--cuaderno-espera); }
+.cuaderno-marca[data-estado="lleno"] { background: var(--cuaderno-error-fondo); color: var(--cuaderno-error); border-color: var(--cuaderno-error); white-space: normal; }
+
+/* ── En pantallas estrechas (un móvil en casa): usuarios en dos columnas, con la figura al lado ── */
+@media (max-width: 560px) {
+  .cuaderno-entrada { padding: 16px 12px 20px; font-size: 1.0625rem; }
+  .cuaderno-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .cuaderno-usuario { flex-direction: row; justify-content: flex-start; gap: 8px; min-height: 60px; padding: 8px; text-align: left; font-size: 1rem; }
+  .cuaderno-lista .cuaderno-figura { width: 32px; height: 32px; }
+  .cuaderno-botones > .cuaderno-boton { flex: 1 1 100%; }
+  .cuaderno-boton-enlace { display: block; margin: 4px auto 0; }
+}

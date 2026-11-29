@@ -494,7 +494,7 @@ export function escribir(analisis, { porPuesto = false } = {}) {
   const fechas = [...new Set(puestos.map((p) => p.fecha))].join(', ');
   const versiones = [...new Set(puestos.map((p) => p.version_juego))].join(', ');
   L.push(`**Resumen.** ${n} archivos (${lista(puestos.map((p) => p.puesto))}), del ${fechas}, versión ${versiones}. `
-    + (mal.length ? `Salen mal las filas ${mal.join(', ')} de la tabla.` : 'Ninguna fila de la tabla sale mal.')
+    + (mal.length === 0 ? 'Ninguna fila de la tabla sale mal.' : mal.length === 1 ? `Sale mal la fila ${mal[0]} de la tabla.` : `Salen mal las filas ${mal.join(', ')} de la tabla.`)
     + ` De las tres cosas de fuera de la tabla, cruzan su raya ${otras.filter((o) => o.estado === 'mal').length}.`
     + ' Con diez niños y una hora, todo esto son señales para corregir el rumbo, no pruebas. La columna del maestro va en blanco: sale de la hoja de observación.', '');
   if (avisos.length) L.push('## Avisos', '', ...avisos.map((a) => `- ${a}`), '');

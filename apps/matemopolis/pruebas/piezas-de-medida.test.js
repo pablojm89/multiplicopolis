@@ -285,10 +285,14 @@ describe('3. El platillo del cajón de monedas', () => {
     assert.deepEqual(cajon.sucesoDe(r.platillo), { manera: 'arrastre', cantidad: 170, ms: 12400, quitadas: 2, fuera: 2 });
   });
 
-  it('vale cualquier manera de juntar la cantidad, no solo la de menos monedas', () => {
+  it('vale cualquier manera de juntar la cantidad, no solo la de menos monedas; pasarse no vale', () => {
     let p = cajon.platilloNuevo({ manera: 'clic', cantidad: 80 }, 0);
     for (const moneda of ['20c', '20c', '20c', '10c', '5c', '5c']) p = cajon.poner(p, moneda);
     assert.equal(cajon.comprobar(p, 9000).bien, true);
+    const deMas = cajon.poner(p, '5c');
+    assert.equal(cajon.total(deMas), 85);
+    assert.equal(cajon.comprobar(deMas, 9000).bien, false, 'con 85 céntimos no están los 80');
+    assert.equal(cajon.comprobar(cajon.quitar(deMas), 9500).bien, true, 'al quitar la que sobra, sí');
   });
 
   it('ninguna función cambia el platillo que recibe', () => {

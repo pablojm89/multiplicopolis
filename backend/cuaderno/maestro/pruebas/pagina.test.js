@@ -115,6 +115,12 @@ for (const tipo of Object.keys(MONTAJES_DE_PAGINA)) {
         assert.equal(copiado[2], ["3", tarjetas[2].usuario, clase.aula, tarjetas[2].clave].join("\t"));
         await captura(pagina, tipo, "02-tarjetas-recien-creadas");
 
+        // Los dos botones de imprimir mandan a la impresora cada uno lo suyo.
+        await pagina.evaluate(() => { window.impresiones = []; window.print = () => window.impresiones.push(document.body.getAttribute("data-imprimir")); });
+        await pagina.click("#imprimir-tarjetas");
+        await pagina.click("#imprimir-maestro");
+        assert.deepEqual(await pagina.evaluate(() => window.impresiones), ["tarjetas", "maestro"]);
+
         // Al imprimir: o las tarjetas o la hoja del maestro, y nada de la página alrededor.
         // La ventana se pone del ancho útil de un A4 (190 mm), que es lo que tendrá el papel.
         await pagina.emulateMedia({ media: "print" });

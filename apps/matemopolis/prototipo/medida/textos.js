@@ -10,7 +10,6 @@
 
 export const TEXTOS_DE_MEDIDA = Object.freeze([
   // Comunes a las tres páginas
-  { clave: 'med.cargando', quien: 'juego', tipo: 'rotulo', texto: 'Cargando…' },
   { clave: 'med.no_carga', quien: 'juego', tipo: 'rotulo', texto: 'No se ha podido cargar. Avisa a tu maestro.' },
   { clave: 'med.sin_partida', quien: 'juego', tipo: 'rotulo', texto: 'En este ordenador no hay ninguna partida de hoy.' },
   { clave: 'med.abre_el_juego', quien: 'juego', tipo: 'rotulo', texto: 'Abre primero el juego.' },

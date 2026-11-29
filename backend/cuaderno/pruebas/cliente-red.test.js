@@ -37,7 +37,7 @@ test("con la red cortada nada se pierde: reintenta a los 15 segundos, 30, un min
     assert.equal(t.cuaderno.estado().texto, "Pendiente de guardar (4)");
     assert.equal(t.cuaderno.estado().clase, "pendiente");
     assert.equal(mundo.hoja("Notas").length, 0);
-    assert.equal(d.leer("cuaderno-pendientes")[t.usuario].items.length, 4, "la lista sigue entera");
+    assert.equal(d.pendientes()[t.usuario].items.length, 4, "la lista sigue entera");
 
     d.red.cortada = false;
     t.ventana.emitir("online");
@@ -66,6 +66,20 @@ test("una página de error o un corte a medias es «no confirmado»: no se borra
     assert.equal(t.cuaderno.estado().texto, "Guardado ✔");
     assert.equal(mundo.hoja("Notas").length, 1);
     assert.equal(d.red.guardados().length, 3);
+  });
+});
+
+test("solo «ok: true» da algo por hecho: una respuesta rara o un fallo del programa de la hoja no borra nada", async () => {
+  await conMundo(async mundo => {
+    const d = mundo.dispositivo(), t = await dentro(mundo, d);
+    t.cuaderno.apuntarNota({ id: "r-0001", aciertos: 7, intentos: 10 });
+    // Respuestas que se pueden leer pero no son un «recibido»: sin «ok», con «ok» que no es sí o no, una lista, un fallo interno.
+    d.red.guion.push("{}", '{"ok":"true","recibidos":1}', "[1,2,3]", '"recibido"', { ok: false, error: "interno", mensaje: "El programa de la hoja ha fallado." });
+    await mundo.pasarJugando(t, 9 * 60000);
+    assert.equal(d.red.guardados().length, 6, "cinco intentos sin confirmar y el bueno");
+    assert.equal(mundo.hoja("Notas").length, 1);
+    assert.equal(t.cuaderno.estado().texto, "Guardado ✔");
+    assert.equal(t.cuaderno.resumen().parado, null, "un fallo interno no para los envíos: se reintenta más tarde");
   });
 });
 
@@ -256,7 +270,7 @@ test("pasado el tope de notas de un día, lo que sobra espera a mañana sin dar 
     const hasta = d.red.guardados().length;
     await mundo.pasarJugando(t, 30 * 60000);
     assert.equal(d.red.guardados().length, hasta, "y no se reintentan cada veinte segundos");
-    assert.ok(typeof d.leer("cuaderno-pendientes")[t.usuario].items[0].espera === "number");
+    assert.ok(typeof d.pendientes()[t.usuario].items[0].espera === "number");
   });
 });
 
@@ -290,7 +304,7 @@ test("si la hoja no conoce un tipo de elemento, la biblioteca lo conserva sin en
     await mundo.pasarJugando(t, 5 * 60000);
     assert.equal(mundo.hoja("Sesiones").length, 1, "lo que sí entiende sube");
     assert.equal(mundo.hoja("Evidencias").length, 0);
-    assert.deepEqual(d.leer("cuaderno-pendientes")[tarjeta.usuario].items.map(x => x.tipo), ["evidencia"], "la evidencia espera en el dispositivo");
+    assert.deepEqual(d.pendientes()[tarjeta.usuario].items.map(x => x.tipo), ["evidencia"], "la evidencia espera en el dispositivo");
     assert.ok(d.red.guardados().every(p => p.cuerpo.items.every(i => i.tipo !== "evidencia")));
   });
 });
@@ -316,6 +330,52 @@ for (const sinCerrojos of [false, true]) {
     });
   });
 }
+
+test("cada pestaña escribe solo las claves que toca: lo que apunta una no puede pisar lo que acaba de apuntar otra", async () => {
+  // En un navegador de verdad dos pestañas pueden leer y escribir la memoria en el mismo instante. Si la lista de
+  // pendientes fuera una sola clave, la que escribe la última borraría lo de la otra (pasó en las pruebas con Chromium).
+  await conMundo(async mundo => {
+    const d = mundo.dispositivo();
+    const t1 = await dentro(mundo, d, 1), t2 = await dentro(mundo, d, 2, { juego: "verbopolis" });
+    d.red.cortada = true;
+    t1.cuaderno.apuntarNota({ id: "r-0001", criterio: "5.1", aciertos: 7, intentos: 10 });
+    d.memoria.escritas.length = 0;
+    t2.cuaderno.apuntarNota({ id: "eval-12", criterio: "5.1", aciertos: 17, intentos: 20 });
+    t2.cuaderno.apuntarResultado({ actividad: "nivel-4", minutos: 3, destrezas: [{ destreza: "preterito-imperfecto", aciertos: 8, intentos: 10 }] });
+    t2.cuaderno.partidaCambiada({ avance: 4 });
+    assert.ok(d.memoria.escritas.length >= 4);
+    assert.ok(d.memoria.escritas.every(k => k.startsWith("cuaderno-pendientes:" + t2.usuario + ":")), "solo sus propios elementos: " + d.memoria.escritas);
+    // Y al confirmarse lo de un alumno no se reescribe nada de lo del otro.
+    d.red.cortada = false;
+    d.memoria.escritas.length = 0;
+    await t1.cuaderno.enviarAhora();
+    assert.ok(!d.memoria.escritas.some(k => k.includes(t2.usuario)), "confirmar lo de uno no toca las claves del otro: " + d.memoria.escritas);
+    assert.equal(d.pendientes()[t2.usuario].items.length, 4);
+    assert.equal(d.pendientes()[t1.usuario].items.length, 0);
+    // Lo de quien está dentro en otra pestaña lo sube su pestaña, no esta.
+    assert.ok(d.red.guardados().every(p => p.cuerpo.items.every(i => i.id !== "eval-12")));
+    await t2.cuaderno.enviarAhora();
+    assert.equal(mundo.hoja("Notas").length, 2);
+  });
+});
+
+test("mientras un alumno sigue dentro, otra pestaña no sube lo suyo con el resguardo por mucho rato que pase", async () => {
+  await conMundo(async mundo => {
+    const d = mundo.dispositivo(), t = await dentro(mundo, d, 1);
+    d.red.cortada = true;
+    t.cuaderno.apuntarNota({ id: "r-0001", criterio: "5.1", aciertos: 7, intentos: 10 });
+    await mundo.pasarJugando(t, 8 * 60000);          // ocho minutos jugando sin red
+    d.red.cortada = false;
+    const otra = d.pestana({ juego: "verbopolis" });   // alguien abre otro juego en otra pestaña
+    assert.equal(otra.cuaderno.estado().deOtros, 1);
+    t.cuaderno.actividad();
+    await mundo.pasar(10000);
+    assert.equal(d.red.guardados().filter(p => p.cuerpo.resguardo).length, 0, "la otra pestaña no toca lo de quien sigue dentro");
+    await mundo.pasarJugando(t, 6 * 60000);
+    assert.equal(mundo.hoja("Notas").length, 1, "lo sube su propia pestaña, con su pase, en su siguiente reintento");
+    assert.ok(d.red.guardados().every(p => p.cuerpo.pase));
+  });
+});
 
 test("una pestaña atrasada con la misma partida provoca un conflicto en vez de pisar a la otra en silencio", async () => {
   await conMundo(async mundo => {
@@ -412,7 +472,7 @@ test("una tableta con el reloj en otro año manda las fechas bien, porque las ho
   await conMundo(async mundo => {
     const seisAnios = 6 * 365 * 86400000;
     const d = mundo.dispositivo({ errorDeReloj: -seisAnios }), t = await dentro(mundo, d);
-    assert.ok(Math.abs(d.leer("cuaderno-conexion").desfase - seisAnios) < 5000, "la biblioteca sabe cuánto se equivoca el reloj");
+    assert.ok(Math.abs(d.leer("cuaderno-reloj").desfase - seisAnios) < 5000, "la biblioteca sabe cuánto se equivoca el reloj");
     t.cuaderno.apuntarNota({ id: "r-0001", criterio: "5.1", aciertos: 7, intentos: 10 });
     t.cuaderno.apuntarResultado({ actividad: "ronda", minutos: 4 });
     await t.cuaderno.enviarAhora();
@@ -474,7 +534,7 @@ test("el envío de cierre no pasa de 64 KiB contados en bytes: la partida va sol
     await baliza.llegada;
     assert.equal(mundo.partidaEnHoja(t.usuario), null);
     // La partida que no cabía no se ha perdido: queda una copia en el dispositivo y sube con el resguardo.
-    const marca = d.leer("cuaderno-pendientes")[t.usuario].items.find(x => x.tipo === "partida");
+    const marca = d.pendientes()[t.usuario].items.find(x => x.tipo === "partida");
     assert.equal(marca.copia.datos.texto.length, 40000);
     const otra = d.pestana();
     await mundo.pasar(30000);
