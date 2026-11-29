@@ -57,10 +57,10 @@ Las decisiones están aquí; lo hablado con Pablo, por fechas, en `BITACORA.md`;
 
 | Entrega | Qué tiene | Estado |
 |---|---|---|
-| **Especificación de la primera calle** | Economía simulada, mapa de las 95 destrezas del ciclo, actividades, motor de dominio, guion, maestro, pantallas, técnica, arte | Escrita. En revisión cruzada |
+| **Especificación de la primera calle** | Economía simulada, mapa de las 95 destrezas del ciclo, actividades, motor de dominio, guion, maestro, pantallas, técnica, arte | **Escrita, revisada por seis revisores y corregida.** Sirve para 3.º y para 4.º. Queda una pasada de cierre (apartado 6 bis) y meterle el cuaderno común |
 | **0. Prototipo de cajas grises** | Tres lugares sin dibujos, cinco destrezas, campana y timbre, variante sin cuentas; mide solo y descarga un archivo anónimo por puesto | **En construcción** |
 | **Piloto** | Una sesión de sala con diez alumnos | Depende de Pablo |
-| **1a. La calle jugable** | Cinco lugares, tablón, talleres, 24 destrezas por curso, motor de dominio, parejas, Tachón, resguardo en papel. 47 ilustraciones | Después del piloto |
+| **1a. La calle jugable** | Cinco lugares, tablón, talleres, 24 destrezas por curso, motor de dominio, parejas, Tachón, resguardo en papel. 48 ilustraciones | Después del piloto |
 | **1b. La parte del maestro** | Informe por alumno, nota por criterio, página de pizarra, días de revisión | Cuando la 1a lleve dos semanas en clase |
 | **Calles 2 a 6** | Una cada vez: primero sus cuentas, después sus dibujos; cuatro semanas en clase antes de encargar la siguiente | — |
 | **1.er y 3.er ciclo** | El mismo barrio con otras cuentas | — |
@@ -83,8 +83,8 @@ El prototipo contesta siete preguntas antes de encargar un solo dibujo. Cada una
 
 | Cuándo | Qué | Dónde está |
 |---|---|---|
-| Ya | **Comprobar los ordenadores:** dos visitas de cinco minutos con una semana entre ellas, entrando con un usuario de alumno, y probar ese mismo usuario en otro ordenador | `prueba-ordenadores/` (necesita que el repo tenga Pages activo) |
-| Ya | **Lanzar el lote 0 de arte** en ChatGPT (16 imágenes de prueba: tres estilos, dos tonos, Tachón) | `arte/lote-0/ENCARGO.md` |
+| Ya | **Comprobar los ordenadores:** dos visitas de cinco minutos con una semana entre ellas, entrando con un usuario de alumno, y probar ese mismo usuario en otro ordenador | <https://pablojm89.github.io/Matem-polis/prueba-ordenadores/> (publicada y comprobada el 29-11). En la misma visita, preguntar al coordinador TIC lo del apartado 7, pregunta 11 |
+| Ya | **Decir quién genera el lote 0 de arte** (16 imágenes de prueba: tres estilos, dos tonos, Tachón). El issue sale ya completo, sin huecos que rellenar a mano; lo abre Claude cuando Pablo diga | `arte/lote-0/ENCARGO.md`, `arte/lote-0/ISSUE.md` |
 | Cuando lleguen las imágenes | Elegir estilo y tono, viéndolas con tres o cuatro alumnos | `arte/lote-0/REVISION.md` |
 | Con el prototipo | Una sesión de sala con diez alumnos | `diseno/09-entrega-0-prototipo.md`, apartado 9 |
 | Cuando pueda | Repasar los errores típicos de las 24 destrezas (media hora) y la tabla de criterios | `diseno/03-…` y `diseno/06-…` |
@@ -114,13 +114,43 @@ Al pasar el concepto a números han salido cosas que no encajaban. Las que más 
 
 Cada documento de `diseno/` tiene al final su lista completa de «lo que no encaja y la salida que se ha tomado».
 
+### Lo que encontró la revisión cruzada (29-11)
+
+Seis revisores (coherencia, matemáticas, ejecución, maestra, jugador, privacidad y encargo) leyeron la especificación entera y ejecutaron todo lo que dice que funciona. Encontraron 113 problemas, 9 de ellos bloqueantes. Lo corregido:
+
+- **El mapa de destrezas se había pisado con una versión vieja** durante el trabajo en paralelo, y las pruebas seguían en verde. Está recuperado (versión 2) y ahora `node --test` falla si el mapa o los problemas se descuadran.
+- **Había dos fórmulas de nota.** Queda una: la del concepto (puntos por medalla de las destrezas principales, más los días de revisión), que es la que calcula el motor.
+- **Apartar una destreza («Esto aún no lo hemos dado») subía la nota.** Ya no: lo apartado sigue contando y la pantalla avisa al maestro.
+- **La calle no servía de verdad para 4.º.** Ahora guion, código del barrio (48 caracteres en 3.º, 50 en 4.º), imprimibles y primera ronda tienen las dos versiones. La primera ronda deja de ser de 1.º: en 3.º lleva cuentas de 2.º y en 4.º, de 3.º.
+- **Errores de cuentas:** la aguja corta a las 10:40, una igualdad con la respuesta a la vista, un problema con dos lecturas, repartos de don Evaristo fuera de las tablas y dos ejemplos de error mal calculados.
+- **Parejas:** cada niño juega en su barrio, como dice el concepto; el invitado va en una ficha de visita.
+- **Lo que dejaba en evidencia al que va mal:** el timbre ya no enseña cuántas cuentas salieron a la primera (queda en el informe del maestro).
+- **Economía:** la hucha de la fiesta tiene tope (9 999) y hay una séptima cota medida: el alumno lento abre los cinco lugares como tarde en la jornada 8.
+- **Arte:** cinco arreglos del cole se compraban en el juego y no tenían dibujo; ahora son 64 imágenes en el catálogo (16 del lote 0 y 48 de la calle). El mapa se dibuja como una calle con solares en rombo, no como una rejilla de tarjetas.
+- **Privacidad:** el archivo del piloto no es «anónimo» (el maestro sabe quién se sienta dónde): pide aviso previo a la dirección y se borra tras el análisis.
+
+Estado de las pruebas: 771, de las que 760 pasan y 11 quedan pendientes a propósito (cotas que no se cumplen y están explicadas). Comprobadores del mapa, de los problemas, de los textos y del arte: 0 errores.
+
+## 6 bis. Pasada de cierre pendiente
+
+Cada corrector solo podía tocar los archivos de su sección, así que quedan arreglos que cruzan secciones. Se hacen en una pasada cuando termine el prototipo (comparte archivos con ellos):
+
+- Que los generadores acepten la Panadería y la Papelería para los vecinos con manía (Nora, don Fermín y las mellizas Vega), o llevarlos a otro sitio.
+- Quitar del guion el botón del recuento de la jornada 7 y corregir en el 03 el reloj romano de la ficha 14.3.12.
+- Poner al día el 01 y `economia.json` con la vuelta al turno normal, y el 06 con las cifras de los robots del motor actual.
+- Hoja de notas para Séneca: 30 filas y los criterios de 4.º que tocan.
+- El 07: pantallas «Hoy somos dos» y «Le toca a…», y la maqueta del timbre sin aciertos a la vista.
+- El concepto: 48 imágenes en la tabla 12.3 y las duraciones de obra que usa la simulación.
+- Igualar la Vera del concepto y la de la simulación (llegan a la semana 3 con distintos arreglos).
+- **El cuaderno común** (usuario y contraseña): rehacer sobre él el guardado, el alias, el carné, la ficha de visita, el montaje por usuario y la copia en archivo. Hace innecesaria buena parte del 06 y del 08.
+
 ## 7. Preguntas abiertas para Pablo
 
 Las que cambian el juego, por orden. Hay más, menores, al final de cada documento de `diseno/`.
 
 1. **¿Una jornada por semana o dos cortas?** Es lo que más cambia lo que da el juego.
 2. **¿24 destrezas por trimestre o unas doce bien trabajadas?**
-3. **En los días de parejas, ¿de quién es el barrio?** Si es de la pareja y las parejas cambian, cada niño acaba con dos o tres barrios.
+3. ~~En los días de parejas, ¿de quién es el barrio?~~ Resuelto: cada niño en el suyo. Con el cuaderno común, el invitado entra con su usuario y su parte también cuenta.
 4. **¿Qué número de tu escala va con cada grado?** Por defecto: «todavía no» 3, «con apoyo» 5, «lo hace» 7, «lo hace con soltura» 9.
 5. **¿Te vale partir la sesión del piloto en dos partes** («el primer día» y «tres semanas después»)?
 6. **¿Quién genera las imágenes:** un ChatGPT con acceso al repo, como en La Lupa, o tú a mano desde la aplicación?
@@ -128,6 +158,19 @@ Las que cambian el juego, por orden. Hay más, menores, al final de cada documen
 8. **¿Qué es para ti saberse una tabla?** Está puesto «la mitad de las respuestas en 6 segundos o menos, con teclado».
 9. **¿Hay en el centro algún ordenador de 1024 × 600?** ¿Puede el acceso directo abrir el juego a pantalla completa?
 10. **¿Aparece alguna vecina o alumna con hiyab?** La guía de estilo dice «nada de símbolos religiosos» y por defecto no aparece.
+
+Nuevas, de la revisión:
+
+11. **Para el coordinador TIC:** ¿se puede poner en todos los usuarios del alumnado un mismo acceso directo (con el curso y la fecha de inicio)? ¿Cómo se borran a fin de curso los datos del navegador de esos usuarios?
+12. **Sin día de revisión, ¿quieres nota igualmente (con aviso) o que no haya nota?** Sin revisión, un alumno lento puede salir igual o por encima de otro que domina más. Se recomiendan dos días de revisión por trimestre.
+13. **¿Añadimos seis obras pequeñas** (buzón, jardineras, aparcabicis, toldo, rampa y mural)? Desde la semana 5 cada jornada solo da para una compra; con ellas hay dos en la mitad de las jornadas. Cuesta seis dibujos más. Recomendado.
+14. **Las mejoras (el horno nuevo) no se pagan solas:** cuestan 300 y dejan 5 ladrillos por noche. Propuesta: dejarlo así; valen por lo que cambian, y lo que «trabaja para el niño» es abrir tiendas.
+15. **Nora y don Fermín llegan por calendario** (semanas 5 y 6), no al comprar la mejora de la tienda, porque el alumno lento no compra ninguna mejora en doce jornadas. ¿Te vale?
+16. **Botones «Lo calculo yo»: quedan ocho,** todos cambian algo. «Lo que me falta» y «La votación» dejan de ser botón. ¿O esperamos al piloto con los diez?
+17. **¿Rafa vende 900 molletes en un día?** Es lo que puede salir en las cuentas. Si es mucho para una panadería de barrio, se baja.
+18. **Piloto, «el primer día»:** con el tope de 7 minutos, el alumno lento no ve abrirse la cancela. ¿Subimos el tope o acortamos lo de antes?
+19. **El título de la calle 5 pasa de «Altavoz» a «Campana»** («¡altavoz!» se presta a mote). ¿Te vale?
+20. **Nombres cortos de las destrezas,** que es lo que el niño lee al timbre («Ya te salen las vueltas»). Están en el apartado 9 del 02; se cambian sin coste.
 
 ## 8. Riesgos que se vigilan
 
@@ -157,5 +200,7 @@ Las que cambian el juego, por orden. Hay más, menores, al final de cada documen
 | Técnica y guardado | `diseno/08-…` |
 | Plan del prototipo y de la sesión con alumnos | `diseno/09-…` |
 | Zona de encargos de arte para ChatGPT | `arte/`, `datos/arte.json` |
+| Página de prueba de los ordenadores | `prueba-ordenadores/` (publicada en `Matem-polis`) |
+| Cuaderno común (usuarios y notas de todos los juegos) | `docs/cuaderno-comun/` y `backend/cuaderno/` del repo `multiplicopolis` |
 | Las cuatro propuestas de partida, el jurado y las críticas | `diseno/propuestas/` |
 | La investigación | `docs/investigacion/` (empezar por la síntesis) |

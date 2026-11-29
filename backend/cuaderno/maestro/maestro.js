@@ -10,7 +10,7 @@
 // En esta página no se escribe nunca el nombre de un alumno. Todo lo que llega del libro se pinta como texto,
 // nunca como código de página.
 
-import { nombreDeUsuario, haceCuanto, diaLeido, nombreDeJuego, pegaDeClaseNueva, textoParaLaLlave, finalDeLaPuerta, PASOS_PARA_BORRAR_EL_CURSO } from "./vista.js";
+import { nombreDeUsuario, haceCuanto, diaLeido, nombreDeJuego, pegaDeClaseNueva, textoParaLaLlave, esPuertaDeAlumnos, finalDeLaPuerta, PASOS_PARA_BORRAR_EL_CURSO } from "./vista.js";
 import { elegirConexion } from "./conexion.js";
 
 /* ── Piezas pequeñas para pintar ──────────────────────────────── */
@@ -55,6 +55,7 @@ const E = {
   conLinea: true,       // dejar en cada tarjeta una línea para escribir a mano
   cierre: "",           // lo tecleado para confirmar «Cerrar el curso»
   juegoDeEnlaces: "",
+  puerta: "",           // la dirección de la puerta que el maestro da por buena (la que termina en /exec)
 };
 const raiz = document.getElementById("pagina");
 
@@ -68,6 +69,8 @@ function decir(clase, texto) { E.aviso = texto ? { clase: clase, texto: texto } 
 function leer() {
   return E.conexion.leer().then(function (libro) {
     E.libro = libro;
+    // La dirección que dice el libro solo se toma si es la de los alumnos; la del editor (/dev) no vale.
+    if (!E.puerta && esPuertaDeAlumnos(libro.puerta)) E.puerta = libro.puerta;
     const clases = libro.clases || [];
     if (!clases.some(function (c) { return c.aula === E.aula; })) E.aula = clases.length ? clases[0].aula : "";
     const clase = claseElegida();
@@ -307,7 +310,7 @@ function cajaDeClase(c) {
       ? h("p", { class: "suave" }, "Primer trimestre hasta el " + diaLeido(c.t1_hasta) + "; segundo, hasta el " + diaLeido(c.t2_hasta) + ". De casa se guarda: " + (c.de_casa === "todo" ? "todo" : "solo el progreso y el día") + ".")
       : banda("ojo", "Faltan las fechas de los trimestres. Escríbelas en la pestaña «Clases» del libro (columnas t1_hasta y t2_hasta, como 2026-12-22). Sin ellas no se calcula el resumen de notas."),
     h("div", { class: "botones no-imprimir" }, [
-      boton("Enlaces de esta clase", abrir("enlaces", { puerta: E.libro.puerta || "", juego: E.juegoDeEnlaces, resultado: null }), "", { "data-accion": "enlaces" }),
+      boton("Enlaces de esta clase", abrir("enlaces", { puerta: E.puerta, juego: E.juegoDeEnlaces, resultado: null }), "", { "data-accion": "enlaces" }),
       boton("Añadir alumnos", abrir("anadir", { cuantos: 1 }), "", { "data-accion": "anadir" }),
       boton("Tarjetas nuevas para toda la clase", abrir("regenerar"), "", { "data-accion": "regenerar" }),
       boton("Desbloquear toda la clase", function () {
@@ -341,6 +344,7 @@ function panelDeEnlaces(c, p) {
       h("p", { class: "ayuda" }, ayuda),
     ]);
   }
+  const pega = h("p", { class: "banda mal", role: "alert", hidden: true, "data-pega": "enlaces" });
   return h("div", { class: "ficha" }, [
     h("div", { class: "campos" }, [
       h("div", { estilo: "flex:1 1 320px" }, [h("label", { for: "puerta-" + c.aula }, "Dirección de la puerta (termina en /exec)"),
@@ -349,9 +353,18 @@ function panelDeEnlaces(c, p) {
         h("input", { type: "url", id: "juego-" + c.aula, estilo: "width:100%", value: p.juego, placeholder: "https://…github.io/…/", oninput: function (ev) { p.juego = ev.target.value.trim(); } })]),
     ]),
     h("p", { class: "ayuda" }, "La dirección de la puerta es la que copiaste al implementar el programa. Comprueba que es esa y no otra antes de sacar los enlaces. Cada juego tiene sus dos enlaces: repite esto con la dirección de cada juego."),
+    pega,
     h("div", { class: "botones" }, [
       boton("Sacar los dos enlaces", function () {
+        const falla = !esPuertaDeAlumnos(p.puerta) ? (/\/dev$/.test(p.puerta)
+          ? "Esa dirección termina en /dev: es la de pruebas del editor de Google y solo te funciona a ti. Pega la que termina en /exec (Implementar → Gestionar implementaciones)."
+          : "Pega la dirección de la puerta entera: empieza por https:// y termina en /exec.")
+          : !/^https?:\/\/\S+$/.test(p.juego) ? "Pega la dirección del juego: la página que abren los alumnos, que empieza por https://." : "";
+        pega.hidden = !falla;
+        pega.textContent = falla;
+        if (falla) return;
         E.juegoDeEnlaces = p.juego;
+        E.puerta = p.puerta;
         ordenar("enlacesDeClase", { aula: c.aula, puerta: p.puerta, juego: p.juego }, function (res) { p.resultado = res; });
       }, "principal", { disabled: E.ocupada, "data-accion": "sacar-enlaces" }),
       boton("Cerrar", function () { E.panelDeClase = null; pintar(); }),
@@ -399,7 +412,7 @@ function formularioDeClaseNueva(primera) {
 
 /* ── Las tarjetas: se enseñan una sola vez ────────────────────── */
 function vistaDeTarjetas() {
-  const t = E.tarjetas, grupo = t.grupo || String(t.aula).split("-")[0], puerta = finalDeLaPuerta(E.libro.puerta);
+  const t = E.tarjetas, grupo = t.grupo || String(t.aula).split("-")[0];
   const dicho = h("p", { class: "suave", role: "status", id: "dicho-llave" });
   const conClave = h("input", { type: "checkbox", id: "con-clave" });
   const todas = t.tarjetas.map(function (x) { return { titulo: "Tarjeta " + x.tarjeta, usuario: x.usuario, clave: x.clave }; });
@@ -412,7 +425,7 @@ function vistaDeTarjetas() {
         h("p", { class: "dato" }, [h("span", {}, "Usuario"), h("b", { class: "t-usuario" }, x.usuario)]),
         h("p", { class: "dato" }, [h("span", {}, "Contraseña"), h("b", { class: "t-clave" }, x.clave)]),
         h("div", { class: "mano" }, [x.pantalla ? "Para la pizarra digital" : "Es de:", x.pantalla ? null : h("i", {})]),
-        h("p", { class: "pie" }, (x.pantalla ? "Solo sirve para lo que se juega en la pizarra." : "No se la enseñes a nadie. Si la pierdes, díselo a tu maestro.") + (puerta ? " Puerta: …" + puerta : "")),
+        h("p", { class: "pie" }, [x.pantalla ? "Solo sirve para lo que se juega en la pizarra." : "No se la enseñes a nadie. Si la pierdes, díselo a tu maestro.", h("span", { class: "t-puerta" })]),
       ]);
     })),
     h("div", { class: "copia-del-maestro", id: "copia-del-maestro" }, [
@@ -426,6 +439,16 @@ function vistaDeTarjetas() {
       h("p", {}, "La tarjeta 1 es para el número 1 de lista. Guarda esta hoja bajo llave: es tu copia de las contraseñas y tu llave. El programa no puede volver a enseñarlas."),
     ]),
   ]);
+  // Las últimas letras de la puerta van en cada tarjeta. Se pintan aparte para poder cambiarlas al escribir la dirección.
+  const dichoPuerta = h("p", { class: "ayuda", id: "dicho-puerta" });
+  function pintarPuerta() {
+    const letras = finalDeLaPuerta(E.puerta);
+    [].forEach.call(hoja.querySelectorAll(".t-puerta"), function (e) { e.textContent = letras ? " Puerta: …" + letras : ""; });
+    dichoPuerta.textContent = letras ? "En cada tarjeta saldrá «Puerta: …" + letras + "»: son las letras que el juego enseña al conectar un dispositivo."
+      : /\/dev$/.test(E.puerta) ? "Esa dirección termina en /dev: es la de pruebas del editor y lleva otras letras. Pega la que termina en /exec."
+        : "Sin la dirección de la puerta, las tarjetas salen sin esas letras. Valen igual.";
+  }
+  pintarPuerta();
   return h("div", { id: "vista-de-tarjetas" }, [
     h("div", { class: "caja no-imprimir" }, [
       h("h2", {}, "Tarjetas de la clase " + grupo + (t.anadidos ? " (alumnos añadidos)" : "")),
@@ -447,6 +470,12 @@ function vistaDeTarjetas() {
       h("label", { class: "casilla", for: "con-linea" }, [
         h("input", { type: "checkbox", id: "con-linea", checked: E.conLinea, onchange: function (ev) { E.conLinea = ev.target.checked; hoja.className = "hoja-de-tarjetas" + (E.conLinea ? "" : " sin-linea"); } }),
         "Dejar en cada tarjeta una línea para escribir a mano de quién es",
+      ]),
+      h("div", { estilo: "margin-top:10px" }, [
+        h("label", { for: "puerta-de-tarjetas" }, "Dirección de la puerta (la que copiaste al implementar; termina en /exec)"),
+        h("input", { type: "url", id: "puerta-de-tarjetas", estilo: "width:100%", value: E.puerta, placeholder: "https://script.google.com/macros/s/…/exec",
+          oninput: function (ev) { E.puerta = ev.target.value.trim(); pintarPuerta(); } }),
+        dichoPuerta,
       ]),
       h("p", { class: "ayuda" }, plural(todas.length, "tarjeta", "tarjetas") + ": diez por hoja, para recortar por las líneas de puntos. Si el cuadro no te deja imprimir, usa «Copiar para la llave» con la contraseña y pégalo en una hoja tuya, o apúntalas a mano antes de cerrar."),
       E.cerrarTarjetas

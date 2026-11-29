@@ -80,3 +80,13 @@ Qué cambia en Matemópolis:
 - El alias de lista cerrada y el carné de papel se sustituyen por el usuario del sistema común.
 
 Se diseña y se construye aparte, para todos los juegos: `docs/cuaderno-comun/` (diseño) y `backend/cuaderno/` (código) del repo `multiplicopolis`, hasta decidir si va a un repo propio.
+
+## 29-11-2026 · La especificación, revisada y corregida
+
+- Las 16 decisiones de Pablo están aplicadas a los documentos (concepto, maestro, motor, destrezas, prueba y guion).
+- Seis revisores independientes leyeron todo y ejecutaron lo que dice que funciona: 113 problemas, 9 bloqueantes. Once correctores, uno por sección, comprobaron cada uno antes de arreglarlo. El resumen está en `PLAN.md`, apartado 6; lo que cruza secciones, en el 6 bis.
+- **Incidente:** durante el trabajo en paralelo, `datos/mapa-destrezas.json` se pisó con la versión del 28-11 (una orden de git de otra tanda) y nadie lo notó porque las pruebas no lo miraban. Recuperado. Desde ahora `pruebas/codigo-barrio.test.js` (grupo 7) ejecuta los comprobadores del mapa y de los problemas. **Lección:** cuando haya varias tandas a la vez sobre la misma carpeta, ninguna usa `git checkout`, `git stash` ni `git restore`.
+- La página de prueba de los ordenadores está publicada y responde: <https://pablojm89.github.io/Matem-polis/prueba-ordenadores/> (Pages activo). Se subió una segunda versión con dos cambios de texto; no toca ni claves ni formato de lo guardado.
+- El comprobador de los textos, que vivía en una carpeta temporal, queda guardado en `herramientas/comprobar_textos.py`.
+- Pendiente: la pasada de cierre (cuando acabe el prototipo), meter el cuaderno común en la especificación y mover todo a `Matem-polis`.
+
