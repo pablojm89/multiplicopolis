@@ -1,0 +1,133 @@
+# El servidor del cuaderno: qué hay construido y cómo se prueba
+
+**Resumen (conclusión).** Aquí está construida la parte del servidor del cuaderno común: el programa que irá dentro de la hoja de Google y un servidor de pruebas que habla el mismo idioma sin Google. Las dos cosas usan exactamente el mismo código para decidir qué se acepta y qué fila se escribe, así que lo que se prueba aquí es lo que se pegará en la hoja. Hay 246 pruebas automáticas y pasan todas. **Nada de esto se ha ejecutado en Google de verdad:** eso sigue pendiente de la prueba de quince minutos del diseño (apartado 10.1) y de la prueba completa (apartado 10.3). El diseño que se ha seguido es `docs/cuaderno-comun/05-diseno.md`.
+
+Fecha: 29/11/2026. Todos los usuarios, contraseñas y direcciones que aparecen en el código y en las pruebas son inventados.
+
+**Cómo leer este documento.** «Comprobado» quiere decir que lo he ejecutado hoy aquí. «(supuesto)» es una decisión mía que nadie ha confirmado. «Sin probar en real» quiere decir que depende de publicar el programa en Google.
+
+---
+
+## 1. Qué hay en cada carpeta
+
+| Carpeta o archivo | Qué es | Quién lo usa |
+|---|---|---|
+| `nucleo/` | Toda la lógica, sin nada de Google: comprobar un envío, usuarios y contraseñas, permisos, cada acción del protocolo y qué fila va a qué pestaña. Son doce archivos pequeños | El programa de la hoja y el servidor de pruebas |
+| `apps-script/adaptador.js` | La capa fina de Google: la puerta, las hojas, los cerrojos, la memoria rápida, la caja de secretos y el menú «Cuaderno» | Solo el programa de la hoja |
+| `apps-script/listo-para-pegar/cuaderno.gs` | **El archivo que se pega en Apps Script.** Se genera solo, juntando lo anterior. No se edita a mano | Pablo, al montar la hoja |
+| `herramientas/empaquetar.js` | Genera `cuaderno.gs` | Quien cambie el código |
+| `herramientas/generar-criterios.js` | Vuelve a sacar la lista de los 612 criterios del repositorio de normativa. Solo hace falta si cambia la Orden | Casi nunca |
+| `servidor-de-pruebas.js` | Un servidor para probar los juegos sin Google | Quien construya la biblioteca y los juegos |
+| `pruebas/` | Las pruebas, unas hojas de Google de mentira y un almacén en memoria | `node --test` |
+
+El núcleo no sabe nada de Google. Recibe desde fuera seis cosas: el **almacén** (leer y escribir filas de una pestaña), la **caja de secretos**, la **memoria rápida**, el **cerrojo**, el **reloj** y el **azar**. En Google son las hojas, las propiedades del programa, la memoria de Apps Script, los cerrojos de Apps Script, el reloj de Google y su generador de identificadores. En las pruebas son piezas de mentira que se pueden parar, adelantar y estropear a propósito.
+
+## 2. Cómo se usa
+
+Todo se hace desde la carpeta `backend/cuaderno/`. No hay nada que instalar.
+
+| Para… | Orden |
+|---|---|
+| Pasar todas las pruebas | `node --test` |
+| Volver a generar el archivo que se pega, después de cambiar el código | `node herramientas/empaquetar.js` |
+| Comprobar que el archivo que se pega está al día | `node herramientas/empaquetar.js --comprobar` (también lo comprueba una prueba) |
+| Arrancar el servidor de pruebas con una clase inventada | `node servidor-de-pruebas.js --clase 5B:5:25` |
+
+**El servidor de pruebas** escribe al arrancar la dirección de su puerta, la credencial de aula y las tarjetas de la clase inventada. Opciones:
+
+| Opción | Para qué |
+|---|---|
+| `--puerto 8787` | El puerto. Con `0` elige uno libre |
+| `--clase 5B:5:25` | Crea una clase al arrancar: grupo, curso y número de alumnos |
+| `--latencia 300` | Milisegundos que tarda cada respuesta |
+| `--latencia-escritura 800` | Milisegundos que cada guardado tiene cogido el turno. Los guardados van de uno en uno, como en Google, y hacen cola |
+| `--fallos 0.1` | Parte de las peticiones que fallan (0.1 es una de cada diez). Unas se cortan antes de atenderse, otras se atienden pero la respuesta se pierde, y otras devuelven una página de error |
+| `--simultaneas 30` | Peticiones a la vez que se admiten. Las que pasan reciben una página de error |
+| `--archivo datos.json` | Guarda las hojas en un archivo para que sobrevivan a apagar el servidor |
+| `--semilla 7` | Hace que usuarios y contraseñas salgan siempre iguales |
+| `--sin-redireccion` | Contesta directamente. Sin esto contesta como Google, con una redirección |
+
+Mientras está encendido se le puede pedir, solo para pruebas: `GET /_pruebas/hojas` (ver las pestañas), `GET /_pruebas/estado`, `GET /_pruebas/conexion` (la credencial de aula), `POST /_pruebas/ajustes` (cambiar latencia, fallos y límite sobre la marcha, o dictar con `guion` qué le pasa a cada una de las próximas peticiones), `POST /_pruebas/maestro` (hacer de maestro: `{"orden":"nuevaClase","datos":{"grupo":"5B","curso":5,"alumnos":25}}`) y `POST /_pruebas/reloj` (adelantar el reloj).
+
+El servidor de pruebas se porta como Google en tres cosas que importan a la biblioteca: contesta con una redirección; no atiende la pregunta previa que hace el navegador cuando un envío lleva cabeceras propias; y rechaza cualquier envío que no vaya como texto plano. Un cliente que solo funcione saltándose una de las tres falla aquí, en vez de fallar el primer día con Google.
+
+## 3. Lo que el diseño dejaba abierto y aquí ha quedado fijado
+
+Quien construya la biblioteca de los juegos tiene que conocer estos detalles. Todos son decisiones mías **(supuesto)**, tomadas con la salida más simple, y todos están cubiertos por pruebas.
+
+**Respuestas.**
+
+- Toda respuesta, también las de error, trae `ok`, `v` (3), `hora` y, si es un error, `error` y `mensaje` (una frase en español). `bloqueado` y `despacio` traen además `espera` en segundos. `columnas` trae `pestana`.
+- `guardar` contesta `recibidos` (un número), `rechazados`, `aplazados`, `conflictos` y `ritmo`. Un elemento está recibido si no aparece en ninguna de las tres listas.
+  - `rechazados`: `{ id, tipo, motivo, mensaje }`. Motivos: `forma`, `id`, `codigo`, `area`, `clase`, `numeros`, `titulo`, `sello`, `propuesta`, `estado`, `dia`, `datos`, `hueco`, `grande`, `campo`, `pantalla`, `casa` y `demasiadas`.
+  - `aplazados`: `{ id, tipo, motivo, mensaje }`. Motivos: `tope` (se pasó el tope de hoy), `conflicto` (partida distinta, con resguardo), `partida` (destrezas que esperan a su partida) y `tipo` (un tipo de elemento que este programa todavía no conoce: espera a que se actualice el programa).
+  - `conflictos` (solo con pase): `{ id, hueco, guardado, avance, actualizado, datos }`, con la partida que hay en la hoja.
+- `entrar` trae, además de lo que dice el diseño, `estado` (`activo` o `pantalla`). Cada destreza trae también `area`, `nombre`, `dias` y `ultimo_dia`.
+- `trimestre` es `null` mientras el maestro no haya escrito las fechas en «Clases».
+
+**Envíos.**
+
+- Los identificadores tienen de 4 a 60 caracteres: letras, cifras, guiones, puntos y guiones bajos, empezando por letra o cifra. El punto hace falta para `propuesta-MAT.3.1.2-t2`.
+- En una nota, `clase` es una de: `caso`, `encargo`, `academia`, `examen`, `evaluacion`, `aventura`, `reto`, `mision`, `practica`, `inicial` o `propuesta`. Si falta, vale `practica`. El `area` sale del código del criterio; si no hay código, de `datos.area`; y si tampoco, del juego.
+- Una nota de un perfil antiguo (apartado 6.5 del diseño) se manda con `"antes": true` dentro de `datos`.
+- Los datos de una evidencia son una lista plana: como mucho veinte campos, y cada valor es un número, sí o no, o un identificador corto.
+- Huecos de partida: `principal` y `casa`. El hueco `con-<usuario>` y `"invitado": true` se rechazan por ahora, porque las parejas llegan con Matemópolis.
+- Si la partida de un envío no entra (conflicto o rechazo), las destrezas de ese mismo envío vuelven aplazadas.
+
+**Permisos.** Dentro de cada permiso no va el día de la contraseña, como dice el diseño, sino **una marca de su huella** (ocho letras de la sal). Con el día, dos contraseñas nuevas dadas el mismo día no se distinguirían y «Nueva contraseña» no echaría a quien estuviera dentro. Comprobado: con la marca, lo echa al instante.
+
+**Lo de casa.** De un envío sin credencial de aula se guarda la partida, las destrezas y la sesión con solo el día. La hora no se escribe en ninguna pestaña: tampoco en `actualizado` de «Destrezas» y «Partidas». Por eso, a quien jugó en casa, la entrada le dice «Tu última partida guardada: ayer», sin hora. El diseño ponía un ejemplo con hora (las 17:02) y a la vez prohibía guardar la hora de casa (apartado 9.2); he seguido la prohibición.
+
+**El resumen.** La nota entera sale de la media que se ve, que tiene un decimal. Una media de 4,45 se ve como 4,5 y da un 5. Es coherente con lo que el maestro lee en la hoja, pero redondea dos veces; si se prefiere redondear una sola vez, es un cambio de una línea.
+
+**Los dos enlaces de una clase** tienen esta forma, con la conexión detrás de la almohadilla:
+
+```
+<dirección del juego>#cuaderno=3&puerta=<dirección de la puerta>&aula=5B-k7m2&credencial=<solo en el enlace del aula>
+```
+
+**Las columnas.** El programa recuerda, en su caja de secretos, qué columnas ha creado en cada pestaña. Así distingue dos casos que por fuera parecen iguales: una columna que falta porque el programa es más nuevo (la inserta en su sitio) y una columna que falta porque alguien le cambió el nombre (no toca nada y contesta `columnas`).
+
+## 4. Qué está comprobado
+
+Comprobado hoy, con `node --test` (246 pruebas, todas pasan, repetidas treinta veces con la máquina cargada):
+
+- **Cada acción y cada error del protocolo**, con los ejemplos del diseño ejecutados tal cual. Los trece errores: `formato`, `version`, `juego`, `aula`, `clave`, `bloqueado`, `pase`, `despacio`, `ocupado`, `grande`, `columnas`, `cerrado` e `interno`.
+- **Casi todas las pruebas se pasan dos veces:** una con el núcleo sobre un almacén en memoria y otra ejecutando el archivo `cuaderno.gs` tal como se pegará, sobre unas hojas de mentira.
+- **Contraseñas:** en el libro solo queda la huella; los bloqueos crecen como dice el diseño y van aparte para el aula y para fuera; repetir la misma equivocada no cuenta; la casilla `desbloquear` abre antes; «Nueva contraseña» y «Cerrar todas las sesiones» anulan los permisos al instante.
+- **Sesiones caducadas:** el pase deja de valer a las dos horas y el resguardo a los siete días; un permiso con una sola letra cambiada se rechaza.
+- **Peticiones repetidas:** reenviar no duplica en ninguna pestaña; una respuesta perdida y un reenvío no dan un conflicto falso de partida.
+- **Dos peticiones a la vez sobre la misma fila:** se cuela una segunda petición entera en cada momento posible de la primera (cada vez que toca la hoja o la memoria). Nunca queda una fila repetida, perdida ni a medias. Treinta contraseñas falladas lanzadas a la vez se cuentan de una en una.
+- **Las hojas:** dos alumnos con el mismo identificador son dos filas; un título que empieza por `=` se guarda como texto; `0007` no se convierte en 7; el programa con una columna más deja «Notas» en su sitio con sus filas y las columnas del maestro; el maestro puede ordenar las filas y meter columnas suyas en medio.
+- **Lo que no debe entrar:** una partida con un campo prohibido se rechaza; un envío sin credencial que dice ser del aula se guarda como `casa`; en «Avisos» no aparece nunca una contraseña, un permiso ni el texto de un envío.
+- **El programa lleva la anotación** que limita su permiso al libro en el que vive, no llama a ningún otro sitio de internet y no apunta nada en ningún registro.
+- **El archivo que se pega está al día:** una prueba falla si alguien cambia el código y no vuelve a empaquetar.
+- **Las pruebas detectan los fallos:** he estropeado a propósito veintitrés piezas, una cada vez (quitar un cerrojo, aceptar una firma falsa, dejar pasar una nota de casa…), y en los veintitrés casos alguna prueba ha fallado.
+
+Una medida, para tener una idea (comprobado con las hojas de mentira; **no es una medida de Google**): entrar son entre 8 y 13 lecturas de la hoja y ninguna escritura; un guardado típico (sesión, destreza y partida) son 15 lecturas y 6 escrituras, igual con el libro vacío que con 12.000 notas dentro. Lo que crece con el libro es el tamaño de cada lectura, no el número.
+
+## 5. Qué queda sin probar en real
+
+Todo lo que depende de Google. Las hojas de mentira imitan lo que se sabe de Google, pero no son Google.
+
+1. Que la puerta se pueda publicar y que el navegador lea su respuesta. Es la prueba de quince minutos del diseño.
+2. Cuánto tarda de verdad cada lectura y cada escritura, con el libro vacío y con el libro lleno. Si los guardados pasan de dos segundos, lo primero que conviene probar es leer las columnas de la clave de una sola vez en lugar de una a una.
+3. Que Hojas respete los textos tal cual: el formato de «texto sin formato», el apóstrofo delante de `=`, y el formato «General» que el programa pone a las celdas de números.
+4. Que el cerrojo corto de las contraseñas (el «cerrojo de usuario» de Apps Script) sea de verdad distinto del de guardar y común a todos los alumnos. Si Google no lo da, el programa usa el otro, y entonces entrar sí hace cola con los guardados.
+5. Que la memoria rápida aguante los contadores de contraseñas durante la jornada.
+6. Que la casilla `desbloquear` se atienda al marcarla desde el móvil. Si no, el bloqueo se quita igualmente cuando ese alumno vuelve a intentar entrar, porque el programa mira la casilla en ese momento.
+7. Que el resumen se actualice solo cada noche y que el cuadro de tarjetas se abra. Si el cuadro no se abre, el programa enseña las contraseñas en un aviso sencillo, para no perderlas.
+8. Qué devuelve Hojas cuando el maestro escribe a mano en una celda. Está probado que una fecha, un número, un `Sí ` con espacio y una fecha con barras se leen bien; no está probado con las hojas de verdad. Un caso dudoso: una nota del maestro escrita como `7.5`, con punto, en una hoja en español puede convertirse en una fecha, y entonces el programa no la entiende y usa la nota del juego. Con coma (`7,5`) funciona.
+9. Qué contesta Google cuando se pasa de treinta peticiones a la vez. El servidor de pruebas contesta una página de error, que es una suposición.
+
+## 6. Lo que no está construido
+
+- **«Fórmulas para Mi vista»** del menú. Son fórmulas de Hojas que no se pueden probar aquí; escribirlas a ciegas era arriesgado.
+- **«Tareas» y las parejas.** El diseño las deja fuera de la primera entrega.
+- **La biblioteca de los juegos, el juego de ejemplo y la prueba mínima de quince líneas.** No eran parte de este encargo.
+
+## 7. En qué se aparta de la letra del diseño
+
+- **Las carpetas.** El diseño (apartado 14) proponía `servidor/cuaderno.gs` y meter el servidor de pruebas dentro de `pruebas/`. Aquí el programa está partido en `nucleo/` y `apps-script/`, y el archivo para pegar se genera en `apps-script/listo-para-pegar/`. Es lo que pedía el encargo, y permite que el servidor de pruebas y la hoja usen el mismo código.
+- **La marca en los permisos** en lugar del día, **la hora de casa** que no se guarda en ningún sitio y **el resumen** que redondea desde la media visible: explicados en el apartado 3.
+- **«Preparar» con un libro copiado.** El diseño dice que avisa y no hace nada más. Aquí avisa y, si el maestro lo confirma, genera secretos nuevos; sin esa salida, un libro copiado no se podría volver a usar.

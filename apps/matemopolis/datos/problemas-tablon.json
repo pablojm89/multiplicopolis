@@ -311,13 +311,13 @@
           "e1": { "min": 10, "max": 60, "paso": 5 },
           "e2": { "min": 24, "max": 150, "paso": 1 },
           "e3": { "min": 100, "max": 400, "paso": 1 },
-          "e4": { "min": 300, "max": 1200, "paso": 1 }
+          "e4": { "min": 100, "max": 400, "paso": 1 }
         },
         "b": {
           "e1": { "min": 10, "max": 40, "paso": 5 },
           "e2": { "min": 12, "max": 96, "paso": 1 },
           "e3": { "min": 48, "max": 300, "paso": 1 },
-          "e4": { "min": 250, "max": 900, "paso": 1 }
+          "e4": { "min": 48, "max": 300, "paso": 1 }
         }
       },
       "restricciones": [ "a != b" ],
@@ -591,13 +591,13 @@
           "e1": { "min": 10, "max": 50, "paso": 5 },
           "e2": { "min": 15, "max": 120, "paso": 1 },
           "e3": { "min": 100, "max": 400, "paso": 1 },
-          "e4": { "min": 300, "max": 1200, "paso": 1 }
+          "e4": { "min": 100, "max": 400, "paso": 1 }
         },
         "c": {
           "e1": { "min": 5, "max": 40, "paso": 5 },
           "e2": { "min": 12, "max": 90, "paso": 1 },
           "e3": { "min": 50, "max": 300, "paso": 1 },
-          "e4": { "min": 120, "max": 800, "paso": 1 }
+          "e4": { "min": 50, "max": 300, "paso": 1 }
         }
       },
       "restricciones": [ "b != c" ],
@@ -884,13 +884,13 @@
           "e1": { "min": 20, "max": 90, "paso": 5 },
           "e2": { "min": 45, "max": 250, "paso": 1 },
           "e3": { "min": 150, "max": 600, "paso": 1 },
-          "e4": { "min": 400, "max": 1500, "paso": 1 }
+          "e4": { "min": 150, "max": 600, "paso": 1 }
         },
         "d": {
           "e1": { "min": 5, "max": 50, "paso": 5 },
           "e2": { "min": 12, "max": 95, "paso": 1 },
           "e3": { "min": 25, "max": 300, "paso": 1 },
-          "e4": { "min": 120, "max": 800, "paso": 1 }
+          "e4": { "min": 25, "max": 300, "paso": 1 }
         }
       },
       "restricciones": [ "a != d" ],
@@ -1000,13 +1000,13 @@
           "e1": { "min": 30, "max": 100, "paso": 5 },
           "e2": { "min": 60, "max": 300, "paso": 1 },
           "e3": { "min": 200, "max": 800, "paso": 1 },
-          "e4": { "min": 600, "max": 2000, "paso": 1 }
+          "e4": { "min": 200, "max": 800, "paso": 1 }
         },
         "c": {
           "e1": { "min": 10, "max": 90, "paso": 5 },
           "e2": { "min": 24, "max": 280, "paso": 1 },
           "e3": { "min": 100, "max": 750, "paso": 1 },
-          "e4": { "min": 300, "max": 1900, "paso": 1 }
+          "e4": { "min": 100, "max": 750, "paso": 1 }
         }
       },
       "restricciones": [ "c <= a - 5", "c + c != a" ],
@@ -1118,13 +1118,13 @@
           "e1": { "min": 40, "max": 120, "paso": 5 },
           "e2": { "min": 60, "max": 300, "paso": 1 },
           "e3": { "min": 250, "max": 800, "paso": 1 },
-          "e4": { "min": 600, "max": 2000, "paso": 1 }
+          "e4": { "min": 250, "max": 800, "paso": 1 }
         },
         "d": {
           "e1": { "min": 5, "max": 100, "paso": 5 },
           "e2": { "min": 12, "max": 270, "paso": 1 },
           "e3": { "min": 30, "max": 700, "paso": 1 },
-          "e4": { "min": 120, "max": 1500, "paso": 1 }
+          "e4": { "min": 30, "max": 700, "paso": 1 }
         }
       },
       "restricciones": [ "d <= a - 10", "d + d != a" ],
@@ -1464,13 +1464,13 @@
           "e1": { "valores": [ 2, 3, 4, 5, 6 ] },
           "e2": { "min": 4, "max": 9, "paso": 1 },
           "e3": { "min": 11, "max": 24, "paso": 1 },
-          "e4": { "min": 12, "max": 25, "paso": 1 }
+          "e4": { "min": 15, "max": 40, "paso": 1 }
         },
         "k": {
           "e1": { "min": 4, "max": 10, "paso": 1 },
           "e2": { "min": 6, "max": 9, "paso": 1 },
           "e3": { "min": 6, "max": 9, "paso": 1 },
-          "e4": { "valores": [ 12, 16 ] }
+          "e4": { "min": 6, "max": 10, "paso": 1 }
         }
       },
       "restricciones": [ "n != k" ],
@@ -1986,7 +1986,7 @@
         "t": { "formula": "n * q" }
       },
       "restricciones": [ "n != q" ],
-      "enunciado": [ "Hay {t} plantones para {n} bancales.", "En todos se planta lo mismo." ],
+      "enunciado": [ "Hay {t} plantones para {n} bancales.", "Todos los bancales llevan el mismo número de plantones." ],
       "pregunta": "¿Cuántos plantones van en cada bancal?",
       "respuesta": { "formula": "t / n", "unidad": "plantones", "unidades": [ "plantones", "bancales", "filas" ] },
       "comprobacion": "r * n == t",
@@ -2008,7 +2008,7 @@
       "pedido_corto": {
         "piezas": [
           { "pieza": "grupo", "icono": "planton", "numero": "t", "nota": "plantones" },
-          { "pieza": "repetido", "icono": "bancal", "cuantos": "n", "dentro": "planton", "nota": "lo mismo en cada bancal" },
+          { "pieza": "repetido", "icono": "bancal", "cuantos": "n", "dentro": "planton", "nota": "el mismo número en cada bancal" },
           { "pieza": "interrogante", "icono": "planton", "nota": "en cada bancal" }
         ]
       }
@@ -2512,15 +2512,15 @@
           "e1": { "min": 2, "max": 4, "paso": 1 },
           "e2": { "min": 3, "max": 6, "paso": 1 },
           "e3": { "min": 4, "max": 9, "paso": 1 },
-          "e4": { "min": 12, "max": 25, "paso": 1 }
+          "e4": { "min": 11, "max": 19, "paso": 1 }
         },
         "p": {
           "e1": { "min": 2, "max": 3, "paso": 1 },
           "e2": { "min": 3, "max": 6, "paso": 1 },
           "e3": { "min": 4, "max": 9, "paso": 1 },
-          "e4": { "min": 3, "max": 9, "paso": 1 }
+          "e4": { "min": 3, "max": 8, "paso": 1 }
         },
-        "d": { "e1": { "valores": [ 10, 20 ] }, "e2": { "valores": [ 20, 50 ] }, "e3": { "valores": [ 50, 100 ] }, "e4": { "valores": [ 200, 500 ] } }
+        "d": { "e1": { "valores": [ 10, 20 ] }, "e2": { "valores": [ 20, 50 ] }, "e3": { "valores": [ 50, 100 ] }, "e4": { "valores": [ 50, 100 ] } }
       },
       "restricciones": [ "d >= n * p + 1", "n != p" ],
       "enunciado": [ "Reme compra {n} cajas de tizas a {p} € cada una.", "Paga con {d} €." ],

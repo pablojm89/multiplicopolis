@@ -247,12 +247,15 @@ export function colocar(dibujo, sitio, hayTeclas) {
  * Pinta la forma en su sitio y escucha el ratón y el teclado.
  *   sitio     el elemento donde se pinta
  *   cuenta    la cuenta, tal como la devuelve un generador
- *   avisos    alCambiar(estado, gesto): después de cada gesto que cambia algo
+ *   avisos    alTocar(gesto): cada vez que el niño hace algo, cambie o no la respuesta
+ *             alCambiar(estado, gesto): después de cada gesto que cambia algo
  *             alConfirmar(respuesta, estado): cuando el niño confirma una respuesta completa
  *   opciones  estado: una respuesta a medias, para retomarla; anchoMax y altoMax: el sitio
  *             del dibujo en unidades (16 por rem), si no se quiere que se mida solo
  * Devuelve cómo quitarla, cómo darle el foco y cómo enseñar una respuesta en el dibujo.
  * Después de confirmar, la forma se queda quieta hasta que se llame a «ensenar» o a «bloquear(false)».
+ * Escucha el teclado de toda la página: si hay otra forma montada a la vez, se deja quieta con
+ * «bloquear» la que no toca.
  */
 export function montar(sitio, cuenta, avisos = {}, opciones = {}) {
   const doc = sitio.ownerDocument;
@@ -273,6 +276,7 @@ export function montar(sitio, cuenta, avisos = {}, opciones = {}) {
   raiz.setAttribute('style', 'flex-wrap:nowrap;align-items:stretch;width:100%');
   const cuerpo = teclear.crear(doc, 'div', 'resp-cuerpo');
   const lienzo = teclear.crear(doc, 'div', 'resp-lienzo');
+  lienzo.setAttribute('tabindex', '-1'); // para poder llevar el foco al dibujo cuando nada de él se pulsa
   const nota = teclear.crear(doc, 'p', 'resp-nota', NOTA_DIBUJO);
   const zonaTeclas = teclear.crear(doc, 'div', 'resp-teclas resp-oculta');
   const antes = teclear.crearAntes(doc);
@@ -320,6 +324,7 @@ export function montar(sitio, cuenta, avisos = {}, opciones = {}) {
 
   function hacer(gesto) {
     if (bloqueada) return;
+    if (!gesto.porFoco) avisos.alTocar?.(gesto); // el foco que mueve la propia forma no es un toque del niño
     if (mostrada) {
       // El primer gesto después de enseñar una respuesta empieza un intento nuevo.
       mostrada = null;
@@ -327,11 +332,13 @@ export function montar(sitio, cuenta, avisos = {}, opciones = {}) {
     }
     const despues = aplicar(estado, gesto);
     if (despues === estado) return;
-    const pasaACasilla = !enCasilla() && despues.activa !== EN_EL_DIBUJO;
+    const estabaEnCasilla = enCasilla();
     estado = despues;
     nota.classList.remove('resp-falta');
     pintar();
-    if (pasaACasilla) casillas?.enfocar(estado.activa);
+    // El foco acompaña al recuadro azul: a la casilla al pulsar «Listo» y al dibujo al volver.
+    if (!estabaEnCasilla && enCasilla()) casillas?.enfocar(estado.activa);
+    else if (estabaEnCasilla && !enCasilla() && zonaTeclas.contains(doc.activeElement)) enfocarDibujo();
     avisos.alCambiar?.(estado, gesto);
   }
 
@@ -339,6 +346,7 @@ export function montar(sitio, cuenta, avisos = {}, opciones = {}) {
   function paso() {
     if (bloqueada) return;
     if (lista(estado)) {
+      avisos.alTocar?.({ tipo: 'confirmar' });
       bloqueada = true;
       pintar();
       avisos.alConfirmar?.(leer(estado), estado);
@@ -350,7 +358,15 @@ export function montar(sitio, cuenta, avisos = {}, opciones = {}) {
       return;
     }
     // Una respuesta vacía o a medias no se confirma, y por eso nunca cuenta como fallo.
+    avisos.alTocar?.({ tipo: 'confirmar' });
     nota.classList.add('resp-falta');
+  }
+
+  /** Lleva el foco al primer recipiente vacío; si no se puede pulsar ninguno, al dibujo entero. */
+  function enfocarDibujo() {
+    const libre = Array.from({ length: dibujo.ofrecidas }, (_, i) => i).find((i) => !estado.orden.includes(i)) ?? 0;
+    const pieza = mostrada || bloqueada ? null : lienzo.querySelector?.(`[data-bandeja="${libre}"]`);
+    (pieza ?? lienzo).focus?.();
   }
 
   const bandejaDe = (el) => {
@@ -409,12 +425,8 @@ export function montar(sitio, cuenta, avisos = {}, opciones = {}) {
     },
     /** Lleva el foco al primer recipiente vacío o a la casilla que tiene el recuadro azul. */
     darFoco() {
-      if (enCasilla()) {
-        casillas?.enfocar(estado.activa);
-        return;
-      }
-      const libre = Array.from({ length: dibujo.ofrecidas }, (_, i) => i).find((i) => !estado.orden.includes(i)) ?? 0;
-      lienzo.querySelector?.(`[data-bandeja="${libre}"]`)?.focus?.();
+      if (enCasilla()) casillas?.enfocar(estado.activa);
+      else enfocarDibujo();
     },
     /**
      * Enseña una respuesta en el dibujo, tal como quedaría de verdad: se abre el saco, y si el
@@ -437,7 +449,9 @@ export function montar(sitio, cuenta, avisos = {}, opciones = {}) {
         hayAntes = tecleado !== '';
         antes.poner(hayAntes ? tecleado : null);
       }
+      const teniaElFoco = raiz.contains(doc.activeElement);
       pintar();
+      if (teniaElFoco) enfocarDibujo(); // el intento nuevo empieza en el dibujo, no en la casilla
     },
     /** Deja la forma quieta (true) o la suelta (false). */
     bloquear(siONo = true) {

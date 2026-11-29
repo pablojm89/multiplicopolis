@@ -1,6 +1,8 @@
 # Texto del issue · Lote 0
 
-> Archivo generado por `herramientas/encargo_arte.py`. Es el texto para abrir el issue en GitHub, con el mismo formato que los de La Lupa. **El issue no está creado.** Antes de crearlo hay que cambiar `RAMA` y `COMMIT` por la rama y el commit donde esté subido el encargo.
+> Archivo generado por `herramientas/encargo_arte.py`. Es el texto para abrir el issue en GitHub, con el mismo formato que los de La Lupa.
+
+> **Todavía no se puede crear.** Falta un paso de Claude: subir el encargo a GitHub y ejecutar `python3 herramientas/encargo_arte.py --subido 0`, que escribe aquí el repositorio, la rama y el commit. Nadie tiene que cambiar este texto a mano.
 
 ## Título
 
@@ -13,7 +15,7 @@ Matemópolis · Lote 0: prueba de estilo (16 imágenes)
 <!-- cuerpo:inicio -->
 Hola, GPT. Empezamos un juego nuevo: **Matemópolis: el cole y su barrio**, un juego de gestión para 3.º y 4.º de Primaria en el que un colegio que reabre y su barrio, dormidos y en gris, recuperan el color según se van abriendo. Se ve como el mapa de una calle visto desde arriba en tres cuartos, con edificios sobre solares fijos y personajes grandes. Este lote **no es producción**: sirve para que Pablo y tres o cuatro alumnos elijan entre tres estilos y dos tonos, y para comprobar que dos edificios hechos por separado salen con la misma cámara, la misma escala y la misma base. Entrega lo que salga y anota lo que te haya costado.
 
-**Qué leer:** `apps/matemopolis/arte/lote-0/ENCARGO.md` en la rama `RAMA` (commit `COMMIT`), con el texto completo de cada imagen, listo para copiar. El estilo y las medidas están explicados en `apps/matemopolis/arte/GUIA-DE-ESTILO.md`, y cómo funciona la zona, en `apps/matemopolis/arte/README.md`.
+**Qué leer:** `apps/matemopolis/arte/lote-0/ENCARGO.md` (el repositorio, la rama y el commit los escribe aquí Claude al subir el encargo), con el texto completo de cada imagen, listo para copiar. El estilo y las medidas están explicados en `apps/matemopolis/arte/GUIA-DE-ESTILO.md`, y cómo funciona la zona, en `apps/matemopolis/arte/README.md`.
 
 ### A · Dos edificios y un tramo de calle, en el estilo 1 (maqueta de cartulina) (4)
 
@@ -85,7 +87,7 @@ Tres cosas a cuidar en este lote:
 - **Nada exacto:** ni monedas, ni billetes, ni relojes con cifras, ni balanzas, ni reglas, ni cuadrículas, ni gráficos. Eso lo dibuja el juego por programa.
 - Si algo no te sale tras **tres intentos**, entrégalo igualmente y anótalo en el manifiesto.
 
-**Entrega:** los PNG en `apps/matemopolis/arte/entrega/`, en una rama tuya `gpt/matemopolis-lote-0` creada desde `RAMA`, con un `MANIFIESTO.json` de SHA-256 (la forma exacta está al final del encargo). Toca solo esa carpeta. Si no puedes escribir en el repo, dale un zip a Pablo.
+**Entrega:** los PNG en `apps/matemopolis/arte/entrega/`, en una rama tuya `gpt/matemopolis-lote-0` creada desde la rama del encargo, con un `MANIFIESTO.json` de SHA-256 (la forma exacta está al final del encargo). Toca solo esa carpeta. Si no puedes escribir en el repo, dale un zip a Pablo.
 
 Orden sugerido: A (la Panadería, su nivel 2, la Papelería y la calle), B (Reme), C (Rafa y Tachón); después, en conversaciones nuevas, D y E.
 

@@ -33,8 +33,12 @@ import path from 'node:path';
 import {
   DESTREZAS_DE_EJEMPLO, abrirJornada, adaptarMapaDelJuego, cerrarJornada, cerrarTanda,
   componerPedido, componerRonda, componerTanda, componerTurno, crearPerfil, informe,
-  misHuesos, papelEnElCurso, prepararMapa, proponerLugares, proponerNotas, registrarRespuesta,
+  misHuesos, papelEnElCurso, parametrosDeLaEconomia, prepararMapa, proponerLugares, proponerNotas, registrarRespuesta,
 } from '../dominio/motor.js';
+
+/** Los umbrales de los turnos y pedidos cortos, leídos de datos/economia.json como hará el juego. */
+const DE_LA_ECONOMIA = Object.freeze(parametrosDeLaEconomia(JSON.parse(readFileSync(
+  path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'datos', 'economia.json'), 'utf8'))));
 
 /** El mapa de ejemplo sin escalones equivalentes, para ver qué aporta esa regla. */
 export const DESTREZAS_SIN_EQUIVALENCIA = Object.freeze(DESTREZAS_DE_EJEMPLO.map((d) => (Array.isArray(d.escalones)
@@ -304,7 +308,7 @@ export function simular(opciones) {
     destrezas = DESTREZAS_DE_EJEMPLO, semanas = SEMANAS, sigueLoSiguiente = 0.75, cambiosDelRobot = {},
   } = opciones;
   const azar = crearAzar(semilla * 7919 + 13);
-  const mapa = prepararMapa(destrezas, parametros);
+  const mapa = prepararMapa(destrezas, { ...DE_LA_ECONOMIA, ...parametros });
   const robot = crearRobot(tipo, mapa, { partida, azar, cambiosDelRobot });
   const plan = partida === 'todo-nuevo' ? { curso: 3, trimestre: 1 } : { curso: 3, trimestre: 2 };
   const perfil = crearPerfil({ plan, ...ajustes });
@@ -320,6 +324,7 @@ export function simular(opciones) {
     destrezasEnAprendizajePorSemana: [],
     respuestasDeAprendizajePorSemana: [],
     jornadas: 0, jornadasCortas: 0,
+    pedidosPorTamano: { 1: 0, 2: 0, 3: 0 }, // cuántos pedidos del tablón de uno, dos y tres problemas
     primerOroJornada: null, primerOroSemana: null,
     oros: [], // { id, jornada, saberAlGanarlo }
     falsosAlGanarlo: 0,
@@ -371,6 +376,7 @@ export function simular(opciones) {
       } else if (paso === 1) {
         if (m.jornadas < 2) continue;
         actividad = componerPedido(perfil, mapa, { hoy });
+        if (actividad.cuentas.length) m.pedidosPorTamano[actividad.cuentas.length] += 1;
       } else {
         actividad = componerRonda(perfil, mapa, { hoy });
       }
@@ -492,6 +498,7 @@ export function simular(opciones) {
     maximoEnAprendizaje: m.maximoEnAprendizaje,
     jornadas: m.jornadas,
     jornadasCortas: m.jornadasCortas,
+    pedidosPorTamano: m.pedidosPorTamano,
     atascadas: m.atascadas,
     lagunas: m.lagunas,
     tandasEnCasa: m.tandasEnCasa,
@@ -553,6 +560,10 @@ export function repetir(opciones, semillas) {
     maximoEnAprendizaje: Math.max(...tiradas.map((t) => t.maximoEnAprendizaje)),
     jornadasCortas: media(tiradas.map((t) => t.jornadasCortas / t.jornadas)),
     jornadasCortasMin: Math.min(...tiradas.map((t) => t.jornadasCortas / t.jornadas)),
+    pedidosPorTamano: Object.fromEntries([1, 2, 3].map((k) => [k, media(tiradas.map((t) => {
+      const total = t.pedidosPorTamano[1] + t.pedidosPorTamano[2] + t.pedidosPorTamano[3];
+      return total ? t.pedidosPorTamano[k] / total : 0;
+    }))])),
     atascadas: media(tiradas.map((t) => t.atascadas)),
     lagunas: media(tiradas.map((t) => t.lagunas)),
   };
@@ -764,12 +775,14 @@ function imprimirMitadDeTrimestre(semillas, comun) {
 /** Cuántas jornadas tiene cada robot con turnos cortos (tres clientes). */
 function imprimirTurnosCortos(semillas, comun) {
   console.log('\nTURNOS CORTOS · proporción de jornadas con turnos de tres clientes (1 jornada por semana de 20 respuestas; 2 jornadas para comparar)');
+  console.log(`  Umbrales de datos/economia.json: turno corto desde ${DE_LA_ECONOMIA.segundosParaTurnoCorto} s por cliente; pedido de dos desde ${DE_LA_ECONOMIA.segundosParaPedidoDeDos} s y de uno desde ${DE_LA_ECONOMIA.segundosParaPedidoDeUno} s`);
   const filas = [];
   for (const robot of Object.keys(ROBOTS)) {
     const una = repetir({ robot, jornadasPorSemana: 1, respuestasPorJornada: 20, ...comun }, semillas);
     const dos = repetir({ robot, jornadasPorSemana: 2, respuestasPorJornada: 20, ...comun }, semillas);
-    filas.push({ robot, una: una.jornadasCortas, dos: dos.jornadasCortas, minUna: una.jornadasCortasMin, minDos: dos.jornadasCortasMin });
-    console.log(`  ${pad(ROBOTS[robot].nombre, 26)} ${padI(ROBOTS[robot].segundos, 3)} s por cliente   1 × 20: ${padI(pc(una.jornadasCortas), 5)} (la repetición más baja: ${pc(una.jornadasCortasMin)})   2 × 20: ${padI(pc(dos.jornadasCortas), 5)} (la más baja: ${pc(dos.jornadasCortasMin)})`);
+    filas.push({ robot, una: una.jornadasCortas, dos: dos.jornadasCortas, minUna: una.jornadasCortasMin, minDos: dos.jornadasCortasMin, pedidos: una.pedidosPorTamano });
+    const ped = una.pedidosPorTamano;
+    console.log(`  ${pad(ROBOTS[robot].nombre, 26)} ${padI(ROBOTS[robot].segundos, 3)} s por cliente   1 × 20: ${padI(pc(una.jornadasCortas), 5)} (la repetición más baja: ${pc(una.jornadasCortasMin)})   2 × 20: ${padI(pc(dos.jornadasCortas), 5)} (la más baja: ${pc(dos.jornadasCortasMin)})   pedidos de 3/2/1 (1 × 20): ${pc(ped[3])} / ${pc(ped[2])} / ${pc(ped[1])}`);
   }
   return filas;
 }

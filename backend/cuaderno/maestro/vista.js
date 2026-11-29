@@ -1,0 +1,188 @@
+// Cuentas y textos de la página del maestro que no tocan la pantalla ni el libro. Las usan la página (en el
+// navegador) y el enganche con la hoja (en Apps Script), y se prueban solas con «node --test».
+// Aquí no entra nunca un nombre de alumno: todo va por usuario inventado («lince-27»).
+
+// Lo que hay en una celda, como texto sin espacios alrededor.
+export function celda(v) { return v === null || v === undefined ? "" : String(v).trim(); }
+
+// «lince-27» se lee «Lince 27». Es solo para leer: en las tarjetas y en la hoja va «lince-27», que es lo que se teclea.
+export function nombreDeUsuario(usuario) {
+  const s = celda(usuario);
+  if (!s) return "";
+  return (s.charAt(0).toUpperCase() + s.slice(1)).replace(/-/g, " ");
+}
+
+// Una pestaña (primera fila, la cabecera) como lista de objetos por el nombre de cada columna.
+export function tablaDe(matriz) {
+  if (!Array.isArray(matriz) || !matriz.length) return [];
+  const cabecera = matriz[0].map(celda);
+  const filas = [];
+  for (let r = 1; r < matriz.length; r++) {
+    const fila = matriz[r] || [], objeto = {};
+    let vacia = true;
+    for (let c = 0; c < cabecera.length; c++) {
+      if (!cabecera[c]) continue;
+      const v = fila[c] === undefined || fila[c] === null ? "" : fila[c];
+      if (v !== "") vacia = false;
+      objeto[cabecera[c]] = v;
+    }
+    if (!vacia) filas.push(objeto);
+  }
+  return filas;
+}
+
+// De una pestaña, solo las columnas que se piden y en ese orden (la que falte sale vacía). Sirve para que de
+// «Accesos» no salga nunca la huella de las contraseñas.
+export function soloColumnas(matriz, nombres) {
+  if (!Array.isArray(matriz) || !matriz.length) return [nombres.slice()];
+  const cabecera = matriz[0].map(celda), sitios = nombres.map(function (n) { return cabecera.indexOf(n); });
+  return [nombres.slice()].concat(matriz.slice(1).map(function (fila) {
+    return sitios.map(function (c) { return c < 0 || fila[c] === undefined || fila[c] === null ? "" : fila[c]; });
+  }));
+}
+
+const FORMA_DE_DIA = /^\d{4}-\d{2}-\d{2}$/;
+function numeroDeDia(dia) { return Math.round(Date.UTC(+dia.slice(0, 4), +dia.slice(5, 7) - 1, +dia.slice(8, 10)) / 86400000); }
+// Cuántos días van de un día a otro («2027-01-10» → «2027-01-12» son 2). null si alguno no es un día.
+export function diasEntre(desde, hasta) {
+  if (!FORMA_DE_DIA.test(celda(desde)) || !FORMA_DE_DIA.test(celda(hasta))) return null;
+  return numeroDeDia(hasta) - numeroDeDia(desde);
+}
+
+const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+// «2027-01-12» se lee «12 de enero».
+export function diaLeido(dia) {
+  const s = celda(dia).slice(0, 10);
+  if (!FORMA_DE_DIA.test(s)) return "";
+  return Number(s.slice(8, 10)) + " de " + MESES[Number(s.slice(5, 7)) - 1];
+}
+// Cuánto hace de un día: «hoy», «ayer», «hace 3 días», «el 12 de enero» o «todavía no».
+export function haceCuanto(dia, hoy) {
+  const d = celda(dia).slice(0, 10), n = diasEntre(d, hoy);
+  if (n === null) return "todavía no";
+  if (n <= 0) return "hoy";
+  if (n === 1) return "ayer";
+  if (n <= 6) return "hace " + n + " días";
+  return "el " + diaLeido(d);
+}
+
+const NOMBRE_DE_JUEGO = { matemopolis: "Matemópolis", lalupa: "La Lupa", multiplicopolis: "Multiplicópolis", pabellon: "El Pabellón", verbopolis: "Verbópolis" };
+export function nombreDeJuego(juego) { return NOMBRE_DE_JUEGO[juego] || celda(juego); }
+
+function numeroDe(v) {
+  if (typeof v === "number") return isFinite(v) ? v : 0;
+  const s = celda(v).replace(",", ".");
+  return /^-?\d+(\.\d+)?$/.test(s) ? Number(s) : 0;
+}
+
+// Las únicas columnas del libro que lee la página del maestro.
+export const COLUMNAS_QUE_SE_LEEN = {
+  Clases: ["aula", "curso", "estado", "t1_hasta", "t2_hasta", "de_casa", "creada"],
+  Alumnos: ["usuario", "aula", "estado", "figura", "alta"],
+  Accesos: ["usuario", "cambiada", "cerrado"],
+  Sesiones: ["fecha", "usuario", "juego", "donde", "minutos"],
+  Avisos: ["fecha", "tipo", "aula", "usuario", "juego", "veces", "detalle"],
+};
+
+// Lo que la página enseña del libro, a partir de las pestañas tal como están (cada una, una lista de filas con
+// su cabecera). De «Accesos» solo se miran el día de la contraseña y si está cerrado: la huella no sale de aquí.
+// «hoy» es el día según el reloj del libro («2027-01-12»).
+export function resumenDelLibro(pestanas, hoy) {
+  const p = pestanas || {};
+  const accesos = {};
+  tablaDe(p.Accesos).forEach(function (f) { accesos[celda(f.usuario)] = { cambiada: celda(f.cambiada).slice(0, 10), cerrado: celda(f.cerrado) }; });
+
+  // Las sesiones, por usuario.
+  const uso = {};
+  tablaDe(p.Sesiones).forEach(function (f) {
+    const usuario = celda(f.usuario), fecha = celda(f.fecha).slice(0, 10), hace = diasEntre(fecha, hoy);
+    if (!usuario || hace === null) return;
+    const u = uso[usuario] || (uso[usuario] = { ultimoDia: "", ultimoDonde: "", dias: {}, dias7: {}, minutos7: 0, juegos: {} });
+    const donde = celda(f.donde) === "aula" ? "aula" : "casa";
+    u.dias[fecha] = true;
+    if (fecha > u.ultimoDia) { u.ultimoDia = fecha; u.ultimoDonde = donde; }
+    else if (fecha === u.ultimoDia && donde === "aula") u.ultimoDonde = "aula";
+    if (hace >= 0 && hace < 7) { u.dias7[fecha] = true; u.minutos7 += numeroDe(f.minutos); }
+    if (hace >= 0 && hace < 30 && celda(f.juego)) u.juegos[celda(f.juego)] = true;
+  });
+
+  const porAula = {};
+  tablaDe(p.Alumnos).forEach(function (f) {
+    const usuario = celda(f.usuario), aula = celda(f.aula);
+    if (!usuario || !aula) return;
+    const u = uso[usuario] || { ultimoDia: "", ultimoDonde: "", dias: {}, dias7: {}, minutos7: 0, juegos: {} };
+    const a = accesos[usuario] || { cambiada: "", cerrado: "" };
+    (porAula[aula] || (porAula[aula] = [])).push({
+      usuario: usuario, estado: celda(f.estado).toLowerCase() || "activo", figura: numeroDe(f.figura), alta: celda(f.alta).slice(0, 10),
+      cambiada: a.cambiada, cerrado: a.cerrado,
+      ultimoDia: u.ultimoDia, ultimoDonde: u.ultimoDonde, diasEnTotal: Object.keys(u.dias).length,
+      dias7: Object.keys(u.dias7).length, minutos7: Math.round(u.minutos7), juegos: Object.keys(u.juegos).sort(),
+    });
+  });
+
+  const clases = tablaDe(p.Clases).filter(function (f) { return celda(f.aula); }).map(function (f) {
+    const aula = celda(f.aula);
+    const usuarios = (porAula[aula] || []).sort(function (a, b) { return a.usuario < b.usuario ? -1 : a.usuario > b.usuario ? 1 : 0; });
+    const alumnos = usuarios.filter(function (u) { return u.estado === "activo"; });
+    return {
+      aula: aula, grupo: aula.split("-")[0], curso: celda(f.curso), estado: celda(f.estado).toLowerCase() || "abierta",
+      t1_hasta: celda(f.t1_hasta).slice(0, 10), t2_hasta: celda(f.t2_hasta).slice(0, 10), de_casa: celda(f.de_casa) || "progreso", creada: celda(f.creada).slice(0, 10),
+      usuarios: usuarios,
+      alumnos: alumnos.length,
+      hanJugadoHoy: alumnos.filter(function (u) { return u.ultimoDia === hoy; }).length,
+      hanJugadoEstaSemana: alumnos.filter(function (u) { return u.dias7 > 0; }).length,
+      nuncaHanJugado: alumnos.filter(function (u) { return !u.ultimoDia; }).length,
+    };
+  });
+
+  const avisos = tablaDe(p.Avisos).map(function (f) {
+    return { fecha: celda(f.fecha).slice(0, 10), tipo: celda(f.tipo), aula: celda(f.aula), usuario: celda(f.usuario), juego: celda(f.juego), veces: numeroDe(f.veces) || 1, detalle: celda(f.detalle) };
+  }).filter(function (a) { return a.fecha && a.detalle; });
+  avisos.sort(function (a, b) { return a.fecha < b.fecha ? 1 : a.fecha > b.fecha ? -1 : 0; });
+
+  return { hoy: hoy, clases: clases, avisos: avisos.slice(0, 20) };
+}
+
+// Lo mismo que comprueba el programa antes de crear una clase, para decirlo en la página sin esperar a la hoja.
+// Devuelve una frase con lo que falla, o «» si todo vale.
+export function pegaDeClaseNueva(datos) {
+  const d = datos || {};
+  const grupo = celda(d.grupo).toUpperCase().normalize("NFD").replace(/[^A-Z0-9]/g, "");
+  if (!grupo) return "Escribe el grupo con letras o cifras, como 5B.";
+  if (grupo.length > 8) return "El grupo no puede tener más de ocho letras o cifras.";
+  if (!/^[1-6]$/.test(celda(d.curso))) return "Elige el curso: un número del 1 al 6.";
+  const alumnos = Number(d.alumnos), reserva = Number(d.reserva);
+  if (!(alumnos >= 1 && alumnos <= 40 && Math.floor(alumnos) === alumnos)) return "Una clase tiene entre 1 y 40 alumnos.";
+  if (!(reserva >= 0 && reserva <= 5 && Math.floor(reserva) === reserva)) return "Las tarjetas de reserva son entre 0 y 5.";
+  return "";
+}
+
+// La tabla que se pega en la pestaña «Llave» del libro «Mi vista»: tarjeta, usuario y aula, separados por
+// tabuladores, una línea por tarjeta. Con «conClave», también la contraseña (decisión del maestro).
+export function textoParaLaLlave(tarjetas, aula, conClave) {
+  return (tarjetas || []).map(function (t) {
+    return [t.tarjeta, t.usuario, aula].concat(conClave ? [t.clave] : []).join("\t");
+  }).join("\n");
+}
+
+// La dirección de la puerta que usan los juegos termina en «/exec». La que termina en «/dev» es la de pruebas del
+// editor de Google: solo le funciona al maestro y lleva otras letras, así que no vale ni para enlaces ni para tarjetas.
+export function esPuertaDeAlumnos(puerta) { return /^https:\/\/[^\s?#]+\/exec$/.test(celda(puerta)) || /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/exec$/.test(celda(puerta)); }
+// Las últimas letras de la dirección de la puerta, que van impresas en las tarjetas para reconocer un enlace falso.
+// Son las mismas que calcula el programa al sacar los enlaces. «» si la dirección no es la de los alumnos.
+export function finalDeLaPuerta(puerta) {
+  if (!esPuertaDeAlumnos(puerta)) return "";
+  return celda(puerta).replace(/\/exec$/, "").slice(-3);
+}
+
+// Los pasos que quedan a mano después de «Cerrar el curso» (diseño, apartado 9.4). Los nombres de los botones de
+// Google Drive están leídos en su ayuda en español el 29/11/2026; los de Apps Script, solo en inglés.
+export const PASOS_PARA_BORRAR_EL_CURSO = [
+  { id: "seneca", texto: "Pasa a Séneca lo que cuente y espera a que acabe el plazo de reclamaciones." },
+  { id: "cerrar", texto: "Cierra el curso con el botón de esta página. La puerta deja de admitir nada y los dispositivos, al saberlo, borran lo que tengan del cuaderno." },
+  { id: "archivar", texto: "En Apps Script: Implementar → Gestionar implementaciones, elige la implementación y pulsa «Archivar». Así la dirección de la puerta deja de contestar." },
+  { id: "libro", texto: "En Google Drive: botón derecho sobre el libro del cuaderno → «Mover a la papelera». Después, a la izquierda, «Papelera» → «Vaciar papelera» → «Eliminar definitivamente». No vale borrar filas: el historial de versiones las conserva." },
+  { id: "mivista", texto: "Borra igual el libro «Mi vista» y cualquier copia o descarga. Tu hoja de contraseñas y la llave de papel, a la trituradora del centro." },
+  { id: "dispositivos", texto: "En los dispositivos del aula que no se hayan vuelto a encender: zona del maestro del juego → «Borrar este dispositivo»." },
+  { id: "fecha", texto: "Apunta la fecha del borrado." },
+];

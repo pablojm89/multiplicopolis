@@ -470,7 +470,8 @@ function comprobarReparto(plantilla, error) {
   const texto = [...plantilla.enunciado, plantilla.pregunta].join(' ').toLowerCase();
   if (plantilla.tipo === 'reparto') {
     if (plantilla.interpretacion !== 'exacto') error('los repartos a partes iguales tienen que ser siempre exactos');
-    if (!/partes iguales|lo mismo/.test(texto)) error('un reparto tiene que decir «a partes iguales» o «lo mismo»');
+    // «Lo mismo» a secas tiene doble lectura («la misma planta»): se pide el número.
+    if (!/partes iguales|el mismo número/.test(texto)) error('un reparto tiene que decir «a partes iguales» o «el mismo número» («lo mismo» a secas tiene doble lectura)');
   }
   if (plantilla.interpretacion === 'llenas-y-sobran') {
     if (!plantilla.respuesta.segunda) error('con «llenas-y-sobran» hacen falta dos casillas (respuesta.segunda)');
@@ -909,6 +910,7 @@ const ESTROPICIOS = [
   ['un reparto con la pregunta a medias', (d) => { buscar(d, 'cajas-para-todos').pregunta = '¿Cuántas cajas hacen falta?'; }],
   ['un reparto «exacto» que no lo es', (d) => { buscar(d, 'bandejas-justas').huecos.t.formula = 'k * q + 1'; }],
   ['un reparto a partes iguales con resto', (d) => { buscar(d, 'molletes-por-mesa').huecos.t.formula = 'n * q + 1'; }],
+  ['un reparto con «lo mismo» a secas, que tiene doble lectura', (d) => { buscar(d, 'plantones-por-bancal').enunciado[1] = 'En todos se planta lo mismo.'; }],
   ['dos casillas con una sola pregunta', (d) => { buscar(d, 'bolsas-de-molletes').pregunta = '¿Cuántas bolsas llenas puede vender?'; }],
   ['un dibujo de barras correcto que no da la respuesta', (d) => { const p = buscar(d, 'molletes-de-hoy'); [p.barras.correcta, p.barras.distractor] = [p.barras.distractor, p.barras.correcta]; }],
   ['un distractor igual que el dibujo correcto', (d) => { const p = buscar(d, 'lechugas-para-igualar'); p.barras.distractor = JSON.parse(JSON.stringify(p.barras.correcta)); }],

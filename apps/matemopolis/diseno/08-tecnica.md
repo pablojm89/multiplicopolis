@@ -1,21 +1,21 @@
 # Matemópolis · 08 · Cómo está hecho por dentro
 
-**Resumen.** El juego se puede construir como dice el concepto: una web sin instalación ni piezas de terceros, con las reglas separadas de la pantalla y vigiladas por pruebas automáticas (hoy hay 217 en la carpeta: 211 pasan y 6 son cotas de la economía que están pendientes a propósito). Este documento fija qué hace cada pieza, los dos contratos que más se van a repetir (el de un generador de cuentas y el de una forma de responder), el formato campo a campo de las tres piezas del guardado y lo que se registra en el piloto. La noticia mala es el **código del barrio**: hecho de verdad, con programa y pruebas, el barrio de una calle con sus medallas ocupa **48 caracteres** (doce grupos de cuatro), no los 16 a 20 que estimaba el concepto. En 20 caracteres solo cabe un esqueleto sin obras en marcha, sin nombres, sin toldos y sin hucha. Teclearlo cada semana no parece realista y nadie lo ha medido; y la partida con su perfil, guardada como texto, tampoco cabe en un código QR. Si los niños rotan de ordenador, lo sensato es que la partida viaje en un archivo (carpeta de red o Moodle Centros).
+**Resumen.** El juego se puede construir como dice el concepto: una web sin instalación ni piezas de terceros, con las reglas separadas de la pantalla y vigiladas por pruebas automáticas (a las 10:30 del 29-11-2026, 767 pruebas en 19 archivos: 756 pasan y 11 están pendientes a propósito; la cifra crece cada día y la da `node --test`). Este documento fija qué hace cada pieza, los dos contratos que más se van a repetir (el de un generador de cuentas y el de una forma de responder), el formato campo a campo de las tres piezas del guardado y lo que se registra en el piloto. La noticia mala es el **código del barrio**: hecho de verdad, con programa y pruebas, y con un plano para cada curso (decisión 2 de Pablo), el barrio de la primera calle con sus medallas ocupa **48 caracteres en 3.º y 50 en 4.º**, no los 16 a 20 que estimaba el concepto. Teclearlo cada semana no parece realista, y la partida con su perfil tampoco cabe en un código QR. **Aviso:** la última decisión de Pablo (el «cuaderno común», con usuario y contraseña para todos sus juegos, `BITACORA.md`, 29-11-2026) cambia de raíz cómo viaja la partida y el alias; no está encajada todavía en esta especificación, y mientras no lo esté vale lo que aquí se dice (apartado 7.1).
 
-Escrito el 29-11-2026 y repasado el mismo día en una segunda pasada, en la que se volvió a ejecutar todo lo que aquí se da por comprobado, con las versiones de la economía y del motor de dominio que había a esa hora. La segunda pasada encontró y arregló un fallo del código del barrio (apartado 8.6) y puso al día el perfil y el informe con las respuestas de Pablo (reto con tiempo, taller recomendado a un alumno, nota automática). Los archivos de esta sección son:
+Escrito el 29-11-2026 y puesto al día ese mismo día, hacia las 10:30 (hora UTC), con el código de las demás secciones tal como estaba a esa hora: las cifras que aquí se dan por comprobadas se midieron entonces, con las órdenes del anexo C. Los archivos de esta sección son:
 
 | Archivo | Qué es |
 |---|---|
 | `diseno/08-tecnica.md` | Este documento |
-| `nucleo/codigo-barrio.js` | El programa que convierte un barrio en un código y al revés |
-| `pruebas/codigo-barrio.test.js` | Sus 56 pruebas |
+| `nucleo/codigo-barrio.js` | El programa que convierte un barrio en un código y al revés, con un plano para 3.º y otro para 4.º |
+| `pruebas/codigo-barrio.test.js` | Sus 66 pruebas, entre ellas las dos que hacen fallar `node --test` si el mapa de destrezas o las plantillas de problemas se descuadran |
 | `diseno/09-entrega-0-prototipo.md` | El plan del prototipo de cajas grises y la hoja de observación |
 
 ---
 
 ## 1. Cómo leer este documento
 
-**«Comprobado»** quiere decir que se ha ejecutado o calculado en esta sesión; el anexo C trae las órdenes para repetirlo. **«(supuesto)»** quiere decir decisión técnica sin probar en los ordenadores del centro ni con alumnado. Nada de lo que aquí se dice del navegador (guardar, descargar un archivo, funcionar sin internet) se ha probado en un ordenador de un colegio.
+**«Comprobado»** quiere decir que se ha ejecutado o calculado el 29-11-2026, a la hora que dice el principio; el anexo C trae las órdenes para repetirlo. **«(supuesto)»** quiere decir decisión técnica sin probar en los ordenadores del centro ni con alumnado. Nada de lo que aquí se dice del navegador (guardar, descargar un archivo, funcionar sin internet) se ha probado en un ordenador de un colegio.
 
 Palabras que se repiten:
 
@@ -25,19 +25,21 @@ Palabras que se repiten:
 - **Memoria del navegador:** el sitio del propio ordenador donde una página guarda datos (`localStorage`). No sale a internet.
 - **Bit:** la unidad con la que se mide cuánta información cabe en un código. Un dato que puede valer dos cosas ocupa 1 bit; uno que puede valer 10 000, algo más de 13.
 
-**Lo que ya existe en la carpeta** y este documento da por bueno, porque lo han escrito otras secciones de la especificación:
+**Lo que ya existe en la carpeta** y este documento da por bueno, porque lo han escrito otras secciones de la especificación o el prototipo, que ya se está construyendo. El estado se midió ejecutándolo a la hora que dice el principio; como otras sesiones siguen trabajando, las cifras de pruebas solo valen para esa hora:
 
-| Archivo | Qué hace | Estado (comprobado ejecutándolo) |
+| Archivo | Qué hace | Estado |
 |---|---|---|
-| `sim/economia.js` y `datos/economia.json` | Reglas y números de la economía y del reloj (sección 01) | 64 pruebas: 58 pasan y 6 son cotas pendientes a propósito |
-| `dominio/motor.js` | Motor de dominio (sección 04), ya con el reto con tiempo y el taller recomendado a un alumno | 64 pruebas, todas pasan |
-| `datos/mapa-destrezas.json` | El mapa único de destrezas (sección 02) | `herramientas/comprobar-mapa.js` dice «Todo cuadra: 15 comprobaciones, 0 errores» |
-| `datos/textos-calle-1.json` | Todos los textos de la primera calle (sección 05) | — |
+| `sim/economia.js` y `datos/economia.json` | Reglas y números de la economía y del reloj (sección 01) | 72 pruebas: 66 pasan y 6 son cotas pendientes a propósito |
+| `dominio/motor.js` | Motor de dominio (sección 04), con el reto con tiempo, el taller recomendado y la nota | 86 pruebas, todas pasan |
+| `datos/mapa-destrezas.json` | El mapa único de destrezas (sección 02), con las listas de 3.º y de 4.º | `herramientas/comprobar-mapa.js` dice «Todo cuadra: 23 comprobaciones, 0 errores» |
+| `datos/problemas-tablon.json` | Las plantillas de problemas (sección 03) | `herramientas/comprobar-problemas.js` dice «Todo cuadra: 0 errores» |
+| `datos/textos-calle-1.json` | Todos los textos de la primera calle (sección 05) | Lo vigilan las pruebas de otras secciones |
 | `datos/arte.json` y `arte/` | El inventario y la cadena de arte | 33 pruebas, todas pasan |
-| `herramientas/simular-economia.js` y `simular-aprendizaje.js` | Los alumnos robot de cada sección | Se usan aquí para medir (apartados 7, 8 y 9) |
+| `herramientas/simular-economia.js` y `simular-aprendizaje.js` | Los alumnos robot de las secciones 01 y 04 | Se usan aquí para medir (apartados 7, 8 y 9) |
+| `nucleo/reloj.js`, `nucleo/azar.js`, `nucleo/registro.js`, `sim/jornada.js`, `actividades/`, `prototipo/` y `herramientas/robot-prototipo.js` | Las piezas del prototipo (sección 09, tareas 1 a 16) | Con sus pruebas: reloj 13, azar 15, registro 41, cinco generadores 105, formas de responder 77, bandejas 38, escalones 23, datos del prototipo 48, hilo y robot del prototipo 86 (81 pasan y 5 pendientes a propósito), lo que se puede vigilar de las pantallas sin navegador 20, limpieza 44 |
 | `diseno/maquetas/` | Trece maquetas de cajas grises (sección 07) | — |
 | `imprimibles/` | Las hojas para imprimir (sección 06) | — |
-| `prueba-ordenadores/` | La página que comprueba si los ordenadores del centro conservan lo guardado | — |
+| `prueba-ordenadores/` | La página que comprueba si los ordenadores del centro conservan lo guardado | Publicada; su formato de guardado ya no se puede cambiar (`BITACORA.md`) |
 
 ---
 
@@ -47,26 +49,26 @@ La carpeta sigue la estructura del anexo del concepto. La columna «Hay» dice s
 
 | Carpeta | Archivos | Qué hace | Hay |
 |---|---|---|---|
-| `nucleo/` | `reloj.js` | El único sitio que mira la hora del ordenador. Da la hora en milisegundos y la fecha del día (apartado 4) | No |
+| `nucleo/` | `reloj.js` | El único sitio que mira la hora del ordenador. Da la hora en milisegundos y la fecha del día (apartado 4) | **Sí** |
 | | `cargar-datos.js` | Lee los archivos de `datos/` una sola vez, al abrir, y se los pasa a quien los necesite (apartado 3). Es la única pieza de `nucleo/` que usa la red | No |
-| | `azar.js` | Sorteos con semilla (anexo B) | No |
+| | `azar.js` | Sorteos con semilla (anexo B) | **Sí** |
 | | `almacen.js` | Guardar, cargar y repasar lo cargado. Trabaja sobre un almacén que se le pasa: en el juego, la memoria del navegador; en las pruebas, uno de mentira | No |
 | | `cambios-de-version.js` | Pone al día una pieza guardada con un formato antiguo (apartado 7.6) | No |
 | | `codigo-barrio.js` | El código del barrio (apartado 8) | **Sí** |
-| | `registro.js` | Lleva la cuenta de lo que se mide: segundos con tarea, respuestas, decisiones (apartado 12) | No |
+| | `registro.js` | Lleva la cuenta de lo que se mide: segundos con tarea, respuestas, decisiones (apartado 12) | **Sí** |
 | `sim/` | `economia.js` | Ladrillos, chispas, obras, llaves, estrellas, caja de la noche, timbre | **Sí** |
-| | `jornada.js` | **El hilo de la jornada.** Une la economía, el motor, los generadores y el registro. Recibe acciones («compra el Huerto», «responde 24») y devuelve la partida nueva y lo que la pantalla tiene que enseñar. Es la única puerta por la que juegan la pantalla y el alumno robot | No |
+| | `jornada.js` | **El hilo de la jornada.** Une la economía, el motor, los generadores y el registro. Recibe acciones («compra el Huerto», «responde 24») y devuelve la partida nueva y lo que la pantalla tiene que enseñar. Es la única puerta por la que juegan la pantalla y el alumno robot | **Sí**, la del prototipo: la regla de los escalones se le pasa desde fuera |
 | `dominio/` | `motor.js` | Qué sabe cada niño, qué le toca y qué hay que repasar | **Sí** |
-| `actividades/` | `generadores/<bloque>/<destreza>.js` | Una destreza, un archivo: fabrica sus cuentas (apartado 5) | No |
-| | `respuestas/<forma>.js` | Las formas de responder: seis en la primera calle, dos en el prototipo (apartado 6) | No |
-| | `visuales/<dibujo>.js` | Lo exacto que se dibuja por programa: bandejas, monedas, reloj, barras, cuadrícula, gráfico. Cada uno recibe datos y devuelve el dibujo como texto, sin tocar la pantalla | No |
+| `actividades/` | `generadores/<bloque>/<destreza>.js` | Una destreza, un archivo: fabrica sus cuentas (apartado 5) | **Sí**, los cinco del prototipo |
+| | `respuestas/<forma>.js` | Las formas de responder: seis en la primera calle, dos en el prototipo (apartado 6) | **Sí**, las dos del prototipo |
+| | `visuales/<dibujo>.js` | Lo exacto que se dibuja por programa: bandejas, monedas, reloj, barras, cuadrícula, gráfico. Cada uno recibe datos y devuelve el dibujo como texto, sin tocar la pantalla | **Sí**, las bandejas |
 | `ui/` | `app.js`, `entrada.js`, `mapa.js`, `tarea.js`, `talleres.js`, `libreta.js`, `timbre.js` | Las pantallas. Es la única carpeta que toca el navegador | No |
 | | `maestro/` | Montaje, fichas, informe, galería de momentos, borrado | No |
 | `datos/` | `economia.json`, `mapa-destrezas.json`, `textos-calle-1.json` | Números, destrezas y textos. Se cambian sin tocar programas | **Sí** |
-| `herramientas/` | simulaciones, `comprobar-mapa.js` | Programas que se usan al construir, no al jugar | **Sí** |
-| | `alumno-robot.js`, `lista-de-archivos.js`, `analizar-piloto.js` | El robot que juega por el hilo de la jornada; la lista para funcionar sin internet; la tabla del piloto | No |
-| `pruebas/` | `*.test.js` y `partidas/` | Pruebas automáticas y una partida guardada de cada versión | **Sí** (tres archivos de pruebas) |
-| `prototipo/` | — | Las pantallas de cajas de la entrega 0. Es una carpeta de usar y tirar: no está en el anexo del concepto y se borra cuando exista la calle jugable (sección 09) | No |
+| `herramientas/` | simulaciones, `comprobar-mapa.js`, `comprobar-problemas.js`, `robot-prototipo.js` | Programas que se usan al construir, no al jugar | **Sí** |
+| | `alumno-robot.js`, `lista-de-archivos.js`, `analizar-piloto.js` | El robot que juega la calle entera por el hilo de la jornada; la lista para funcionar sin internet; la tabla del piloto | No |
+| `pruebas/` | `*.test.js`, `apoyo/`, `copias/` y `partidas/` | Pruebas automáticas, sus piezas comunes, los dibujos de referencia y una partida guardada de cada versión | **Sí**, 19 archivos de pruebas; `partidas/` todavía no |
+| `prototipo/` | `index.html`, `escalones.js`, `ui/` | Las pantallas de cajas de la entrega 0. Es una carpeta de usar y tirar: no está en el anexo del concepto y se borra cuando exista la calle jugable (sección 09) | **Sí** |
 | raíz | `index.html`, `sw.js`, `pizarra.html` | El juego; el programa que lo deja funcionar sin internet (lo escribe una herramienta, apartado 10); la página de pizarra (entrega 1b) | No |
 
 **Quién puede usar a quién.** Es la regla que permite probar el juego sin navegador y trabajar en dos piezas a la vez sin pisarse:
@@ -78,11 +80,11 @@ La carpeta sigue la estructura del anexo del concepto. La columna «Hay» dice s
 | `sim/jornada.js` | Todo lo anterior | Lo mismo |
 | `ui/` y `prototipo/` | Todo | — |
 
-Una prueba automática busca en esas carpetas las palabras que delatan una trampa (`Date.now`, `Math.random`, `document`, `localStorage`). Comprobado hoy con una búsqueda: en `nucleo/`, `sim/` y `dominio/` solo aparece una vez, y dentro de un comentario de `sim/economia.js` que explica qué reloj se le pasa. La prueba, por tanto, tiene que saltarse los comentarios.
+Una prueba automática, `pruebas/limpieza.test.js` (44 pruebas, todas pasan), busca en esas carpetas las palabras que delatan una trampa (`Date.now`, `Math.random`, `document`, `localStorage`), se salta los comentarios y deja pasar solo las excepciones con nombre de la tabla. Antes de darla por buena mete una trampa en cada capa y comprueba que la caza.
 
-**Por qué hace falta «el hilo de la jornada».** Hoy hay dos alumnos robot, uno por sección: el de la economía no pasa por el motor y el del motor no pasa por la economía, y ninguno de los dos responde una cuenta fabricada de verdad. El hilo es la pieza que falta para que un robot juegue una jornada entera igual que un niño: pide una cuenta al generador, la responde por la misma forma de responder y cobra con las mismas reglas. Las cotas del apartado 7 del concepto se prueban ahí.
+**Por qué hace falta «el hilo de la jornada».** Los dos alumnos robot de las secciones 01 y 04 no se tocan: el de la economía no pasa por el motor y el del motor no pasa por la economía, y ninguno de los dos responde una cuenta fabricada de verdad. El hilo es la pieza que lo une: pide una cuenta al generador, la responde por la misma forma de responder y cobra con las mismas reglas. Ya existe el del prototipo (`sim/jornada.js`), con la regla fija de los escalones en lugar del motor, y el robot del prototipo (`herramientas/robot-prototipo.js`) juega por él. Las cotas del apartado 7 del concepto para la calle entera se probarán ahí cuando el hilo reciba el motor.
 
-**Tamaño de los archivos.** La investigación proponía no pasar de unas 300 líneas por archivo. Hoy `dominio/motor.js` tiene 1 891, `sim/economia.js` 795 y `nucleo/codigo-barrio.js` 614, con muchos comentarios (comprobado). No es urgente partirlos; lo que sí conviene mantener es **un generador por archivo**, porque de esos habrá cerca de cien.
+**Tamaño de los archivos.** La investigación proponía no pasar de unas 300 líneas por archivo. A la hora del principio, `dominio/motor.js` tenía 2 401 líneas, `sim/jornada.js` 1 231, `sim/economia.js` 829 y `nucleo/codigo-barrio.js` 703, con muchos comentarios (comprobado). No es urgente partirlos; lo que sí conviene mantener es **un generador por archivo**, porque de esos habrá cerca de cien.
 
 ---
 
@@ -94,9 +96,9 @@ El juego son archivos que el navegador lee tal cual. No hay ningún paso que los
 2. **Todo lo que hace falta para una jornada se carga al abrir,** no a mitad. Si la red de la sala se cae en el minuto 12, nada de lo que el niño vaya a pulsar está sin traer. Lo único que puede cargarse más tarde es lo que se usa fuera de la jornada (la zona del maestro, la galería de momentos).
 3. **Los datos se leen en un solo sitio** (`nucleo/cargar-datos.js`, que llama `ui/app.js` al abrir, con la orden `fetch`) y se pasan como parámetro a quien los necesita. Ningún módulo de reglas lee un archivo por su cuenta: así las pruebas le pasan los datos que quieran. Los datos no se cargan con `import`, porque los navegadores antiguos de tabletas no lo admiten (dato de la investigación).
 4. **Para probar en casa o en clase hace falta un servidor,** aunque sea el del repositorio (`node .claude/serve.js`): los módulos no se cargan abriendo el archivo con doble clic (comprobado en la investigación). En el colegio se entra por la dirección de la web publicada, con un acceso directo en el escritorio.
-5. **Las pruebas y las herramientas se ejecutan con Node,** que ya está instalado, sin `package.json` ni nada de npm. Comprobado: Node 22.23.5 ejecuta estos archivos como módulos solo con verlos, y `node --test` desde la carpeta del juego encuentra los cuatro archivos de pruebas y los pasa en unos 14 segundos.
+5. **Las pruebas y las herramientas se ejecutan con Node,** que ya está instalado, sin `package.json` ni nada de npm. Comprobado: Node 22.23.5 ejecuta estos archivos como módulos solo con verlos, y `node --test` desde la carpeta del juego encuentra los 19 archivos de pruebas y los pasa en unos 35 segundos.
 6. **Suelo de navegadores (supuesto, heredado de la investigación):** Chrome 109, Firefox 115 y el Safari de un iPad con iOS 15. Una prueba automática buscará en el código lo que esos navegadores no entienden. Falta saber qué navegador hay en los ordenadores del centro: es parte de la comprobación del apartado 11.1 del concepto.
-7. **Peso.** Sin dibujos, lo que se descarga es pequeño. Medido hoy: el mapa de destrezas pesa 256 KB (42 KB comprimido, que es como viaja), los textos 129 KB (26 KB), el motor 92 KB (25 KB) y la economía, programa y datos, 57 KB (16 KB). El mapa lleva explicaciones que el juego no necesita; una herramienta puede sacar de él una copia aligerada para jugar si hiciera falta.
+7. **Peso.** Sin dibujos, lo que se descarga es pequeño. Medido a la hora del principio: el mapa de destrezas pesa 272 KB (45 KB comprimido, que es como viaja), los textos 191 KB (37 KB), el motor 120 KB (33 KB), el hilo de la jornada 64 KB (17 KB) y la economía, programa y datos, 58 KB (16 KB). El mapa lleva explicaciones que el juego no necesita; una herramienta puede sacar de él una copia aligerada para jugar si hiciera falta.
 8. **El sonido** viene apagado y no entra en el prototipo. Cuando entre, se usará `shared/sonido.js`, que ya existe y se carga aparte.
 
 ---
@@ -105,9 +107,9 @@ El juego son archivos que el navegador lee tal cual. No hay ningún paso que los
 
 ### 4.1 La idea
 
-Ninguna regla del juego mira la hora por su cuenta. La hora **se le pasa** desde fuera. En el juego, quien la pasa es `nucleo/reloj.js`, que lee la del ordenador. En las pruebas, quien la pasa es un reloj de mentira al que se le dice «ahora han pasado ocho minutos». Por eso los alumnos robot juegan trimestres enteros en un momento (comprobado: 10 800 jornadas de robot, pasando además cada partida por el código del barrio, en menos de 5 segundos).
+Ninguna regla del juego mira la hora por su cuenta. La hora **se le pasa** desde fuera. En el juego, quien la pasa es `nucleo/reloj.js`, que lee la del ordenador. En las pruebas, quien la pasa es un reloj de mentira al que se le dice «ahora han pasado ocho minutos». Por eso los alumnos robot juegan trimestres enteros en un momento (comprobado: 10 800 jornadas de robot, pasando además cada partida por el código del barrio con los dos planos, en unos 8 segundos).
 
-Contrato de `nucleo/reloj.js` (por escribir; son unas veinte líneas):
+Contrato de `nucleo/reloj.js` (ya escrito, con 13 pruebas que pasan):
 
 | Función | Qué devuelve |
 |---|---|
@@ -119,7 +121,7 @@ Contrato de `nucleo/reloj.js` (por escribir; son unas veinte líneas):
 
 La función ya existe y está probada: `ponerAlDia(partida, datos, ahoraMs)`, en `sim/economia.js`. Recibe la partida y la hora, y devuelve **una partida nueva** con todo lo que ha pasado desde la última vez (segundos de campana, minutos de obra, obras terminadas) y la lista de cosas que la pantalla tiene que enseñar. La pantalla la llama una vez por segundo. No hay nada más que mueva el tiempo. Al abrir el juego, o al volver a la pestaña, se llama antes a `pararElReloj`, para que el hueco no cuente.
 
-Cómo se portan los dos relojes del concepto en cada caso. Lo que toca a las reglas está comprobado en esta sesión llamando al programa de la sección 01 (30 segundos jugando cuentan 30 y le quitan 30 a la obra; 500 segundos de golpe cuentan 120; con el reloj atrasado una hora no cuenta nada; tras parar el reloj y volver dos días después no cuenta nada y la jornada sigue abierta para retomarse; tras el timbre no deja abrir otra ese mismo día, con el motivo «tope del día»; al abrir una jornada nueva otro día, Reme termina una obra a la que le faltaban cinco minutos). Lo que toca a la pantalla (que la franja esté quieta, que ocultar la pestaña pare el reloj, los cinco minutos sin tocar nada) es supuesto:
+Cómo se portan los dos relojes del concepto en cada caso. Lo que toca a las reglas lo vigilan las pruebas de la sección 01 (`pruebas/economia.test.js`, que pasan): un hueco largo solo cuenta el salto máximo, el reloj hacia atrás no cuenta y fuera de jornada no pasa nada; una jornada cortada se retoma donde quedó, con sus minutos y sin otra caja de la noche; una jornada al día y tres por semana; y por la noche Reme adelanta 15 minutos de cada obra, una sola vez. Lo que toca a la pantalla (que la franja esté quieta, que ocultar la pestaña pare el reloj, los cinco minutos sin tocar nada) es supuesto:
 
 | Situación | La campana (minutos de la jornada) | El reloj de las obras |
 |---|---|---|
@@ -140,7 +142,7 @@ Cómo se portan los dos relojes del concepto en cada caso. Lo que toca a las reg
 
 ## 5. El contrato de un generador de cuentas
 
-Un generador es un archivo que fabrica las cuentas de **una** destreza. Todos tienen la misma forma. El anexo A trae uno entero, el de «repartir en cajas, con lo que sobra», que se ha ejecutado en esta sesión con 45 000 cuentas.
+Un generador es un archivo que fabrica las cuentas de **una** destreza. Todos tienen la misma forma. Ya hay cinco, los del prototipo; el anexo A resume el primero, el de «repartir en cajas, con lo que sobra» (`actividades/generadores/division/repartir-en-cajas-con-resto.js`). Los ejemplos de este apartado salen de él.
 
 ### 5.1 Lo que recibe
 
@@ -159,15 +161,15 @@ La cuenta es **un dato**, no una pantalla. Lleva lo que hay que decir, lo que ha
 | Campo | Qué lleva | Ejemplo |
 |---|---|---|
 | `id` | Destreza, escalón, variante y semilla. Con eso se vuelve a fabricar la misma cuenta | `repartir-en-cajas-con-resto:2:llenas-y-sobran:839201` |
-| `texto.situacion` | Una o dos frases cortas | «11 molletes en bolsas de 4.» |
+| `texto.situacion` | Una o dos frases cortas | «33 molletes en bolsas de 4.» |
 | `texto.pregunta` | La pregunta, que va en línea aparte | «¿Cuántas bolsas llenas puedes vender? ¿Cuántos molletes sobran?» |
-| `dibujo` | Qué dibujo y con qué datos, o nada | bandejas: caben 4, hay 11, se pueden contar |
-| `responder` | La forma de responder y sus casillas, cada una con su unidad | llenar en el dibujo; casillas «llenas» (bolsas) y «sobran» (molletes) |
-| `solucion` | La respuesta buena, casilla por casilla | llenas 2, sobran 3 |
-| `comprobacion` | La misma respuesta, sacada por otro camino | «2 × 4 + 3 = 11» |
-| `errores` | Como mucho **dos** respuestas equivocadas que se pueden calcular, cada una con su código | 3 llenas y 0 sobran: «cuenta la que no se llena» |
+| `dibujo` | Qué dibujo y con qué datos, o nada | bandejas: caben 4, hay 33, se pueden contar |
+| `responder` | La forma de responder y sus casillas, cada una con su unidad | llenar en el dibujo; casillas «llenas» (bolsas, en el dibujo) y «sobran» (molletes, con el teclado) |
+| `solucion` | La respuesta buena, casilla por casilla | llenas 8, sobran 1 |
+| `comprobacion` | La misma respuesta, sacada por otro camino | «8 × 4 + 1 = 33» |
+| `errores` | Como mucho **dos** respuestas equivocadas que se pueden calcular, cada una con su código y su pista con los números de esa cuenta | 9 llenas y 0 sobran: «cuenta la que no se llena» («La última bolsa no está llena: esa no se vende.») |
 | `pista` | Una sola frase, que no da el resultado | «Llena bolsas de 4 hasta que no llegue para otra.» |
-| `masPequeno` | El mismo problema hecho más pequeño con los mismos datos: es en lo que se convierte un error. Lleva su texto y su solución, casilla por casilla | «Con 2 bolsas llenas llevas 8. ¿Cuántos faltan hasta 11?» (faltan 3) |
+| `masPequeno` | El mismo problema hecho más pequeño con los mismos datos: es en lo que se convierte un error. Lleva su texto, su solución casilla por casilla y su unidad | «Con 8 bolsas llenas llevas 32. ¿Cuántos faltan hasta 33?» (falta 1 mollete) |
 
 Además de `generar`, cada archivo ofrece cinco cosas: la **lista de lugares** donde sale, que es la del mapa de destrezas; su **lista de variantes** por escalón; su **catálogo de errores típicos**, con la pista de cada uno; `reconocerError`, que dice si una respuesta dada es uno de esos errores; y `ejemplo`, el **ejemplo resuelto** de «Enséñame uno», paso a paso y con los mismos números que el mapa de destrezas. El ejemplo va en estilo tradicional, que es lo que ha contestado Pablo.
 
@@ -177,10 +179,10 @@ No decide la dificultad, no sabe quién es el niño, no paga, no dibuja y no eli
 
 ### 5.4 Lo que se le exige a todos, con pruebas
 
-Cada generador se prueba con 5 000 semillas por escalón y por lugar. La prueba del anexo A comprueba esto, y es la plantilla de las demás. Antes de darla por buena se ha estropeado el generador a propósito dos veces (una solución mal calculada y una frase demasiado larga) para ver que la prueba lo caza: lo cazó las dos veces (comprobado).
+Cada generador se prueba con 5 000 semillas por escalón y por lugar, con las exigencias comunes de `pruebas/apoyo/` (los cinco de hoy las pasan). Para ver que la prueba caza un generador estropeado, se estropeó a propósito una copia del de repartir, dos veces: con lo que sobra mal calculado fallan 11 de sus 22 pruebas, y con una frase demasiado larga fallan 13 (comprobado a la hora del principio, en una copia fuera del repositorio).
 
 1. Con la misma semilla sale la misma cuenta.
-2. La solución es correcta, calculada por un segundo camino que no comparte programa con el primero (en el anexo A, quitando grupos de uno en uno en vez de dividir). Y el problema más pequeño también.
+2. La solución es correcta, calculada por un segundo camino que no comparte programa con el primero (en el de repartir, metiendo las cosas de una en una y cerrando cada bolsa cuando se llena, en vez de dividir). Y el problema más pequeño también.
 3. Ningún número pasa de 9 999 ni lleva decimales.
 4. **Leer no puede ser la barrera:** como mucho tres frases y 30 palabras entre la situación y la pregunta.
 5. **Ningún reparto con resto tiene doble lectura:** la pregunta dice «llenas» o «hacen falta para…».
@@ -189,9 +191,9 @@ Cada generador se prueba con 5 000 semillas por escalón y por lugar. La prueba 
 8. La variante pedida se respeta y, entre todas las semillas, salen todas las variantes.
 9. El ejemplo resuelto coincide, palabra por palabra y número por número, con el del mapa de destrezas, y los lugares del generador son los del mapa.
 
-Una cosa que solo se ve al escribir el generador: **la concordancia.** «¿Cuántas cajas llenas…?», pero «¿Cuántos bancos…?». Si las palabras de cada lugar se cambian sin más, sale «¿cuántas bancos?». Por eso cada lugar del anexo A lleva escritas sus formas («Cuántos» o «Cuántas», «llenas» o «llenos»), y es una regla para todos los generadores.
+Una cosa que solo se ve al escribir el generador: **la concordancia.** «¿Cuántas cajas llenas…?», pero «¿Cuántos bancos…?». Si las palabras de cada lugar se cambian sin más, sale «¿cuántas bancos?». Por eso cada lugar del generador de repartir lleva escritas sus formas («Cuántos» o «Cuántas», «llenas» o «llenos»), y es una regla para todos los generadores.
 
-**Las variantes las declara el generador.** La sección 04 avisa de que el mapa de destrezas no las trae y de que sin ellas el oro sale más fácil de lo que debe. La salida que se propone: que cada generador las declare y que una prueba copie esa lista al mapa o, al menos, compruebe que dicen lo mismo.
+**Las variantes las declara el generador.** Sin ellas el oro sale más fácil de lo que debe (sección 04). Cada generador las declara, el mapa de destrezas las lleva para las 22 destrezas con medalla de la primera calle, y `herramientas/comprobar-mapa.js` comprueba que, donde hay generador, dicen lo mismo.
 
 **La cuenta gemela** (la revancha y el cliente gemelo) es la misma destreza, el mismo escalón y la misma variante con otra semilla; una prueba vigila que no salgan los mismos números.
 
@@ -199,7 +201,7 @@ Una cosa que solo se ve al escribir el generador: **la concordancia.** «¿Cuán
 
 ## 6. El contrato de una forma de responder
 
-Una forma de responder es la manera en que el niño dice su respuesta: teclear un número, llenar bandejas, poner monedas. La primera calle tiene **seis** y el prototipo **dos** (teclear un número y llenar bandejas). Los nombres son los del mapa de destrezas: `teclear-numero`, `elegir-opcion`, `ordenar-clics`, `poner-monedas`, `poner-hora` y `marcar-dibujo`.
+Una forma de responder es la manera en que el niño dice su respuesta: teclear un número, llenar bandejas, poner monedas. La primera calle tiene **seis** y el prototipo **dos** (teclear un número y llenar bandejas), que ya existen con 77 pruebas. Los nombres son los del mapa de destrezas: `teclear-numero`, `elegir-opcion`, `ordenar-clics`, `poner-monedas`, `poner-hora` y `marcar-dibujo`.
 
 Cada forma es un archivo con dos mitades. La primera no toca la pantalla, y por eso la usan las pruebas y el alumno robot. La segunda sí.
 
@@ -228,7 +230,9 @@ Reglas que cumplen todas, vigiladas por pruebas donde se puede:
 
 ### 7.1 Qué se puede fijar ya y qué espera
 
-El concepto dice que el guardado no se especifica hasta saber cómo son los ordenadores del centro. Pablo ha contestado «no lo sé» a si cada niño vuelve al mismo ordenador, así que la pregunta sigue abierta. Lo que sigue es **lo que vale para las tres salidas** del apartado 11.1 del concepto: qué piezas hay, qué lleva cada una y cómo cambian de versión. Lo que no se fija es **cómo viaja** la partida de un ordenador a otro; el apartado 8 dice lo que cuesta cada manera.
+> **Decisión de Pablo pendiente de encajar: el cuaderno común.** El 29-11-2026 Pablo decidió que todos sus juegos entren con **usuario y contraseña** y guarden las notas en un sistema común a todos (Pablo habla de hojas de cálculo con Google Apps Script y de su cuaderno de Notion; cómo se hace lo estudia `docs/cuaderno-comun/`). Lo apunta `BITACORA.md`: la «nube apagada» deja de valer, la partida viaja con el usuario, la comprobación de los ordenadores pasa a decidir solo qué ocurre sin internet, y el alias de lista cerrada y el carné de papel se sustituyen por el usuario del sistema común. Ese sistema se diseña aparte para todos los juegos (`docs/cuaderno-comun/` y `backend/cuaderno/`). **Esta especificación todavía no lo recoge**, y hay que decidir si el guardado, el alias, el carné, la copia en archivo y el código del barrio de la entrega 1a se rehacen sobre él. Mientras no se decida, vale lo de abajo: las tres piezas se guardan igual en la memoria del navegador, sea cual sea el sistema que las lleve después de un ordenador a otro.
+
+El concepto dice que el guardado no se especifica hasta saber cómo son los ordenadores del centro. Pablo ha contestado «no lo sé» a si cada niño vuelve al mismo ordenador, así que la pregunta sigue abierta. Lo que sigue es **lo que vale para todas las salidas** del apartado 11.1 del concepto (y para la cuarta que abre la respuesta de Pablo sobre los usuarios, apartado 8.8): qué piezas hay, qué lleva cada una y cómo cambian de versión. Lo que no se fija es **cómo viaja** la partida de un ordenador a otro; el apartado 8 dice lo que cuesta cada manera.
 
 ### 7.2 Las tres piezas y las demás claves
 
@@ -245,7 +249,7 @@ Todo se guarda en la memoria del navegador con el prefijo `matemopolis-`. `<fich
 | `matemopolis-montaje` | Los ajustes del ordenador que pone el maestro: curso, fecha de inicio, minutos, número de ordenador |
 | `matemopolis-zona` | La clave de la zona del maestro, guardada revuelta, no tal cual |
 | `matemopolis-sesion` | Una marca para saber si el juego está abierto en dos pestañas a la vez |
-| `matemopolis-piloto` | El registro del piloto (solo en el prototipo; apartado 12) |
+| `matemopolis-p0-sesion` y `matemopolis-p0-anterior` | La sesión del piloto y su copia anterior, con el registro dentro (solo en el prototipo, comprobado en `prototipo/ui/guardado.js`; apartado 12) |
 
 Las tres piezas van separadas desde el primer guardado, como manda el concepto. La razón práctica: el barrio se puede enseñar, copiar y llevar a otro sitio sin llevarse lo que el niño sabe; y el informe tiene una lista cerrada que se puede vigilar.
 
@@ -288,11 +292,11 @@ Es un objeto con cinco bloques. El bloque `economia` es, tal cual, la partida de
 | | `contrato` | Ya se le desmontó el plan del capítulo | Sí o no | Sí |
 | `guion` | `paso` | Por dónde va de los primeros cinco minutos | Entero | No: quien trae un código ya los ha pasado |
 | | `estrenos` | Novedades del calendario que ya ha visto | Lista | No |
-| `colocados` | — | Dónde está cada adorno | **Sin definir** (apartado 14, punto 6) | No |
+| `colocados` | — | Dónde está cada adorno | **Sin definir** (apartado 14, punto 7) | No |
 
-**El título de calle terminada** (respuesta de Pablo: un título por calle terminada, que no cambia la paga) no lleva campo propio: se deduce de lo que ya está guardado. La salida que se toma (supuesto, hasta que la sección del guion diga cuándo está «terminada» una calle) es que el título de la primera calle se gana al celebrar la chocolatada, es decir, con `fiestas` mayor que 0. Así viaja también en el código del barrio sin ocupar nada. Si Pablo prefiere que cuente haber construido todo, también se deduce: de las obras hechas.
+**El título de calle terminada** (decisión 12 de Pablo: un título por calle terminada, que no cambia la paga) no lleva campo propio: se deduce de las obras hechas. El concepto (apartado 8) lo da «cuando están abiertos todos los lugares de una calle», y la sección del guion (05, apartado 18) fija el momento: al cortar la cinta del último de los cinco lugares (Conserjería, Panadería, Papelería, Aula y Huerto), hacia la jornada 4 a 7. Como la Conserjería está abierta desde el principio, la regla es que la Panadería, la Papelería, el Aula y el Huerto estén en `hechas` y no en `por_inaugurar`. La función `tieneElTituloDeLaCalle` de `nucleo/codigo-barrio.js` la aplica a los campos del código, así que el título viaja sin ocupar nada (comprobado con una prueba: no llega con el Huerto en obras ni con la cinta sin cortar, llega al cortarla y no pide chocolatada).
 
-Lo que el programa de la economía no acota todavía y esta tabla sí: la hucha y las fiestas no tienen tope en `sim/economia.js` (apartado 14, punto 5).
+La hucha ya tiene tope en la economía (9 999, `datos/economia.json`), y la chocolatada se celebra como mucho una vez por jornada; en el código caben las dos (apartado 8.6).
 
 ### 7.4 Pieza 2: el perfil de aprendizaje
 
@@ -301,19 +305,19 @@ Es, tal cual, el perfil de `dominio/motor.js`, que ya existe y lleva su número 
 | Campo | Qué es | ¿Viaja en el código? |
 |---|---|---|
 | `v` | Versión del formato | — |
-| `ajustes` | La hoja de ajustes de la ficha: curso y trimestre del plan, acierto buscado del 90 %, turnos cortos, pedido corto, modo tranquilo, apoyos largos, destrezas que el maestro ha abierto antes de tiempo y **el taller recomendado a este alumno** (respuesta de Pablo: un cartel en su puerta, sin fecha y sin marca de «pendiente») | Solo el curso |
-| `reto` | El reto con tiempo (respuesta de Pablo: voluntario y privado): solo la mejor marca y cuántas veces lo ha hecho. Lo que se responde en el reto no se apunta en ningún otro sitio | No |
+| `ajustes` | La hoja de ajustes de la ficha: curso y trimestre del plan, acierto buscado del 90 %, turnos cortos, pedido corto, modo tranquilo, apoyos largos, destrezas que el maestro ha abierto antes de tiempo, **el taller recomendado a este alumno** (decisión 11: un cartel en su puerta, sin fecha y sin marca de «pendiente») y si es la partida de casa, que no propone nota (decisión 14) | Solo el curso, que lo dice la letra del plano |
+| `retos` | El reto con tiempo (decisión 13: voluntario y privado), por destreza: solo la mejor marca y cuántas veces lo ha hecho. Lo que se responde en el reto no se apunta en ningún otro sitio | No |
 | `temasElegidos` | Cuántas veces ha elegido cada destreza en un cartel del Aula | No |
 | `enAprendizaje` | Las destrezas que el motor lleva ahora con este niño (tres como mucho) | No: se vuelven a elegir |
 | `jornada` | La jornada abierta: día, destrezas fijadas y lo respondido hoy por destreza | No |
 | `jornadas`, `ultimoDia` | Jornadas cerradas y último día jugado | El día |
 | `jornadasDeRepasoPendientes` | Las de septiembre | No |
 | `hueso` | El hueso de la última jornada y su día | Sí |
-| `ritmo` | Los últimos segundos por cuenta y por problema, y si le tocan turnos cortos | No |
+| `ritmo` | Los segundos de las últimas cuentas y si le tocan turnos cortos | No |
 | `situar`, `precipitadasSeguidas` | Cómo va la colocación inicial; respuestas precipitadas seguidas | No |
 | `destrezas` | Una ficha por destreza con alguna respuesta (tabla siguiente) | Solo la medalla |
 
-Cada destreza guarda 36 datos (comprobado en los perfiles que deja el robot del aprendizaje). Agrupados:
+Cada destreza guarda 37 datos (comprobado en los perfiles que deja el robot del aprendizaje). Agrupados:
 
 | Grupo | Campos | Qué son |
 |---|---|---|
@@ -322,12 +326,12 @@ Cada destreza guarda 36 datos (comprobado en los perfiles que deja el robot del 
 | Para la plata y el oro | `ult8`, `ult10`, `tms`, `variantes`, `diasAlto`, `criterioDia`, `oroDia`, `confirmadas` | Las últimas respuestas sin apoyos, los milisegundos de los últimos aciertos, los aciertos por variante, los días con acierto en el escalón alto y la confirmación del oro |
 | La medalla | `medalla`, `brillo`, `plataEnTaller`, `fase` | La que ve el niño (no baja nunca), si conserva el brillo, si hay un vecino de visita y el estado de verdad |
 | Repasos | `caja`, `prox`, `fallosRepaso` | En qué punto del calendario de repasos está, desde qué día tiene uno vencido y cuántos ha fallado |
-| Avisos | `apartadaHasta`, `atascadaHasta`, `jornadasFlojas`, `laguna`, `sinTocar`, `sit`, `apoyoHasta`, `tema`, `errores` | Lo apartado con «Esto aún no lo hemos dado», los atascos, la colocación, hasta cuándo lleva apoyos, si la eligió en un cartel del Aula y el recuento de cada error típico |
+| Avisos | `apartadaHasta`, `atascadaHasta`, `atascos`, `jornadasFlojas`, `laguna`, `sinTocar`, `sit`, `apoyoHasta`, `tema`, `errores` | Lo apartado con «Esto aún no lo hemos dado», los atascos y cuántas veces se ha atascado (la nota lo lee), la colocación, hasta cuándo lleva apoyos, si la eligió en un cartel del Aula y el recuento de cada error típico |
 | Para el informe | `dondeRespondio`, `ayudas` | Cuántas respuestas fueron en el modo normal, en el taller, en pareja o en una cuenta equivalente; y cuántas ayudas se pidieron sin intentarlo y después de intentarlo. No intervienen en ninguna regla |
 
 De todo eso, en el código del barrio solo viaja la medalla en ocho estados (apartado 8.2). El resto es «el detalle fino del perfil» que el concepto ya daba por perdido si la partida viaja tecleada.
 
-**Cuánto ocupa** (comprobado con 45 perfiles del robot del aprendizaje: tres robots, una, dos y tres jornadas por semana, cinco tiradas, un trimestre): entre 8,7 y 21 KB, con entre 10 y 24 destrezas tocadas; es decir, entre 0,8 y 0,9 KB por destreza. Un detalle para quien programe: `tms` guarda los milisegundos con trece decimales («3744.0412748818276»). Redondearlos a milisegundos enteros quita entre un 8 y un 12 % del perfil y no cambia ninguna regla.
+**Cuánto ocupa** (comprobado con 45 perfiles del robot del aprendizaje: tres robots, una, dos y tres jornadas por semana, cinco tiradas, un trimestre de 3.º, 20 respuestas por jornada): entre 6,6 y 20,4 KB, con entre 8 y 24 destrezas tocadas; es decir, entre 0,77 y 0,86 KB por destreza. Con las 30 destrezas de 4.º serían unos 26 KB (cálculo). Un detalle para quien programe: `tms` guarda los milisegundos con todos sus decimales («3744.0412748818276»). Redondearlos a milisegundos enteros quita entre un 4 y un 11 % del perfil y no cambia ninguna regla.
 
 ### 7.5 Pieza 3: el informe para el maestro
 
@@ -382,18 +386,25 @@ Devuelve, por criterio, el valor con un decimal, la nota entera del 1 al 10, su 
 
 ### 7.8 La copia en archivo
 
-El concepto la pide en la salida 1 («copia en archivo al cerrar cada capítulo») y es la manera de viajar de la salida 2 cuando hay carpeta de red o Moodle Centros. Es un solo archivo de texto por ficha, que se descarga con un botón y se vuelve a cargar con otro. No se programa hasta saber en qué salida se está; lo que se fija ya es su forma, para que sea la misma en las tres.
+El concepto la pide en la salida 1 («copia en archivo al cerrar cada capítulo») y es la manera de viajar de la salida 2 cuando hay carpeta de red o Moodle Centros. Es un solo archivo de texto por ficha, que se descarga con un botón y se vuelve a cargar con otro. No se programa hasta saber en qué salida se está (y hasta decidir qué pasa con el cuaderno común, apartado 7.1); lo que se fija ya es su forma, para que sea la misma en todas.
 
-| Parte | Qué lleva |
-|---|---|
-| Cabecera | `formato: "matemopolis-copia"`, versión del formato, versión del juego y día en que se hizo |
-| Ficha | La línea de esa ficha en `matemopolis-fichas`: identificador, puesto del alias, figurita, día de creación, si es de rescate. Nunca la clave de dibujos |
-| Las tres piezas | La partida, el perfil y la pieza del informe, tal cual, cada una con su versión |
-| Suma de control | Un número sacado de todo lo anterior, para que al cargar se sepa si el archivo se ha cortado o estropeado. No protege de nada: igual que el código del barrio, cualquiera puede fabricarlo |
+Este archivo es el que puede acabar en una carpeta de red, en Moodle o en manos del niño. Por eso **no lleva las tres piezas tal cual**, sino una lista cerrada de campos, que es la misma que hay que poner en la petición a la dirección (el aviso a la dirección dice que no se sacará nada de los ordenadores sin una autorización nueva con «la lista exacta de datos»):
 
+| Parte | Qué lleva | Qué se queda en el ordenador |
+|---|---|---|
+| Cabecera | `formato: "matemopolis-copia"`, versión del formato, versión del juego y día en que se hizo | — |
+| Ficha | La línea de esa ficha en `matemopolis-fichas`: identificador, puesto del alias, figurita, día de creación, si es de rescate | La clave de dibujos |
+| Partida (pieza 1) | Entera: es el barrio, sin nada de lo que el niño sabe | — |
+| Perfil (pieza 2) | Todo lo que el motor necesita para seguir jugando: el plan y los ajustes de la ficha, y por destreza lo que sabe, sus recuentos, la medalla, los repasos y los avisos. En lugar de los milisegundos de los últimos aciertos (`tms`), un solo «sí» o «no» por destreza: si ya cumple la respuesta ágil que pide el oro. De `ritmo`, solo si le tocan turnos cortos | `tms` y los segundos de `ritmo` (son tiempos de respuesta: la regla 3 del documento de privacidad dice que no salen); la marca del reto con tiempo (`retos`), que es privada (decisión 13) |
+| Informe (pieza 3) | Las filas de `jornadas` y `pasos`: recuentos por sesión, sin tiempos de cada respuesta | `revisiones` (los días de revisión) y `decisiones` (las notas que pone el maestro y la que proponía el juego), que se quedan en el ordenador donde las apuntó el maestro; y `visita`, que solo vale en ese ordenador |
+| Suma de control | Un número sacado de todo lo anterior, para que al cargar se sepa si el archivo se ha cortado o estropeado | — |
+
+- **La suma de control no protege de nada:** igual que el código del barrio, cualquiera puede fabricar o retocar el archivo. Por eso no lleva ninguna nota, y las medallas que llegan en una copia se marcan como «llegadas por copia» y no suben la nota automática hasta que el niño las confirma jugando en el ordenador al que llegan (supuesto: la regla de la nota es de la sección 06, que tiene que aceptarla).
+- **Lo que cuesta:** la nota de un niño que cambia de ordenador queda partida, porque sus días de revisión y las decisiones del maestro no viajan. La copia en archivo no lo arregla; es uno de los motivos para encajar pronto el cuaderno común (apartado 14, punto 15).
+- **Los ajustes de la ficha** (modo tranquilo, apoyos largos, turnos cortos, taller recomendado) dicen del niño más que una medalla. Van en la copia porque sin ellos pierde sus apoyos al cambiar de ordenador; si la dirección no lo acepta, se quitan y el maestro los vuelve a poner en cada ordenador.
 - **Nombre del archivo:** `matemopolis-copia-Lince7-2027-03-19.json`. Lleva el alias para que el niño reconozca el suyo en una carpeta llena. Es un dato seudonimizado: según el documento de privacidad, guardarlo en una carpeta de red o en Moodle pide antes el visto bueno de la dirección.
-- **Tamaño:** como mucho unos 30 KB (cálculo con los tamaños medidos en los apartados 7.4 y 9).
-- **Al cargarlo,** el juego enseña de quién es y de qué día («Lince 7 · copia del 19 de marzo. ¿Eres tú?») y lo repasa como cualquier pieza cargada (apartado 7.6). Si en ese ordenador ya hay una ficha con el mismo identificador, pregunta cuál se queda, la del ordenador o la del archivo, diciendo cuántas jornadas lleva cada una. **Nunca las junta:** dos barrios no se pueden sumar sin duplicar ladrillos, y es lo mismo que la sección 06 decide para la partida de rescate.
+- **Tamaño:** unos 35 KB como mucho (cálculo con los tamaños medidos en los apartados 7.4 y 9, con las 30 destrezas de 4.º).
+- **Al cargarlo,** el juego enseña de quién es y de qué día («Lince 7 · copia del 19 de marzo. ¿Eres tú?») y lo repasa como cualquier pieza cargada (apartado 7.6). Si en ese ordenador ya hay una ficha con el mismo identificador, pregunta cuál se queda, la del ordenador o la del archivo, diciendo cuántas jornadas lleva cada una. **Nunca las junta:** dos barrios no se pueden sumar sin duplicar ladrillos, y es lo mismo que la sección 06 decide para la partida de rescate. Si se queda la del archivo, las revisiones y las decisiones que ya hubiera en ese ordenador para esa ficha se conservan.
 - **El archivo de la prueba de los ordenadores** (`prueba-ordenadores/`) ya mide si la carpeta de descargas conserva un archivo de una semana para otra. Si no lo conserva, esta copia solo sirve con una carpeta de red o con Moodle.
 
 ---
@@ -402,31 +413,43 @@ El concepto la pide en la salida 1 («copia en archivo al cerrar cada capítulo�
 
 ### 8.1 Qué se ha hecho
 
-El concepto calculaba, sin programa, que el barrio de una calle ocuparía unos 70 u 80 bits y cabría en un código de 16 a 20 caracteres. Aquí está hecho: `nucleo/codigo-barrio.js` convierte un barrio en un código y el código en el mismo barrio, y `pruebas/codigo-barrio.test.js` lo comprueba con 56 pruebas que pasan.
+El concepto calculaba, sin programa, que el barrio de una calle ocuparía unos 70 u 80 bits y cabría en un código de 16 a 20 caracteres. Aquí está hecho: `nucleo/codigo-barrio.js` convierte un barrio en un código y el código en el mismo barrio, y `pruebas/codigo-barrio.test.js` lo comprueba con 66 pruebas que pasan.
 
-**Resultado (comprobado): 203,1 bits. Son 48 caracteres: una letra que dice el formato, 45 de datos y 2 de control. Doce grupos de cuatro.** Este es el código de la Vera del concepto al acabar su tercera jornada:
+Como la primera calle sirve para 3.º y para 4.º (decisión 2 de Pablo), hay **un plano para cada curso**. Los dos llevan el mismo barrio; solo cambian las medallas y el hueso, que salen de la lista de destrezas de ese curso en el mapa (`primera_calle_por_curso`). La primera letra del código dice el plano y, con él, el curso.
+
+**Resultado (comprobado):**
+
+| Curso | Bits | Caracteres | Cómo se enseña |
+|---|---|---|---|
+| 3.º (letra C) | 202,1 | **48**: una letra que dice el plano, 45 de datos y 2 de control | Doce grupos de cuatro |
+| 4.º (letra K) | 211,4 | **50**: una letra, 47 de datos y 2 de control | Doce grupos de cuatro y uno de dos |
+
+Este es el código de la Vera del concepto al acabar su tercera jornada, en 3.º; y el del mismo barrio en un grupo de 4.º, con sus medallas (las tablas del 7, 8 y 9 en plata con un vecino de visita, dividir entre una cifra en plata, multiplicar por dos cifras en bronce, y las tablas del 2, 5 y 10, previa de 3.º, en diamante):
 
 ```
-C5JT W7FV 4MW2 XXP9 X7XD HMRF HT6W XPM4 73PJ PYHY 4JCT F634
+C9VW X47X J9F2 YFCM FLFP 7VC7 RWKX FCVJ 4JVR VY7H 386D 747V
+KVDH 4PYJ WLXY V39V 7C9C J42P F95D V2YK XDTR 6JWX YKVD TMM4 K7
 ```
 
 ### 8.2 Qué viaja y cuánto ocupa cada cosa
 
-Viaja lo que el concepto dice («el barrio y las medallas») y lo imprescindible para que el barrio que llega sea el mismo que salió. Son 73 datos en ocho bloques (comprobado):
+Viaja lo que el concepto dice («el barrio y las medallas») y lo imprescindible para que el barrio que llega sea el mismo que salió. Son 72 datos en ocho bloques en 3.º y 75 en 4.º (comprobado):
 
-| Bloque | Qué lleva | Bits |
-|---|---|---|
-| Ficha | Alias (uno de 40), figurita (una de 6) y curso (3.º o 4.º) | 8,9 |
-| Elecciones | Nombre del cole, primera tienda, pieza del solar, nombre de la plaza, y nombre y toldo de las dos tiendas | 23,1 |
-| Adornos | Cuántos bancos, naranjos y farolas (hasta 15 de cada) y qué regalo de Reme toca | 13,6 |
-| Tachón | Los ocho papeles que pueden estar en el álbum, el cartel y el contrato | 10,0 |
-| Medallas | Las 14 destrezas con medalla, cada una en ocho estados, y el hueso de la última jornada | 46,6 |
-| Obras | Las 20 obras (hecha o no), las dos que pueden estar en marcha con sus minutos y cuál recibe las chispas | 43,8 |
-| Contadores | Ladrillos, chispas del farol, estrellas, hucha y fiestas | 39,4 |
-| Calendario | Día en que se dio el código, semana de la clase y jornadas jugadas esa semana | 17,7 |
-| **Total** | | **203,1** |
+| Bloque | Qué lleva | Bits en 3.º | Bits en 4.º |
+|---|---|---|---|
+| Ficha | Alias (uno de 40) y figurita (una de 6). El curso no ocupa nada: lo dice la letra | 7,9 | 7,9 |
+| Elecciones | Nombre del cole, primera tienda, pieza del solar, nombre de la plaza, y nombre y toldo de las dos tiendas | 23,1 | 23,1 |
+| Adornos | Cuántos bancos, naranjos y farolas (hasta 15 de cada) y qué regalo de Reme toca | 13,6 | 13,6 |
+| Tachón | Los ocho papeles que pueden estar en el álbum, el cartel y el contrato | 10,0 | 10,0 |
+| Medallas | Las destrezas con medalla, cada una en ocho estados, y el hueso de la última jornada. En 3.º, 14 medallas (las 10 principales y las 4 de 1.er ciclo) y el hueso entre 24 destrezas. En 4.º, 17 medallas (las 10 principales y las 7 previas de 3.º que tienen medalla) y el hueso entre 30 | 46,6 | 56,0 |
+| Obras | Las 20 obras (hecha o no), las dos que pueden estar en marcha con sus minutos y cuál recibe las chispas | 43,8 | 43,8 |
+| Contadores | Ladrillos, chispas del farol, estrellas, hucha y fiestas | 39,4 | 39,4 |
+| Calendario | Día en que se dio el código, semana de la clase y jornadas jugadas esa semana | 17,7 | 17,7 |
+| **Total** | | **202,1** | **211,4** |
 
-Los ocho estados de una medalla son: ninguna, bronce, plata, plata con vecino de visita, oro, oro por sacarle brillo, diamante y diamante por sacarle brillo.
+Los ocho estados de una medalla son: ninguna, bronce, plata, plata con vecino de visita, oro, oro por sacarle brillo, diamante y diamante por sacarle brillo. Las previas de 3.º viajan con su medalla igual que en 3.º viajan las de 1.er ciclo: el código no sabe de notas, y que no suban la nota de 4.º lo decide la nota (sección 06).
+
+**El título de calle** no ocupa nada: sale de las obras hechas (apartado 7.3).
 
 Por qué está cada bloque que el concepto no nombraba:
 
@@ -441,7 +464,7 @@ Por qué está cada bloque que el concepto no nombraba:
 
 1. **Un plano** es la lista ordenada de los datos que viajan y cuántos valores puede tomar cada uno. Con todos se forma un solo número enorme, sin desperdiciar sitio (una medalla de ocho estados ocupa exactamente lo que ocupan ocho estados, no un hueco redondo).
 2. **Ese número se escribe con 23 signos:** `23456789CDFHJKLMPRTVWXY`. Cada signo lleva 4,5 bits.
-3. **La primera letra dice qué plano es.** El de la primera calle es la C. Si un día hay otro formato, llevará otra letra y este se seguirá leyendo.
+3. **La primera letra dice qué plano es:** la C, el de la primera calle en 3.º; la K, el de 4.º. Si un día hay otro formato, llevará otra letra y estos se seguirán leyendo. Hasta que el juego dé el primer código a un niño, los planos todavía se pueden rehacer; desde ese día, no.
 4. **Los dos últimos caracteres son de control** (apartado 8.5).
 5. Se enseña y se copia **en grupos de cuatro**. Al teclearlo da igual poner mayúsculas o minúsculas, espacios o guiones.
 
@@ -463,89 +486,97 @@ De las 36 letras y cifras se han quitado las que se confunden entre sí al leerl
 - **Sin vocales,** para que un código no forme nunca una palabra. Con la A, la E y la U habrían podido salir palabrotas en el carné de un niño.
 - Quedan **23 signos.** Que sean 23 no es casual: es un número primo, y eso permite hacer el control con sumas y restos, sin tablas.
 - De las 36 letras y cifras, la A y la E son las únicas que el programa rechaza sin más (comprobado); lo dice y señala en qué grupo están. Lo mismo hace con cualquier otro signo, como la Ñ.
-- **Precio:** con 32 signos, que es lo que suponía la investigación, el código tendría 44 caracteres en vez de 48 (comprobado). Se pagan cuatro caracteres por no tener ninguna pareja que se confunda.
+- **Precio:** con 32 signos, que es lo que suponía la investigación, el código tendría 44 caracteres en vez de 48 en 3.º, y 46 en vez de 50 en 4.º (comprobado). Se pagan cuatro caracteres por no tener ninguna pareja que se confunda.
 - Qué letras confunden de verdad los niños de 8 años al copiar es un **supuesto**; la lista de grupos se cambia en un sitio si el piloto dice otra cosa.
 
 ### 8.5 El control: qué errores de copia delata
 
-Comprobado con las pruebas, sobre seis códigos distintos:
+Comprobado con las pruebas, sobre ocho códigos distintos (seis de 3.º y dos de 4.º):
 
 | Error al copiar o teclear | ¿Lo delata? | Cómo se ha comprobado |
 |---|---|---|
-| Un carácter cambiado por otro, en cualquier puesto | **Siempre,** y dice en qué grupo mirar | Los 6 336 cambios posibles |
-| Dos vecinos cambiados de orden | **Siempre,** y dice dónde | Todos los posibles en los seis códigos |
+| Un carácter cambiado por otro, en cualquier puesto | **Siempre,** y dice en qué grupo mirar | Los 8 536 cambios posibles |
+| La letra del plano cambiada por la del otro curso (una K por una C) | **Siempre,** y dice que mire el primer grupo, no que «faltan dos» | En los dos sentidos |
+| Dos vecinos cambiados de orden | **Siempre,** y dice dónde | Todos los posibles en los ocho códigos |
 | Dos caracteres cambiados de orden, a menos de 23 puestos | **Siempre** | Todos los posibles en un código |
 | Dos caracteres mal a la vez, a menos de 23 puestos | **Siempre** | Las 388 652 combinaciones en un código |
 | Dos fallos a 23 puestos justos que además se compensan | **No** | Es el límite conocido: pasa 1 de cada 22 de esos casos |
 | Falta o sobra un carácter | Siempre: dice cuántos esperaba y cuántos hay | — |
-| Un código inventado al azar | Pasa el control 1 de cada 529, en teoría | 1 916 de 1 000 000 en la segunda pasada: 1 de cada 522 |
+| Un código inventado al azar | Pasa el control 1 de cada 529, en teoría | 586 de 300 000 en la prueba: 1 de cada 512 |
 
-A los que pasan el control por casualidad les espera otra criba: las reglas que cumple todo barrio (no puede haber una obra hecha y en marcha a la vez, ni el cole en nivel 3 sin haber pasado por el 2, ni un solar construido sin pieza, ni la franja señalando una obra ya terminada). De 1 000 000 de códigos al azar, solo 50 llegaron a ser un barrio: 1 de cada 20 000.
+A los que pasan el control por casualidad les espera otra criba: las reglas que cumple todo barrio (no puede haber una obra hecha y en marcha a la vez, ni el cole en nivel 3 sin haber pasado por el 2, ni un solar construido sin pieza, ni la franja señalando una obra ya terminada). De los 300 000 códigos al azar de la prueba, solo 9 llegaron a ser un barrio: 1 de cada 33 000.
 
 **La pista nunca corrige sola.** El programa dice «repasa el tercer grupo», no cambia el carácter por su cuenta: si los fallos fueran dos, acertaría con un barrio equivocado.
 
-**No protege de nada.** Cualquiera puede fabricar un código con los ladrillos que quiera. El concepto lo acepta (apartado 11.2, regla 7) y por eso ningún código vale para nota.
+**No protege de nada.** Cualquiera puede fabricar un código con los ladrillos y las medallas que quiera. El concepto lo acepta (apartado 11.2, regla 7) y por eso ningún código vale para nota (apartado 8.9).
 
 ### 8.6 Lo que dicen los robots
 
-Se han pasado por el código las 10 800 partidas que dejan los alumnos robot de la sección 01 (cinco robots, nueve escenarios, diez tiradas, todas las jornadas de doce semanas), con la economía tal como estaba en la segunda pasada. Comprobado:
+Se han pasado por el código, con los dos planos, las 10 800 partidas que dejan los alumnos robot de la sección 01 (cinco robots, nueve escenarios, diez tiradas, todas las jornadas de doce semanas), con la economía de la hora del principio. Comprobado:
 
-- **La primera vez salieron 11 partidas que no volvían iguales.** Era un fallo del código, no de la economía: cuando una de las dos obras en marcha llegaba con menos de un minuto (y por eso viajaba como terminada), el código seguía diciendo que las chispas iban a ella; y cuando el niño no había elegido obra, el código y la economía no escogían la misma. El barrio que llegaba era jugable, pero **el mismo barrio daba dos códigos distintos.** Se ha arreglado de dos maneras: el código elige la obra de la franja con la misma regla que la economía (`obraDeLaFranja`), y hay una regla nueva del barrio, «la franja no puede señalar una obra terminada». Dos pruebas nuevas lo vigilan: una con los tres casos y otra que pasa por el código, ida y vuelta dos veces, 480 partidas de los cinco robots.
-- **Después del arreglo, todas se codifican y vuelven iguales** en lo que viaja, y la partida que vuelve da el mismo código que la que salió.
-- Con **una jornada por semana,** de 1 800 partidas solo 10 necesitan un recorte: el robot rápido, en la jornada 12, ha celebrado más de tres fiestas y el código dice «tres o más».
-- Con **dos y tres jornadas por semana** hay recortes en 2 688 de 9 000 partidas, y enseñan tres cosas que no son del código sino de la economía: los robots que ya no tienen qué comprar acumulan hasta 47 bancos; **la hucha de la fiesta llega a 18 750 ladrillos,** por encima del tope de 9 999 que el concepto pone a todos los números; y la chocolatada se puede celebrar una y otra vez, hasta 27 veces en doce semanas con tres jornadas semanales (apartado 14, punto 5).
+- **Todas se codifican y vuelven iguales** en lo que viaja, con el plano de 3.º y con el de 4.º, y la partida que vuelve da el mismo código que la que salió.
+- La primera vez que se hizo esta prueba, en la redacción de este documento, cazó un fallo del código: el mismo barrio daba dos códigos distintos cuando una de las dos obras en marcha llegaba con menos de un minuto o cuando el niño no había elegido obra. Se arregló haciendo que el código elija la obra de la franja con la misma regla que la economía (`obraDeLaFranja`) y con una regla nueva del barrio, «la franja no puede señalar una obra terminada». Dos pruebas lo vigilan: una con los tres casos y otra que pasa por el código, ida y vuelta dos veces, 480 partidas de los cinco robots.
+- Con **una jornada por semana,** que es el caso de diseño, ninguna de las 1 800 partidas necesita recortar nada.
+- Con **dos y tres jornadas por semana** hay un recorte en 2 662 de 9 000 partidas, y es siempre el mismo: los robots que ya no tienen qué comprar acumulan bancos, hasta 47, y en el código caben 15. Es cosa de la economía, no del código (apartado 14, punto 5). La hucha llega como mucho a 9 999, que es su tope en la economía, y las fiestas a 3, que caben.
 - Nunca se recorta en silencio: la función devuelve la lista de lo que no ha cabido para que la pantalla lo diga.
 
 ### 8.7 Por qué no salen los 16 a 20 caracteres
 
-En 20 caracteres caben 76,9 bits (comprobado). La estimación del concepto, 70 u 80 bits, sale casi clavada para un **esqueleto**: alias, figurita, las 20 obras como hechas o no hechas, ladrillos, estrellas y las 14 medallas en cuatro estados. Eso son 77,2 bits y 21 caracteres con este alfabeto (19 con uno de 32 signos).
+En 20 caracteres caben 76,9 bits (comprobado). La estimación del concepto, 70 u 80 bits, sale casi clavada para un **esqueleto**: alias, figurita, las 20 obras como hechas o no hechas, ladrillos, estrellas y las 14 medallas de 3.º en cuatro estados. Eso son 77,2 bits y 21 caracteres con este alfabeto (19 con uno de 32 signos).
 
 A ese esqueleto le falta casi todo lo que hace que el barrio sea «mío» y que el juego siga funcionando: las obras en marcha, las chispas del farol, la hucha, el nombre del cole, de la plaza y de las tiendas, los toldos, la pieza del solar, los adornos, los trofeos, el hueso, el brillo de las medallas y la fecha.
 
-Lo que cuesta cada cosa, por si hay que recortar (comprobado con el mismo programa):
+Lo que cuesta cada cosa, por si hay que recortar. La tabla la calcula una prueba (`pruebas/codigo-barrio.test.js`, grupo 2) quitando bloques o cambiando tamaños al plano de verdad:
 
 | Plano | Bits | Caracteres |
 |---|---|---|
-| **Entero (el que está programado)** | 203,1 | **48** |
-| Sin adornos ni trofeos de Tachón | 179,6 | 43 |
-| Además, sin calendario | 161,9 | 39 |
-| Además, con medallas de cinco estados (sin brillo ni vecino de visita) | 152,4 | 37 |
-| Entero, más los seis ajustes de la ficha | 209,1 | 50 |
-| Entero, con sitio para 31 fiestas y 63 adornos de cada tipo | 212,1 | 50 |
+| **3.º entero (el que está programado)** | 202,1 | **48** |
+| Sin adornos ni Tachón | 178,6 | 43 |
+| Además, sin calendario | 160,9 | 39 |
+| Además, con medallas de cinco estados (sin brillo ni vecino de visita) | 151,4 | 37 |
+| Entero, más seis ajustes de la ficha de sí o no | 208,1 | 50 |
+| Entero, con sitio para 31 fiestas y 63 adornos de cada tipo | 211,1 | 50 |
 | Esqueleto (lo que cabía en la estimación) | 77,2 | 21 |
-| Dos calles (cálculo aproximado: otras 20 obras, 10 medallas más y la plaza y las dos tiendas de la calle nueva con nombre y toldo) | 271,0 | 63 |
+| Dos calles (cálculo aproximado: otras 20 obras, 10 medallas más y la plaza y las dos tiendas de la calle nueva con nombre y toldo) | 268,0 | 63 |
+| **4.º entero (el que está programado)** | 211,4 | **50** |
+| 4.º, esqueleto (17 medallas en cuatro estados) | 83,2 | 22 |
+| 4.º, dos calles (el mismo cálculo aproximado) | 277,3 | 65 |
 
 No hay término medio barato: quitando todo lo que se puede quitar sin romper una regla del concepto se baja a unos 37 caracteres, no a 20. Y cada calle nueva añade unos 15.
 
-### 8.8 Qué cambia en las tres salidas del concepto
+### 8.8 Qué cambia en las salidas del concepto
 
-| Salida del apartado 11.1 | Qué decía el concepto | Qué queda después de este cálculo |
+| Salida | Qué decía el concepto | Qué queda después de este cálculo |
 |---|---|---|
 | 1. Se conserva y cada niño tiene puesto fijo | No hace falta código | Igual. El código sirve como **copia de emergencia en papel**: se copia una vez al cerrar el capítulo, no cada semana |
-| 2. Se conserva, pero los niños rotan | Carpeta de red o Moodle; QR; o código de 16 a 20 caracteres | El código tecleado es de 48 caracteres. Pasa a ser el último recurso, para casos sueltos (un ordenador roto, un niño que cambia de grupo), no la manera normal de viajar |
-| 3. No se conserva nada | Teclear el código cada vez, «alrededor de un minuto por niño» | **No se sostiene sin medirlo.** Es muy difícil que doce grupos, copiados y tecleados cada semana por 25 niños de 8 años, quepan en un minuto (supuesto: cuánto tardan de verdad no lo sabe nadie, y la sección 09 propone medirlo con tres niños). Aquí lo que funciona es un archivo en una carpeta de red, Moodle Centros o un QR |
+| 2. Se conserva, pero los niños rotan | Carpeta de red o Moodle; QR; o código de 16 a 20 caracteres | El código tecleado es de 48 caracteres en 3.º y 50 en 4.º. Pasa a ser el último recurso, para casos sueltos (un ordenador roto, un niño que cambia de grupo), no la manera normal de viajar |
+| 3. No se conserva nada | Teclear el código cada vez, «alrededor de un minuto por niño» | **No se sostiene sin medirlo.** Es muy difícil que doce grupos, copiados y tecleados cada semana por 25 niños de 8 o 9 años, quepan en un minuto (supuesto: cuánto tardan de verdad no lo sabe nadie, y la sección 09 propone medirlo con tres niños). Aquí lo que funciona es un archivo en una carpeta de red, Moodle Centros o un QR |
+| 4. (nueva, de la respuesta de Pablo sobre los usuarios) El centro guarda el perfil de cada usuario en la red | — | La mejor: la memoria del navegador seguiría al niño sola de un ordenador a otro, sin código ni archivo. Solo se sabe con la comprobación hecha con un usuario de alumno en dos ordenadores |
 
-**Sobre el QR.** Un QR admite como mucho 2 953 bytes (dato del documento de privacidad). La partida más grande de un robot y su perfil, guardados como texto y comprimidos, ocupan entre 2 826 y 5 250 bytes después de un trimestre (comprobado con los 45 perfiles del apartado 7.4): **solo cabe el perfil más pequeño, el de un niño con 10 destrezas tocadas.** Redondeando los milisegundos, entre 2 457 y 3 954: sigue sin caber en la mayoría. Además, según las tablas de compatibilidad (no se ha comprobado aquí), el navegador más antiguo del suelo, el de un iPad con iOS 15, no sabe comprimir por sí solo, así que habría que escribir también el compresor. La salida que queda es la que ya apuntaba la investigación: un formato hecho a medida, como el de este código, que llevara el perfil resumido (calculaba entre 300 y 450 bytes). Ese cálculo sigue sin prototipo, y el QR necesita además una cámara en el ordenador que lee.
+Con el cuaderno común (apartado 7.1) la partida viajaría con el usuario y contraseña, y estas cuatro salidas pasarían a decidir solo qué hace el juego cuando no hay internet.
 
-**Una pista nueva.** Pablo ha contestado que en su centro se entra con un usuario por niño. Si el centro guarda el perfil de cada usuario en la red, la memoria del navegador podría seguir al niño sola de un ordenador a otro, y eso depende del navegador: Firefox guarda sus datos en la parte del perfil que suele viajar y Chrome en la que suele quedarse en cada equipo. Es un dato general de cómo funcionan esos programas en Windows, **sin comprobar** en los equipos del centro. La comprobación de las dos visitas tiene que hacerse entrando con un usuario de alumno y repitiendo en un segundo ordenador.
+**Sobre el QR.** Un QR admite como mucho 2 953 bytes (dato del documento de privacidad). La partida más grande de los robots y cada uno de los 45 perfiles del apartado 7.4, guardados como texto y comprimidos, ocupan entre 2 260 y 5 092 bytes después de un trimestre (comprobado): **solo caben 6 de los 45.** Redondeando los milisegundos, entre 2 029 y 3 772 bytes: caben 17, sigue sin caber la mayoría. Además, según las tablas de compatibilidad (no se ha comprobado aquí), el navegador más antiguo del suelo, el de un iPad con iOS 15, no sabe comprimir por sí solo, así que habría que escribir también el compresor. La salida que queda es la que ya apuntaba la investigación: un formato hecho a medida, como el de este código, que llevara el perfil resumido (calculaba entre 300 y 450 bytes). Ese cálculo sigue sin prototipo, y el QR necesita además una cámara en el ordenador que lee.
+
+**La cuarta salida, con más detalle.** Pablo ha contestado que en su centro se entra con un usuario por niño. Si el centro guarda el perfil de cada usuario en la red, la memoria del navegador podría seguir al niño, y eso depende del navegador: Firefox guarda sus datos en la parte del perfil que suele viajar y Chrome en la que suele quedarse en cada equipo. Es un dato general de cómo funcionan esos programas en Windows, **sin comprobar** en los equipos del centro. Por eso la comprobación de las dos visitas tiene que hacerse entrando con un usuario de alumno y repitiendo con ese mismo usuario en un segundo ordenador.
 
 ### 8.9 Qué hace el juego al recibir un código (supuesto)
 
-1. Enseña de quién es antes de aceptarlo: «Lince 7 · Colegio La Llave Maestra · código del 25 de enero. ¿Eres tú?».
+1. Enseña de quién es antes de aceptarlo: «Lince 7 · Colegio La Llave Maestra · código del 25 de enero. ¿Eres tú?». Si el código es de un curso y el montaje del ordenador dice el otro («código de 3.º» en un ordenador montado para 4.º), lo dice y no lo acepta sin la clave del maestro.
 2. Crea la ficha con ese alias y esa figurita, monta la partida con `partidaDesdeCampos` y abre la jornada como cualquier otro día: Reme adelanta quince minutos y está la caja de la noche (comprobado: la partida que vuelve del código abre jornada y compra con las reglas de verdad).
-3. Crea un perfil nuevo a partir de las medallas. Esa función **no existe todavía** en el motor de dominio. La propuesta: bronce empieza en el primer escalón con apoyos; plata, en el segundo y sin apoyos; oro y diamante se dan por dominadas, con un repaso vencido a los siete días del día del código; «por sacarle brillo» pide ese repaso ya. El motor vuelve a situar al niño con las primeras respuestas, como avisa el concepto.
-4. Si en ese ordenador ya hay un «Lince 7», son dos fichas con el mismo alias: los alias solo son únicos dentro de un ordenador (apartado 14, punto 7).
+3. Crea un perfil nuevo a partir de las medallas, con el plan del curso que dice la letra. Esa función **no existe todavía** en el motor de dominio. La propuesta: bronce empieza en el primer escalón con apoyos; plata, en el segundo y sin apoyos; oro y diamante se dan por dominadas, con un repaso vencido a los siete días del día del código; «por sacarle brillo» pide ese repaso ya. El motor vuelve a situar al niño con las primeras respuestas, como avisa el concepto.
+4. **Las medallas que llegan por código no suben la nota automática** hasta que el niño las confirma jugando en ese ordenador: el código no protege de nada y el concepto dice que nunca vale para nota (regla 7). La regla de la nota es de la sección 06, que tiene que recogerla.
+5. Si en ese ordenador ya hay un «Lince 7», son dos fichas con el mismo alias: los alias solo son únicos dentro de un ordenador (apartado 14, punto 6).
 
 ---
 
 ## 9. Varias fichas por ordenador
 
 - **La lista.** `matemopolis-fichas` guarda, por cada ficha: su identificador, el puesto de su alias en la lista de 40, su figurita, el día en que se creó, el último día que jugó, si es una partida de rescate y, solo si el maestro la enciende, su clave revuelta. Guarda también las parejas que se han formado.
-- **Cuántas caben.** El alias no se repite dentro de un ordenador y la lista tiene 40, así que el tope real es de **40 fichas por ordenador**. Por sitio cabrían más: una partida ocupa entre 0,66 y 1,09 KB (comprobado en 10 800 partidas de robot) y un perfil entre 0,8 y 0,9 KB por destreza con respuestas (comprobado), es decir, unos 21 KB con las 24 de la primera calle. Con la copia anterior de cada pieza y el informe, unos 50 KB por ficha (cálculo); 40 fichas serían unos 2 000 KB. La memoria del navegador da unos 5 000 KB, compartidos con los demás juegos de la misma web, así que el perfil de la segunda calle ya pide redondear los milisegundos (apartado 7.4) o guardar la copia anterior solo de la partida.
+- **Cuántas caben.** El alias no se repite dentro de un ordenador y la lista tiene 40, así que el tope real es de **40 fichas por ordenador**. Por sitio cabrían más: una partida ocupa entre 0,66 y 1,08 KB (comprobado en 10 800 partidas de robot) y un perfil entre 0,77 y 0,86 KB por destreza con respuestas (comprobado), es decir, unos 21 KB con las 24 destrezas de 3.º y unos 26 KB con las 30 de 4.º. Con la copia anterior de cada pieza y el informe, entre 50 y 60 KB por ficha (cálculo); 40 fichas serían entre 2 000 y 2 400 KB. La memoria del navegador da unos 5 000 KB, compartidos con los demás juegos de la misma web, así que el perfil de la segunda calle ya pide redondear los milisegundos (apartado 7.4) o guardar la copia anterior solo de la partida.
 - **La entrada.** Las fichas se enseñan con su figurita grande y su alias, primero las que jugaron hace menos. Un botón, «Ficha nueva»; otro, «Hoy somos dos» (sección 06); y, si la comprobación de los ordenadores lo pide, «Traigo un código».
 - **Con un usuario por niño,** que es lo que hay en el centro de Pablo, cada usuario del ordenador tiene su propia memoria del navegador: lo normal será que cada niño vea solo su ficha. La lista sigue haciendo falta para las parejas y para casa.
 - **Que nadie juegue en la ficha de otro.** Tras cinco minutos sin tocar nada, el juego guarda y vuelve a la pantalla de fichas (supuesto). La clave por ficha viene apagada, como manda el concepto.
-- **El carné** de papel lleva alias, figurita y número de ordenador. El número de ordenador es el del montaje; si no hay montaje, la casilla se queda en blanco.
+- **El carné** de papel lleva alias, figurita y número de ordenador. El número de ordenador es el del montaje; si no hay montaje, la casilla se queda en blanco. Con el cuaderno común, el alias y el carné se sustituirían por el usuario del sistema común (apartado 7.1).
 
 ---
 
@@ -553,7 +584,7 @@ No hay término medio barato: quitando todo lo que se puede quitar sin romper un
 
 Un pequeño programa del navegador (lo que se llama *service worker*) guarda una copia del juego la primera vez que se abre. Desde entonces, el juego se abre desde esa copia, haya red o no.
 
-Cómo se propone hacerlo aquí (supuesto: no se ha probado en esta sesión):
+Cómo se propone hacerlo aquí (supuesto: no se ha probado):
 
 1. **Una herramienta escribe la lista.** `herramientas/lista-de-archivos.js` recorre la carpeta y escribe `sw.js` a partir de una plantilla, con la lista de todos los archivos que hacen falta para jugar y un número de versión. Nadie mantiene esa lista a mano.
 2. **La copia se guarda entera o no se guarda.** Al instalarse una versión, se descargan todos sus archivos; si falla uno, se sigue con la versión anterior completa. Nunca se mezclan archivos de dos versiones.
@@ -565,7 +596,7 @@ Cómo se propone hacerlo aquí (supuesto: no se ha probado en esta sesión):
 
 **Lo que no arregla.** El guardado sigue estando en ese ordenador. Y la primera vez hace falta red: por eso el guion del primer día dice que el maestro abre el juego una vez en cada ordenador antes de la sesión.
 
-El prototipo lleva ya este mecanismo, para probarlo pronto y porque un ordenador que se reinicia a mitad del piloto tiene que poder volver a abrir sin red.
+El plan del prototipo es que lo lleve (tarea 17 de la sección 09), para probarlo pronto y porque un ordenador que se reinicia a mitad del piloto tiene que poder volver a abrir sin red. A la hora del principio todavía no lo llevaba: no había ni `sw.js` ni `herramientas/lista-de-archivos.js`.
 
 ---
 
@@ -575,11 +606,11 @@ De abajo arriba. Cuanto más abajo, más pruebas hay y más rápido se ejecutan.
 
 | Nivel | Qué se prueba | Cómo | Hoy |
 |---|---|---|---|
-| 1. Piezas sueltas | Economía, motor, código del barrio, guardado, cambios de versión | `node --test` | 217 pruebas en unos 14 segundos (211 pasan y 6 son cotas pendientes) |
-| 2. Generadores | Las nueve exigencias del apartado 5.4, con miles de semillas | `node --test` | Probado con el ejemplo del anexo A (45 000 cuentas); los de verdad están por escribir |
-| 3. Que los datos no se descuadren | El mapa con el currículo; el plano del código con la economía, el mapa y las listas; la lista de archivos; el inventario de arte | `node --test` y `herramientas/comprobar-mapa.js` | El mapa, el plano del código y el inventario de arte, sí |
-| 4. Limpieza | Que las reglas no miren el reloj, ni el azar, ni la pantalla; que no se use nada que los navegadores del suelo no entiendan; que el informe no lleve ningún campo fuera de la lista | Búsquedas de texto dentro de `node --test` | Por escribir |
-| 5. **El alumno robot** | Jornadas enteras por el hilo de la jornada, con cuentas de verdad | `herramientas/alumno-robot.js` | Hay dos robots parciales (economía y motor) |
+| 1. Piezas sueltas | Economía, motor, código del barrio, reloj, azar, registro, guardado, cambios de versión | `node --test` | A la hora del principio, 767 pruebas en 19 archivos y unos 35 segundos: 756 pasan y 11 son cotas pendientes a propósito. Guardado y cambios de versión, por escribir |
+| 2. Generadores | Las nueve exigencias del apartado 5.4, con 5 000 semillas por escalón y lugar | `node --test` | Los cinco del prototipo, con 105 pruebas |
+| 3. Que los datos no se descuadren | El mapa con el currículo; las plantillas de problemas; el plano del código con la economía, el mapa y las listas; la lista de archivos; el inventario de arte | `node --test`, que ejecuta también `herramientas/comprobar-mapa.js` y `comprobar-problemas.js` y falla si alguno da errores (grupo 7 de `pruebas/codigo-barrio.test.js`) | Todo, menos la lista de archivos, que no existe todavía |
+| 4. Limpieza | Que las reglas no miren el reloj, ni el azar, ni la pantalla; que no se use nada que los navegadores del suelo no entiendan; que no se llame a otro sitio de internet; que el informe no lleve ningún campo fuera de la lista | Búsquedas de texto dentro de `node --test` | `pruebas/limpieza.test.js`, con 44 pruebas; la del informe, por escribir (no hay informe todavía) |
+| 5. **El alumno robot** | Jornadas enteras por el hilo de la jornada, con cuentas de verdad | `herramientas/alumno-robot.js` | El del prototipo ya juega así (`herramientas/robot-prototipo.js`); el de la calle entera, con el motor, está por escribir |
 | 6. Recorrido por las pantallas | Crear ficha, comprar, responder, inaugurar, cerrar y volver a abrir, en tres tamaños de ventana | Un navegador manejado por programa, donde lo haya | Por hacer |
 | 7. Lo que solo se juzga mirando | Las animaciones (galería de momentos), si una frase se entiende, si una cuenta es buena | Pablo y el piloto | — |
 
@@ -591,7 +622,7 @@ De abajo arriba. Cuanto más abajo, más pruebas hay y más rápido se ejecutan.
 - Primer acierto antes del minuto 1 y primera inauguración antes del minuto 2.
 - Entre el 55 y el 65 % de la jornada con una tarea delante.
 - El robot que lo falla todo va igual que el que mira, nunca peor.
-- Nada de lo que hace un robot en doce semanas deja una partida que no se pueda guardar, cargar y pasar a código. (Ya es prueba para el código, y la primera vez que se pasó cazó un fallo de verdad: apartado 8.6.)
+- Nada de lo que hace un robot en doce semanas deja una partida que no se pueda guardar, cargar y pasar a código, en los dos cursos. (Ya es prueba para el código, y la primera vez que se pasó cazó un fallo de verdad: apartado 8.6.)
 
 **Lo que el robot no sabe,** y por eso no sustituye al piloto: si un niño empieza un turno sin que nadie se lo diga, si se aburre, si entiende una frase.
 
@@ -601,9 +632,14 @@ De abajo arriba. Cuanto más abajo, más pruebas hay y más rápido se ejecutan.
 
 Vale para el prototipo de la entrega 0. El plan de la sesión y lo que se decide con cada número están en la sección 09.
 
-### 12.1 Sin nombres y sin alias
+### 12.1 Sin nombres y sin alias, pero no anónimo
 
-El concepto pide que el prototipo registre los segundos de cada cuenta y los descargue en un archivo. Los documentos de privacidad dicen que las respuestas con sus tiempos no salen del ordenador, y que un alias con resultados es un dato personal en cuanto el maestro sabe de quién es. Para que las dos cosas quepan, **el registro del piloto no lleva alias ni nada que identifique al niño: solo el número de puesto,** del 1 al 10. La hoja de observación del maestro usa ese mismo número y tampoco lleva nombres. Si Pablo apuntara en algún sitio qué niño estaba en cada puesto, el archivo pasaría a ser un dato personal y haría falta el visto bueno de la dirección (apartado 15).
+El concepto pide que el prototipo registre los segundos de cada cuenta y los descargue en un archivo. El documento de privacidad dice que las respuestas con sus tiempos no salen del ordenador (regla 3) y que un alias con resultados es un dato personal en cuanto alguien sabe de quién es. El registro del piloto no lleva alias ni nada que identifique al niño: solo el número de puesto, del 1 al 10, y la hoja de observación usa ese mismo número. **Eso no lo hace anónimo.** Cada niño entra con su propio usuario del centro (la lista de la sección 09 pide abrir el prototipo con ese usuario), el archivo se descarga en la carpeta de descargas de ese usuario y el maestro está en la sala viendo quién se sienta en cada puesto: es el caso que el documento de privacidad llama anónimo «sobre el papel» (apartado 2.1). Por eso se trata como un **dato seudonimizado**:
+
+1. **Aviso por escrito a la dirección antes del piloto, siempre,** con la lista de lo que lleva el archivo (apartado 12.2), para qué es y cuándo se borra. Vale solo para el piloto, no para el juego.
+2. **Los archivos solo salen para analizarlos,** a una memoria del centro o al ordenador del centro del maestro; nunca al repositorio ni a un ordenador personal.
+3. **Se borran en cuanto la tabla de la sección 09 (apartado 10) está rellena:** los diez archivos y el registro que queda en cada navegador. Lo que se guarda después son los números de esa tabla, que son de la clase y no de un niño. (A la hora del principio, el botón «Borrar y empezar otra» del prototipo apartaba la sesión a una copia en vez de borrarla; la tarea 14 de la sección 09 pide un borrado de verdad.)
+4. **Si la dirección no da el visto bueno,** el piloto se hace igual, pero sin descargar el archivo: el maestro copia de la pantalla de datos el resumen de cada puesto (una docena de números, sin tiempos cuenta a cuenta) y el registro se borra al terminar. Se pierde el análisis fino con la herramienta, no las siete preguntas.
 
 ### 12.2 Qué lleva el archivo
 
@@ -641,7 +677,7 @@ Tamaño esperado: unos 300 sucesos de unos 100 bytes, es decir, unos 30 KB por n
 
 1. El registro se va guardando en la memoria del navegador con cada suceso. Si el ordenador se reinicia, no se pierde.
 2. En la última pantalla, el botón «Terminar» descarga el archivo en la carpeta de descargas del ordenador. Es un solo clic del niño.
-3. El maestro recoge los diez archivos con una memoria del centro, o los deja ahí hasta la visita siguiente: el registro sigue además dentro del navegador y se puede volver a descargar abriendo el prototipo.
+3. El maestro recoge los diez archivos con una memoria del centro, o los deja ahí hasta la visita siguiente: el registro sigue además dentro del navegador y se puede volver a descargar abriendo el prototipo. Cuando el análisis está hecho, se borran los archivos y el registro (apartado 12.1).
 4. Si el ordenador no deja descargar, la **pantalla de datos** enseña el resumen (una docena de números) para copiarlo en la hoja de observación.
 5. `herramientas/analizar-piloto.js` lee los diez archivos y escribe la tabla de la sección 09, con lo que toca decidir en cada fila.
 
@@ -659,8 +695,8 @@ Una parte del registro no es solo del piloto. El indicador del 60 % (apartado 4.
 
 - [ ] Todas las pruebas pasan. Las cotas pendientes siguen marcadas como pendientes y son las que dice la sección 01.
 - [ ] Las pruebas de limpieza pasan: las reglas no miran reloj, azar ni pantalla; no hay nada que el suelo de navegadores no entienda.
-- [ ] `node herramientas/comprobar-mapa.js` dice que el mapa cuadra con el currículo.
-- [ ] El plano del código del barrio cuadra con la economía, el mapa y las listas (está dentro de las pruebas).
+- [ ] `comprobar-mapa.js` y `comprobar-problemas.js` dicen que el mapa y las plantillas cuadran (ya lo comprueba `node --test`; dan el detalle si no).
+- [ ] Los dos planos del código del barrio cuadran con la economía, el mapa y las listas (está dentro de las pruebas).
 - [ ] La lista de archivos para jugar sin internet está al día y el número de versión ha subido.
 - [ ] Hay en `pruebas/partidas/` una pieza guardada de esta versión, y las de las anteriores se siguen poniendo al día.
 - [ ] El alumno robot ha jugado doce semanas sin dejar una partida que no se pueda guardar, cargar y pasar a código.
@@ -682,6 +718,8 @@ Una parte del registro no es solo del piloto. El indicador del 60 % (apartado 4.
 - [ ] No se llama a ningún otro sitio de internet: ni tipografías, ni medidores de visitas, ni piezas de terceros.
 - [ ] El informe que se descarga solo lleva los campos de la lista cerrada: ni ladrillos, ni tiempos, ni ajustes, ni el taller recomendado, ni la marca del reto con tiempo.
 - [ ] En el ordenador del alumno no queda escrita ninguna nota propuesta: la nota automática se calcula al mirar el informe, y solo se guarda lo que el maestro decide (`decisiones`, apartado 7.5).
+- [ ] La copia en archivo, cuando exista, solo lleva los campos de la tabla del apartado 7.8: ni notas, ni días de revisión, ni tiempos de respuesta, ni la marca del reto.
+- [ ] Antes de un piloto: la dirección está avisada por escrito (apartado 12.1). Después: los archivos del piloto y los registros de los navegadores están borrados.
 - [ ] En el repositorio no ha entrado ningún archivo de piloto ni ningún informe.
 
 **Antes de llevarlo a clase:**
@@ -695,15 +733,15 @@ Una parte del registro no es solo del piloto. El indicador del 60 % (apartado 4.
 
 ## 14. Lo que no encaja y la salida que se ha tomado
 
-**Del concepto:**
+**Del concepto y de las decisiones de Pablo:**
 
-1. **El código del barrio no mide 16 a 20 caracteres, sino 48** (apartado 8). El concepto ya avisaba de que su cifra era una estimación sin probar. Salida: se ha programado el plano entero, que es el que respeta las reglas del concepto, y se dan los números de lo que costaría recortar. No se ha recortado nada por cuenta propia. Afecta a las salidas 2 y 3 del apartado 11.1 del concepto.
-2. **El concepto dice que el guardado no se especifica hasta saber cómo son los ordenadores; este encargo pide especificarlo.** Salida: se fija lo que vale en las tres salidas (piezas, campos, versiones) y se deja sin fijar cómo viaja la partida.
-3. **El registro del piloto con los segundos de cada cuenta choca con la regla de que las respuestas con sus tiempos no salen del ordenador.** Salida: el registro del piloto es anónimo, por número de puesto.
+1. **El código del barrio no mide 16 a 20 caracteres, sino 48 en 3.º y 50 en 4.º** (apartado 8). El concepto ya avisaba de que su cifra era una estimación sin probar. Salida: se han programado los dos planos enteros, que son los que respetan las reglas del concepto, y se dan los números de lo que costaría recortar. No se ha recortado nada por cuenta propia. Afecta a las salidas 2 y 3 del apartado 11.1 del concepto.
+2. **El concepto dice que el guardado no se especifica hasta saber cómo son los ordenadores; este encargo pide especificarlo.** Salida: se fija lo que vale en todas las salidas (piezas, campos, versiones) y se deja sin fijar cómo viaja la partida.
+3. **El registro del piloto con los segundos de cada cuenta choca con la regla de que las respuestas con sus tiempos no salen del ordenador,** y sin alias no basta para que sea anónimo, porque cada niño entra con su usuario y el maestro ve quién se sienta dónde. Salida: se trata como dato seudonimizado, con aviso obligatorio a la dirección y borrado después del análisis; sin visto bueno, no se descarga y solo se copia el resumen (apartado 12.1).
 4. **«Cerrar equivale a un timbre» y «una jornada cortada se retoma»** no pueden ser verdad a la vez. Salida: la de la sección 01, que ya es programa (apartado 4.2).
-5. **La hucha de la fiesta no tiene tope y el concepto pone 9 999 a todos los números.** Con tres jornadas por semana, el robot rápido la lleva a 18 750 (comprobado). Y la chocolatada, que el concepto describe como el estreno de la jornada 12, se puede celebrar una y otra vez en cuanto la hucha vuelve a llenarse: hasta 27 veces en doce semanas con tres jornadas semanales (comprobado con los robots de la sección 01). No se ha tocado la economía: en el código del barrio la hucha se recorta a 9 999 y las fiestas a «tres o más», y se dice. Le toca decidirlo a la sección 01.
-6. **Los adornos «se colocan», pero no hay una lista de sitios donde colocarlos,** y tampoco está dicho cuántos colores de toldo hay. Sin una lista cerrada de sitios, la colocación no se puede guardar con tamaño cerrado ni puede viajar. Salida: en el código viajan contados y no colocados; se han supuesto ocho colores.
-7. **Los alias son únicos en cada ordenador, no en la clase.** Si los niños rotan, pueden coincidir dos «Lince 7» en el mismo equipo. Salida: son dos fichas distintas con el mismo alias y se distinguen por la figurita; no se ha añadido nada más.
+5. **Los adornos no tienen tope.** Con dos y tres jornadas por semana, los robots que ya no tienen qué comprar llegan a 47 bancos (comprobado); en el código caben 15 de cada adorno. No se ha tocado la economía: en el código se recortan a 15 y se dice. Le toca decidirlo a la sección 01, igual que ya decidió el tope de la hucha.
+6. **Los alias son únicos en cada ordenador, no en la clase.** Si los niños rotan, pueden coincidir dos «Lince 7» en el mismo equipo. Salida: son dos fichas distintas con el mismo alias y se distinguen por la figurita; no se ha añadido nada más.
+7. **Los adornos «se colocan», pero no hay una lista de sitios donde colocarlos,** y tampoco está dicho cuántos colores de toldo hay. Sin una lista cerrada de sitios, la colocación no se puede guardar con tamaño cerrado ni puede viajar. Salida: en el código viajan contados y no colocados; se han supuesto ocho colores.
 8. **Lo que el piloto tiene que medir pide piezas que el prototipo no tiene** (enunciados escritos, «¿Qué operación es?», el cajón de monedas). Está contado en la sección 09.
 
 **Entre secciones de la especificación** (no son fallos del concepto, pero quien junte las piezas se los va a encontrar):
@@ -711,236 +749,75 @@ Una parte del registro no es solo del piloto. El indicador del 60 % (apartado 4.
 9. `sim/economia.js` nunca cambia la partida que recibe y devuelve una nueva; `dominio/motor.js` cambia el perfil que recibe. El hilo de la jornada tiene que tratar las dos maneras; lo más sencillo es que le pase al motor una copia.
 10. La economía quiere el día como fecha («2027-01-11») y el motor como número de días. `nucleo/reloj.js` da las dos.
 11. La economía escribe sus nombres con guion bajo (`chispas_farol`) y el motor todo junto (`enAprendizaje`). No rompe nada; conviene elegir una para lo nuevo. Aquí se ha seguido la de los datos: guion bajo en lo que se guarda.
-12. El motor pide a cada generador sus variantes y el mapa no las trae (apartado 5.4).
-13. La carpeta `imprimibles/` está en la raíz del juego y el anexo del concepto la ponía dentro de la zona del maestro. Se deja donde está.
-14. **Dónde sale cada destreza.** El mapa de destrezas (sección 02) dice que «repartir en cajas, con resto» sale en la Panadería, la Papelería, el Comedor y los botones «Lo calculo yo», no en el Huerto, y que las tablas del 2, el 5 y el 10 no salen en la Papelería. El primer borrador de la sección 09 y del anexo A los ponía allí. Se ha seguido el mapa, que es el archivo único que pide el concepto.
-15. **Un título por calle terminada** no dice cuándo está terminada una calle. Se ha supuesto que al celebrar la chocolatada (apartado 7.3).
-16. **La nota automática** que pide Pablo choca con la regla del concepto «evidencias, no nota automática». Manda la decisión 10 de Pablo: la sección 06 la diseña entera (apartado 7); aquí solo se fija que la nota propuesta no se guarda nunca y se calcula al mirar, y que lo único que se guarda es lo que decide el maestro (apartado 7.5).
+12. La carpeta `imprimibles/` está en la raíz del juego y el anexo del concepto la ponía dentro de la zona del maestro. Se deja donde está.
+13. **Dónde sale cada destreza.** El mapa de destrezas (sección 02) dice que «repartir en cajas, con resto» sale en la Panadería, la Papelería, el Comedor y los botones «Lo calculo yo», no en el Huerto, y que las tablas del 2, el 5 y el 10 no salen en la Papelería. Se ha seguido el mapa, que es el archivo único que pide el concepto.
+14. **La nota automática** que pide Pablo choca con la regla del concepto «evidencias, no nota automática». Manda la decisión 10 de Pablo: la sección 06 la diseña entera (apartado 7); aquí solo se fija que la nota propuesta no se guarda nunca y se calcula al mirar, y que lo único que se guarda es lo que decide el maestro (apartado 7.5).
+15. **El cuaderno común** (decisión de Pablo del 29-11-2026, en `BITACORA.md`) no está en la lista de decisiones con la que se ha escrito esta especificación y cambia el guardado, el alias, el carné, la copia en archivo y el sentido del código del barrio. Salida: no se aplica en silencio; se avisa en los apartados 7.1, 8.8 y 9, y lo demás sigue valiendo hasta que se decida si la entrega 1a se rehace sobre él. Mientras tanto, la nota de un niño que rota de ordenador queda partida (apartado 7.8), y el cuaderno común es la salida natural.
+16. **Las medallas que llegan por código o por copia en archivo** se pueden haber fabricado. Salida (supuesto): no suben la nota automática hasta que el niño las confirma jugando (apartados 7.8 y 8.9). Lo tiene que recoger la regla de la nota de la sección 06.
+17. **El comentario de `nucleo/registro.js` llama «anónimo» al archivo del piloto.** Aquí y en la sección 09 se trata como seudonimizado (apartado 12.1). El comentario lo tiene que cambiar quien mantiene ese programa.
 
 ---
 
 ## 15. Preguntas para Pablo
 
-1. **Sigue siendo la primera: ¿cómo son los ordenadores?** La página para comprobarlo ya está en `prueba-ordenadores/`. Con lo que has contestado (un usuario por niño), hay que hacerla entrando con un usuario de alumno, y repetirla con ese mismo usuario en un segundo ordenador. Apunta también qué navegador abren.
-2. **Si la partida tiene que viajar, ¿qué hay a mano: carpeta de red, Moodle Centros, o un ordenador de maestro con cámara?** Después de este cálculo, el código tecleado queda como último recurso.
-3. **¿Aceptarías un código de doce grupos de cuatro como copia de emergencia en papel,** una vez por trimestre? Si prefieres uno más corto, hay que elegir qué se pierde (tabla del apartado 8.7).
-4. **¿Quieres que los ajustes de una ficha (letra grande, turnos cortos, modo tranquilo) viajen en el código?** Son dos caracteres más. Se han dejado fuera porque dicen del niño más que una medalla.
-5. **Para el piloto: ¿avisas antes a la dirección?** El registro es anónimo, por número de puesto; aun así se recogen archivos de ordenadores del centro.
-6. **¿Los adornos se colocan donde el niño quiera o en sitios fijos?** Para guardarlos hace falta una lista de sitios. No es una pregunta técnica, pero la respuesta decide el formato.
-7. **¿Cuándo está «terminada» una calle para darle su título:** al celebrar la chocolatada o al tenerlo todo construido? Se ha supuesto lo primero. Las dos se pueden calcular con lo que ya se guarda.
+1. **El cuaderno común: ¿se rehace sobre él el guardado de la primera calle?** Si sí, sobran el alias de lista, el carné, la copia en archivo y casi todo el uso del código del barrio; si no, vale lo que dice este documento hasta que el cuaderno común exista.
+2. **Sigue siendo muy importante: ¿cómo son los ordenadores?** La página para comprobarlo ya está en `prueba-ordenadores/`. Con lo que has contestado (un usuario por niño), hay que hacerla entrando con un usuario de alumno, y repetirla con ese mismo usuario en un segundo ordenador. Apunta también qué navegador abren. Con el cuaderno común, esa prueba decide qué pasa cuando no hay internet.
+3. **Si la partida tiene que viajar sin cuaderno común, ¿qué hay a mano: carpeta de red, Moodle Centros, o un ordenador de maestro con cámara?** Después de este cálculo, el código tecleado queda como último recurso.
+4. **¿Aceptarías un código de doce grupos de cuatro (trece en 4.º) como copia de emergencia en papel,** una vez por trimestre? Si prefieres uno más corto, hay que elegir qué se pierde (tabla del apartado 8.7).
+5. **¿Quieres que los ajustes de una ficha (letra grande, turnos cortos, modo tranquilo) viajen en el código?** Son dos caracteres más. Se han dejado fuera porque dicen del niño más que una medalla. En la copia en archivo sí van, para que no pierda sus apoyos (apartado 7.8).
+6. **Para el piloto: el aviso a la dirección es obligatorio.** El archivo no lleva nombres, pero como los niños entran con su usuario y tú los ves, es un dato seudonimizado (apartado 12.1). ¿Lo puedes entregar antes de la sesión? Si no, el piloto se hace copiando el resumen de la pantalla.
+7. **¿Los adornos se colocan donde el niño quiera o en sitios fijos?** Para guardarlos hace falta una lista de sitios. No es una pregunta técnica, pero la respuesta decide el formato.
 
 ---
 
 ## Anexo A. Un generador completo
 
-Es el de «Repartir en cajas y bolsas, con lo que sobra», una de las cinco destrezas del prototipo. Se ha ejecutado en esta sesión en una carpeta de pruebas, junto con el azar del anexo B, con 45 000 cuentas (5 000 semillas por cada uno de los tres escalones y de los tres lugares que le da el mapa en la primera calle: Panadería, Papelería y los botones «Lo calculo yo») y las nueve comprobaciones del apartado 5.4: todas pasan, y la prueba caza los dos fallos que se le metieron a propósito. **No está en la carpeta del juego,** porque el encargo de esta sección no incluye programar el prototipo; quien lo programe puede copiarlo de aquí. El Comedor, que el mapa también le da, es del capítulo 2 y no tiene todavía sus palabras.
+El primero que se escribió es el de «Repartir en cajas y bolsas, con lo que sobra», una de las cinco destrezas del prototipo. Ya está en la carpeta del juego: `actividades/generadores/division/repartir-en-cajas-con-resto.js`, con sus 22 pruebas en `pruebas/generador-repartir-en-cajas-con-resto.test.js`, que pasan. Es la plantilla de los demás, y este anexo no copia su programa para que no haya dos versiones que digan cosas distintas; aquí se resume lo que enseña.
 
-```js
-// actividades/generadores/division/repartir-en-cajas-con-resto.js
-// Generador de «Repartir en cajas y bolsas, con lo que sobra».
-// Una destreza, un archivo. No toca la pantalla, ni el reloj, ni el azar del navegador.
-import { crearAzar } from '../../../nucleo/azar.js';
+- **Lo que declara además de `generar`:** `lugares` (Panadería, Papelería y los botones «Lo calculo yo», que son los que le da el mapa en la primera calle; el Comedor es del capítulo 2), `variantes` por escalón (1: reparto justo; 2: llenas y sobran; 3: hace falta una más, sale justo y llenas y sobran), `errores` con su pista, `reconocerError`, la cuenta gemela y `ejemplo`, el ejemplo resuelto en estilo tradicional con los números del mapa.
+- **La concordancia escrita en cada lugar:** «¿Cuántas cajas…?», pero «¿Cuántos bancos…?».
+- **Sin doble lectura:** la pregunta dice siempre «llenas» o «hacen falta para que…».
 
-export const destreza = 'repartir-en-cajas-con-resto'; // el mismo id que en datos/mapa-destrezas.json
-export const version = 1; // sube si cambian los números que salen de una misma semilla
+Cuatro cuentas que salen de él (comprobado a la hora del principio):
 
-/** Los lugares donde sale, como dice el mapa de destrezas. «mapa» es el botón «Lo calculo yo». */
-export const lugares = Object.freeze(['panaderia', 'papeleria', 'mapa']);
+- Escalón 1, «Lo calculo yo», semilla 3: «6 azulejos en cajas de 2. ¿Cuántas cajas llenas salen?» Solución: 3. Error reconocido: 2, «aún cabe otra». Si se equivoca, el problema más pequeño es «Ya has llenado 2. ¿Cuántos azulejos quedan por meter?».
+- Escalón 2, Panadería, semilla 839201: «33 molletes en bolsas de 4. ¿Cuántas bolsas llenas puedes vender? ¿Cuántos molletes sobran?» Solución: 8 y 1. Errores reconocidos: «9 y 0» y «7 y 5». El problema más pequeño: «Con 8 bolsas llenas llevas 32. ¿Cuántos faltan hasta 33?».
+- Escalón 3, Papelería, semilla 7: «10 alumnos y cajas de 3 lápices. ¿Cuántas cajas hacen falta para que todos tengan lápiz?» Solución: 4. Error reconocido: 3, «se deja a alguien fuera».
+- Escalón 3, «Lo calculo yo», semilla 11: «43 alumnos y bancos de 6 asientos. ¿Cuántos bancos hacen falta para que nadie se quede de pie?» Solución: 8. Error reconocido: 7, «se deja a alguien fuera». Aquí se ve la concordancia: «cuántos bancos», no «cuántas».
 
-/** Qué variantes hay en cada escalón. Las del escalón 3 son las que pide la medalla de oro. */
-export const variantes = Object.freeze({
-  1: ['exacto'],
-  2: ['llenas-y-sobran'],
-  3: ['hace-falta-una-mas', 'sale-justo'],
-});
-
-/** Los errores que este generador sabe reconocer, con la pista que se da en cada uno. */
-export const errores = Object.freeze({
-  'cuenta-la-que-no-se-llena': 'Mira la última: ¿está llena del todo?',
-  'aun-cabe-otra': 'Con lo que te sobra todavía llenas otra.',
-  'se-deja-a-alguien-fuera': 'Cuenta cuántos caben así. ¿Están todos?',
-  'una-de-mas': 'Cuenta cuántos caben con una menos.',
-});
-
-// Las palabras de cada lugar, con su concordancia escrita (cuántos o cuántas, llenas o llenos).
-// La pregunta va completa, para que un reparto con resto no tenga dos lecturas.
-const ESCENAS = Object.freeze({
-  panaderia: { cosas: 'molletes', cuantasCosas: 'Cuántos', grupos: 'bolsas', cuantosGrupos: 'Cuántas', llenos: 'llenas', verbo: 'puedes vender' },
-  papeleria: { cosas: 'lápices', cuantasCosas: 'Cuántos', grupos: 'cajas', cuantosGrupos: 'Cuántas', llenos: 'llenas', verbo: 'puedes vender' },
-  mapa: { cosas: 'azulejos', cuantasCosas: 'Cuántos', grupos: 'cajas', cuantosGrupos: 'Cuántas', llenos: 'llenas', verbo: 'puedes llevar a la obra' },
-});
-const NECESIDADES = Object.freeze({
-  papeleria: { quienes: 'alumnos', cosas: 'lápices', cuantasCosas: 'cuántos', grupos: 'cajas', cuantosGrupos: 'Cuántas', para: 'para que todos tengan lápiz' },
-  panaderia: { quienes: 'alumnos', cosas: 'molletes', cuantasCosas: 'cuántos', grupos: 'bolsas', cuantosGrupos: 'Cuántas', para: 'para que todos tengan mollete' },
-  mapa: { quienes: 'alumnos', cosas: 'asientos', cuantasCosas: 'cuántos', grupos: 'bancos', cuantosGrupos: 'Cuántos', para: 'para que nadie se quede de pie' },
-});
-
-/**
- * Fabrica una cuenta.
- *   semilla    número entero: con la misma semilla sale la misma cuenta
- *   escalon    1, 2 o 3
- *   variante   una de las de «variantes[escalon]»; si no se dice, se sortea
- *   lugar      uno de «lugares»: solo cambia las palabras
- *   sinContar  true si el dibujo no debe dejar contar la respuesta de uno en uno
- */
-export function generar({ semilla, escalon, variante = null, lugar = 'panaderia', sinContar = false }) {
-  if (!variantes[escalon]) throw new RangeError(`Escalón desconocido: ${escalon}`);
-  if (!lugares.includes(lugar)) throw new RangeError(`Esta destreza no sale en «${lugar}»`);
-  const azar = crearAzar(semilla);
-  const v = variante ?? azar.elegir(variantes[escalon]);
-  if (!variantes[escalon].includes(v)) throw new RangeError(`La variante «${v}» no es del escalón ${escalon}`);
-  const base = { id: `${destreza}:${escalon}:${v}:${semilla}`, destreza, version, escalon, variante: v, semilla, lugar };
-  return escalon === 3 ? cuantasHacenFalta(base, azar) : llenasYSobran(base, azar, sinContar);
-}
-
-// Escalones 1 y 2: «30 molletes en bolsas de 4».
-function llenasYSobran(base, azar, sinContar) {
-  const e = ESCENAS[base.lugar];
-  const cabe = azar.elegir([2, 3, 4, 5, 6, 10]); // lo que cabe en cada bolsa
-  const llenas = azar.entero(2, 9);
-  const sobran = base.escalon === 1 ? 0 : azar.entero(1, cabe - 1);
-  const total = llenas * cabe + sobran;
-  const dibujo = { tipo: 'bandejas', nombre: e.grupos, cabe, hay: total, contables: !sinContar };
-  const situacion = [`${total} ${e.cosas} en ${e.grupos} de ${cabe}.`];
-  if (base.escalon === 1) {
-    return {
-      ...base,
-      texto: { situacion, pregunta: `¿${e.cuantosGrupos} ${e.grupos} ${e.llenos} salen?` },
-      dibujo,
-      responder: { forma: 'marcar-dibujo', casillas: [{ id: 'llenas', unidad: e.grupos }] },
-      solucion: { llenas },
-      comprobacion: `${llenas} × ${cabe} = ${total}`,
-      errores: [],
-      pista: `Llena ${e.grupos} de ${cabe} hasta que no quede nada.`,
-      masPequeno: { texto: `Ya has llenado ${llenas - 1}. ¿${e.cuantasCosas} ${e.cosas} quedan por meter?`, solucion: { quedan: cabe } },
-    };
-  }
-  return {
-    ...base,
-    texto: { situacion, pregunta: `¿${e.cuantosGrupos} ${e.grupos} ${e.llenos} ${e.verbo}? ¿${e.cuantasCosas} ${e.cosas} sobran?` },
-    dibujo,
-    responder: { forma: 'marcar-dibujo', casillas: [{ id: 'llenas', unidad: e.grupos }, { id: 'sobran', unidad: e.cosas }] },
-    solucion: { llenas, sobran },
-    comprobacion: `${llenas} × ${cabe} + ${sobran} = ${total}`,
-    errores: [
-      { respuesta: { llenas: llenas + 1, sobran: 0 }, codigo: 'cuenta-la-que-no-se-llena' },
-      { respuesta: { llenas: llenas - 1, sobran: sobran + cabe }, codigo: 'aun-cabe-otra' },
-    ],
-    pista: `Llena ${e.grupos} de ${cabe} hasta que no llegue para otra.`,
-    masPequeno: { texto: `Con ${llenas} ${e.grupos} ${e.llenos} llevas ${llenas * cabe}. ¿${e.cuantasCosas} faltan hasta ${total}?`, solucion: { faltan: sobran } },
-  };
-}
-
-// Escalón 3: «25 alumnos y cajas de 12 lápices: ¿cuántas hacen falta para que todos tengan?».
-function cuantasHacenFalta(base, azar) {
-  const n = NECESIDADES[base.lugar];
-  const cabe = azar.elegir([4, 5, 6, 8, 10, 12, 20]);
-  const llenas = azar.entero(2, 6);
-  const justo = base.variante === 'sale-justo';
-  const sueltos = justo ? 0 : azar.entero(1, cabe - 1);
-  const total = llenas * cabe + sueltos;
-  const hacenFalta = justo ? llenas : llenas + 1;
-  const error = justo
-    ? { respuesta: { hacenFalta: llenas + 1 }, codigo: 'una-de-mas' }
-    : { respuesta: { hacenFalta: llenas }, codigo: 'se-deja-a-alguien-fuera' };
-  return {
-    ...base,
-    texto: {
-      situacion: [`${total} ${n.quienes} y ${n.grupos} de ${cabe} ${n.cosas}.`],
-      pregunta: `¿${n.cuantosGrupos} ${n.grupos} hacen falta ${n.para}?`,
-    },
-    dibujo: null, // en el escalón alto no hay dibujo que deje contar
-    responder: { forma: 'teclear-numero', casillas: [{ id: 'hacenFalta', unidad: n.grupos }] },
-    solucion: { hacenFalta },
-    comprobacion: justo
-      ? `${llenas} × ${cabe} = ${total}`
-      : `${llenas} × ${cabe} = ${llenas * cabe}, que no llega a ${total}; ${llenas + 1} × ${cabe} = ${(llenas + 1) * cabe}, que sí`,
-    errores: [error],
-    pista: `Prueba con ${llenas} ${n.grupos}: ¿${n.cuantasCosas} ${n.cosas} son? ¿Llega para ${total}?`,
-    masPequeno: { texto: `En ${llenas} ${n.grupos} hay ${llenas * cabe} ${n.cosas}. ¿A cuántos ${n.quienes} no les llega?`, solucion: { faltan: sueltos } },
-  };
-}
-
-/** Si la respuesta dada es uno de los errores conocidos, devuelve su código y su pista. */
-export function reconocerError(cuenta, dada) {
-  const igual = (a, b) => Object.keys(a).every((k) => a[k] === b[k]);
-  const visto = cuenta.errores.find((e) => igual(e.respuesta, dada));
-  return visto ? { codigo: visto.codigo, pista: errores[visto.codigo] } : null;
-}
-
-/** El ejemplo resuelto de «Enséñame uno», paso a paso, en estilo tradicional y con los números del mapa. */
-export function ejemplo(escalon) {
-  if (escalon === 3) {
-    return {
-      texto: { situacion: ['25 alumnos y cajas de 12 lápices.'], pregunta: '¿Cuántas cajas hacen falta para que todos tengan lápiz?' },
-      pasos: ['Con 2 cajas hay 2 × 12 = 24 lápices.', '24 no llega para 25: falta 1.', 'Hace falta otra caja: 3 cajas.'],
-      solucion: { hacenFalta: 3 },
-    };
-  }
-  if (escalon === 2) {
-    return {
-      texto: { situacion: ['30 molletes en bolsas de 4.'], pregunta: '¿Cuántas bolsas llenas puedes vender? ¿Cuántos molletes sobran?' },
-      pasos: ['30 entre 4 da 7, porque 7 × 4 = 28 y 8 × 4 = 32 ya se pasa.', 'De 28 a 30 van 2: sobran 2 molletes.', 'Compruebo: 7 × 4 + 2 = 30.'],
-      solucion: { llenas: 7, sobran: 2 },
-    };
-  }
-  return {
-    texto: { situacion: ['24 molletes en bolsas de 6.'], pregunta: '¿Cuántas bolsas llenas salen?' },
-    pasos: ['24 entre 6 da 4, porque 4 × 6 = 24.', 'No sobra ninguno: 4 bolsas llenas.'],
-    solucion: { llenas: 4 },
-  };
-}
-```
-
-Cuatro cuentas que salen de él (comprobado):
-
-- Escalón 1, «Lo calculo yo», semilla 3: «10 azulejos en cajas de 2. ¿Cuántas cajas llenas salen?» Solución: 5. Si se equivoca, el problema más pequeño es «Ya has llenado 4. ¿Cuántos azulejos quedan por meter?».
-- Escalón 2, Panadería, semilla 839201: «11 molletes en bolsas de 4. ¿Cuántas bolsas llenas puedes vender? ¿Cuántos molletes sobran?» Solución: 2 y 3. Errores reconocidos: «3 y 0» y «1 y 7». El problema más pequeño: «Con 2 bolsas llenas llevas 8. ¿Cuántos faltan hasta 11?».
-- Escalón 3, Papelería, semilla 7: «27 alumnos y cajas de 4 lápices. ¿Cuántas cajas hacen falta para que todos tengan lápiz?» Solución: 7. Error reconocido: 6, «se deja a alguien fuera».
-- Escalón 3, «Lo calculo yo», semilla 11: «40 alumnos y bancos de 8 asientos. ¿Cuántos bancos hacen falta para que nadie se quede de pie?» Solución: 5 (sale justo). Error reconocido: 6, «una de más». Aquí se ve la concordancia: «cuántos bancos», no «cuántas».
-
-Qué errores son de verdad los dos más frecuentes en cada destreza es un **supuesto**: aquí se han puesto los que se pueden calcular. El piloto dirá cuáles salen.
+Qué errores son de verdad los dos más frecuentes en cada destreza es un **supuesto**: se han puesto los que se pueden calcular. El piloto dirá cuáles salen.
 
 ## Anexo B. El azar con semilla
 
-Es el que usa el generador del anexo A (ejecutado con él en esta sesión). Iría en `nucleo/azar.js`.
-
-```js
-// Azar con número de partida: con la misma semilla salen siempre los mismos números.
-export function crearAzar(semilla) {
-  let a = semilla >>> 0;
-  const siguiente = () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-  return {
-    siguiente, // un número entre 0 y 1
-    entero: (desde, hasta) => desde + Math.floor(siguiente() * (hasta - desde + 1)), // los dos incluidos
-    elegir: (lista) => lista[Math.floor(siguiente() * lista.length)],
-  };
-}
-```
+Está en `nucleo/azar.js`, con 15 pruebas que pasan. Es un sorteo de 32 bits conocido (mulberry32) que da `siguiente()`, `entero(desde, hasta)`, `elegir(lista)` y `barajar(lista)`, y se niega a trabajar sin una semilla entera. Además, `semillaDe(semilla, ...partes)` saca de la semilla de la partida la de cada cuenta («la cuenta número 17 de esta partida»), para que con las mismas entradas salga siempre la misma.
 
 ## Anexo C. Para repetir lo comprobado
 
+Desde la carpeta del juego (`apps/matemopolis/`):
+
 ```
-node --test apps/matemopolis/pruebas/codigo-barrio.test.js     las 56 pruebas del código del barrio (unos dos segundos)
-cd apps/matemopolis && node --test                             todas las pruebas de la carpeta: 217, en unos 14 segundos
-node apps/matemopolis/herramientas/comprobar-mapa.js           el mapa de destrezas contra el currículo
+node --test pruebas/codigo-barrio.test.js     las 66 pruebas del código del barrio (unos cinco segundos)
+node --test                                   todas las pruebas de la carpeta (unos 35 segundos)
+node herramientas/comprobar-mapa.js           el mapa de destrezas contra el currículo
+node herramientas/comprobar-problemas.js      las plantillas de problemas
 ```
 
-Qué comprueba cada grupo de las 56:
+Qué comprueba cada grupo de las 66:
 
 | Grupo | Pruebas | Qué asegura |
 |---|---|---|
 | 1. El alfabeto | 6 | 23 signos, primo, sin vocales, sin dos del mismo grupo de parecidos, y cada parecido de fuera se entiende como el de dentro |
-| 2. El plano | 12 | El tamaño (203,1 bits, 48 caracteres), el reparto por bloques, lo que cabe en 20 caracteres, lo que costaría con 32 signos, y que las 20 obras, las 24 destrezas, las 14 medallas y las listas cerradas son las de los datos del juego |
-| 3. Ida y vuelta | 7 | 5 000 barrios al azar vuelven iguales; dos barrios distintos no dan el mismo código; el código de una semana no se parece al de la anterior; se niega a codificar lo que no cuadra, también una franja que señala una obra terminada |
-| 4. El control | 8 | La tabla del apartado 8.5 |
+| 2. Los planos | 15 | El tamaño de los dos (202,1 bits y 48 caracteres en 3.º; 211,4 y 50 en 4.º), el reparto por bloques, que solo se distinguen en las medallas, lo que cabe en 20 caracteres, lo que costaría con 32 signos, la tabla del apartado 8.7, y que las obras, las destrezas y medallas de cada curso, los lugares del título y las listas cerradas son las de los datos del juego |
+| 3. Ida y vuelta | 9 | 5 000 barrios al azar de cada curso vuelven iguales; un barrio de 4.º con sus medallas; cada plano rechaza las medallas del otro; dos barrios distintos no dan el mismo código; el código de una semana no se parece al de la anterior; se niega a codificar lo que no cuadra |
+| 4. El control | 9 | La tabla del apartado 8.5, sobre ocho códigos de los dos cursos |
 | 5. Lo que el niño teclea | 12 | Minúsculas, espacios, letras parecidas y los siete motivos de rechazo, sin que el programa se rompa nunca |
-| 6. El puente con la partida | 11 | Una partida jugada con las reglas de verdad vuelve igual, sirve para seguir jugando, lo que no cabe se dice, la franja sigue a la obra que recibe las chispas, y 480 partidas de los cinco robots de la sección 01 van y vuelven con el mismo código |
+| 6. El puente con la partida | 13 | Una partida jugada con las reglas de verdad vuelve igual con los dos planos y sirve para seguir jugando; lo que no cabe se dice; la franja sigue a la obra que recibe las chispas; el título de calle llega al cortar la cinta del último lugar; 480 partidas de los cinco robots de la sección 01, y 12 más con el plano de 4.º, van y vuelven con el mismo código |
+| 7. Los comprobadores de datos | 2 | `comprobar-mapa.js` y `comprobar-problemas.js` terminan sin errores. Si el mapa o las plantillas se descuadran, `node --test` falla (comprobado en una copia con el mapa estropeado a propósito) |
 
-Las demás cifras de este documento (las 10 800 partidas de robot, el millón de códigos al azar, los tamaños de partida y de perfil, el QR, la tabla del apartado 8.7, el reloj del apartado 4.2 y el generador del anexo A con sus 45 000 cuentas) se han calculado en la segunda pasada con programas de un solo uso que llaman a estos mismos módulos y a los dos alumnos robot de las secciones 01 y 04. No se han guardado en el repositorio porque no eran parte del encargo; cada uno son unas decenas de líneas y se pueden rehacer con lo que dice cada apartado.
+Lo que no está en las pruebas se calculó a la hora del principio con tres programas cortos de usar y tirar, que no están en el repositorio porque no son parte del juego. Cada uno son unas treinta líneas que llaman a estos mismos módulos y se pueden rehacer así:
+
+- **Las 10 800 partidas de robot por el código (apartado 8.6):** para cada robot de `herramientas/simular-economia.js` (`ROBOTS`), cada escenario (`ESCENARIOS`) y las semillas 7 919 × 1 a 10, juega con `jugarJornada` todas las jornadas de doce semanas; después de cada una, pasa la partida por `camposDeLaPartida`, `codificar` (con los dos planos), `decodificar` y `partidaDesdeCampos`, comprueba que vuelve lo mismo, y apunta los recortes, la hucha, las fiestas, los bancos y el tamaño de la partida como texto.
+- **Los tamaños del perfil (apartado 7.4):** `simular` de `herramientas/simular-aprendizaje.js` con los robots rápido, medio y lento, una, dos y tres jornadas por semana, 20 respuestas por jornada y semillas 1 a 5; de cada perfil, su tamaño como texto, el número de destrezas y de datos por destreza, y el tamaño con `tms` redondeado.
+- **El QR (apartado 8.8):** la partida más grande del primer programa junto a cada uno de esos 45 perfiles, como texto y comprimidos con `zlib.deflateRawSync` al nivel 9, contra los 2 953 bytes de un QR.
+
+Los ensayos con el robot del prototipo que cita la sección 09 se repiten con `node herramientas/robot-prototipo.js`.

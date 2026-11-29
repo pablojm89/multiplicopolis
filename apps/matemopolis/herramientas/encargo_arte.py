@@ -11,11 +11,18 @@ Uso (desde apps/matemopolis/):
                                                      fija el estilo y monta el texto de las imágenes «pendiente-del-estilo»
   python3 herramientas/encargo_arte.py --elegir-tono a
                                                      fija el tono (a o b) de los personajes y figuritas de la calle
+  python3 herramientas/encargo_arte.py --subido 0     después de subir el encargo a GitHub: escribe en ISSUE.md el
+                                                     repositorio, la rama y el commit, para que el issue salga completo
   python3 herramientas/encargo_arte.py --lanzado 0 23
                                                      apunta que el lote 0 se ha lanzado en el issue n.º 23
   python3 herramientas/encargo_arte.py --plantilla   dibuja arte/referencias/plantilla-base.png (necesita Pillow)
+  python3 herramientas/encargo_arte.py --help        enseña esta ayuda y no hace nada más
 
-Con --raiz <carpeta> trabaja sobre otra copia del juego (para pruebas).
+Con --raiz <carpeta> trabaja sobre otra copia del juego (para pruebas). Una opción que no está en esta lista
+no se ejecuta: el programa avisa y termina sin tocar nada.
+
+Las rutas que se le dan a ChatGPT (`apps/matemopolis/arte/...` en el repo multiplicopolis) se sacan de git: si el
+juego vive en otro repositorio o en otra carpeta, el encargo y el issue salen con las rutas de allí.
 
 Cómo está pensado (igual que en La Lupa, con un encargo por lote):
 - datos/arte.json es la única lista válida. Las claves que empiezan por «_» son comunes
@@ -28,8 +35,10 @@ Cómo está pensado (igual que en La Lupa, con un encargo por lote):
   «editar» pide cambiar solo lo de la nota sobre la imagen entregada (arte/referencias/para-editar/<id>.png);
   «repetir» es el texto de siempre con la corrección añadida al final.
 """
+import hashlib
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -57,6 +66,30 @@ def leer(raiz=RAIZ):
 
 def escribir(arte, raiz=RAIZ):
     (raiz / "datos" / "arte.json").write_text(json.dumps(arte, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+CARPETA_POR_DEFECTO = "apps/matemopolis/"   # dónde está el juego en el repo multiplicopolis
+
+
+def git(raiz, *orden):
+    """Ejecuta una orden de git en la carpeta del juego. Devuelve su salida, o None si falla o no hay git."""
+    try:
+        r = subprocess.run(["git", "-C", str(raiz), *orden], capture_output=True, text=True)
+    except OSError:
+        return None
+    return r.stdout.strip() if r.returncode == 0 else None
+
+
+def carpeta_del_juego(raiz=RAIZ):
+    """La ruta del juego dentro de su repositorio, tal como la ve ChatGPT en GitHub: «apps/matemopolis/» en
+    multiplicopolis y «» si el juego está en la raíz de su propio repo. Fuera de git (copias de prueba), la de
+    multiplicopolis."""
+    prefijo = git(raiz, "rev-parse", "--show-prefix")
+    return CARPETA_POR_DEFECTO if prefijo is None else prefijo
+
+
+def huella(texto):
+    return hashlib.sha256(texto.encode("utf-8")).hexdigest()
 
 
 def imagenes(arte, lote=None):
@@ -248,7 +281,7 @@ def ficha(e):
     return f"{ancho} × {alto} · fondo {'transparente' if e['transparente'] else 'opaco'}"
 
 
-def encargo_md(arte, lote):
+def encargo_md(arte, lote, carpeta=CARPETA_POR_DEFECTO):
     datos = arte["_lotes"][str(lote)]
     pedidas = lo_que_se_pide(arte, lote)
     n = len(pedidas)
@@ -289,8 +322,8 @@ def encargo_md(arte, lote):
             "## Imágenes de entrada",
             "",
             "Estas imágenes se adjuntan cuando el texto de una imagen las nombra. Las que empiezan por "
-            "`arte/referencias/` están en el repositorio (carpeta `apps/matemopolis/`); las demás son imágenes "
-            "de este mismo lote, que se generan antes.",
+            f"`arte/referencias/` están en el repositorio ({f'carpeta `{carpeta}`' if carpeta else 'en su raíz'}); "
+            "las demás son imágenes de este mismo lote, que se generan antes.",
             "",
         ] + [f"- `{r}`" for r in refs] + [""]
     correcciones = [(i, e) for i, e in pedidas if e["estado"] in ("editar", "repetir")]
@@ -313,7 +346,7 @@ def encargo_md(arte, lote):
     lin += [
         "## Entrega",
         "",
-        f"Los PNG van en `apps/matemopolis/arte/entrega/`, con su nombre exacto, en una rama tuya "
+        f"Los PNG van en `{carpeta}arte/entrega/`, con su nombre exacto, en una rama tuya "
         f"`{datos['rama']}` (nunca en `main` ni en la rama de Claude), junto a un `MANIFIESTO.json` con esta forma:",
         "",
         "```json",
@@ -343,16 +376,33 @@ def sin_escribir(datos):
     return any(str(datos.get(c, "")).startswith("(") for c in ("saludo", "presentacion", "orden"))
 
 
-def issue_md(arte, lote):
+def estado_de_subida(arte, lote, carpeta=CARPETA_POR_DEFECTO):
+    """Dónde está subido el encargo del lote: el apunte de --subido si el ENCARGO.md de hoy es el que se subió;
+    None si no se ha subido o si ha cambiado después (y entonces el issue no puede apuntar a ese commit)."""
+    subido = arte["_lotes"][str(lote)].get("subido")
+    if subido and subido.get("encargo_sha256") == huella(encargo_md(arte, lote, carpeta)):
+        return subido
+    return None
+
+
+def issue_md(arte, lote, carpeta=CARPETA_POR_DEFECTO):
     datos = arte["_lotes"][str(lote)]
     pedidas = lo_que_se_pide(arte, lote)
     n = len(pedidas)
+    subido = estado_de_subida(arte, lote, carpeta)
+    if subido:
+        donde = (f"en el repositorio `{subido['repositorio']}`, rama `{subido['rama']}` "
+                 f"(commit `{subido['commit'][:7]}`)")
+        desde = f"`{subido['rama']}`"
+    else:
+        donde = "(el repositorio, la rama y el commit los escribe aquí Claude al subir el encargo)"
+        desde = "la rama del encargo"
     cuerpo = [
         datos["saludo"],
         "",
-        f"**Qué leer:** `apps/matemopolis/arte/lote-{lote}/ENCARGO.md` en la rama `RAMA` (commit `COMMIT`), con el "
-        "texto completo de cada imagen, listo para copiar. El estilo y las medidas están explicados en "
-        "`apps/matemopolis/arte/GUIA-DE-ESTILO.md`, y cómo funciona la zona, en `apps/matemopolis/arte/README.md`.",
+        f"**Qué leer:** `{carpeta}arte/lote-{lote}/ENCARGO.md` {donde}, con el texto completo de cada imagen, listo "
+        f"para copiar. El estilo y las medidas están explicados en `{carpeta}arte/GUIA-DE-ESTILO.md`, y cómo funciona "
+        f"la zona, en `{carpeta}arte/README.md`.",
         "",
     ]
     grupos = {}
@@ -371,26 +421,37 @@ def issue_md(arte, lote):
         cuerpo += ["Tres cosas a cuidar en este lote:"] + [f"- {c}" for c in datos["cuidar"]] + [""]
     cuerpo += ["### Reglas de siempre", ""] + [f"- {r}" for r in arte["_reglas"]] + [""]
     cuerpo += [
-        f"**Entrega:** los PNG en `apps/matemopolis/arte/entrega/`, en una rama tuya `{datos['rama']}` creada desde "
-        "`RAMA`, con un `MANIFIESTO.json` de SHA-256 (la forma exacta está al final del encargo). Toca solo esa "
+        f"**Entrega:** los PNG en `{carpeta}arte/entrega/`, en una rama tuya `{datos['rama']}` creada desde "
+        f"{desde}, con un `MANIFIESTO.json` de SHA-256 (la forma exacta está al final del encargo). Toca solo esa "
         "carpeta. Si no puedes escribir en el repo, dale un zip a Pablo.",
         "",
         "Orden sugerido: " + datos["orden"],
         "",
         "¡Gracias!",
     ]
-    aviso = []
-    if sin_escribir(datos):
-        aviso = ["> **Todavía no se puede lanzar:** faltan el saludo, la presentación y el orden de este lote "
-                 f"(`_lotes.{lote}` en `datos/arte.json`). Se escriben al cerrar el lote 0, con el estilo ya elegido.", ""]
+    if datos.get("issue"):
+        estado = f"**Issue creado:** n.º {datos['issue']}."
+    elif sin_escribir(datos):
+        estado = ("**Todavía no se puede lanzar:** faltan el saludo, la presentación y el orden de este lote "
+                  f"(`_lotes.{lote}` en `datos/arte.json`). Se escriben al cerrar el lote 0, con el estilo ya elegido.")
+    elif subido:
+        estado = ("**Listo para crear.** Lleva ya el repositorio, la rama y el commit del encargo. El issue todavía "
+                  "no está creado: lo crea Claude, o Pablo copiando tal cual el título y el cuerpo.")
+    else:
+        estado = ("**Todavía no se puede crear.** Falta un paso de Claude: subir el encargo a GitHub y ejecutar "
+                  f"`python3 herramientas/encargo_arte.py --subido {lote}`, que escribe aquí el repositorio, la rama "
+                  "y el commit. Nadie tiene que cambiar este texto a mano.")
+        if datos.get("subido"):
+            estado += (f" El encargo ha cambiado desde que se subió (commit `{datos['subido']['commit'][:7]}`): hay "
+                       "que volver a subirlo.")
     return "\n".join([
         f"# Texto del issue · Lote {lote}",
         "",
         "> Archivo generado por `herramientas/encargo_arte.py`. Es el texto para abrir el issue en GitHub, con el "
-        "mismo formato que los de La Lupa. **El issue no está creado.** Antes de crearlo hay que cambiar `RAMA` y "
-        "`COMMIT` por la rama y el commit donde esté subido el encargo.",
+        "mismo formato que los de La Lupa.",
         "",
-        *aviso,
+        "> " + estado,
+        "",
         "## Título",
         "",
         "```text",
@@ -409,8 +470,9 @@ def issue_md(arte, lote):
 def generar(arte, lote, raiz=RAIZ, solo_comprobar=False):
     """Escribe (o solo compara) el encargo y el issue de un lote. Devuelve la lista de archivos descuadrados."""
     carpeta = raiz / "arte" / f"lote-{lote}"
+    del_juego = carpeta_del_juego(raiz)
     distintos = []
-    for nombre, texto in (("ENCARGO.md", encargo_md(arte, lote)), ("ISSUE.md", issue_md(arte, lote))):
+    for nombre, texto in (("ENCARGO.md", encargo_md(arte, lote, del_juego)), ("ISSUE.md", issue_md(arte, lote, del_juego))):
         ruta = carpeta / nombre
         actual = ruta.read_text(encoding="utf-8") if ruta.exists() else None
         if actual != texto:
@@ -419,6 +481,32 @@ def generar(arte, lote, raiz=RAIZ, solo_comprobar=False):
                 carpeta.mkdir(parents=True, exist_ok=True)
                 ruta.write_text(texto, encoding="utf-8")
     return distintos
+
+
+def apuntar_subida(arte, lote, raiz=RAIZ):
+    """Apunta en _lotes el repositorio, la rama y el commit donde está subido el ENCARGO.md del lote, para que el
+    issue salga completo. Solo lo apunta si ese commit está en GitHub y lleva el encargo de hoy. Devuelve el apunte
+    o un texto con lo que falta."""
+    del_juego = carpeta_del_juego(raiz)
+    rama = git(raiz, "rev-parse", "--abbrev-ref", "HEAD")
+    commit = git(raiz, "rev-parse", "HEAD")
+    if not rama or not commit:
+        return "la carpeta del juego no está en un repositorio git"
+    if rama == "HEAD":
+        return "git no está en ninguna rama: cámbiate a la rama del encargo"
+    esperado = encargo_md(arte, lote, del_juego)
+    subido = git(raiz, "show", f"HEAD:{del_juego}arte/lote-{lote}/ENCARGO.md")
+    if subido is None or subido != esperado.strip():
+        return (f"el ENCARGO.md del lote {lote} que hay en el último commit no es el de hoy: genera el encargo, "
+                "haz commit y súbelo, y vuelve a ejecutar --subido")
+    if not git(raiz, "branch", "-r", "--contains", commit):
+        return f"el commit {commit[:7]} no está en GitHub todavía: súbelo (git push) y vuelve a ejecutar --subido"
+    url = git(raiz, "remote", "get-url", "origin") or ""
+    trozos = re.search(r"([^/:]+)/([^/]+?)(?:\.git)?/?$", url)
+    repositorio = f"{trozos[1]}/{trozos[2]}" if trozos else url
+    apunte = {"repositorio": repositorio, "rama": rama, "commit": commit, "encargo_sha256": huella(esperado)}
+    arte["_lotes"][str(lote)]["subido"] = apunte
+    return apunte
 
 
 def lotes_con_encargo(arte, raiz=RAIZ):
@@ -464,22 +552,66 @@ def dibujar_plantilla(raiz=RAIZ):
     return destino
 
 
+# Las órdenes que entiende el programa y cuántos valores lleva cada una detrás.
+ORDENES = {"--comprobar": 0, "--recomponer": 0, "--elegir-estilo": 1, "--elegir-tono": 1, "--lanzado": 2,
+           "--subido": 1, "--plantilla": 0}
+
+
+def leer_argumentos(args):
+    """Separa la carpeta (--raiz), la orden y los números de lote. Lanza ValueError si algo no se entiende,
+    para que una opción mal escrita no acabe escribiendo los encargos."""
+    raiz, orden, valores, lotes = RAIZ, None, [], []
+    k = 0
+    while k < len(args):
+        a = args[k]
+        if a == "--raiz":
+            if k + 1 >= len(args):
+                raise ValueError("--raiz necesita una carpeta detrás")
+            raiz, k = Path(args[k + 1]).resolve(), k + 2
+            continue
+        if a.startswith("-"):
+            if a not in ORDENES:
+                raise ValueError(f"no conozco la opción «{a}»")
+            if orden:
+                raise ValueError(f"solo se puede dar una orden cada vez («{orden}» y «{a}»)")
+            n = ORDENES[a]
+            valores = args[k + 1:k + 1 + n]
+            if len(valores) < n or any(v.startswith("--") for v in valores):
+                raise ValueError(f"«{a}» necesita {n} {'valor' if n == 1 else 'valores'} detrás")
+            orden, k = a, k + 1 + n
+            continue
+        if not a.isdigit():
+            raise ValueError(f"no entiendo «{a}»: un lote se da con su número (0, 1, 2…)")
+        lotes.append(int(a))
+        k += 1
+    if orden and lotes:
+        raise ValueError(f"los números de lote no van con «{orden}»")
+    return raiz, orden, valores, lotes
+
+
 def principal(args):
-    raiz = RAIZ
-    if "--raiz" in args:
-        k = args.index("--raiz")
-        raiz = Path(args[k + 1]).resolve()
-        args = args[:k] + args[k + 2:]
-    if "--plantilla" in args:
+    if "--help" in args or "-h" in args:
+        print(__doc__)
+        return 0
+    try:
+        raiz, orden, valores, numeros = leer_argumentos(args)
+    except ValueError as error:
+        print(f"Orden no válida: {error}. No se ha tocado nada. La ayuda: python3 herramientas/encargo_arte.py --help")
+        return 2
+    if orden == "--plantilla":
         print("Plantilla dibujada:", dibujar_plantilla(raiz).relative_to(raiz))
         return 0
     arte = leer(raiz)
+    for n in numeros:
+        if str(n) not in arte["_lotes"]:
+            print(f"No hay lote {n}. Los que hay: {', '.join(arte['_lotes'])}")
+            return 2
 
-    if "--recomponer" in args:
+    if orden == "--recomponer":
         print(f"Textos de encargo que cambian: {recomponer(arte)}")
         escribir(arte, raiz)
-    elif "--elegir-estilo" in args:
-        clave = args[args.index("--elegir-estilo") + 1]
+    elif orden == "--elegir-estilo":
+        clave = valores[0]
         if clave not in arte["_estilos"]:
             print(f"«{clave}» no es un estilo. Los que hay: {', '.join(arte['_estilos'])}")
             return 1
@@ -498,8 +630,8 @@ def principal(args):
         if not arte.get("_tono_elegido"):
             print("AVISO: todavía no hay tono elegido. Fíjalo con --elegir-tono antes de lanzar la calle, "
                   "o los personajes se encargarán sin tono.")
-    elif "--elegir-tono" in args:
-        clave = args[args.index("--elegir-tono") + 1]
+    elif orden == "--elegir-tono":
+        clave = valores[0]
         if clave not in arte["_tonos"]:
             print(f"«{clave}» no es un tono. Los que hay: {', '.join(arte['_tonos'])}")
             return 1
@@ -507,21 +639,34 @@ def principal(args):
         cambian = recomponer(arte)
         escribir(arte, raiz)
         print(f"Tono elegido: {arte['_tonos'][clave]['nombre']}. Textos de encargo que cambian: {cambian}")
-    elif "--lanzado" in args:
-        k = args.index("--lanzado")
-        lote, issue = int(args[k + 1]), int(args[k + 2])
-        n = 0
-        for id_, e in imagenes(arte, lote):
-            if e["estado"] == "lista-para-encargar":
-                e["estado"] = "encargada"
-                n += 1
-        arte["_lotes"][str(lote)].update(estado="lanzado", issue=issue)
-        escribir(arte, raiz)
-        print(f"Lote {lote} lanzado en el issue n.º {issue}: {n} imágenes pasan a «encargada»")
+    elif orden in ("--lanzado", "--subido"):
+        if not all(v.isdigit() for v in valores) or valores[0] not in arte["_lotes"]:
+            print(f"«{orden}» necesita el número de un lote que exista{' y el número del issue' if orden == '--lanzado' else ''}")
+            return 2
+        lote = int(valores[0])
+        if orden == "--lanzado":
+            issue = int(valores[1])
+            n = 0
+            for id_, e in imagenes(arte, lote):
+                if e["estado"] == "lista-para-encargar":
+                    e["estado"] = "encargada"
+                    n += 1
+            arte["_lotes"][str(lote)].update(estado="lanzado", issue=issue)
+            escribir(arte, raiz)
+            print(f"Lote {lote} lanzado en el issue n.º {issue}: {n} imágenes pasan a «encargada»")
+        else:
+            apunte = apuntar_subida(arte, lote, raiz)
+            if isinstance(apunte, str):
+                print(f"No se ha apuntado nada: {apunte}.")
+                return 1
+            escribir(arte, raiz)
+            print(f"Lote {lote}: encargo subido a {apunte['repositorio']}, rama {apunte['rama']}, commit "
+                  f"{apunte['commit'][:7]}. ISSUE.md ya lleva esos datos: sube este cambio y crea el issue con su "
+                  "título y su cuerpo.")
+        numeros = [lote]
 
     fallos = problemas(arte)
-    comprobar = "--comprobar" in args
-    numeros = [int(a) for a in args if a.isdigit()] if not any(a.startswith("--") for a in args) else []
+    comprobar = orden == "--comprobar"
     lotes = numeros or lotes_con_encargo(arte, raiz)
     if not fallos:
         for lote in lotes:

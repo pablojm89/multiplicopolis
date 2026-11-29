@@ -76,11 +76,14 @@ export const PARAMETROS = Object.freeze({
   jornadasSinTocarParaCeder: 2, // si el niño no pisa el lugar de una destreza, esta cede su hueco
 
   // --- Quien va despacio ---
-  segundosParaTurnoCorto: 45, // mediana de segundos por cuenta
-  segundosParaVolverAlTurnoNormal: 30,
+  // Los tres umbrales de entrada son los de datos/economia.json, que manda sobre este archivo:
+  // el juego los pasa con «parametrosDeLaEconomia» y una prueba vigila que estos valores de
+  // partida sean los mismos. Todos se miden con la mediana de segundos por cliente de turno.
+  segundosParaTurnoCorto: 40, // economia.json: turnos.corto_desde_seg_por_cuenta
+  segundosParaPedidoDeDos: 36, // economia.json: pedidos.dos_desde_seg_por_cuenta
+  segundosParaPedidoDeUno: 48, // economia.json: pedidos.uno_desde_seg_por_cuenta (y dibujado)
+  segundosParaVolverAlTurnoNormal: 30, // solo del motor: economia.json no dice cuándo se vuelve
   medidasMinimasDeRitmo: 8,
-  segundosDeProblemaParaPedidoDeDos: 100,
-  segundosDeProblemaParaPedidoDeUno: 150,
   topeDeSegundosPorCuenta: 90, // igual que el indicador de tiempo con tarea
 
   // --- Situar al niño (cuentas del curso anterior) ---
@@ -222,6 +225,25 @@ function normalizarCriterios(criterios) {
   return salida;
 }
 
+/**
+ * Los números de datos/economia.json que también usa el motor, con los nombres del motor. El
+ * juego los pasa a «prepararMapa» para que haya un solo juego de números:
+ *   prepararMapa(destrezas, { ...parametrosDeLaEconomia(economia), ...otros })
+ * El motor no lee el archivo: no carga nada de la red (las reglas no tocan la red).
+ */
+export function parametrosDeLaEconomia(economia) {
+  const t = economia?.turnos ?? {};
+  const p = economia?.pedidos ?? {};
+  const salida = {};
+  const poner = (nombre, valor) => { if (typeof valor === 'number') salida[nombre] = valor; };
+  poner('tamanoDeTurno', t.clientes_normal);
+  poner('tamanoDeTurnoCorto', t.clientes_corto);
+  poner('segundosParaTurnoCorto', t.corto_desde_seg_por_cuenta);
+  poner('segundosParaPedidoDeDos', p.dos_desde_seg_por_cuenta);
+  poner('segundosParaPedidoDeUno', p.uno_desde_seg_por_cuenta);
+  return salida;
+}
+
 export function prepararMapa(destrezas, parametros = {}) {
   const P = Object.freeze({ ...PARAMETROS, ...parametros });
   const porId = {};
@@ -353,7 +375,7 @@ export function crearPerfil(ajustes = {}) {
     ultimoDia: 0,
     jornadasDeRepasoPendientes: 0,
     hueso: null, // { id, dia }: el hueso de la jornada anterior
-    ritmo: { segundos: [], segundosDeProblema: [], corto: false },
+    ritmo: { segundos: [], corto: false }, // segundos por cliente de turno (los últimos 20)
     situar: { bien: 0, mal: 0 }, // destrezas del curso anterior que traía sabidas y que no
     precipitadasSeguidas: 0,
   };
@@ -564,11 +586,10 @@ function apuntar(perfil, mapa, respuesta, secundaria = false) {
     if (limpio) hoyD.limpias += 1;
   }
   if (typeof respuesta.ms === 'number' && !enTaller && !secundaria) {
-    // El ritmo se mide con los clientes de los turnos (sin contar tablas ni cálculo mental, que
-    // son rápidos por naturaleza) y, aparte, con los problemas del tablón.
-    const seg = Math.min(respuesta.ms / 1000, P.topeDeSegundosPorCuenta * 4);
-    if (respuesta.modo === 'pedido') empujar(perfil.ritmo.segundosDeProblema, seg, 9);
-    else if (respuesta.modo === 'turno' && !d.fluidez) empujar(perfil.ritmo.segundos, Math.min(seg, P.topeDeSegundosPorCuenta), 20);
+    // El ritmo se mide solo con los clientes de los turnos, sin contar tablas ni cálculo mental,
+    // que son rápidos por naturaleza. Con esa misma medida se deciden el turno corto y el tamaño
+    // del pedido del tablón (datos/economia.json).
+    if (respuesta.modo === 'turno' && !d.fluidez) empujar(perfil.ritmo.segundos, Math.min(respuesta.ms / 1000, P.topeDeSegundosPorCuenta), 20);
   }
   if (respuesta.error) p.errores[respuesta.error] = (p.errores[respuesta.error] ?? 0) + 1;
 
@@ -1070,17 +1091,22 @@ export function tamanoDeTurno(perfil, mapa) {
   return vaDespacio(perfil, mapa) ? P.tamanoDeTurnoCorto : P.tamanoDeTurno;
 }
 
-/** Tres problemas, dos, o uno solo y dibujado. */
+/**
+ * Tres problemas, dos, o uno solo y dibujado. Lo decide el ritmo del niño en los turnos, como
+ * dice datos/economia.json: tres por debajo de 36 segundos por cliente, dos de 36 a 48 y uno
+ * desde 48. El maestro puede marcar el pedido de uno en la ficha.
+ */
 export function tamanoDePedido(perfil, mapa) {
   const P = mapa.parametros;
   if (perfil.ajustes.pedidoCorto) return { problemas: 1, dibujado: true };
-  const m = mediana(perfil.ritmo.segundosDeProblema);
-  if (m !== null && perfil.ritmo.segundosDeProblema.length >= 2) {
-    if (m > P.segundosDeProblemaParaPedidoDeUno) return { problemas: 1, dibujado: true };
-    if (m > P.segundosDeProblemaParaPedidoDeDos) return { problemas: 2, dibujado: false };
+  const segundos = perfil.ritmo.segundos;
+  if (segundos.length >= P.medidasMinimasDeRitmo) {
+    const m = mediana(segundos);
+    if (m >= P.segundosParaPedidoDeUno) return { problemas: 1, dibujado: true };
+    if (m >= P.segundosParaPedidoDeDos) return { problemas: 2, dibujado: false };
     return { problemas: P.tamanoDePedido, dibujado: false };
   }
-  // Sin medidas de problemas todavía: quien va de turno corto empieza por el pedido de dos.
+  // Sin medidas bastantes todavía: si el maestro le ha marcado turnos cortos, pedido de dos.
   return vaDespacio(perfil, mapa) ? { problemas: 2, dibujado: false } : { problemas: P.tamanoDePedido, dibujado: false };
 }
 
@@ -1993,7 +2019,8 @@ export function erroresFrecuentes(perfil, id, cuantos = 2) {
 // cuenta nunca: lo de casa (`delCentro: false`, o una ficha con `partidaDeCasa`), el reto con
 // tiempo (no escribe en el perfil), lo corregido o con ayuda (no mueve la medalla), lo de
 // 1.er ciclo, lo de un trimestre posterior y, en 4.º, lo de 3.º que es solo escalón previo. Las
-// destrezas apartadas no entran. Las medallas que llegaran por un código tecleado tienen que
+// destrezas apartadas sí entran, con su estado real y sus ejercicios de revisión, y el criterio
+// lleva el aviso 'con-destrezas-apartadas'. Las medallas que llegaran por un código tecleado tienen que
 // guardarse fuera de «perfil.destrezas» (concepto, apartado 11.2, regla 7): esto solo lee ese campo.
 //
 // La salida usa los nombres del documento 06 (apartados 3.12 y 5, parte H, y su anexo):
@@ -2150,14 +2177,18 @@ export function proponerNotas(perfil, mapa, {
   if (casiTodoPrimerCiclo && regla === 'documento-06') return todoSinNota('trabaja-sobre-todo-primer-ciclo');
   const avisos = casiTodoPrimerCiclo ? ['trabaja-sobre-todo-primer-ciclo'] : [];
 
-  // Las destrezas del curso del niño que ya le tocan por el plan, sin las apartadas.
+  // Las destrezas del curso del niño que ya le tocan por el plan. Las apartadas con «Esto aún
+  // no lo hemos dado» entran igual, con su estado real: si no, apartar lo que peor se lleva
+  // sacaría de la nota sus respuestas y sus ejercicios del día de revisión. Una apartada con
+  // menos de diez respuestas no tiene puntos, como cualquier otra (no hay datos, no es un
+  // suspenso). El maestro lo ve en el aviso «con-destrezas-apartadas».
   const delCurso = [];
   for (const d of mapa.lista) {
     const { papel, trimestre: t } = papelEnElCurso(d, curso);
     if (papel !== 'principal' && papel !== 'practica') continue;
     if (t > trimestre) continue; // lo de un trimestre posterior no entra aunque se haya entrenado
-    if (estaApartada(perfil.destrezas[d.id], hoyN)) continue;
-    delCurso.push({ d, papel, delTrimestre: t === trimestre, p: perfil.destrezas[d.id] });
+    const p = perfil.destrezas[d.id];
+    delCurso.push({ d, papel, delTrimestre: t === trimestre, p, apartada: estaApartada(p, hoyN) });
   }
   const ejercicios = ejerciciosDeRevision(revisiones, curso, trimestre);
 
@@ -2174,6 +2205,7 @@ export function proponerNotas(perfil, mapa, {
       ? notaDeCriterioConcepto(aqui, ejerciciosAqui, perfil, mapa, hoyN)
       : notaDeCriterioDel06(aqui, ejerciciosAqui, perfil, mapa, hoyN, pesoRevision);
     Object.assign(fila, calculo.campos);
+    if (aqui.some((x) => x.apartada)) fila.avisos.push('con-destrezas-apartadas');
     // «Mucho en pareja»: más de la mitad de las respuestas que la sostienen, en el modo de parejas.
     const sostienen = fila.destrezas.map((x) => perfil.destrezas[x.id]).filter(Boolean).map(completarFicha);
     const enPareja = suma(sostienen.map((p) => p.dondeRespondio.pareja));
@@ -2206,7 +2238,7 @@ function notaDeCriterioConcepto(aqui, ejerciciosAqui, perfil, mapa, hoy) {
       destrezas.push({
         id: x.d.id, nombre: x.d.nombre, papel: x.papel, medalla: MEDALLAS[x.p?.medalla ?? 0],
         porSacarleBrillo: Boolean(x.p && x.p.medalla >= ORO && !x.p.brillo), escalon: x.p?.esc ?? null,
-        puntos, peso, delTrimestre: x.delTrimestre, respuestas: x.n, bajada: x.bajada,
+        puntos, peso, delTrimestre: x.delTrimestre, respuestas: x.n, bajada: x.bajada, apartada: x.apartada,
       });
     }
     campos.destrezas = destrezas;
@@ -2252,7 +2284,7 @@ function notaDeCriterioDel06(aqui, ejerciciosAqui, perfil, mapa, hoy, pesoRevisi
     destrezas.push({
       id: x.d.id, nombre: x.d.nombre, papel: x.papel, medalla: llevaMedalla(x.d) ? MEDALLAS[x.p?.medalla ?? 0] : null,
       escalon: x.p?.esc ?? null, puntos, revision: propios.length ? { aciertos: bien, ejercicios: propios.length, valor: revision } : null,
-      valorFinal: valor, peso, delTrimestre: x.delTrimestre, respuestas: x.p?.n ?? 0,
+      valorFinal: valor, peso, delTrimestre: x.delTrimestre, respuestas: x.p?.n ?? 0, apartada: x.apartada,
     });
   }
   const campos = { destrezas, avisos: [] };

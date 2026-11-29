@@ -13,7 +13,7 @@ import {
   elegirEnAprendizaje, informe, libreta, misHuesos, prepararMapa, probabilidadDeAcierto,
   proponerLugares, puedeApartar, registrarRespuesta, repasosVencidos, talleresAbiertos,
   tamanoDePedido, tamanoDeTurno, vaDespacio, componerReto, cerrarReto, destrezasDelReto, erroresFrecuentes,
-  puertasDeLosTalleres, recomendarTaller, proponerNotas, corregirNota, notaParaSeneca, terminoDeSeneca,
+  puertasDeLosTalleres, recomendarTaller, parametrosDeLaEconomia, proponerNotas, corregirNota, notaParaSeneca, terminoDeSeneca,
   redondearNota, papelEnElCurso, notaDelTrimestre, gradoDeLaNota,
 } from '../dominio/motor.js';
 import { simular } from '../herramientas/simular-aprendizaje.js';
@@ -603,6 +603,8 @@ test('turnos y pedidos cortos: los marca el maestro o los detecta el motor por e
   const marcado = crearPerfil({ turnosCortos: true, pedidoCorto: true });
   assert.equal(tamanoDeTurno(marcado, mapa), 3);
   assert.deepEqual(tamanoDePedido(marcado, mapa), { problemas: 1, dibujado: true });
+  const soloTurnos = crearPerfil({ turnosCortos: true });
+  assert.deepEqual(tamanoDePedido(soloTurnos, mapa), { problemas: 2, dibujado: false }, 'sin medidas, turno corto marcado: pedido de dos');
 
   const perfil = crearPerfil();
   abrirJornada(perfil, mapa, { hoy: DIA });
@@ -613,14 +615,54 @@ test('turnos y pedidos cortos: los marca el maestro o los detecta el motor por e
   const turno = componerTurno(perfil, mapa, { lugar: 'panaderia', hoy: DIA });
   assert.equal(turno.cuentas.length, 3);
   assert.equal(turno.corto, true);
-  assert.equal(componerPedido(perfil, mapa, { hoy: DIA }).cuentas.length, 2, 'sin medidas de problemas, pedido de dos');
-  for (let i = 0; i < 3; i++) responder(perfil, 'que-operacion-es', { escalon: 1, modo: 'pedido', ms: 200000, opciones: 4 });
   const pedido = componerPedido(perfil, mapa, { hoy: DIA });
-  assert.equal(pedido.cuentas.length, 1);
+  assert.equal(pedido.cuentas.length, 1, 'a 60 segundos por cliente, pedido de uno');
   assert.equal(pedido.dibujado, true);
   // Y vuelve al turno normal cuando coge ritmo.
   for (let i = 0; i < 20; i++) responder(perfil, 'dar-la-vuelta', { escalon: 1, ms: 20000 });
   assert.equal(tamanoDeTurno(perfil, mapa), 5);
+  assert.deepEqual(tamanoDePedido(perfil, mapa), { problemas: 3, dibujado: false });
+  // Los problemas del tablón no entran en la medida: solo los clientes de los turnos.
+  for (let i = 0; i < 9; i++) responder(perfil, 'que-operacion-es', { escalon: 1, modo: 'pedido', ms: 200000, opciones: 4 });
+  assert.deepEqual(tamanoDePedido(perfil, mapa), { problemas: 3, dibujado: false });
+});
+
+test('los umbrales del ritmo son los de datos/economia.json: turno corto desde 40 s; pedido de dos desde 36 y de uno desde 48', () => {
+  const ruta = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'datos', 'economia.json');
+  const economia = JSON.parse(readFileSync(ruta, 'utf8'));
+  const deLaEconomia = parametrosDeLaEconomia(economia);
+  assert.deepEqual(deLaEconomia, {
+    tamanoDeTurno: economia.turnos.clientes_normal,
+    tamanoDeTurnoCorto: economia.turnos.clientes_corto,
+    segundosParaTurnoCorto: economia.turnos.corto_desde_seg_por_cuenta,
+    segundosParaPedidoDeDos: economia.pedidos.dos_desde_seg_por_cuenta,
+    segundosParaPedidoDeUno: economia.pedidos.uno_desde_seg_por_cuenta,
+  });
+  assert.equal(economia.turnos.muy_corto_desde_seg_por_cuenta, null, 'el turno de dos clientes está apagado; si se enciende, el motor tiene que saber darlo');
+  // Los valores de partida del motor son los mismos: no hay un segundo juego de números.
+  for (const [nombre, valor] of Object.entries(deLaEconomia)) assert.equal(PARAMETROS[nombre], valor, nombre);
+  const elMapa = prepararMapa(DESTREZAS_DE_EJEMPLO, deLaEconomia);
+  const conRitmo = (segundos) => {
+    const perfil = crearPerfil();
+    abrirJornada(perfil, elMapa, { hoy: DIA });
+    for (let i = 0; i < 20; i++) responder(perfil, 'dar-la-vuelta', { escalon: 1, ms: segundos * 1000 }, elMapa);
+    return { turno: tamanoDeTurno(perfil, elMapa), pedido: tamanoDePedido(perfil, elMapa).problemas };
+  };
+  assert.deepEqual(conRitmo(35), { turno: 5, pedido: 3 });
+  assert.deepEqual(conRitmo(36), { turno: 5, pedido: 2 });
+  assert.deepEqual(conRitmo(39), { turno: 5, pedido: 2 });
+  assert.deepEqual(conRitmo(40), { turno: 3, pedido: 2 });
+  assert.deepEqual(conRitmo(48), { turno: 3, pedido: 1 });
+  // La vuelta al turno normal (30 s) es solo del motor: entre 31 y 39 s sigue en turno corto.
+  const perfil = crearPerfil();
+  abrirJornada(perfil, elMapa, { hoy: DIA });
+  for (let i = 0; i < 20; i++) responder(perfil, 'dar-la-vuelta', { escalon: 1, ms: 45000 }, elMapa);
+  assert.equal(tamanoDeTurno(perfil, elMapa), 3);
+  for (let i = 0; i < 20; i++) responder(perfil, 'dar-la-vuelta', { escalon: 1, ms: 34000 }, elMapa);
+  assert.equal(tamanoDeTurno(perfil, elMapa), 3);
+  assert.equal(tamanoDePedido(perfil, elMapa).problemas, 3, 'el pedido sigue la mediana, sin vuelta aparte');
+  for (let i = 0; i < 20; i++) responder(perfil, 'dar-la-vuelta', { escalon: 1, ms: 30000 }, elMapa);
+  assert.equal(tamanoDeTurno(perfil, elMapa), 5);
 });
 
 // ---------------------------------------------------------------------------
@@ -1536,7 +1578,7 @@ test('la regla del documento 06 da los números de su ejemplo: Lince 7, 6,67 en 
   assert.deepEqual(fila(delConcepto, '5.2').deLaRevision, { valor: 60 / 9, aciertos: 6, ejercicios: 9 }, 'los ejercicios del 5.2 son los de tablas, repartir y dar la vuelta, no los del problema');
 });
 
-test('la regla del documento 06 no da nota si casi todo es de 1.er ciclo, y en las dos las apartadas no entran', () => {
+test('la regla del documento 06 no da nota si casi todo es de 1.er ciclo', () => {
   const perfil = crearPerfil({ plan: { curso: 3, trimestre: 2 } });
   fijar(perfil, 'tablas-del-3-4-y-6', { medalla: 2 });
   fijar(perfil, 'dar-la-vuelta', { medalla: 2 });
@@ -1545,9 +1587,53 @@ test('la regla del documento 06 no da nota si casi todo es de 1.er ciclo, y en l
   const concepto = proponerNotas(perfil, mapa, { hoy: DIA });
   assert.deepEqual(concepto.avisos, ['trabaja-sobre-todo-primer-ciclo'], 'la del concepto avisa y la propone igual');
   assert.equal(fila(concepto, '5.2').nota, 6);
-  perfil.destrezas['dar-la-vuelta'].apartadaHasta = DIA + 10;
-  assert.equal(fila(proponerNotas(perfil, mapa, { hoy: DIA }), '5.2').motivo, 'datos-insuficientes', 'la apartada no cuenta');
   assert.throws(() => proponerNotas(perfil, mapa, { regla: 'otra' }));
+});
+
+test('apartar no saca nada de la nota: la apartada cuenta con su estado real y sus ejercicios de revisión, en las dos reglas', () => {
+  // Búho 12 del documento 06 (apartado 7.4): en el 5.2, con la regla del 06, saca 51,7 ÷ 10 = 5,17.
+  // Repartir en cajas, la que peor lleva, tiene solo 5 respuestas y entra por su revisión (1 de 3).
+  const buho = crearPerfil({ plan: { curso: 3, trimestre: 2 } });
+  fijar(buho, 'tablas-del-3-4-y-6', { esc: 2 }); // aprendiendo en el escalón 2 → 4
+  fijar(buho, 'repartir-en-cajas-con-resto', { n: 5, esc: 1 }); // sin datos: solo su revisión
+  fijar(buho, 'tablas-del-2-5-y-10', { medalla: 2, esc: 3 }); // plata en el escalón 3 → 7
+  fijar(buho, 'dar-la-vuelta', { medalla: 2, esc: 2 }); // plata en el escalón 2 → 6
+  fijar(buho, 'juntar-una-cantidad-con-monedas', { n: 4 });
+  const papel = { dia: DIA + 80, hoja: 'A', version: 1, curso: 3, trimestre: 2, destrezas: [
+    { destreza: 'tablas-del-3-4-y-6', aciertos: 2, ejercicios: 3 },
+    { destreza: 'repartir-en-cajas-con-resto', aciertos: 1, ejercicios: 3 },
+    { destreza: 'dar-la-vuelta', aciertos: 2, ejercicios: 3 },
+    { destreza: 'problema-de-un-paso', aciertos: 1, ejercicios: 3 },
+  ] };
+  const antes = {};
+  for (const regla of ['concepto', 'documento-06']) antes[regla] = fila(proponerNotas(buho, mapa, { hoy: DIA, revisiones: [papel], regla }), '5.2');
+  assert.deepEqual([antes['documento-06'].valor, antes['documento-06'].nota, antes['documento-06'].termino], [5.17, 5, 'SU']);
+  assert.ok(!antes.concepto.avisos.includes('con-destrezas-apartadas'));
+  // Ahora la aparta («Esto aún no lo hemos dado»): la nota no cambia y el maestro lo ve.
+  abrirJornada(buho, mapa, { hoy: DIA });
+  buho.destrezas['repartir-en-cajas-con-resto'].fase = 'aprendiendo';
+  if (!buho.enAprendizaje.includes('repartir-en-cajas-con-resto')) buho.enAprendizaje.push('repartir-en-cajas-con-resto');
+  assert.equal(apartarDestreza(buho, mapa, 'repartir-en-cajas-con-resto', { hoy: DIA }).apartada, true);
+  for (const regla of ['concepto', 'documento-06']) {
+    const despues = fila(proponerNotas(buho, mapa, { hoy: DIA + 1, revisiones: [papel], regla }), '5.2');
+    assert.equal(despues.valor, antes[regla].valor, regla);
+    assert.equal(despues.nota, antes[regla].nota, regla);
+    assert.ok(despues.avisos.includes('con-destrezas-apartadas'), regla);
+    if (regla === 'documento-06') assert.ok(despues.destrezas.some((x) => x.id === 'repartir-en-cajas-con-resto' && x.apartada));
+  }
+  const del06 = fila(proponerNotas(buho, mapa, { hoy: DIA + 1, revisiones: [papel], regla: 'documento-06' }), '5.2');
+  assert.deepEqual(del06.destrezas.find((x) => x.id === 'repartir-en-cajas-con-resto').revision, { aciertos: 1, ejercicios: 3, valor: 10 / 3 },
+    'los ejercicios de revisión de la apartada siguen contando');
+  // Una apartada con menos de diez respuestas no tiene puntos, como cualquier otra: no es un suspenso.
+  const poco = crearPerfil({ plan: { curso: 3, trimestre: 2 } });
+  fijar(poco, 'tablas-del-3-4-y-6', { medalla: 2 });
+  fijar(poco, 'dar-la-vuelta', { medalla: 2 });
+  fijar(poco, 'repartir-en-cajas-con-resto', { n: 3, limpios: 0, esc: 1 });
+  const sinApartar = fila(proponerNotas(poco, mapa, { hoy: DIA }), '5.2');
+  poco.destrezas['repartir-en-cajas-con-resto'].apartadaHasta = DIA + 10;
+  const apartada = fila(proponerNotas(poco, mapa, { hoy: DIA }), '5.2');
+  assert.equal(apartada.valor, sinApartar.valor);
+  assert.ok(!apartada.deLoDominado.destrezas.some((x) => x.id === 'repartir-en-cajas-con-resto'));
 });
 
 test('el grado en palabras es la franja de la nota, y la nota avisa si casi todo se respondió en pareja', () => {

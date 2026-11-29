@@ -68,7 +68,7 @@ const navegador = await cargarChromium().launch();
 {
   const pagina = await navegador.newPage({ viewport: { width: 1366, height: 768 } });
   await pagina.goto(pathToFileURL(path.join(carpetaMaquetas, '02-mapa.html')).href);
-  await pagina.click('a.solar.c2');
+  await pagina.click('a.solar.s3');
   const estado = await pagina.evaluate(() => document.documentElement.dataset.estado);
   const panel = await pagina.evaluate(() => [...document.querySelectorAll('.panel')].find((p) => p.getClientRects().length)?.querySelector('h2')?.innerText);
   if (estado === '2' && panel === 'Aula') bien('Abierta desde la carpeta, pulsar el Aula abre su panel');

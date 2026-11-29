@@ -3,8 +3,10 @@
 //
 // Qué hace este archivo:
 //   1. Define el ALFABETO del código (23 signos que no se confunden entre sí y sin vocales).
-//   2. Define el PLANO de la primera calle: la lista cerrada de datos que viajan y cuántos
-//      valores puede tomar cada uno. De ahí sale el tamaño REAL del código (medirPlano).
+//   2. Define los PLANOS de la primera calle, uno para 3.º y otro para 4.º (decisión 2 de Pablo:
+//      la calle sirve para los dos cursos): la lista cerrada de datos que viajan y cuántos
+//      valores puede tomar cada uno. De ahí sale el tamaño REAL del código (medirPlano). La
+//      primera letra del código dice qué plano es, y con él, de qué curso.
 //   3. Codifica y decodifica (codificar, decodificar), con dos caracteres de control que
 //      delatan cualquier carácter mal copiado y cualquier par de vecinos cambiados de orden.
 //   4. Hace de puente con la partida de sim/economia.js (camposDeLaPartida, partidaDesdeCampos).
@@ -63,12 +65,17 @@ export const CARACTERES_DE_CONTROL = 2;
 export const TAMANO_DE_GRUPO = 4;
 
 // ---------------------------------------------------------------------------------------------
-// 2. El plano de la primera calle
+// 2. Los planos de la primera calle
 // ---------------------------------------------------------------------------------------------
 // Un plano es una lista ordenada de campos. Cada campo dice su nombre, cuántos valores distintos
 // puede tomar («valores») y desde qué número empieza («desde», 0 si no se dice).
-// EL ORDEN Y LOS TAMAÑOS NO SE CAMBIAN NUNCA: de ellos depende que un código antiguo se pueda leer.
-// Si hay que cambiar algo, se hace un plano nuevo con otra letra y el viejo se conserva.
+// EL ORDEN Y LOS TAMAÑOS NO SE CAMBIAN NUNCA desde el día en que el juego dé el primer código a
+// un niño: de ellos depende que un código antiguo se pueda leer. Si después hay que cambiar algo,
+// se hace un plano nuevo con otra letra y el viejo se conserva.
+//
+// Hay un plano por curso. Los dos llevan lo mismo (barrio, obras, contadores, calendario) salvo
+// las medallas y el hueso, que salen de la lista de destrezas de ese curso. El curso no viaja
+// como campo: lo dice la letra del plano.
 
 /** Las 20 obras de la primera calle, en el orden del plano (ids de datos/economia.json). */
 export const OBRAS_DE_LA_CALLE_1 = Object.freeze([
@@ -81,24 +88,60 @@ export const OBRAS_DE_LA_CALLE_1 = Object.freeze([
 /** Lo que está hecho desde el primer minuto y por eso no viaja. */
 export const SIEMPRE_HECHAS = Object.freeze(['conserjeria']);
 
-/** Las 24 destrezas de la primera calle (ids de datos/mapa-destrezas.json), para decir cuál es el hueso. */
-export const DESTREZAS_DE_LA_CALLE_1 = Object.freeze([
-  'sumas-y-restas-sin-llevadas', 'dobles-y-mitades', 'euros-enteros', 'reloj-en-punto-y-media',
-  'leer-y-descomponer-hasta-9999', 'comparar-y-ordenar-hasta-9999', 'sumar-y-restar-de-cabeza-hasta-100',
-  'completar-a-100-y-a-1000', 'suma-con-llevadas-hasta-999', 'resta-con-llevadas-hasta-999', 'me-llega',
-  'filas-por-columnas', 'tablas-del-2-5-y-10', 'tablas-del-3-4-y-6', 'repartir-en-cajas-con-resto',
-  'juntar-una-cantidad-con-monedas', 'dar-la-vuelta', 'que-operacion-es', 'problema-de-un-paso',
-  'cuela-cuentas', 'leer-el-reloj-y-duraciones', 'perimetro-en-cuadricula', 'igualdad-con-hueco',
-  'leer-un-grafico-de-barras',
-]);
+/**
+ * Las destrezas de la primera calle en cada curso (ids de datos/mapa-destrezas.json, bloque
+ * «primera_calle_por_curso»), para decir cuál es el hueso.
+ *   3.º: 24 (10 principales, 10 de práctica y 4 de 1.er ciclo).
+ *   4.º: 30 (10 principales, 10 de práctica y 10 previas de 3.º).
+ */
+export const DESTREZAS_DE_LA_CALLE_1 = Object.freeze({
+  3: Object.freeze([
+    'sumas-y-restas-sin-llevadas', 'dobles-y-mitades', 'euros-enteros', 'reloj-en-punto-y-media',
+    'leer-y-descomponer-hasta-9999', 'comparar-y-ordenar-hasta-9999', 'sumar-y-restar-de-cabeza-hasta-100',
+    'completar-a-100-y-a-1000', 'suma-con-llevadas-hasta-999', 'resta-con-llevadas-hasta-999', 'me-llega',
+    'filas-por-columnas', 'tablas-del-2-5-y-10', 'tablas-del-3-4-y-6', 'repartir-en-cajas-con-resto',
+    'juntar-una-cantidad-con-monedas', 'dar-la-vuelta', 'que-operacion-es', 'problema-de-un-paso',
+    'cuela-cuentas', 'leer-el-reloj-y-duraciones', 'perimetro-en-cuadricula', 'igualdad-con-hueco',
+    'leer-un-grafico-de-barras',
+  ]),
+  4: Object.freeze([
+    'leer-y-descomponer-hasta-9999', 'sumar-y-restar-hasta-9999', 'tablas-del-7-8-y-9',
+    'multiplicar-por-una-cifra', 'multiplicar-por-dos-cifras', 'dividir-entre-una-cifra', 'dar-la-vuelta',
+    'que-operacion-es', 'problema-de-dos-pasos', 'problema-con-el-dato-escondido',
+    'comparar-y-ordenar-hasta-9999', 'redondear', 'estimar-una-cuenta', 'calculo-mental-por-compensacion',
+    'multiplicar-por-10-100-y-1000', 'numeros-romanos', 'leer-el-reloj-y-duraciones', 'igualdad-con-hueco',
+    'cuela-cuentas', 'prueba-de-la-division',
+    'tablas-del-2-5-y-10', 'tablas-del-3-4-y-6', 'sumar-y-restar-con-ceros', 'resta-con-llevadas-hasta-999',
+    'repartir-en-cajas-con-resto', 'filas-por-columnas', 'perimetro-en-cuadricula', 'problema-de-un-paso',
+    'problema-de-repartir-y-agrupar', 'problema-de-dos-pasos-guiado',
+  ]),
+});
 
-/** Las 14 que llevan medalla: las diez principales y las cuatro de 1.er ciclo. */
-export const MEDALLAS_DE_LA_CALLE_1 = Object.freeze([
-  'sumas-y-restas-sin-llevadas', 'dobles-y-mitades', 'euros-enteros', 'reloj-en-punto-y-media',
-  'leer-y-descomponer-hasta-9999', 'sumar-y-restar-de-cabeza-hasta-100', 'resta-con-llevadas-hasta-999',
-  'filas-por-columnas', 'tablas-del-2-5-y-10', 'tablas-del-3-4-y-6', 'repartir-en-cajas-con-resto',
-  'dar-la-vuelta', 'que-operacion-es', 'problema-de-un-paso',
-]);
+/**
+ * Las que llevan medalla en cada curso.
+ *   3.º: 14, las diez principales y las cuatro de 1.er ciclo.
+ *   4.º: 17, las diez principales y las siete previas de 3.º que son principales en el mapa (las
+ *        otras tres previas son de práctica y no tienen medalla). Las previas hacen en 4.º el
+ *        papel que en 3.º hacen las de 1.er ciclo: llevan su medalla, pero no suben la nota de 4.º.
+ */
+export const MEDALLAS_DE_LA_CALLE_1 = Object.freeze({
+  3: Object.freeze([
+    'sumas-y-restas-sin-llevadas', 'dobles-y-mitades', 'euros-enteros', 'reloj-en-punto-y-media',
+    'leer-y-descomponer-hasta-9999', 'sumar-y-restar-de-cabeza-hasta-100', 'resta-con-llevadas-hasta-999',
+    'filas-por-columnas', 'tablas-del-2-5-y-10', 'tablas-del-3-4-y-6', 'repartir-en-cajas-con-resto',
+    'dar-la-vuelta', 'que-operacion-es', 'problema-de-un-paso',
+  ]),
+  4: Object.freeze([
+    'leer-y-descomponer-hasta-9999', 'sumar-y-restar-hasta-9999', 'tablas-del-7-8-y-9',
+    'multiplicar-por-una-cifra', 'multiplicar-por-dos-cifras', 'dividir-entre-una-cifra', 'dar-la-vuelta',
+    'que-operacion-es', 'problema-de-dos-pasos', 'problema-con-el-dato-escondido',
+    'tablas-del-2-5-y-10', 'tablas-del-3-4-y-6', 'resta-con-llevadas-hasta-999', 'repartir-en-cajas-con-resto',
+    'filas-por-columnas', 'problema-de-un-paso', 'problema-de-repartir-y-agrupar',
+  ]),
+});
+
+/** Los dos cursos del 2.º ciclo, que son los dos planos de la primera calle. */
+export const CURSOS = Object.freeze([3, 4]);
 
 /** Los ocho estados de una medalla que viajan. */
 export const ESTADOS_DE_MEDALLA = Object.freeze([
@@ -119,14 +162,14 @@ function campo(bloque, nombre, valores, que_es, desde = 0) {
   return Object.freeze({ bloque, nombre, valores, desde, que_es });
 }
 
-function camposDeLaCalle1() {
+function camposDeLaCalle1(curso) {
+  const destrezas = DESTREZAS_DE_LA_CALLE_1[curso];
   const c = [];
   // El orden de los campos no influye en el tamaño. Tampoco hace que una parte del código se
   // repita de una semana a otra: al pasar el número a los 23 signos, un cambio en cualquier
   // campo mueve casi todos los caracteres (comprobado en las pruebas).
   c.push(campo('ficha', 'alias', 40, 'Puesto del alias en la lista cerrada de 40'));
   c.push(campo('ficha', 'figurita', 6, 'Cuál de las seis figuritas de delegado'));
-  c.push(campo('ficha', 'curso', 2, 'Curso del plan de contenidos: 3 o 4', 3));
   c.push(campo('elecciones', 'cole', 13, 'Nombre del colegio: 0 = sin elegir, 1 a 12 = puesto en la lista'));
   c.push(campo('elecciones', 'primera_tienda', 3, '0 = ninguna, 1 = panadería, 2 = papelería'));
   c.push(campo('elecciones', 'solar', 4, 'Pieza del solar libre: 0 = ninguna, 1 = quiosco, 2 = petanca, 3 = templete'));
@@ -142,10 +185,11 @@ function camposDeLaCalle1() {
   }
   c.push(campo('tachon', 'cartel', 2, 'El cartel de Tachón está plantado hasta la próxima jornada'));
   c.push(campo('tachon', 'contrato', 2, 'Ya se le ha desmontado el plan de este capítulo'));
-  for (const d of MEDALLAS_DE_LA_CALLE_1) {
+  for (const d of MEDALLAS_DE_LA_CALLE_1[curso]) {
     c.push(campo('medallas', `medalla.${d}`, ESTADOS_DE_MEDALLA.length, 'Estado de la medalla, de 0 a 7'));
   }
-  c.push(campo('medallas', 'hueso', DESTREZAS_DE_LA_CALLE_1.length + 1, 'El hueso de la última jornada: 0 = ninguno, 1 a 24'));
+  c.push(campo('medallas', 'hueso', destrezas.length + 1,
+    `El hueso de la última jornada: 0 = ninguno, 1 a ${destrezas.length} = puesto en la lista de destrezas de ${curso}.º`));
   for (const o of OBRAS_DE_LA_CALLE_1) c.push(campo('obras', `obra.${o}`, 2, '0 = sin hacer, 1 = hecha'));
   for (const n of [1, 2]) {
     c.push(campo('obras', `marcha${n}`, OBRAS_DE_LA_CALLE_1.length + 1, 'Obra en marcha: 0 = ninguna, 1 a 20 = puesto en la lista de obras'));
@@ -163,16 +207,40 @@ function camposDeLaCalle1() {
   return Object.freeze(c);
 }
 
-/** El plano de la primera calle. Su letra es el primer carácter de todo código hecho con él. */
+/**
+ * El plano de la primera calle en 3.º. Su letra, la C, es el primer carácter de todo código
+ * hecho con él. Es el que usan las funciones de este archivo cuando no se les pasa otro; para
+ * un grupo de 4.º hay que pasarles PLANO_CALLE_1_CUARTO (o planoDelCurso(4)).
+ */
 export const PLANO_CALLE_1 = Object.freeze({
-  id: 'calle-1',
+  id: 'calle-1-tercero',
   letra: 'C',
-  que_es: 'El barrio de la primera calle y sus medallas (capítulo 1, formato 1)',
-  campos: camposDeLaCalle1(),
+  curso: 3,
+  que_es: 'El barrio de la primera calle y sus medallas, en 3.º (capítulo 1, formato 1)',
+  campos: camposDeLaCalle1(3),
+});
+
+/** El plano de la primera calle en 4.º. Su letra es la K. */
+export const PLANO_CALLE_1_CUARTO = Object.freeze({
+  id: 'calle-1-cuarto',
+  letra: 'K',
+  curso: 4,
+  que_es: 'El barrio de la primera calle y sus medallas, en 4.º (capítulo 1, formato 1)',
+  campos: camposDeLaCalle1(4),
 });
 
 /** Todos los planos que este programa sabe leer, por su letra. */
-export const PLANOS = Object.freeze({ [PLANO_CALLE_1.letra]: PLANO_CALLE_1 });
+export const PLANOS = Object.freeze({
+  [PLANO_CALLE_1.letra]: PLANO_CALLE_1,
+  [PLANO_CALLE_1_CUARTO.letra]: PLANO_CALLE_1_CUARTO,
+});
+
+/** El plano de la primera calle para un curso (3 o 4), que es el ajuste «curso» del montaje. */
+export function planoDelCurso(curso) {
+  const plano = Object.values(PLANOS).find((p) => p.curso === curso);
+  if (!plano) throw new RangeError(`No hay plano de la primera calle para el curso «${curso}»: tiene que ser 3 o 4.`);
+  return plano;
+}
 
 // ---------------------------------------------------------------------------------------------
 // 3. Medir un plano
@@ -362,7 +430,8 @@ export function incoherencias(campos) {
   return mal;
 }
 
-const REGLAS = Object.freeze({ [PLANO_CALLE_1.letra]: incoherencias });
+// Las reglas del barrio son las mismas en los dos cursos: hablan de obras, no de destrezas.
+const REGLAS = Object.freeze({ [PLANO_CALLE_1.letra]: incoherencias, [PLANO_CALLE_1_CUARTO.letra]: incoherencias });
 
 // ---------------------------------------------------------------------------------------------
 // 7. Codificar y decodificar
@@ -418,7 +487,7 @@ export function codificar(campos, plano = PLANO_CALLE_1) {
 
 /**
  * De lo que el niño ha tecleado a los campos del barrio. Nunca lanza errores: devuelve
- *   { ok: true, plano, campos, codigo }
+ *   { ok: true, plano, curso, campos, codigo }   (plano es el id; curso, 3 o 4, sale de su letra)
  * o bien { ok: false, motivo, ... } con uno de estos motivos:
  *   'caracter'     hay caracteres que no salen en ningún código → raros: [{ posicion, caracter, grupo }]
  *   'corto'        no hay ni para empezar
@@ -436,9 +505,13 @@ export function decodificar(texto) {
   if (codigo.length < 1 + CARACTERES_DE_CONTROL + 1) return { ok: false, motivo: 'corto', codigo, tecleados: codigo.length };
   const simbolos = [...codigo].map((c) => ALFABETO.indexOf(c));
   const plano = PLANOS[codigo[0]];
-  if (plano) {
-    const esperados = medirPlano(plano).caracteres;
-    if (codigo.length !== esperados) return { ok: false, motivo: 'largo', codigo, esperados, tecleados: codigo.length };
+  const esperados = plano ? medirPlano(plano).caracteres : null;
+  // Si el largo no es el de su letra pero sí el de otro plano, lo más probable es que la letra
+  // del plano esté mal copiada (una K por una C): entonces habla el control, que señala el
+  // primer grupo, en vez de decir «faltan dos».
+  const largoDeOtroPlano = Object.values(PLANOS).some((p) => medirPlano(p).caracteres === codigo.length);
+  if (plano && codigo.length !== esperados && !largoDeOtroPlano) {
+    return { ok: false, motivo: 'largo', codigo, esperados, tecleados: codigo.length };
   }
   if (!controlCuadra(simbolos)) {
     const pista = dondeMirar(simbolos);
@@ -450,6 +523,7 @@ export function decodificar(texto) {
     };
   }
   if (!plano) return { ok: false, motivo: 'plano', codigo, letra: codigo[0] };
+  if (codigo.length !== esperados) return { ok: false, motivo: 'largo', codigo, esperados, tecleados: codigo.length };
   let numero = 0n;
   for (let i = simbolos.length - 1 - CARACTERES_DE_CONTROL; i >= 1; i -= 1) numero = numero * BASE_G + BigInt(simbolos[i]);
   if (numero >= combinaciones(plano)) return { ok: false, motivo: 'rango', codigo };
@@ -461,7 +535,7 @@ export function decodificar(texto) {
   }
   const detalles = (REGLAS[plano.letra] ?? (() => []))(campos);
   if (detalles.length) return { ok: false, motivo: 'incoherente', codigo, detalles };
-  return { ok: true, plano: plano.id, campos, codigo };
+  return { ok: true, plano: plano.id, curso: plano.curso, campos, codigo };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -604,6 +678,22 @@ export function partidaDesdeCampos(campos, datos = null) {
     reloj_ms: null,
     cuenta: { ladrillos_ganados: 0, chispas_ganadas: 0, chispas_a_la_hucha: 0, ladrillos_a_la_hucha: 0 },
   };
+}
+
+/**
+ * Los lugares de la primera calle que hay que abrir para el título de calle (decisión 12 de
+ * Pablo; concepto, apartado 8: «cuando están abiertos todos los lugares de una calle»). Son los
+ * cinco de datos/economia.json; la Conserjería está abierta desde el principio y no viaja.
+ */
+export const LUGARES_DEL_TITULO = Object.freeze(['panaderia', 'papeleria', 'aula', 'huerto']);
+
+/**
+ * ¿Tiene ya el título de la primera calle? No ocupa sitio en el código: sale de las obras hechas.
+ * Una obra terminada con la cinta sin cortar viaja como «en marcha, 0 minutos» y todavía no
+ * está abierta, así que aún no da el título (la escena del título va justo después de cortarla).
+ */
+export function tieneElTituloDeLaCalle(campos) {
+  return LUGARES_DEL_TITULO.every((id) => campos[`obra.${id}`] === 1);
 }
 
 /** Un barrio recién estrenado: todos los campos a cero salvo los que se le pasen. */

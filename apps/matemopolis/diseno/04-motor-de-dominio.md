@@ -1,6 +1,6 @@
 # Matemópolis · 04 · El motor de dominio y el modo Entrenamiento
 
-**Resumen.** El motor de dominio (`dominio/motor.js`) cumple las reglas del concepto y ya lleva tres decisiones de Pablo del 29-11-2026: el **reto con tiempo** como tanda opcional de los talleres (solo con destrezas en plata o más, nunca en modo tranquilo y sin escribir nada en el dominio ni en la nota), el **taller recomendado a un alumno** como primera entrada de su puerta de los talleres (sin fecha ni «pendiente») y la **nota automática** por criterio y trimestre en la escala de Séneca; 84 pruebas automáticas pasan. Con una jornada semanal de 20 respuestas y un día de revisión al final del 2.º trimestre de 3.º, los alumnos robot sacarían en el criterio 5.2 un 8 (rápido), un 5 (medio, y el 42 % de las veces suspende), un 2 (lento y con lagunas) y un 3 (el que adivina); la nota se aparta alrededor de un punto de lo que el robot sabe de verdad. Sin día de revisión, la nota del 5.2 solo existe para el 28 % de los alumnos medios. El concepto y el documento 06 proponen fórmulas distintas: el motor trae las dos (la del concepto por defecto), con revisión dan casi lo mismo, y elegir una es una pregunta para Pablo.
+**Resumen.** El motor de dominio (`dominio/motor.js`) cumple las reglas del concepto y ya lleva tres decisiones de Pablo del 29-11-2026: el **reto con tiempo** como tanda opcional de los talleres (solo con destrezas en plata o más, nunca en modo tranquilo y sin escribir nada en el dominio ni en la nota), el **taller recomendado a un alumno** como primera entrada de su puerta de los talleres (sin fecha ni «pendiente») y la **nota automática** por criterio y trimestre en la escala de Séneca, en la que lo apartado con «Esto aún no lo hemos dado» sigue contando; 86 pruebas automáticas pasan. Los turnos y pedidos cortos se deciden con los umbrales de `datos/economia.json` (40 segundos por cliente para el turno corto; 36 y 48 para el pedido de dos y de uno), sin otro juego de números en el motor. Con una jornada semanal de 20 respuestas y un día de revisión al final del 2.º trimestre de 3.º, los alumnos robot sacarían en el criterio 5.2 un 8 (rápido), un 5 (medio, y el 46 % de las veces suspende), un 2 (lento) y un 3 (con lagunas y el que adivina); la nota se aparta alrededor de un punto de lo que el robot sabe de verdad. Sin día de revisión, la nota del 5.2 solo existe para el 25 % de los alumnos medios. El concepto y el documento 06 proponen fórmulas distintas: el motor trae las dos (la del concepto por defecto), con revisión dan casi lo mismo, y elegir una es una pregunta para Pablo.
 
 **Cómo leer este documento.** «Comprobado» quiere decir que se ha ejecutado en esta sesión: una prueba automática, la simulación o la traza del motor. «(supuesto)» quiere decir valor o regla de partida que no se ha medido con alumnado. **Todos los números de los parámetros son supuestos.** Las palabras son las del concepto: jornada, turno, ronda de obra, pedido del tablón, destreza, medalla, talleres de tarde.
 
@@ -15,11 +15,13 @@
 | **2. Un curso distinto cada año** | La nota funciona para 3.º y para 4.º; el mapa de ejemplo dice qué papel tiene en 4.º cada una de sus 24 destrezas (apartados 4.8 y 6). La selección de destrezas sigue simulada solo para 3.º |
 | **1. Parejas según el día; 14. En casa, otra partida** | La puerta del reto y el cartel recomendado no salen en pareja; la partida de casa no tiene nota |
 
+Los tamaños del turno y del pedido salen de los números de `datos/economia.json` (documento 01), que es el archivo que lee el juego: el motor los recibe con `parametrosDeLaEconomia` y una prueba vigila que sus valores de partida sean los mismos (apartado 3.7).
+
 | Archivo | Qué es |
 |---|---|
 | `dominio/motor.js` | El motor: implementación de referencia, sin pantalla |
 | `herramientas/simular-aprendizaje.js` | La simulación con alumnos robot, la traza de Vera y los experimentos de este documento |
-| `pruebas/motor.test.js` | Las 84 pruebas de las reglas |
+| `pruebas/motor.test.js` | Las 86 pruebas de las reglas |
 | `diseno/04-motor-de-dominio.md` | Este documento |
 
 Para repetir lo comprobado, desde `apps/matemopolis/`: `node --test pruebas/motor.test.js` (un segundo); `node herramientas/simular-aprendizaje.js` (algo más de medio minuto; imprime todas las tablas de las que salen los números de este documento); `node herramientas/simular-aprendizaje.js --traza` (solo el ejemplo de Vera del apartado 2); y `node herramientas/simular-aprendizaje.js --notas --semillas 100` (solo las notas de los robots del apartado 8.8, dos segundos).
@@ -70,7 +72,7 @@ Tres cosas que se ven en el ejemplo:
 
 **El mismo motor con Dani,** el alumno inventado que tarda cerca de un minuto por cuenta:
 
-- En cuanto el motor ha visto ocho clientes suyos con una mediana de 45 segundos o más, sus turnos pasan a ser **de tres clientes** y sus pedidos, de dos problemas; si en los problemas pasa de dos minutos y medio, **de uno solo y dibujado**. En la simulación, el alumno lento (60 segundos por cliente) tiene turnos cortos en el 92 % de las jornadas, y nunca en menos del 83 % en ninguna repetición; el medio (35 segundos), en ninguna (comprobado). El maestro puede marcarlo desde el primer día en su ficha.
+- En cuanto el motor ha visto ocho clientes suyos con una mediana de 40 segundos o más, sus turnos pasan a ser **de tres clientes**; y desde 48 segundos, sus pedidos del tablón son **de un solo problema, dibujado** (de 36 a 48, de dos). Son los umbrales de `datos/economia.json`. En la simulación, el alumno lento (60 segundos por cliente) tiene turnos cortos en el 92 % de las jornadas, también en la repetición más baja, y el 98 % de sus pedidos son de un problema (comprobado). El maestro puede marcarlo desde el primer día en su ficha.
 - Si al situarlo falla lo del curso anterior, el motor deja de darle por sabido lo de antes y **baja a los pasos previos**, también de 1.er ciclo, con su nombre y su medalla.
 - Si una destreza le sale mal dos jornadas seguidas en el escalón más bajo, queda **atascada**: sale de sus lugares dos semanas, el motor trabaja sus pasos previos y el resguardo de salida lleva la línea «pide ayuda con…».
 - Y tiene el botón **«Esto aún no lo hemos dado»** (apartado 3.8).
@@ -112,19 +114,19 @@ Cada destreza tiene tres escalones. El tercero es el que marca el currículo y e
 
 **Por qué no basta la fórmula sola** (comprobado, 300 repeticiones): a un niño que acierta 95 de cada 100 en todos los escalones, la estimación sola tarda de media 27 respuestas en subirlo del escalón 1 al 2 y 99 más en subirlo al 3. Con cinco respuestas por destreza y semana, eso es más de un trimestre. Con la racha de cuatro, llega al 3 en unas 10 respuestas (4,6 + 5,5).
 
-**Lo que sale en la simulación** (comprobado; el alumno es inventado): el acierto a la primera, contando todas las cuentas, es del **94-95 % en el alumno rápido, 90-93 % en el medio y 83-88 % en el lento y en el que tiene lagunas**. No es 85 para todos. El rápido se queda arriba porque no hay nada más difícil que el techo del currículo; el lento queda cerca de 85 porque en el escalón alto, el de las medallas, aguanta con un 76 %.
+**Lo que sale en la simulación** (comprobado; el alumno es inventado): el acierto a la primera, contando todas las cuentas, es del **94-95 % en el alumno rápido, 90-93 % en el medio y 82-88 % en el lento y en el que tiene lagunas**. No es 85 para todos. El rápido se queda arriba porque no hay nada más difícil que el techo del currículo; el lento queda cerca de 85 porque en el escalón alto, el de las medallas, aguanta con un 77 %.
 
 | Robot (1 jornada semanal de 20 respuestas) | Aprendizaje | Repaso | Relleno cómodo | Situar | Escalón 1 | Escalón 2 | Escalón 3 |
 |---|---|---|---|---|---|---|---|
 | Rápido | 95 % | 96 % | 97 % | 89 % | 94 % | 95 % | 94 % |
-| Medio | 90 % | 93 % | 96 % | 80 % | 92 % | 91 % | 89 % |
-| Lento | 83 % | 90 % | 93 % | 63 % | 87 % | 87 % | 76 % |
-| Con lagunas de 1.er ciclo | 84 % | 92 % | 93 % | 28 % | 90 % | 87 % | 77 % |
-| El que adivina | 76 % | 67 % | 76 % | 65 % | 77 % | 77 % | 72 % |
+| Medio | 90 % | 94 % | 95 % | 79 % | 92 % | 91 % | 90 % |
+| Lento | 84 % | 91 % | 93 % | 62 % | 86 % | 87 % | 77 % |
+| Con lagunas de 1.er ciclo | 85 % | 88 % | 92 % | 28 % | 90 % | 86 % | 78 % |
+| El que adivina | 76 % | 71 % | 76 % | 66 % | 77 % | 76 % | 73 % |
 
 Acierto a la primera por tipo de cuenta y, en las de aprendizaje, por escalón.
 
-**El ajuste que se ha hecho, y el que no.** El alumno medio acierta 90 de cada 100: el motor podría apretarle más. Se ha probado (comprobado, sensibilidad de la simulación): con una racha de tres para subir, o bajando de escalón más tarde, el medio gana entre 0,1 y 0,6 oros por trimestre, pero el alumno lento baja del 85 % al 81-83 % de acierto en aprendizaje y sus oros falsos pasan del 4 % al 8-10 %. Se han dejado **cuatro aciertos para subir y el 75 % para bajar**: el que manda es el alumno lento, no el medio.
+**El ajuste que se ha hecho, y el que no.** El alumno medio acierta 90 de cada 100: el motor podría apretarle más. Se ha probado (comprobado, sensibilidad de la simulación): con una racha de tres para subir, o bajando de escalón más tarde, el medio gana entre 0,1 y 0,3 oros por trimestre, pero el alumno lento (dos jornadas de 20) baja del 84 % al 81-82 % de acierto en aprendizaje y sus oros falsos pasan del 5 % al 9 %. Se han dejado **cuatro aciertos para subir y el 75 % para bajar**: el que manda es el alumno lento, no el medio.
 
 ### 3.4 Las medallas, con su definición completa
 
@@ -157,16 +159,16 @@ Acierto a la primera por tipo de cuenta y, en las de aprendizaje, por escalón.
 
 | Robot | Jornadas × respuestas | Confirmación | Oros por trimestre | Oros falsos | Saber real al ganar el oro (mediana; el 10 % más flojo) |
 |---|---|---|---|---|---|
-| Medio | 1 × 20 | 1 cuenta | 3,8 | 0 % | 94 %; 91 % |
-| Lento | 1 × 20 | 1 cuenta | 1,9 | 8,0 % | 91 %; 82 % |
-| Lento | 1 × 20 | 2 cuentas | 1,8 | 4,6 % | 92 %; 84 % |
-| Lento | 2 × 20 | 1 cuenta | 5,1 | 4,6 % | 92 %; 84 % |
-| Lento | 2 × 20 | 2 cuentas | 4,9 | 2,9 % | 92 %; 85 % |
-| Con lagunas | 2 × 20 | 1 cuenta | 5,5 | 2,4 % | 93 %; 86 % |
-| Con lagunas | 2 × 20 | 2 cuentas | 5,3 | 0,9 % | 93 %; 88 % |
-| El que adivina | 3 × 20 | 1 cuenta | 3,9 | 0 % | 95 %; 94 % |
+| Medio | 1 × 20 | 1 cuenta | 3,9 | 0,1 % | 94 %; 91 % |
+| Lento | 1 × 20 | 1 cuenta | 1,9 | 4,1 % | 92 %; 85 % |
+| Lento | 1 × 20 | 2 cuentas | 1,8 | 2,8 % | 92 %; 87 % |
+| Lento | 2 × 20 | 1 cuenta | 5,0 | 5,1 % | 92 %; 84 % |
+| Lento | 2 × 20 | 2 cuentas | 4,8 | 3,1 % | 92 %; 85 % |
+| Con lagunas | 2 × 20 | 1 cuenta | 5,6 | 2,5 % | 93 %; 87 % |
+| Con lagunas | 2 × 20 | 2 cuentas | 5,4 | 1,3 % | 93 %; 88 % |
+| El que adivina | 3 × 20 | 1 cuenta | 3,7 | 0 % | 95 %; 94 % |
 
-El oro certifica lo que dice: quien lo gana acierta de verdad más de 90 de cada 100 en la mediana. Los falsos aparecen en el alumno lento y son casi todos «casi oros» (entre 70 y 80 de cada 100; por debajo de 70, un 1,2 % de sus oros con una jornada de 20). Confirmar con dos cuentas en vez de una los baja más o menos a la mitad y cuesta entre una y cinco décimas de oro por trimestre. Se ha dejado **una cuenta**, que es lo que dice el concepto («el primer cliente del turno siguiente»); es una pregunta para Pablo.
+El oro certifica lo que dice: quien lo gana acierta de verdad más de 90 de cada 100 en la mediana. Los falsos aparecen en el alumno lento y son casi todos «casi oros» (entre 70 y 80 de cada 100; por debajo de 70, un 0,5 % de sus oros con una jornada de 20). Confirmar con dos cuentas en vez de una los baja entre un tercio y la mitad y cuesta entre una y cinco décimas de oro por trimestre. Se ha dejado **una cuenta**, que es lo que dice el concepto («el primer cliente del turno siguiente»); es una pregunta para Pablo.
 
 ### 3.5 Los repasos
 
@@ -174,7 +176,7 @@ El oro certifica lo que dice: quien lo gana acierta de verdad más de 90 de cada
 - El de los 2 días es la confirmación del oro. Un repaso es **una sola cuenta**, en el escalón alto y sin apoyos.
 - En una tienda llega con un **cliente habitual**. Los repasos de cálculo que no caben en ninguna tienda van a la ronda de obra o al Aula. Los de problemas, al tablón.
 - Si lo falla: se le vuelve a preguntar a los dos días y el intervalo retrocede un paso. Al segundo fallo seguido, la medalla queda por sacarle brillo.
-- **Como mucho un tercio.** Al componer cada turno, ronda o pedido, los repasos de la jornada no pasan de un tercio de las respuestas. En la práctica: uno en el primer turno de cinco y hasta dos por actividad después. Comprobado: en 3 600 trimestres simulados, la jornada con más repasos tuvo un 31 %.
+- **Como mucho un tercio.** Al componer cada turno, ronda o pedido, los repasos de la jornada no pasan de un tercio de las respuestas. En la práctica: uno en el primer turno de cinco y hasta dos por actividad después. Comprobado: en 3 600 trimestres simulados, la jornada con más repasos tuvo un 33 %.
 - Un trimestre normal tiene pocos repasos: entre el 1 % y el 6 % de las respuestas. El tope solo aprieta a la vuelta del verano.
 
 ### 3.6 El selector: qué le sale al niño
@@ -212,19 +214,33 @@ En qué se van las respuestas (comprobado en la simulación, una jornada semanal
 | Robot | Aprendizaje (las tres) | Repasos | Relleno cómodo | Situar | Acierto a la primera (todas) |
 |---|---|---|---|---|---|
 | Rápido | 65 % | 5 % | 15 % | 15 % | 94 % |
-| Medio | 71 % | 4 % | 13 % | 12 % | 90 % |
-| Lento | 73 % | 2 % | 19 % | 5 % | 84 % |
-| Con lagunas | 82 % | 2 % | 13 % | 3 % | 84 % |
-| El que adivina | 82 % | 1 % | 11 % | 5 % | 75 % |
+| Medio | 70 % | 4 % | 15 % | 11 % | 90 % |
+| Lento | 72 % | 2 % | 21 % | 5 % | 85 % |
+| Con lagunas | 81 % | 3 % | 14 % | 3 % | 84 % |
+| El que adivina | 82 % | 1 % | 11 % | 6 % | 75 % |
 
-Entre dos tercios y cuatro quintos de lo que responde el niño son sus tres destrezas. Eso depende de que entre donde le propone «Lo siguiente»: si entra siempre donde le apetece, baja al 54 % y pierde un oro por trimestre (apartado 8.6).
+Entre dos tercios y cuatro quintos de lo que responde el niño son sus tres destrezas. Eso depende de que entre donde le propone «Lo siguiente»: si entra siempre donde le apetece, baja al 55 % y pierde algo más de un oro por trimestre (apartado 8.6).
 
 ### 3.7 Quien va despacio
 
-- **Turno corto (tres clientes):** lo marca el maestro en la ficha o lo decide el motor cuando la mediana de los últimos clientes de turno es de 45 segundos o más, con al menos ocho medidos. Vuelve al turno normal si baja a 30 segundos. Las tablas y el cálculo mental no entran en esa medida, porque son rápidos por naturaleza.
-- **Pedido corto:** tres problemas si tarda hasta 100 segundos por problema; dos si tarda hasta 150; uno solo y dibujado si tarda más, o si el maestro lo marca. Mientras no haya medidas de problemas, quien va de turno corto empieza por el pedido de dos.
+Todo sale de una sola medida: la **mediana de segundos por cliente** de sus últimos 20 clientes de turno (sin contar tablas ni cálculo mental, que son rápidos por naturaleza; tampoco los problemas del tablón).
+
+- **Turno corto (tres clientes):** lo marca el maestro en la ficha o lo decide el motor cuando esa mediana llega a 40 segundos, con al menos ocho clientes medidos. Vuelve al turno normal cuando baja a 30 segundos.
+- **Pedido corto:** con la misma medida, tres problemas por debajo de 36 segundos por cliente; dos, de 36 a 48; uno solo y dibujado, desde 48 o si el maestro lo marca. Mientras no haya ocho medidas, tres problemas, o dos si el maestro le ha marcado turnos cortos.
+- **De dónde salen los números.** Los tres umbrales de entrada son los de `datos/economia.json` (`turnos.corto_desde_seg_por_cuenta`, `pedidos.dos_desde_seg_por_cuenta` y `pedidos.uno_desde_seg_por_cuenta`), que es el archivo que lee el juego y el que usa el documento 01 para medir la paga. El motor no tiene otros: el juego se los pasa con `parametrosDeLaEconomia(economia)` al preparar el mapa, y una prueba comprueba que los valores de partida del motor son esos mismos (comprobado). La vuelta a los 30 segundos es solo del motor, porque `economia.json` no dice cuándo se vuelve al turno normal: tiene que pasar a ese archivo (documento 01). El tercer tamaño, el turno de dos clientes que `economia.json` tiene apagado (`muy_corto_desde_seg_por_cuenta`), no está en el motor: la misma prueba avisa si se enciende.
 - El motor solo dice el tamaño. Que el turno corto valga lo mismo es cosa de la economía (documento 01).
-- En la simulación (comprobado): turnos cortos en el 92 % de las jornadas del alumno lento, el 91 % del que tiene lagunas (50 segundos por cliente), el 0 % del medio con una jornada semanal y el 6 % con dos.
+
+En la simulación (comprobado; 40 trimestres por robot):
+
+| Robot | Segundos por cliente | Jornadas con turno corto: 1 × 20 (2 × 20) | Pedidos de tres, dos y un problema (1 × 20) |
+|---|---|---|---|
+| Rápido | 20 | 0 % (0 %) | 100 %, 0 %, 0 % |
+| Medio | 35 | 27 % (33 %) | 64 %, 36 %, 0 % |
+| Lento | 60 | 92 % (96 %) | 0 %, 2 %, 98 % |
+| Con lagunas de 1.er ciclo | 50 | 92 % (96 %) | 0 %, 33 %, 67 % |
+| El que adivina | 35 | 6 % (7 %) | 90 %, 10 %, 0 % |
+
+**El alumno medio también tiene turnos cortos algunos días.** Tarda 35 segundos de media, y algunos días su mediana llega a 40 por azar; como para volver tiene que bajar a 30, se queda en turno corto un tiempo. Con el mismo robot, 30 trimestres por fila (comprobado): con la vuelta en 30 segundos, turnos cortos en el 27 % de sus jornadas; con la vuelta en 35, el 19 %; sin margen (vuelve en cuanto baja de 40), el 12 %. Al lento y al que tiene lagunas casi no les cambia (91-92 %). El turno corto paga la misma caja, así que no le quita ladrillos; qué vuelta se usa es una pregunta para el documento 01 y para Pablo (apartado 10).
 
 ### 3.8 «Esto aún no lo hemos dado»
 
@@ -233,6 +249,7 @@ Entre dos tercios y cuatro quintos de lo que responde el niño son sus tres dest
 - **Tres usos por jornada** como mucho.
 - La cuenta que la sustituye es **un repaso que el niño tenía pendiente**, en el escalón alto. Si no cabe en el tercio de repasos, sale igual pero como «repaso adelantado»: es la misma cuenta y no mueve el calendario. Si aún no tiene ninguna destreza en oro (las primeras semanas), sale otra de sus destrezas en aprendizaje, en su escalón; nunca una más fácil.
 - El hueco de la destreza apartada no se rellena hasta la jornada siguiente.
+- **Apartar no saca nada de la nota.** La destreza apartada entra en la nota del trimestre con su estado real y con sus ejercicios del día de revisión, y la pantalla del maestro lo avisa (apartado 4.8).
 
 ### 3.9 Cuando va por detrás
 
@@ -256,8 +273,8 @@ En la simulación (comprobado; un trimestre de dos jornadas semanales de 20 resp
 | Robot | Oros en junio | Por sacarles brillo al volver | Con brillo tras 2 jornadas | Tras 4 | Repasos en la 1.ª jornada | En la 3.ª |
 |---|---|---|---|---|---|---|
 | Rápido | 9,9 | 9,9 | 8,9 | 9,0 | 44 % | 0 % |
-| Medio | 8,5 | 8,5 | 7,7 | 8,2 | 38 % | 1 % |
-| Lento | 4,6 | 4,6 | 4,5 | 4,8 | 23 % | 1 % |
+| Medio | 8,2 | 8,2 | 7,7 | 8,1 | 38 % | 1 % |
+| Lento | 4,8 | 4,8 | 4,7 | 5,1 | 24 % | 1 % |
 
 Dos jornadas bastan para repasar casi todo, porque cada medalla pide una sola cuenta. Ni siquiera llenan media jornada: «jornadas de repaso» quiere decir repasos y seguir con lo empezado, no veinte repasos seguidos. Que casi todas recuperen el brillo depende del olvido que se le ha puesto al robot, que es suave con lo bien aprendido: no es un dato sobre el verano de verdad.
 
@@ -357,9 +374,10 @@ Pablo quiere una nota automática. El motor la calcula con una **función pura**
 - **La escala de Séneca:** de 1 a 4, IN; 5, SU; 6, BI; 7 y 8, NT; 9 y 10, SB. Se redondea al entero, el medio hacia arriba (6,5 da 7), y nunca baja de 1 ni pasa de 10. Al lado va el grado en palabras del documento 06 («todavía no», «con apoyo», «lo hace», «lo hace con soltura»).
 - **Por criterio y por trimestre,** con los 16 criterios de 3.º y los 17 de 4.º (los de la Orden de 30 de mayo de 2023, copiados del repositorio de normativa).
 - **Sin nota, con su motivo:** datos insuficientes; sin contenido en esta versión (2.1, 3.1, 3.2 y 4.1 con la primera calle); no lo puntúa el juego (6.2, 7.1, 7.2, 8.1 y 8.2); u ordenador que no es del centro. Nunca un cero.
-- **Lo que no cuenta nunca:** lo de casa (es otra partida: con `delCentro: false`, o en una ficha marcada como partida de casa, no hay nota); el reto con tiempo (no escribe en el perfil); lo corregido o resuelto con ayuda (no mueve la medalla); lo de 1.er ciclo (cuatro diamantes de 1.er ciclo no mueven la nota, comprobado); lo de un trimestre posterior, aunque se haya entrenado en un taller; en 4.º, lo de 3.º que solo es escalón previo (un diamante en las tablas del 2, 5 y 10 no cuenta para un 4.º, comprobado); y las destrezas apartadas con «Esto aún no lo hemos dado».
+- **Lo que no cuenta nunca:** lo de casa (es otra partida: con `delCentro: false`, o en una ficha marcada como partida de casa, no hay nota); el reto con tiempo (no escribe en el perfil); lo corregido o resuelto con ayuda (no mueve la medalla); lo de 1.er ciclo (cuatro diamantes de 1.er ciclo no mueven la nota, comprobado); lo de un trimestre posterior, aunque se haya entrenado en un taller; y en 4.º, lo de 3.º que solo es escalón previo (un diamante en las tablas del 2, 5 y 10 no cuenta para un 4.º, comprobado).
+- **Lo apartado sí cuenta.** Una destreza apartada con «Esto aún no lo hemos dado» entra con su estado real, como cualquier otra, y sus ejercicios del día de revisión cuentan siempre. Si tiene menos de diez respuestas no tiene puntos, igual que cualquier otra destreza con pocos datos: no es un suspenso. Si quedara fuera, apartar lo que peor se lleva subiría la nota: Búho 12, el alumno del documento 06, pasaría en el 5.2 de 51,7 ÷ 10 = 5,17 (SU) a 41,7 ÷ 7 = 5,96 (BI) apartando «repartir en cajas», y su 1 de 3 en la revisión dejaría de contar. Comprobado con una prueba: con Búho 12, apartar no cambia la nota en ninguna de las dos reglas.
 - **El maestro decide.** `corregirNota` guarda su nota al lado de la propuesta, que no se toca; puede poner otra del 1 al 10, «sin nota», o una nota donde el juego no la propone. `notaParaSeneca` dice cuál se copia: la suya si la ha cambiado; si no, la del juego.
-- **Avisos** que enseña la pantalla: «sin día de revisión», «solo del día de revisión», «revisión con menos de cinco ejercicios», «mucho en pareja» (más de la mitad de las respuestas que la sostienen) y «trabaja sobre todo 1.er ciclo».
+- **Avisos** que enseña la pantalla: «sin día de revisión», «solo del día de revisión», «revisión con menos de cinco ejercicios», «mucho en pareja» (más de la mitad de las respuestas que la sostienen), «con destrezas apartadas» (alguna destreza del criterio está apartada ese día: el maestro decide si la nota vale) y «trabaja sobre todo 1.er ciclo».
 
 **Las dos reglas.** El concepto (apartado 9, punto 3) y el documento 06 (apartado 7.2) no dicen lo mismo. Las dos cumplen la decisión de Pablo; se diferencian en cinco cosas:
 
@@ -380,6 +398,7 @@ Se elige con un solo ajuste (`notaRegla` en los parámetros, o `regla` al llamar
 3. **El papel de cada destreza en 4.º** sale del campo `enCuarto` del mapa (apartado 6). Si no está, se deduce de «vuelve_en_cuarto». El mapa de ejemplo sigue las listas del apartado 12.2 del concepto, que no coinciden del todo con ese campo del mapa del juego (apartado 9).
 4. **Qué días de revisión cuentan:** los del mismo curso y trimestre. Valen los hechos en pantalla (ejercicio a ejercicio) y los de papel que apunta el maestro (aciertos de cada destreza). La revisión no escribe en el perfil.
 5. **Las medallas que llegaran por un código tecleado** (concepto, apartado 11.2, regla 7) no pueden guardarse dentro de las fichas de las destrezas, porque la nota las leería. Es una condición para quien programe el guardado (documento 08).
+6. **Lo apartado cuenta con su estado real, sin castigo añadido.** Se pensó en darle 2 puntos («todavía sin bronce», como la bajada del motor) a la apartada con menos de diez respuestas. No se ha hecho: castigaría al niño que la aparta porque de verdad aún no se ha dado en clase, y convertiría en suspenso algo de lo que no hay datos, que es lo que se descartó en el punto 1. Lo que la nota no ve, lo ve el maestro: el aviso «con destrezas apartadas» y la lista de lo apartado del informe.
 
 **El formato de la salida** usa los nombres del documento 06 (apartados 3.12 y 5, parte H, y su anexo):
 
@@ -392,7 +411,7 @@ Se elige con un solo ajuste (`notaRegla` en los parámetros, o `regla` al llamar
 | `criterio`, `codigo` | «5.2» y «MAT.3.5.2» (la pantalla le pone la letra de curso: 5.2.a) |
 | `estado`, `motivo` | «con nota» o «sin nota»; y, si no hay nota, por qué |
 | `valor`, `nota`, `termino`, `grado` | El valor con dos decimales, la nota entera, su término (IN, SU, BI, NT o SB) y el grado en palabras |
-| `destrezas` | De qué sale: cada destreza con su medalla, escalón, puntos, peso, respuestas, si es del trimestre y, en la regla del 06, su parte de revisión |
+| `destrezas` | De qué sale: cada destreza con su medalla, escalón, puntos, peso, respuestas, si es del trimestre, si está apartada y, en la regla del 06, su parte de revisión |
 | `deLoDominado`, `deLaRevision` | Solo en la regla del concepto: las dos partes por separado, con su valor |
 | `avisos`, `muchoEnPareja` | Los avisos de ese criterio |
 | `notaDelMaestro`, `terminoDelMaestro` | Vacíos hasta que el maestro la cambia. Dónde y con qué día se guardan es cosa de la zona del maestro |
@@ -409,7 +428,7 @@ Todos son valores de partida (supuesto). Están juntos al principio de `dominio/
 | Dificultad interna de los tres escalones | −1,5; 0; 1,5 | Ciencia, apartado 3.2 (dificultades fijadas a mano). Solo importan las distancias |
 | Cuánto se mueve la estimación | Mucho al principio y, como poco, 0,15 por respuesta | Ciencia, apartado 3.2 |
 | Racha para subir de escalón | 4 aciertos limpios seguidos (6 con el 90 %) | **Ajustado con la simulación** (apartado 3.3): con 3, el alumno lento acierta menos y saca el doble de oros falsos; con 6, el primer oro se retrasa una jornada |
-| Bajar de escalón | 2 fallos seguidos, o un fallo con acierto estimado menor de 75 de cada 100 | Ciencia, apartado 4 (2-3 fallos seguidos). El 75 está **ajustado con la simulación**: con 65, el alumno lento acierta el 81 % y saca un 8 % de oros falsos |
+| Bajar de escalón | 2 fallos seguidos, o un fallo con acierto estimado menor de 75 de cada 100 | Ciencia, apartado 4 (2-3 fallos seguidos). El 75 está **ajustado con la simulación**: con 65, el alumno lento acierta el 81 % y saca un 9 % de oros falsos |
 | Fallo precipitado | Menos de 1,5 segundos | Concepto, apartado 4.1. Ciencia, apartado 8.4 |
 | Bronce | 3 aciertos limpios | Decisión de esta sección: el concepto no lo define |
 | Plata | 6 de las últimas 8, sin apoyos, desde el escalón 2 | Ciencia, apartado 10.1 (6 de 8). El escalón mínimo es decisión de esta sección |
@@ -417,7 +436,7 @@ Todos son valores de partida (supuesto). Están juntos al principio de `dominio/
 | Escalón que equivale a otra destreza | Cuenta para la anterior solo si ya se estaba trabajando | Concepto, apartado 8. La condición es decisión de esta sección |
 | Respuesta ágil | Mediana de 6 segundos | Ciencia, apartado 2.2: propone 4 segundos en tableta y cita los 6 de la prueba inglesa de tablas. Con teclado se toma 6 |
 | Modo tranquilo | 3 días en vez de respuesta ágil | Concepto, apartado 8 («exactitud en más días») |
-| Cuentas de la confirmación del oro | 1 | Concepto, apartado 5. Con 2, la mitad de oros falsos (apartado 3.4) |
+| Cuentas de la confirmación del oro | 1 | Concepto, apartado 5. Con 2, entre un tercio y la mitad menos de oros falsos (apartado 3.4) |
 | Calendario de repasos | 2, 7, 16, 35 y 70 días | Concepto, apartado 8 |
 | Diamante | Superados los repasos de 2, 7 y 16 días | Decisión de esta sección: el concepto dice «semanas después» |
 | Perder el brillo | 2 repasos fallados seguidos | Ciencia, apartado 10.1 |
@@ -428,8 +447,8 @@ Todos son valores de partida (supuesto). Están juntos al principio de `dominio/
 | De las tres, de certificar | 1 como mucho | Decisión de esta sección |
 | De las tres, del trimestre en curso | 1 como poco, si la hay | Decisión de esta sección (apartado 8.6) |
 | Ceder el hueco | 2 jornadas sin ninguna respuesta | Decisión de esta sección |
-| Turno corto | Mediana de 45 segundos por cliente (vuelve con 30), 8 medidas | Concepto, apartado 2.2: Dani tarda cerca de un minuto y Vera unos 35 segundos |
-| Pedido de dos; pedido de uno | Más de 100 segundos por problema; más de 150 | Concepto, apartados 2.1 y 2.2: Vera, 80 segundos; Dani, tres minutos y medio |
+| Turno corto | Mediana de 40 segundos por cliente, 8 medidas; vuelve con 30 | `datos/economia.json` (`turnos.corto_desde_seg_por_cuenta`; documento 01). La vuelta con 30 es solo del motor, porque ese archivo no la tiene (apartado 3.7) |
+| Pedido de dos; pedido de uno | Mediana de 36 segundos por cliente; de 48 | `datos/economia.json` (`pedidos.dos_desde_seg_por_cuenta` y `uno_desde_seg_por_cuenta`; documento 01). Con eso, Vera (unos 35 segundos) tiene pedidos de tres y Dani (cerca de un minuto), de uno dibujado, como en los apartados 2.1 y 2.2 del concepto |
 | Situar | 3 aciertos seguidos; 1 fallo; 2 jornadas de calentamiento | Concepto, apartados 2.4 y 9. Los números son decisión de esta sección |
 | No dar nada por sabido | 3 fallos al situar y más fallos que aciertos | Decisión de esta sección |
 | «Esto aún no lo hemos dado» | 3 usos por jornada; 14 días | Concepto, apartado 7 |
@@ -510,33 +529,33 @@ Todo lo de este apartado está comprobado en el sentido de que sale de ejecutar 
 |---|---|---|
 | «Cada destreza dominada pide unas 20 respuestas válidas y unas 5 de repaso» | La del ejemplo llega al oro con 31. De repaso piden mucho menos: una cuenta de confirmación y dos o tres repasos en el trimestre | Las respuestas, algo más; los repasos, menos de lo previsto |
 | Primer oro «hacia la cuarta jornada si las respuestas son 30» | Jornada 4 (rápido y medio); jornada 5 (lento y con lagunas) | **Se sostiene** |
-| Primer oro «hacia la séptima si son 15» | Jornada 6 (rápido y medio); 8 el lento y 9 el que tiene lagunas; uno de cada cinco lentos no ve ninguno en el trimestre | **Se sostiene** para el medio; el lento va más tarde |
-| «Entre cinco y diez destrezas con medalla de oro por trimestre» | Con una jornada semanal: 5,8 (medio) y 7,3 (rápido) **solo con 30 respuestas**. Con 20: 3,8 y 4,7. Con 15: 2,8 y 3,8. El lento: 1,2 con 15; 1,8 con 20; 3,1 con 30 | **No se sostiene** con 15 o 20 respuestas, ni para el alumno lento |
-| «El oro será raro en la primera evaluación» | Al acabar la semana 6, con 20 respuestas, el alumno medio tiene 1,1 oros de media: la mitad tiene uno y uno de cada cinco no tiene ninguno. Con 15 respuestas, casi la mitad no tiene ninguno | **Se sostiene** |
+| Primer oro «hacia la séptima si son 15» | Jornada 6 el rápido y 7 el medio; 8 el lento y 9 el que tiene lagunas; uno de cada seis lentos no ve ninguno en el trimestre | **Se sostiene** para el medio; el lento va más tarde |
+| «Entre cinco y diez destrezas con medalla de oro por trimestre» | Con una jornada semanal: 5,4 (medio) y 7,3 (rápido) **solo con 30 respuestas**. Con 20: 4,0 y 4,7. Con 15: 2,9 y 3,8. El lento: 1,1 con 15; 1,8 con 20; 2,9 con 30 | **No se sostiene** con 15 o 20 respuestas, ni para el alumno lento |
+| «El oro será raro en la primera evaluación» | Al acabar la semana 6, con 20 respuestas, el alumno medio tiene 1,2 oros de media: seis de cada diez tienen uno y uno de cada ocho no tiene ninguno. Con 15 respuestas, casi la mitad no tiene ninguno | **Se sostiene** |
 | «Unas diez principales con medalla; el resto se practican» | Con una jornada de 20 respuestas, el medio acaba con 11 de las 24 destrezas en «datos insuficientes» | **Las 24 no caben** en un trimestre con una jornada semanal |
-| «Lo recomendable son dos jornadas cortas por semana» | Con dos jornadas de 20: 8,5 oros el medio y 4,8 el lento | **Se sostiene, y con fuerza** |
+| «Lo recomendable son dos jornadas cortas por semana» | Con dos jornadas de 20: 8,3 oros el medio y 4,9 el lento | **Se sostiene, y con fuerza** |
 
 ### 8.2 Una jornada por semana, sin entrenar en casa
 
-Vuelta a pasar el 29-11-2026, después de la decisión 3 de Pablo, con el motor tal como queda tras este apartado (comprobado). Respecto a la tabla que había, cambian como mucho una décima, en cuatro casillas. Lo añadido en esta pasada (reto, taller recomendado y nota) no toca la elección de cuentas, así que la diferencia viene de antes: eso está revisado leyendo el código, no ejecutando la versión anterior, que no se guardó (supuesto).
+Pasada el 29-11-2026, después de la decisión 3 de Pablo, con el motor tal como queda en este documento: con los umbrales de los turnos y pedidos cortos de `datos/economia.json` (apartado 3.7), que cambian lo que le sale al alumno medio algunos días y los pedidos de todos los que van despacio (comprobado).
 
 | Robot | Respuestas por jornada | Respuestas por destreza en aprendizaje y semana | Primer oro (jornada) | Lo logran | Oros al final (media; entre qué valores cae el 80 %) | De lo que se explica ese trimestre | Se quedan en plata | Datos insuficientes (de 24) |
 |---|---|---|---|---|---|---|---|---|
 | Rápido | 15 | 3,6 | 6 | 100 % | 3,8 (3 a 5) | 0,7 | 1,3 | 11,4 |
 | Rápido | 20 | 4,5 | 5 | 100 % | 4,7 (4 a 6) | 0,8 | 1,8 | 8,3 |
 | Rápido | 30 | 6,2 | 4 | 100 % | 7,3 (6 a 9) | 1,3 | 1,4 | 5,6 |
-| Medio | 15 | 3,9 | 6 | 98 % | 2,8 (2 a 4) | 0,4 | 1,5 | 14,1 |
-| Medio | 20 | 4,9 | 5 | 100 % | 3,8 (3 a 5) | 0,4 | 1,4 | 11,0 |
-| Medio | 30 | 6,6 | 4 | 100 % | 5,8 (5 a 7) | 0,4 | 1,7 | 8,1 |
-| Lento | 15 | 3,8 | 8 | 83 % | 1,2 (0 a 2) | 0,0 | 2,1 | 16,3 |
-| Lento | 20 | 4,9 | 7 | 95 % | 1,8 (1 a 3) | 0,0 | 1,8 | 14,5 |
-| Lento | 30 | 7,2 | 5 | 100 % | 3,1 (2 a 4) | 0,1 | 2,0 | 11,9 |
-| Con lagunas | 15 | 4,4 | 9 | 100 % | 1,5 (1 a 2) | 0,0 | 2,3 | 16,8 |
-| Con lagunas | 20 | 5,5 | 7 | 100 % | 2,4 (1 a 4) | 0,0 | 2,0 | 15,5 |
-| Con lagunas | 30 | 7,8 | 5 | 100 % | 4,0 (3 a 5) | 0,1 | 1,2 | 12,3 |
-| El que adivina | 15 | 4,4 | 7 | 43 % | 0,5 (0 a 1) | 0,0 | 2,6 | 16,6 |
-| El que adivina | 20 | 5,7 | 7 | 60 % | 0,8 (0 a 2) | 0,0 | 2,7 | 15,7 |
-| El que adivina | 30 | 8,1 | 6 | 93 % | 2,0 (1 a 3) | 0,0 | 2,4 | 14,3 |
+| Medio | 15 | 3,9 | 7 | 100 % | 2,9 (2 a 4) | 0,4 | 1,3 | 14,0 |
+| Medio | 20 | 4,8 | 5 | 100 % | 4,0 (3 a 5) | 0,4 | 1,5 | 11,3 |
+| Medio | 30 | 6,5 | 4 | 100 % | 5,4 (4 a 7) | 0,4 | 2,0 | 8,3 |
+| Lento | 15 | 3,8 | 8 | 83 % | 1,1 (0 a 2) | 0,0 | 2,0 | 16,0 |
+| Lento | 20 | 4,9 | 8 | 95 % | 1,8 (1 a 3) | 0,0 | 1,6 | 14,0 |
+| Lento | 30 | 7,1 | 5 | 100 % | 2,9 (2 a 4) | 0,0 | 2,3 | 11,8 |
+| Con lagunas | 15 | 4,3 | 9 | 100 % | 1,5 (1 a 2) | 0,0 | 2,1 | 16,5 |
+| Con lagunas | 20 | 5,4 | 7 | 98 % | 2,4 (2 a 3) | 0,0 | 1,9 | 15,3 |
+| Con lagunas | 30 | 7,9 | 5 | 100 % | 3,8 (3 a 5) | 0,1 | 1,4 | 12,4 |
+| El que adivina | 15 | 4,4 | 9 | 45 % | 0,5 (0 a 1) | 0,0 | 2,4 | 16,9 |
+| El que adivina | 20 | 5,7 | 8 | 57 % | 0,8 (0 a 2) | 0,0 | 2,5 | 15,6 |
+| El que adivina | 30 | 8,1 | 7 | 98 % | 2,0 (1 a 3) | 0,1 | 2,3 | 14,1 |
 
 Lo que hay que leer en esta tabla:
 
@@ -551,11 +570,11 @@ Lo que hay que leer en esta tabla:
 
 | Robot | 2 × 15 | 2 × 20 | 2 × 30 | 3 × 15 | 3 × 20 | 3 × 30 | Datos insuficientes con 2 × 20 |
 |---|---|---|---|---|---|---|---|
-| Rápido | 8,1 | 9,8 | 10,9 | 10,4 | 10,9 | 11,1 | 2,7 |
-| Medio | 6,3 | 8,5 | 10,5 | 9,5 | 10,9 | 11,5 | 6,0 |
-| Lento | 3,3 | 4,8 | 7,5 | 5,7 | 7,6 | 10,4 | 9,7 |
-| Con lagunas | 4,2 | 5,4 | 8,2 | 6,2 | 8,5 | 11,1 | 10,6 |
-| El que adivina | 1,9 | 2,4 | 4,2 | 3,4 | 3,7 | 6,0 | 12,8 |
+| Rápido | 8,1 | 9,9 | 10,9 | 10,4 | 10,9 | 11,1 | 2,7 |
+| Medio | 6,2 | 8,3 | 10,3 | 9,3 | 10,7 | 11,5 | 6,2 |
+| Lento | 3,3 | 4,9 | 7,5 | 5,6 | 7,6 | 10,4 | 9,8 |
+| Con lagunas | 4,3 | 5,6 | 8,3 | 6,7 | 8,7 | 11,3 | 10,2 |
+| El que adivina | 1,8 | 2,6 | 4,1 | 3,2 | 3,8 | 6,0 | 12,5 |
 
 Oros al final del trimestre. El primer oro llega más o menos en la misma jornada que con una semanal (la quinta con 20 respuestas para el medio y el rápido), que ahora es la tercera semana.
 
@@ -569,13 +588,13 @@ Dos tandas de taller cada sábado **en otra partida**: el niño aprende, pero la
 | Robot (1 jornada semanal) | 15 respuestas: sin casa → con casa | 20 respuestas | 30 respuestas | Primer oro con 15 | Oros falsos con 15 |
 |---|---|---|---|---|---|
 | Rápido | 3,8 → 3,6 | 4,7 → 5,1 | 7,3 → 7,6 | J6 → J6 | 0 % → 0 % |
-| Medio | 2,8 → 3,0 | 3,8 → 4,5 | 5,8 → 6,5 | J6 → J6 | 0 % → 0 % |
-| Lento | 1,2 → 2,7 | 1,8 → 3,4 | 3,1 → 4,3 | J8 → J6 | 12 % → 0 % |
-| Con lagunas | 1,5 → 2,9 | 2,4 → 4,0 | 4,0 → 5,0 | J9 → J6 | 7 % → 0 % |
-| El que adivina | 0,5 → 0,7 | 0,8 → 1,1 | 1,9 → 1,8 | J7 → J8 | 0 % → 0 % |
+| Medio | 2,9 → 2,9 | 4,0 → 4,5 | 5,4 → 6,4 | J7 → J6 | 0 % → 0 % |
+| Lento | 1,1 → 2,5 | 1,8 → 3,3 | 2,9 → 4,5 | J8 → J6 | 7 % → 0 % |
+| Con lagunas | 1,5 → 2,8 | 2,4 → 4,1 | 3,8 → 5,0 | J9 → J6 | 5 % → 0 % |
+| El que adivina | 0,5 → 0,8 | 0,8 → 1,1 | 2,0 → 2,0 | J9 → J8 | 0 % → 0 % |
 
-- A quien más le sirve es **al lento y al que tiene lagunas**: con 15 respuestas doblan sus oros, su primer oro se adelanta dos o tres jornadas y los oros falsos desaparecen, porque llegan a clase sabiendo más. Al rápido no le cambia nada.
-- **Si el taller escribiera en la misma ficha** (el mismo ordenador, o una partida que viaja), el alumno medio con una jornada de 20 pasaría de 3,8 oros a **5,9**, con el primero en la jornada 4. La ficha recibe 20 respuestas más por semana. Es el argumento más fuerte a favor de que lo entrenado cuente, y depende del guardado (apartado 11 del concepto).
+- A quien más le sirve es **al lento y al que tiene lagunas**: con 15 respuestas casi doblan o más que doblan sus oros, su primer oro se adelanta dos o tres jornadas y los oros falsos desaparecen, porque llegan a clase sabiendo más. Al rápido no le cambia nada.
+- **Si el taller escribiera en la misma ficha** (el mismo ordenador, o una partida que viaja), el alumno medio con una jornada de 20 pasaría de 4,0 oros a **6,0**, con el primero en la jornada 4. La ficha recibe 20 respuestas más por semana. Es el argumento más fuerte a favor de que lo entrenado cuente, y depende del guardado (apartado 11 del concepto).
 
 ### 8.5 Otro punto de partida: todo nuevo
 
@@ -584,48 +603,48 @@ Un primer trimestre: nada se ha dado antes y el maestro explica dos destrezas po
 | Robot | 1 × 15 | 1 × 20 | 1 × 30 | 2 × 20 | Acierto en aprendizaje (1 × 20) |
 |---|---|---|---|---|---|
 | Rápido | 2,4 (primer oro en la jornada 5) | 3,4 (5) | 5,4 (4) | 7,8 | 94 % |
-| Medio | 1,3 (8) | 2,1 (7) | 3,8 (5) | 5,5 | 86 % |
-| Lento | 0,8 (5; lo logra el 75 %) | 1,0 (5; el 72 %) | 1,7 (6) | 3,2 | 77 % |
+| Medio | 1,3 (8) | 2,2 (7) | 3,7 (5) | 5,2 | 86 % |
+| Lento | 0,9 (5; lo logra el 68 %) | 1,0 (5; el 73 %) | 1,8 (6) | 2,9 | 77 % |
 
 Cuando todo es nuevo salen **la mitad de oros**, y el acierto del alumno lento baja al 77 %, por debajo del 85 que busca el motor: no hay nada más fácil que darle sin bajar a 1.er ciclo. Aquí «entre cinco y diez» no se alcanza con una jornada semanal ni con 30 respuestas, salvo el alumno rápido.
 
 ### 8.6 Qué pasa si se cambian las reglas
 
-Alumno medio, una jornada semanal de 20 respuestas. De referencia: 3,8 oros, primer oro en la jornada 5, acierto del 90 %.
+Alumno medio, una jornada semanal de 20 respuestas. De referencia: 4,0 oros, primer oro en la jornada 5, acierto del 90 %.
 
 | Cambio | Oros | Otros efectos |
 |---|---|---|
-| Confirmar el oro con dos cuentas | 3,3 | En el lento, la mitad de oros falsos (apartado 3.4) |
-| No exigir dos días distintos | 3,8 | Ninguno: con una jornada semanal, las 15 respuestas ya obligan a venir dos días. La regla protege sobre todo de los atracones de taller |
-| Oro con 8 de las últimas 10 | 4,1 | — |
-| Racha de 3 para subir | 3,9 | En el lento (2 × 20): 5,3 oros, pero un 10 % falsos y un 83 % de acierto en aprendizaje |
-| Bajar de escalón más tarde | 4,4 | En el lento (2 × 20): 5,2 oros, un 8 % falsos y un 81 % de acierto |
-| Racha de 6 para subir | 3,3 | Primer oro en la jornada 6 |
-| Acierto buscado del 90 % | 3,2 | Acierto del 91 %; en el lento, del 87 % en aprendizaje |
-| **Cuatro** destrezas en aprendizaje | 3,8 | Mismos oros; más destrezas a medias |
-| **Dos** destrezas en aprendizaje | 3,6 | Solo el 58 % de las respuestas son de aprendizaje (con tres, el 71 %) |
-| Sin guardar un hueco para lo del trimestre | 4,4 | **Ningún** oro de lo nuevo (0,0 frente a 0,4) |
-| El niño **nunca** sigue «Lo siguiente» | 2,7 | Solo el 54 % de las respuestas son de aprendizaje |
-| El niño siempre sigue «Lo siguiente» | 4,0 | El 75 % |
-| Sin escalones equivalentes (alumno con lagunas, 1 × 20 y 2 × 20) | 2,4 y 5,4 | Igual que con ellos. La regla está por coherencia de la medalla, no porque dé más oros |
+| Confirmar el oro con dos cuentas | 3,6 | En el lento, entre un tercio y la mitad menos de oros falsos (apartado 3.4) |
+| No exigir dos días distintos | 4,0 | Ninguno: con una jornada semanal, las 15 respuestas ya obligan a venir dos días. La regla protege sobre todo de los atracones de taller |
+| Oro con 8 de las últimas 10 | 4,2 | — |
+| Racha de 3 para subir | 4,1 | En el lento (2 × 20): 5,4 oros, pero un 9 % falsos y un 82 % de acierto en aprendizaje |
+| Bajar de escalón más tarde | 4,3 | En el lento (2 × 20): 5,7 oros, un 9 % falsos y un 81 % de acierto |
+| Racha de 6 para subir | 3,6 | Primer oro en la jornada 6 |
+| Acierto buscado del 90 % | 3,4 | Acierto del 91 %; en el lento, del 87 % en aprendizaje |
+| **Cuatro** destrezas en aprendizaje | 4,0 | Mismos oros; más destrezas a medias |
+| **Dos** destrezas en aprendizaje | 3,8 | Solo el 57 % de las respuestas son de aprendizaje (con tres, el 70 %) |
+| Sin guardar un hueco para lo del trimestre | 4,6 | **Ningún** oro de lo nuevo (0,0 frente a 0,4) |
+| El niño **nunca** sigue «Lo siguiente» | 2,8 | Solo el 55 % de las respuestas son de aprendizaje |
+| El niño siempre sigue «Lo siguiente» | 4,2 | El 73 % |
+| Sin escalones equivalentes (alumno con lagunas, 1 × 20 y 2 × 20) | 2,4 y 5,6 | Igual que con ellos. La regla está por coherencia de la medalla, no porque dé más oros |
 
 Tres es un buen número: con dos se desaprovechan respuestas y con cuatro no hay más oros. Y «Lo siguiente» importa más que casi cualquier parámetro.
 
 ### 8.7 Qué depende del alumno inventado
 
-| Si el alumno medio… | Oros (referencia: 3,8) |
+| Si el alumno medio… | Oros (referencia: 4,0) |
 |---|---|
-| aprende la mitad de deprisa | 3,1 |
-| aprende el doble de deprisa | 4,4 |
+| aprende la mitad de deprisa | 2,9 |
+| aprende el doble de deprisa | 4,5 |
 | olvida el triple | 3,6 |
 | traía peor lo ya dado (58 % en vez de 73 %) | 3,2 |
-| no recibe clase: el juego es lo único que enseña | 3,6 |
-| empieza con todo nuevo | 2,1 |
+| no recibe clase: el juego es lo único que enseña | 3,9 |
+| empieza con todo nuevo | 2,2 |
 
 Dicho claro:
 
 - **No dependen del modelo:** las reglas (tres destrezas, un tercio, ninguna medalla baja, lo corregido no cuenta, el reto no escribe), que ningún oro llega antes de la tercera jornada, y el orden de magnitud de la dosis (de 4 a 8 respuestas por destreza y semana), que sale solo de contar.
-- **Dependen poco:** el número de oros del alumno medio. Cambiando a la mitad o al doble su velocidad de aprender se mueve entre 3,1 y 4,4. Lo que manda es la dosis, no el modelo.
+- **Dependen poco:** el número de oros del alumno medio. Cambiando a la mitad o al doble su velocidad de aprender se mueve entre 2,9 y 4,5. Lo que manda es la dosis, no el modelo.
 - **Dependen mucho:** todo lo del alumno lento (cuánto tarda, cuántos oros falsos), el efecto de entrenar en casa, lo que pasa tras el verano y los porcentajes de acierto. Eso solo lo dirá el piloto.
 - **No está en el modelo:** el cansancio, las ganas, el efecto de la pista y del ejemplo resuelto, que una destreza ayude a otra (salvo los escalones equivalentes), ni las diferencias entre destrezas. Tampoco hay tiempo real: las respuestas por jornada se fijan a mano.
 
@@ -642,41 +661,41 @@ Un 3.º en el 2.º trimestre, **una jornada semanal** durante 12 semanas (decisi
 | Rápido | 15 | 6,2 (80 %) | 7,4 | 7,5 (46 %) | 8,0 | 7,4 (41 %) | 8,0 · 7,8 |
 | Rápido | 20 | 7,1 (96 %) | 7,8 | 7,7 (66 %) | 8,1 | 8,6 (63 %) | 8,4 · 8,3 |
 | Rápido | 30 | 8,1 | 8,5 | 8,2 (96 %) | 8,6 | 9,7 (91 %) | 8,7 · 8,7 |
-| Medio | 15 | 5,6 (53 %) | 5,6 | 6,2 (13 %) | 5,2 | 7,1 (20 %) | 5,6 · 4,6 |
-| Medio | 20 | 6,6 (85 %) | 6,1 | 5,5 (28 %) | 5,4 | 8,0 (33 %) | 5,9 · 4,9 |
-| Medio | 30 | 7,6 (99 %) | 7,0 | 6,4 (76 %) | 6,1 | 9,6 (71 %) | 6,6 · 5,7 |
-| Lento | 15 | 5,3 (11 %) | 3,0 | 2,3 (3 %) | 2,0 | 6,0 (1 %) | 3,3 · 1,6 |
-| Lento | 20 | 5,7 (38 %) | 3,6 | 2,8 (33 %) | 2,3 | 6,0 (1 %) | 3,5 · 1,6 |
-| Lento | 30 | 6,6 (75 %) | 4,5 | 2,4 (55 %) | 2,5 | 8,0 (4 %) | 4,0 · 1,8 |
-| Con lagunas | 15 | 5,8 (19 %) | 3,4 | 2,0 (4 %) | 2,5 | 10,0 (1 %) | 3,6 · 1,9 |
-| Con lagunas | 20 | 6,5 (50 %) | 4,1 | 2,2 (26 %) | 2,4 | sin nota | 4,0 · 1,9 |
-| Con lagunas | 30 | 7,3 (88 %) | 5,4 | 2,7 (60 %) | 2,9 | 10,0 (2 %) | 4,6 · 2,0 |
-| El que adivina | 15 | 4,6 (24 %) | 3,3 | 3,0 (2 %) | 3,0 | 7,0 (2 %) | 5,3 · 3,9 |
-| El que adivina | 20 | 5,4 (29 %) | 4,0 | 2,8 (28 %) | 3,1 | 8,0 (1 %) | 5,3 · 3,9 |
-| El que adivina | 30 | 5,9 (55 %) | 4,2 | 2,7 (32 %) | 3,1 | 8,8 (5 %) | 5,5 · 4,1 |
+| Medio | 15 | 5,8 (42 %) | 5,3 | 6,1 (8 %) | 5,1 | 7,1 (25 %) | 5,5 · 4,6 |
+| Medio | 20 | 6,7 (89 %) | 6,0 | 4,9 (25 %) | 5,3 | 7,8 (41 %) | 6,0 · 4,9 |
+| Medio | 30 | 7,4 | 6,9 | 6,3 (74 %) | 5,9 | 9,4 (76 %) | 6,5 · 5,5 |
+| Lento | 15 | 4,9 (19 %) | 2,9 | 3,0 (4 %) | 2,2 | 6,0 (1 %) | 3,3 · 1,6 |
+| Lento | 20 | 5,7 (29 %) | 3,4 | 2,7 (37 %) | 2,3 | 8,0 (1 %) | 3,5 · 1,6 |
+| Lento | 30 | 7,3 (66 %) | 4,4 | 2,4 (56 %) | 2,4 | 8,3 (6 %) | 4,0 · 1,7 |
+| Con lagunas | 15 | 6,1 (27 %) | 3,6 | 2,0 (5 %) | 2,5 | sin nota | 3,7 · 1,9 |
+| Con lagunas | 20 | 6,8 (52 %) | 4,3 | 2,3 (22 %) | 2,7 | 10,0 (2 %) | 4,0 · 1,9 |
+| Con lagunas | 30 | 7,7 (81 %) | 5,3 | 2,7 (66 %) | 2,8 | 10,0 (1 %) | 4,6 · 2,0 |
+| El que adivina | 15 | 4,7 (28 %) | 3,7 | 3,0 (2 %) | 2,8 | 8,0 (2 %) | 5,3 · 3,9 |
+| El que adivina | 20 | 5,5 (28 %) | 3,9 | 2,9 (29 %) | 2,8 | 9,0 (2 %) | 5,3 · 3,9 |
+| El que adivina | 30 | 5,8 (51 %) | 4,2 | 2,6 (32 %) | 3,3 | 7,2 (5 %) | 5,5 · 4,1 |
 
 **La respuesta corta, con 20 respuestas por jornada y un día de revisión:**
 
 | Robot | 1.2 Representar | 5.2 Matemáticas en la vida diaria | 6.1 Lenguaje matemático | 1.1, 2.2, 4.2 y 5.1 |
 |---|---|---|---|---|
 | Rápido | 8 · NT (media 7,8) | 8 · NT (8,1) | 9 · SB, pero solo el 63 % tiene nota | Sin nota |
-| Medio | 6 · BI (6,1) | 5 · SU (5,4); el 42 % saca IN | 8 · NT, solo el 33 % tiene nota | Sin nota |
-| Lento | 4 · IN (3,6) | 2 · IN (2,3) | Casi nadie tiene nota | Sin nota |
-| Con lagunas de 1.er ciclo | 4 · IN (4,1) | 2 · IN (2,4) | Nadie tiene nota | Sin nota |
-| El que adivina | 4 · IN (4,0) | 3 · IN (3,1) | Casi nadie tiene nota | Sin nota |
+| Medio | 6 · BI (6,0) | 5 · SU (5,3); el 46 % saca IN | 8 · NT, solo el 41 % tiene nota | Sin nota |
+| Lento | 3 · IN (3,4) | 2 · IN (2,3) | Casi nadie tiene nota | Sin nota |
+| Con lagunas de 1.er ciclo | 4 · IN (4,3) | 3 · IN (2,7) | Casi nadie tiene nota | Sin nota |
+| El que adivina | 4 · IN (3,9) | 3 · IN (2,8) | Casi nadie tiene nota | Sin nota |
 
-**Con la regla del documento 06,** mismas tiradas, 20 respuestas por jornada: rápido 7,9 y 8,1; medio 6,3 y 5,4; lento 4,5 y 2,7; con lagunas 4,8 y 2,9; el que adivina 4,5 y 3,5 (1.2 y 5.2, con revisión). Sin revisión, tienen nota los mismos que con la del concepto, pero más alta: el medio, 7,7 en el 1.2 y 6,2 en el 5.2.
+**Con la regla del documento 06,** mismas tiradas, 20 respuestas por jornada: rápido 7,9 y 8,1; medio 6,2 y 5,2; lento 4,3 y 2,8; con lagunas 4,9 y 3,1; el que adivina 4,4 y 3,3 (1.2 y 5.2, con revisión). Sin revisión, tienen nota casi los mismos que con la del concepto, pero más alta: el medio, 7,8 en el 1.2 y 5,8 en el 5.2.
 
-**En un primer trimestre con todo nuevo** (un 3.º que empieza; 20 respuestas, regla del concepto): sin revisión, nadie tiene nota en el 5.2, y en el 1.2 la tienen el 69 % de los rápidos (7,2), el 24 % de los medios (6,0) y el 13 % de los lentos (4,2). Con la misma revisión de doce ejercicios salen 6,2 y 5,3 el rápido, 3,2 y 2,4 el medio y 1,7 y 1,3 el lento (1.2 y 5.2), pero esa revisión pregunta dos destrezas del 2.º trimestre que en el primero aún no se han dado: un maestro no la pondría así, y esas cifras solo dicen que la revisión pesa mucho cuando hay pocos datos.
+**En un primer trimestre con todo nuevo** (un 3.º que empieza; 20 respuestas, regla del concepto): sin revisión, nadie tiene nota en el 5.2, y en el 1.2 la tienen el 69 % de los rápidos (7,2), el 23 % de los medios (5,7) y el 12 % de los lentos (4,0). Con la misma revisión de doce ejercicios salen 6,2 y 5,3 el rápido, 3,0 y 2,1 el medio y 1,6 y 1,2 el lento (1.2 y 5.2), pero esa revisión pregunta dos destrezas del 2.º trimestre que en el primero aún no se han dado: un maestro no la pondría así, y esas cifras solo dicen que la revisión pesa mucho cuando hay pocos datos.
 
 Lo que dicen estas tablas:
 
-1. **La nota ordena bien y no sale del porcentaje.** El acierto a la primera de los robots va del 84 al 94 % (el 75 % el que adivina; apartado 3.3) y la nota del 5.2, del 2,3 al 8,1, en el mismo orden que lo que saben de verdad. De media, la nota se aparta alrededor de un punto de ese saber real, en las dos reglas: entre 0,6 y 1,3 puntos en el rápido, el medio, el lento y el que tiene lagunas, y hasta 2,1 en el que adivina, al que se le queda por debajo porque desperdicia respuestas.
-2. **Sin día de revisión, casi no hay nota, y la que hay se fía de poco.** El medio tiene nota del 5.2 en el 28 % de los trimestres y el lento en el 33 %. Y quien la tiene es quien más ha trabajado esas destrezas: el lento saca 5,7 en el 1.2 sin revisión (solo el 38 % la tiene) y 3,6 con ella. **La nota automática necesita al menos un día de revisión por trimestre**, como ya decían el concepto y el documento 06.
-3. **Con una jornada semanal, el 5.2 del 2.º trimestre queda bajo para casi todos.** El medio saca un 5 de media y suspende el 42 % de las veces (el 35 % con la regla del 06). No es un error de la fórmula: según el modelo, al acabar el trimestre ese robot acierta en el escalón alto menos de la mitad de lo nuevo del trimestre (las tablas del 3, del 4 y del 6 y repartir con resto), que pesa el doble. Es lo que ya avisaba el concepto («la nota de casi todos se quedará en 6 o por debajo»), pero más fuerte de lo que decía. Depende mucho del alumno inventado (cuánto enseña la clase y cuánto aprende con cada cuenta), así que la escala hay que calibrarla con el piloto antes de usar la nota para evaluar.
-4. **El lento y el que tiene lagunas suspenden el 5.2 casi siempre** (98 y 97 %). La nota es fiel a lo que saben (1,6 y 1,9 de 10), y por eso mismo es la que el maestro más querrá mirar: son los alumnos para los que el concepto dice que «la nota orienta, pero la pone el maestro».
+1. **La nota ordena bien y no sale del porcentaje.** El acierto a la primera de los robots va del 84 al 94 % (el 75 % el que adivina; apartado 3.3) y la nota del 5.2, del 2,3 al 8,1, en el mismo orden que lo que saben de verdad. De media, la nota se aparta alrededor de un punto de ese saber real, en las dos reglas: entre 0,6 y 1,3 puntos en el rápido, el medio, el lento y el que tiene lagunas, y hasta 1,9 en el que adivina, al que se le queda por debajo porque desperdicia respuestas.
+2. **Sin día de revisión, casi no hay nota, y la que hay se fía de poco.** El medio tiene nota del 5.2 en el 25 % de los trimestres y el lento en el 37 %. Y quien la tiene es quien más ha trabajado esas destrezas: el lento saca 5,7 en el 1.2 sin revisión (solo el 29 % la tiene) y 3,4 con ella. **La nota automática necesita al menos un día de revisión por trimestre**, como ya decían el concepto y el documento 06.
+3. **Con una jornada semanal, el 5.2 del 2.º trimestre queda bajo para casi todos.** El medio saca un 5 de media y suspende el 46 % de las veces (el 40 % con la regla del 06). No es un error de la fórmula: según el modelo, al acabar el trimestre ese robot acierta en el escalón alto menos de la mitad de lo nuevo del trimestre (las tablas del 3, del 4 y del 6 y repartir con resto), que pesa el doble. Es lo que ya avisaba el concepto («la nota de casi todos se quedará en 6 o por debajo»), pero más fuerte de lo que decía. Depende mucho del alumno inventado (cuánto enseña la clase y cuánto aprende con cada cuenta), así que la escala hay que calibrarla con el piloto antes de usar la nota para evaluar.
+4. **El lento y el que tiene lagunas suspenden el 5.2 casi siempre** (100 y 96 %). La nota es fiel a lo que saben (1,6 y 1,9 de 10), y por eso mismo es la que el maestro más querrá mirar: son los alumnos para los que el concepto dice que «la nota orienta, pero la pone el maestro».
 5. **Solo tres criterios llegan a tener nota en la simulación:** 1.2, 5.2 y 6.1. El 1.1, el 2.2, el 4.2 y el 5.1 tienen una sola destreza en la primera calle (o ninguna principal) y no tienen nota salvo que un día de revisión los pregunte con cinco ejercicios; la revisión de la simulación no lo hace. El 6.1 pide «leer y descomponer» y otra destreza de práctica con diez respuestas cada una, y con una jornada semanal pocos llegan.
-6. **Las dos reglas dan casi lo mismo con revisión:** entre 0 y 1 punto de diferencia; la del 06 sale de 0,2 a 1 punto más alta para el lento, el que tiene lagunas y el que adivina, porque valora el escalón y no solo la medalla. Sin revisión, la del 06 da siempre más (de medio punto a dos).
+6. **Las dos reglas dan casi lo mismo con revisión:** entre 0 y 1,2 puntos de diferencia; la del 06 sale de 0,3 a 1,2 puntos más alta para el lento, el que tiene lagunas y el que adivina, porque valora el escalón y no solo la medalla. Sin revisión, en el 1.2 y el 5.2 la del 06 da siempre más (de medio punto a dos).
 
 El alumno robot es inventado: estas cifras sirven para comparar reglas, no para saber qué notas sacará una clase.
 
@@ -692,14 +711,16 @@ Nada del concepto se ha cambiado. En estos puntos había que elegir, y se ha tom
 6. **Bronce, plata y diamante no tenían números.** Se han definido (apartado 3.4).
 7. **«Fuera del taller».** Las respuestas del taller cuentan para las 15 y para las 9 de 10; los dos días y la confirmación tienen que ser del modo normal.
 8. **«La cambia por un repaso pendiente»** no puede cumplirse las primeras semanas, cuando no hay nada en oro. Sale otra de sus destrezas en aprendizaje.
-9. **El acierto no es 85 para todos:** 94 % el rápido, que no tiene nada más difícil que hacer, y 83-88 % el lento; y 77 % el lento cuando todo es nuevo.
+9. **El acierto no es 85 para todos:** 94 % el rápido, que no tiene nada más difícil que hacer, y 83-87 % el lento; y 77 % el lento cuando todo es nuevo.
 10. **«Lo hecho en un escalón más bajo cuenta para la destreza anterior»** exige que el mapa diga qué escalón equivale a qué destreza. Se ha añadido como dato opcional; si se suponía sabida, no se le abre ficha.
 11. **El reto con tiempo** (decisión 13) se ha hecho como dice el concepto: diez cuentas de una destreza en plata o más, con la marca del mejor tiempo con 9 de 10. Una cosa se ha añadido por prudencia: **no entran las destrezas de problemas escritos**, aunque estén en plata, porque un reloj sobre un enunciado haría de la lectura una barrera (regla 8 del apartado 4.1 del concepto). Si Pablo quiere también problemas con reloj, es quitar una línea.
 12. **La nota: el concepto y el documento 06 tienen fórmulas distintas.** El concepto (apartado 9, punto 3) da puntos por medalla, pesa 2 y 1 solo las principales y junta la revisión aparte, mitad y mitad. El documento 06 (apartado 7.2) da puntos por estado y escalón, pesa 3, 2 y 1 también las de práctica y junta la revisión destreza a destreza. No se ha elegido en silencio: el motor trae las dos, usa la del concepto por defecto porque es la fuente de verdad, y la simulación dice que con un día de revisión dan casi lo mismo (apartado 8.8). Los nombres de los campos sí son los del 06.
 13. **«Bajada del motor»** no está definida en el concepto. Se ha leído en sentido estrecho, como atasco; la lectura ancha metía en la nota, con 2 puntos, destrezas casi sin respuestas (apartado 4.8).
 14. **El papel en 4.º de las destrezas de la primera calle no coincide entre el concepto y el mapa del juego.** El concepto (apartado 12.2) pone como solo escalón previo en 4.º las tablas del 2, 5 y 10 y del 3, 4 y 6, el problema de un paso y «sumar y restar de cabeza hasta 100», que el mapa marca como «vuelve en 4.º»; y pone en la lista de 4.º dar la vuelta, comparar y ordenar y leer el reloj, que el mapa no marca (el concepto ya lo avisaba de esas tres y de multiplicar por 10, 100 y 1 000). Para la nota de un 4.º eso cambia qué cuenta. El mapa de ejemplo sigue al concepto; el mapa del juego lo tiene que decidir el documento 02 con un campo como `en_cuarto`.
-15. **Con una jornada semanal, la nota del 5.2 del 2.º trimestre deja al alumno medio en un 5** y le suspende el 42 % de las veces (apartado 8.8). El concepto ya decía que la nota de casi todos quedaría en 6 o por debajo; sale algo peor. La fórmula no se ha tocado: es la que pide la decisión 10, y los números son supuestos que hay que calibrar con el piloto.
+15. **Con una jornada semanal, la nota del 5.2 del 2.º trimestre deja al alumno medio en un 5** y le suspende el 46 % de las veces (apartado 8.8). El concepto ya decía que la nota de casi todos quedaría en 6 o por debajo; sale algo peor. La fórmula no se ha tocado: es la que pide la decisión 10, y los números son supuestos que hay que calibrar con el piloto.
 16. **El taller recomendado deja de verse en plata.** No lo dice el concepto («lo pone y lo quita el maestro»), sino el documento 06 (apartado 3.5). Se ha seguido al 06 porque no contradice la decisión 11 y evita un cartel que ya no tiene sentido; el ajuste sigue puesto hasta que el maestro lo quite.
+17. **Lo apartado y la nota.** El concepto no dice nada; el documento 06 (apartado 7.2, paso 1) deja fuera de la nota las destrezas apartadas. Así, apartar lo que peor se lleva subiría la nota y sacaría de ella sus ejercicios del día de revisión (apartado 4.8: Búho 12 pasaría de SU a BI). El motor hace lo contrario: lo apartado cuenta con su estado real, sin castigo añadido, y se avisa al maestro. El documento 06 tiene que cambiar ese paso.
+18. **Dos juegos de umbrales para los turnos y pedidos cortos.** El documento 01 y `datos/economia.json` usan 40 segundos por cliente para el turno corto y 36 y 48 para el pedido; este documento usaba 45 (con vuelta a 30) y los segundos por problema. Ahora el motor usa los de `datos/economia.json`, que es lo que lee el juego, sin otros números propios salvo la vuelta a 30, que ese archivo no tiene. El documento 01 (apartado 8.6 y su tabla de problemas) todavía dice que debe mandar el umbral del motor y que hay dos juegos: tiene que ponerse al día y añadir la vuelta a `economia.json`.
 
 ---
 
@@ -708,8 +729,8 @@ Nada del concepto se ha cambiado. En estos puntos había que elegir, y se ha tom
 1. **¿Una jornada o dos?** Con una de 20 respuestas, el alumno medio saca unos cuatro oros y el lento, dos. Con dos de 20, ocho y cinco. Es la decisión que más cambia lo que da el juego.
 2. **¿Las 24 destrezas en un trimestre, o menos?** Con una jornada semanal, la mitad se quedará sin datos. ¿Prefieres doce bien trabajadas?
 3. **El orden.** El motor coge las destrezas por el orden del mapa. ¿Lo revisas con tu libro delante?
-4. **¿Guardamos un hueco para lo que estás dando?** Con el hueco: 3,8 oros y alguno de lo nuevo. Sin él: 4,4, todos de lo anterior. Está puesto que sí.
-5. **¿La confirmación del oro con una cuenta o con dos?** Con dos, la mitad de oros dudosos en quien va justo y algo menos de medio oro menos por trimestre.
+4. **¿Guardamos un hueco para lo que estás dando?** Con el hueco: 4,0 oros y alguno de lo nuevo. Sin él: 4,6, todos de lo anterior. Está puesto que sí.
+5. **¿La confirmación del oro con una cuenta o con dos?** Con dos, entre un tercio y la mitad menos de oros dudosos en quien va justo y algo menos de medio oro menos por trimestre.
 6. **¿Qué es para ti saberse una tabla?** Está puesto «la mitad de las respuestas en 6 segundos o menos, con teclado». Los tiempos de verdad saldrán del prototipo.
 7. **Si el tema de la semana no es una de sus tres,** ¿te vale que salga solo en el turno del Aula?
 8. **¿Podrían entrenar en el mismo ordenador fuera de la jornada?** Si el taller escribe en la misma ficha, los oros pasan de cuatro a seis.
@@ -719,6 +740,8 @@ Nada del concepto se ha cambiado. En estos puntos había que elegir, y se ha tom
 12. **Con una jornada semanal, el alumno medio saca un 5 en el 5.2 del 2.º trimestre** en la simulación, porque lo nuevo del trimestre pesa el doble y casi nadie llega a plata. ¿Quieres que lo del trimestre pese menos, o que la nota mire lo esperado para final de curso en vez de para final de trimestre? Se decide mejor con los datos del piloto.
 13. **¿Uno o dos días de revisión por trimestre?** Sin ninguno, casi nadie tiene nota; con uno, sí, pero con ruido (el documento 06 lo mide: un punto arriba o abajo es normal).
 14. **En 4.º, ¿las tablas y el problema de un paso cuentan para la nota?** El concepto dice que en 4.º son solo escalón previo; el mapa de destrezas dice que vuelven en 4.º. Hay que elegir uno de los dos.
+15. **¿Cuándo vuelve al turno de cinco quien tuvo turnos cortos?** Se pasa al turno corto a los 40 segundos por cliente. Si se vuelve a los 30, el alumno medio de la simulación (35 segundos) tiene turnos cortos una de cada cuatro jornadas; si se vuelve en cuanto baja de 40, una de cada ocho. Paga lo mismo; cambia cuántos clientes ve seguidos. Está puesto 30.
+16. **Lo apartado con «Esto aún no lo hemos dado» cuenta para la nota** con lo que el niño haya hecho, para que apartar no sirva para subirla. Si una destreza de verdad no se ha dado en clase, la nota de ese criterio la corriges tú (la pantalla te avisa). ¿Te vale así?
 
 ---
 
@@ -729,7 +752,7 @@ Nada del concepto se ha cambiado. En estos puntos había que elegir, y se ha tom
 - El maestro: `recomendarTaller(perfil, mapa, id)` (o `null` para quitarlo), `abrirDestreza`, y la nota: `proponerNotas(perfil, mapa, { hoy, curso, trimestre, revisiones, regla, pesoRevision, delCentro })` o `notaDelTrimestre({ perfil, mapaMotor, … })`, `corregirNota(notas, criterio, nota)` y `notaParaSeneca(fila)`. Además, `terminoDeSeneca`, `gradoDeLaNota`, `redondearNota`, `papelEnElCurso`, `CRITERIOS_DEL_CURSO` y `CRITERIOS_DEL_MAESTRO`.
 - Cada cuenta compuesta lleva: destreza, escalón, variante, papel (aprendizaje, repaso, confirmación, cómodo, situar, tema, calentamiento, taller, otra cosa, mezcla, revancha, reto), si va con apoyos, si el dibujo no debe dejar contar, el número de opciones, el modo y el lugar. La pantalla devuelve esa misma cuenta con el resultado, si hubo ayuda antes o después de intentarlo, si fue en pareja, los milisegundos, el código del error y el día.
 - `registrarRespuesta` devuelve si cuenta, cómo se paga, si da chispas y una lista de avisos para el resto del juego: medalla (con la estrella en el oro), criterios cumplidos, repaso superado o fallado, brillo perdido o recuperado, hueso superado, destreza situada o no situada, precipitadas seguidas. Los avisos que vienen de un escalón equivalente llevan `porEquivalencia`.
-- Otras funciones: `apartarDestreza` y `puedeApartar`; `abrirDestreza` (el maestro); `ponerseAlDia`; `proponerLugares`; `componerRevancha`; `libreta`; `informe`; `erroresFrecuentes`; `misHuesos`; `tamanoDeTurno` y `tamanoDePedido`; `prepararMapa` y `adaptarMapaDelJuego`.
-- El perfil lleva un número de versión. Las fichas guardadas antes de añadir los recuentos del informe se completan solas al leerlas (comprobado con una prueba), y lo mismo el nuevo recuento de atascos (`atascos`). El perfil tiene ahora `retos` (la marca de cada destreza en el reto con tiempo: veces, milisegundos y aciertos) en vez de `reto`, y el ajuste `partidaDeCasa`. Qué parte se guarda, y dónde, espera a la comprobación de los ordenadores. El documento 08 tiene que cambiar `reto` por `retos` en su lista de campos.
+- Otras funciones: `apartarDestreza` y `puedeApartar`; `abrirDestreza` (el maestro); `ponerseAlDia`; `proponerLugares`; `componerRevancha`; `libreta`; `informe`; `erroresFrecuentes`; `misHuesos`; `tamanoDeTurno` y `tamanoDePedido`; `prepararMapa` y `adaptarMapaDelJuego`; y `parametrosDeLaEconomia(economia)`, que convierte `datos/economia.json` en los parámetros del motor: el juego prepara el mapa con `prepararMapa(destrezas, { ...parametrosDeLaEconomia(economia), ...otros })`. El motor no lee ese archivo él mismo, porque las reglas no cargan nada de la red.
+- El perfil lleva un número de versión. Las fichas guardadas antes de añadir los recuentos del informe se completan solas al leerlas (comprobado con una prueba), y lo mismo el nuevo recuento de atascos (`atascos`). El perfil tiene ahora `retos` (la marca de cada destreza en el reto con tiempo: veces, milisegundos y aciertos) en vez de `reto`, y el ajuste `partidaDeCasa`. El ritmo (`ritmo`) guarda solo los segundos de los últimos 20 clientes de turno y si va de turno corto. Qué parte se guarda, y dónde, espera a la comprobación de los ordenadores. El documento 08 tiene que cambiar `reto` por `retos` en su lista de campos.
 - El mapa del motor admite dos campos nuevos para la nota: `criterios` ({ 3: [...], 4: [...] }) y `enCuarto` ({ papel, trimestre }). `adaptarMapaDelJuego` pasa los criterios y «vuelve_en_cuarto» del mapa del juego, y `en_cuarto` si algún día existe.
 - No está hecho, porque es de otras secciones: reconocer los dos errores más frecuentes (el motor solo guarda y ordena el código que le pase el generador), pagar, el pedido abierto, guardar las notas que corrige el maestro y generar los ejercicios del día de revisión.

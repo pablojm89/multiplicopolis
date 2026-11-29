@@ -1,0 +1,98 @@
+// Matemópolis · prototipo de cajas · la entrada (el número de puesto) y la portada.
+//
+// No se pide alias ni nombre: solo el número del papel pegado en el ordenador, y se elige
+// pulsando, sin ninguna casilla donde se pueda escribir un texto.
+
+import { crear, boton, chip, hueco, moverConFlecha } from './piezas.js';
+
+/** La primera pantalla: el número de puesto. */
+export function pantallaDelPuesto(raiz, ctx) {
+  const { desde, hasta } = ctx.prototipo.sesion.puestos;
+  let elegido = null;
+
+  const titulo = crear('div', 'pila centrado',
+    crear('h1', 'grande', ctx.texto('c1.portada.titulo')),
+    crear('p', 'texto suave', ctx.texto('c1.portada.subtitulo')));
+  const rotulo = crear('p', 'titulo', ctx.texto('p0.entrada.rotulo'));
+  const ayuda = crear('p', 'texto suave', ctx.texto('ui.entrada.ayuda'));
+  const numeros = crear('div', 'numeros-de-puesto');
+  const botones = new Map();
+  for (let n = desde; n <= hasta; n += 1) {
+    const b = boton({ texto: String(n), tecla: n === 10 ? '0' : n < 10 ? String(n) : null, clase: 'puesto', id: `puesto-${n}`, alPulsar: () => elegir(n) });
+    b.setAttribute('data-foco', `puesto-${n}`);
+    botones.set(n, b);
+    numeros.append(b);
+  }
+  const dicho = crear('p', 'grande elegido-puesto', ' ');
+  dicho.setAttribute('aria-live', 'polite');
+  const entrar = boton({ texto: ctx.texto('p0.entrada.boton'), clase: 'principal', id: 'entrar', apagado: true, alPulsar: () => entrarYa() });
+  const pie = crear('p', 'texto suave version', ctx.texto('ui.portada.version', { n: ctx.version }));
+
+  const hoja = crear('section', 'lamina entrada caja blanca', titulo, rotulo, ayuda, numeros, crear('div', 'fila centro', dicho, entrar), pie);
+  if (ctx.anterior) {
+    hoja.append(crear('div', 'fila centro guardada',
+      crear('p', 'texto suave', ctx.texto('ui.entrada.guardada')),
+      boton({ texto: ctx.texto('ui.entrada.datos'), tecla: 'D', id: 'ver-datos', alPulsar: () => ctx.verDatos(ctx.anterior) })));
+  }
+  raiz.append(hoja);
+
+  function elegir(n) {
+    elegido = n;
+    for (const [numero, b] of botones) b.classList.toggle('elegida', numero === n);
+    dicho.textContent = ctx.texto('ui.entrada.puesto', { n });
+    entrar.classList.remove('no-se-puede');
+    entrar.removeAttribute('aria-disabled');
+    entrar.focus(); // elegido el número, Intro entra
+  }
+
+  function entrarYa() {
+    if (elegido !== null) ctx.empezarSesion(elegido);
+  }
+
+  return {
+    foco: () => botones.get(desde).focus(),
+    tecla(ev) {
+      if (/^[0-9]$/.test(ev.key)) {
+        const n = ev.key === '0' ? 10 : Number(ev.key);
+        if (n >= desde && n <= hasta) elegir(n);
+        return true;
+      }
+      if (ev.key === 'Enter') { entrarYa(); return true; }
+      if ((ev.key === 'd' || ev.key === 'D') && ctx.anterior) { ctx.verDatos(ctx.anterior); return true; }
+      return moverConFlecha(numeros, 'button', ev.key);
+    },
+  };
+}
+
+/** La portada: el barrio dormido y un solo botón, «Empezar». */
+export function pantallaDeLaPortada(raiz, ctx) {
+  const paso = ctx.vista.paso;
+  const estados = ctx.prototipo.mapa.estados;
+  const barrio = crear('div', 'barrio-dormido');
+  for (const caja of ctx.prototipo.mapa.cajas) {
+    const conLuz = caja.clase === 'conserjeria';
+    barrio.append(crear('div', `solar dormido${conLuz ? ' con-luz' : ''}`,
+      crear('span', 'nombre', caja.rotulo),
+      hueco(conLuz ? 'luz en la ventana' : 'persiana bajada', conLuz ? 'luz' : ''),
+      chip(estados.dormido, 'raya')));
+  }
+  const empezar = boton({
+    texto: ctx.texto(paso?.instruccion ?? 'c1.portada.empezar'), clase: 'principal', id: 'empezar',
+    alPulsar: () => ctx.hacer({ tipo: 'pulsar', boton: 'empezar' }),
+  });
+  const cartel = crear('div', 'caja blanca fuerte cartel-portada pila centrado',
+    crear('h1', 'grande', ctx.texto('c1.portada.titulo')),
+    crear('p', 'titulo', ctx.texto('c1.portada.subtitulo')),
+    crear('p', 'texto', ctx.texto('ui.portada.dormido')),
+    empezar,
+    crear('p', 'texto suave', `${ctx.texto('ui.entrada.puesto', { n: ctx.vista.puesto })} · ${ctx.texto('ui.portada.version', { n: ctx.version })}`));
+  raiz.append(crear('section', 'lamina portada', barrio, cartel));
+
+  return {
+    foco: () => empezar.focus(),
+    tecla(ev) {
+      if (ev.key === 'Enter') { ctx.hacer({ tipo: 'pulsar', boton: 'empezar' }); return true; }
+      return false;
+    },
+  };
+}

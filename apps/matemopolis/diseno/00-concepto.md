@@ -56,7 +56,7 @@ Documento del que saldrá toda la especificación. Escrito el 28-11-2026 a parti
 
 ### 2.1 Una jornada de 25 minutos, minuto a minuto
 
-Vera es una alumna inventada de 3.º. Es enero y es su tercera jornada, en la sala de ordenadores, con ratón y teclado. El motor lleva con ella tres destrezas en aprendizaje (las tablas del 3, el 4 y el 6 en bandejas; dar la vuelta; y los problemas de comparar); todo lo demás que le sale es repaso de cosas que ya sabe. Las cifras son un ejemplo coherente con las reglas del apartado 3, no precios decididos (supuesto).
+Vera es una alumna inventada de 3.º. Es enero y es su tercera jornada, en la sala de ordenadores, con ratón y teclado. El motor lleva con ella tres destrezas en aprendizaje (las tablas del 3, el 4 y el 6 en bandejas; dar la vuelta; y los problemas de comparar); todo lo demás que le sale es repaso de cosas que ya sabe. Las cifras son un ejemplo coherente con las reglas del apartado 3 (supuesto); los precios y minutos de las obras son los que ha fijado la simulación en `datos/economia.json`.
 
 | Minuto | Lo que pasa, desde la silla de Vera | ¿Tarea en pantalla? |
 |---|---|---|
@@ -77,9 +77,9 @@ Vera es una alumna inventada de 3.º. Es enero y es su tercera jornada, en la sa
 | 17:10 | **Ronda de obra**, «Échale una mano a Reme»: cinco cuentas rápidas (lo que le falta a 63 para llegar a 100, 6 × 5…). Cada acierto coloca una hilera de azulejos. Acierta cuatro. El Aula termina. | Sí (1 min 30 s) |
 | 18:40 | Inauguración del Aula. Compra la fuente (40; le quedan 40). | No |
 | 19:00 | **Turno en el Aula.** La maestra ha dicho que esta semana toca la tabla del 4, y es uno de los carteles de la puerta. Cinco cuentas en la pizarra, las cinco bien. La fuente termina a mitad del turno. El Aula le deja 50 ladrillos; tiene 90. | Sí (2 min 30 s) |
-| 21:30 | Sale el agua de la fuente. Reme: «¿Dejas algo en marcha?». Vera mira precios: el horno nuevo de Rafa (60 ladrillos, 18 minutos) o el porche (50, 10 minutos). Elige el horno, le pone las 6 chispas del farol y le quedan 30 ladrillos. | No |
+| 21:30 | Sale el agua de la fuente. Reme: «¿Dejas algo en marcha?». Vera mira precios: el porche (50 ladrillos, 10 minutos) o el albero del patio (80, 20 minutos), que la dejaría casi sin ladrillos. Elige el porche, le pone las 6 chispas del farol, que le quitan 6 minutos de obra, y le quedan 40 ladrillos. | No |
 | 23:00 | Aviso tranquilo en una esquina: «En dos minutos suena el timbre». Mira el mapa. | No |
-| 25:00 | **Timbre.** Resumen en una pantalla: «Hoy has hecho 27 cuentas: 23 a la primera y 4 corregidas. Ya te salen las bandejas de 6. Tu hueso de hoy: la vuelta cuando hay que pasar de un euro. La próxima vez: el horno nuevo de Rafa». Botón de salir, grande. Ningún «¿una más?». | No |
+| 25:00 | **Timbre.** Resumen en una pantalla: «Hoy has hecho 27 cuentas: 23 a la primera y 4 corregidas. Ya te salen las bandejas de 6. Tu hueso de hoy: la vuelta cuando hay que pasar de un euro. La próxima vez: estrenar el porche». Al porche le falta medio minuto de obra; Reme lo termina por la noche. Botón de salir, grande. Ningún «¿una más?». | No |
 
 **Cuenta de la sesión (supuesto, hay que medirlo):** 15 minutos y 40 segundos con una tarea delante (el 63 %), de ellos 4 minutos de problemas escritos; 27 respuestas con un 85 % a la primera; 46 chispas; cuatro inauguraciones; y cuatro decisiones con renuncia (qué compra primero, qué pedido coge de los tres, el Aula o los dos arreglos, qué deja en marcha).
 
@@ -799,6 +799,8 @@ Nadie ha medido lo que cuesta una destreza completa. El prototipo mide las horas
 | Dos fondos de mostrador | 2 |
 | Portada e icono | 2 |
 | **Total de la primera calle** | **47,** además de las 16 del lote de prueba |
+
+La tabla dibuja tres arreglos del cole: la cancela, la fuente y el porche. Los otros cinco que fija `datos/economia.json` (la pista pintada y cuatro de nombre provisional: el albero del patio, los naranjos del patio, el reloj de la fachada y las persianas del cole) todavía no tienen imagen. Hacen falta una hoja más de obras pequeñas, que subiría el total a 48, o que el juego los pinte sobre el colegio; lo decide el documento de arte (supuesto).
 
 Con un lote por semana, unas 30 imágenes por lote y hasta dos rondas de corrección que pasan por Pablo (datos del documento de arte), son de cuatro a seis semanas de calendario. Una prueba automática compara esta tabla con los datos de arte del juego.
 

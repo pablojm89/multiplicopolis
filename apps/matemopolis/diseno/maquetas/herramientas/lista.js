@@ -15,7 +15,7 @@ export const maquetas = [
   { archivo: '10-tanda', titulo: 'Una tanda de los talleres', estados: ['Cuenta 4 de 10', 'Tanda terminada', 'Reto con tiempo: cuenta 6 de 10', 'Reto terminado: la marca'] },
   { archivo: '11-libreta', titulo: 'Mi libreta, con medallas', estados: ['En la jornada 3', 'Más adelante'] },
   { archivo: '12-carne', titulo: 'Carné de delegado', estados: ['Elegir el alias', 'El carné para copiar', 'El carné con título'] },
-  { archivo: '13-maestro-montaje', titulo: 'Zona del maestro: el montaje', estados: ['El montaje'] },
+  { archivo: '13-maestro-montaje', titulo: 'Zona del maestro: el montaje', estados: ['El montaje', 'Los bloques abiertos'] },
 ];
 
 // Todas las combinaciones maqueta + estado, en orden.

@@ -423,17 +423,29 @@ def regenerar(raiz):
 
 
 def principal(args):
+    if "--help" in args or "-h" in args:
+        print(__doc__)
+        return 0
     raiz = ea.RAIZ
     if "--raiz" in args:
         k = args.index("--raiz")
+        if k + 1 >= len(args):
+            print("Orden no válida: --raiz necesita una carpeta detrás. No se ha tocado nada.")
+            return 2
         raiz = Path(args[k + 1]).resolve()
         args = args[:k] + args[k + 2:]
+    desconocidas = [a for a in args if a.startswith("-") and a not in ("--borrar", "--veredicto", "--referencia")]
+    resto = [a for a in args if not a.startswith("-")]
     if "--veredicto" in args:
-        resto = [a for a in args if not a.startswith("--")]
-        if len(resto) < 2:
-            print(__doc__)
-            return 1
+        if desconocidas or "--borrar" in args or not 2 <= len(resto) <= 3:
+            print("Orden no válida. Se escribe así: --veredicto <id> <aprobada|editar|repetir|descartada> [\"nota\"] "
+                  "[--referencia]. No se ha tocado nada.")
+            return 2
         return veredicto(raiz, resto[0], resto[1], resto[2] if len(resto) > 2 else "", "--referencia" in args)
+    if desconocidas or resto or "--referencia" in args:
+        print(f"Orden no válida: no entiendo «{' '.join(desconocidas + resto) or '--referencia'}». No se ha tocado nada. "
+              "La ayuda: python3 herramientas/integrar_arte.py --help")
+        return 2
     return integrar(raiz, borrar="--borrar" in args)
 
 

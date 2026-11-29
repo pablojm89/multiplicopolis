@@ -15,7 +15,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const opciones = Object.fromEntries(process.argv.slice(2).map((a) => {
@@ -689,6 +689,139 @@ comprobar('Números romanos: solo hasta el XII', () => {
 });
 
 // =====================================================================================
+// 13. Lo que leen el motor de dominio, el timbre y el resguardo
+// =====================================================================================
+const llevaMedalla = (d) => d.tipo === 'principal' || d.tipo === 'primer-ciclo';
+const enLasListas = (d) => d.primera_calle || d.primera_calle_cuarto;
+const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
+comprobar('Nombre corto para el niño: en plural, de 32 letras como mucho y sin repetir', () => {
+  const maximo = limites.nombre_corto_maximo;
+  if (!Number.isInteger(maximo)) error('Falta «limites.nombre_corto_maximo».');
+  const vistos = new Map();
+  let con = 0;
+  for (const d of destrezas) {
+    const quien = `«${d.id}»`;
+    const corto = d.nombre_corto;
+    if (d.tipo === 'maestro') {
+      if (corto !== undefined) error(`${quien}: es del maestro y no sale en el timbre; no lleva «nombre_corto».`);
+      continue;
+    }
+    if (typeof corto !== 'string' || !corto) { error(`${quien}: le falta «nombre_corto» (el timbre dice «Ya te salen {destreza}» y el resguardo, «Mi hueso de hoy: {hueso}»).`); continue; }
+    con++;
+    if (corto.length > maximo) error(`${quien}: el nombre corto «${corto}» tiene ${corto.length} letras y el renglón del resguardo admite ${maximo}.`);
+    if (!/^(los|las) \S/.test(corto)) error(`${quien}: el nombre corto «${corto}» tiene que empezar por «los» o «las», para que encaje detrás de «Ya te salen…».`);
+    if (corto !== corto.trim() || /\s{2}|[.:;]$/.test(corto)) error(`${quien}: al nombre corto «${corto}» le sobran espacios o el punto final.`);
+    for (const f of fallosDeLimites(corto, d.ciclo === 1 ? limites.numero_maximo_primer_ciclo : limites.numero_maximo, d.ciclo === 2)) error(`${quien}, nombre corto: ${f}.`);
+    if (vistos.has(corto)) error(`${quien} y «${vistos.get(corto)}» tienen el mismo nombre corto, «${corto}».`);
+    vistos.set(corto, d.id);
+  }
+  const largo = Math.max(0, ...[...vistos.keys()].map((t) => t.length));
+  return `${con} nombres cortos; el más largo, de ${largo} letras`;
+});
+
+// Los generadores que ya están escritos dicen qué variantes tiene su escalón alto.
+const generadores = new Map();
+for (const d of destrezas) {
+  const ruta = path.join(AQUI, '..', d.generador || '');
+  if (!d.generador || !fs.existsSync(ruta)) continue;
+  try {
+    generadores.set(d.id, await import(pathToFileURL(ruta).href));
+  } catch (x) {
+    generadores.set(d.id, { fallo: x.message });
+  }
+}
+
+comprobar('Variantes del oro y respuesta ágil: en las 40 de la primera calle, y como en los generadores', () => {
+  let conVariantes = 0;
+  let agiles = 0;
+  let cotejadas = 0;
+  for (const d of destrezas) {
+    const quien = `«${d.id}»`;
+    const necesita = llevaMedalla(d) && enLasListas(d);
+    if (d.variantes !== undefined) {
+      if (!llevaMedalla(d)) error(`${quien}: no lleva medalla y trae «variantes», que solo sirven para el oro.`);
+      if (!Array.isArray(d.variantes)) error(`${quien}: «variantes» tiene que ser una lista.`);
+      else {
+        conVariantes++;
+        if (new Set(d.variantes).size !== d.variantes.length) error(`${quien}: hay variantes repetidas.`);
+        for (const v of d.variantes) if (!SLUG.test(v)) error(`${quien}: la variante «${v}» debe ir en minúsculas, sin tildes y con guiones.`);
+        if (d.variantes.length === 1) error(`${quien}: una sola variante no exige nada; si el escalón alto no tiene variantes, la lista va vacía.`);
+      }
+    } else if (necesita) error(`${quien}: lleva medalla en la primera calle y le faltan las «variantes» de su escalón alto (concepto, apartado 8).`);
+    if (d.fluidez !== undefined && typeof d.fluidez !== 'boolean') error(`${quien}: «fluidez» tiene que ser true o false.`);
+    if (d.fluidez === undefined && enLasListas(d)) error(`${quien}: es de la primera calle y no dice si pide respuesta ágil («fluidez»).`);
+    if (d.fluidez) agiles++;
+    if (d.opciones !== undefined) {
+      if (!Number.isInteger(d.opciones) || d.opciones < 2 || d.opciones > 6) error(`${quien}: «opciones» tiene que ser un número entero de 2 a 6.`);
+      if (d.respuesta !== 'elegir-opcion') error(`${quien}: trae «opciones», pero su forma principal de responder no es elegir una opción.`);
+    }
+    for (const e of d.escalones) {
+      if (e.equivale === undefined) continue;
+      const antes = new Set();
+      const pila = [...d.prerrequisitos];
+      while (pila.length) { const id = pila.pop(); if (antes.has(id)) continue; antes.add(id); pila.push(...(porId.get(id)?.prerrequisitos || [])); }
+      if (e.n === 3) error(`${quien}: el escalón alto no puede equivaler a otra destreza.`);
+      if (!antes.has(e.equivale)) error(`${quien}, escalón ${e.n}: equivale a «${e.equivale}», que no es un paso previo suyo.`);
+      else if (!llevaMedalla(porId.get(e.equivale))) error(`${quien}, escalón ${e.n}: equivale a «${e.equivale}», que no tiene medalla.`);
+    }
+    // Cotejo con el generador, si ya existe.
+    const g = generadores.get(d.id);
+    if (!g) continue;
+    if (g.fallo) { error(`${quien}: no puedo abrir su generador (${g.fallo}).`); continue; }
+    const delAlto = g.variantesDelOro ?? g.variantes?.[3] ?? g.variantes?.['3'];
+    if (!Array.isArray(delAlto) || !llevaMedalla(d) || !Array.isArray(d.variantes)) continue;
+    cotejadas++;
+    const enElMapa = [...d.variantes].sort().join(', ');
+    const enElGenerador = [...delAlto].sort().join(', ');
+    if (enElMapa !== enElGenerador) error(`${quien}: el mapa pide para el oro las variantes [${enElMapa}] y su generador da en el escalón alto [${enElGenerador}].`);
+  }
+  return `${conVariantes} destrezas con variantes del oro (${cotejadas} cotejadas con su generador); ${agiles} piden respuesta ágil`;
+});
+
+comprobar('Vecinos con manía: cada uno trae su destreza a mostradores que el mapa conoce', () => {
+  const rutaGuion = path.join(AQUI, '..', 'datos', 'textos-calle-1.json');
+  const sinTildes = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, '-');
+  const lugarDe = (nombre) => [...lugares.values()].find((l) => l.id === sinTildes(nombre) || sinTildes(l.nombre) === sinTildes(nombre))?.id;
+  // Lo que dice el mapa.
+  const delMapa = new Map();
+  for (const d of destrezas) {
+    if (d.vecinos_con_mania === undefined) continue;
+    if (!Array.isArray(d.vecinos_con_mania) || !d.vecinos_con_mania.length) { error(`«${d.id}»: «vecinos_con_mania» tiene que ser una lista con algún vecino.`); continue; }
+    if (!d.entradas.includes('turno')) error(`«${d.id}»: la trae un vecino al mostrador, en un turno, y no tiene la entrada «turno».`);
+    for (const v of d.vecinos_con_mania) {
+      if (!SLUG.test(v.id || '')) error(`«${d.id}»: vecino sin identificador válido.`);
+      if (delMapa.has(v.id)) error(`El vecino «${v.id}» trae más de una destreza.`);
+      delMapa.set(v.id, { destreza: d.id, lugares: v.lugares || [] });
+      for (const l of v.lugares || []) {
+        if (!lugares.has(l)) error(`«${d.id}», vecino «${v.id}»: lugar desconocido «${l}».`);
+        else if (lugares.get(l).capitulo > d.capitulo) error(`«${d.id}», vecino «${v.id}»: «${l}» es de un capítulo posterior al de la destreza.`);
+      }
+    }
+  }
+  if (!fs.existsSync(rutaGuion)) {
+    notas.push('No está datos/textos-calle-1.json: los vecinos con manía no se han cotejado con el guion.');
+    return `${delMapa.size} vecinos en el mapa; sin guion con que cotejarlos`;
+  }
+  const guion = JSON.parse(fs.readFileSync(rutaGuion, 'utf8')).vecinos_con_mania || [];
+  for (const v of guion) {
+    const quien = `El vecino «${v.id}» del guion`;
+    const d = porId.get(v.destreza_id);
+    if (!d) { error(`${quien} trae «${v.destreza_id}», que no es una destreza del mapa.`); continue; }
+    const suyos = (v.lugares || []).map((n) => lugarDe(n) ?? `?${n}`);
+    for (const l of suyos) if (l.startsWith('?')) error(`${quien} atiende en «${l.slice(1)}», que no es un lugar del mapa.`);
+    const apunte = delMapa.get(v.id);
+    if (!apunte) { error(`${quien} trae «${d.id}» a ${suyos.join(' y ')}, y el mapa no lo apunta en «vecinos_con_mania» de esa destreza.`); continue; }
+    if (apunte.destreza !== d.id) error(`${quien} trae «${d.id}» y el mapa lo apunta en «${apunte.destreza}».`);
+    if ([...suyos].sort().join() !== [...apunte.lugares].sort().join()) error(`${quien} atiende en ${suyos.join(', ')} y el mapa dice ${apunte.lugares.join(', ')}.`);
+    delMapa.delete(v.id);
+  }
+  for (const [id, a] of delMapa) error(`El mapa apunta al vecino «${id}» en «${a.destreza}», y el guion no lo tiene.`);
+  const fueraDeLugares = guion.filter((v) => porId.get(v.destreza_id)?.vecinos_con_mania?.[0]?.lugares.some((l) => !porId.get(v.destreza_id).lugares.includes(l))).map((v) => v.id);
+  return `${guion.length} vecinos cotejados con el guion` + (fueraDeLugares.length ? `; ${fueraDeLugares.length} llevan su destreza a un mostrador que no está en sus lugares (${fueraDeLugares.join(', ')})` : '');
+});
+
+// =====================================================================================
 // Salida
 // =====================================================================================
 const totalErrores = grupos.reduce((n, g) => n + g.errores.length, 0);
@@ -810,16 +943,19 @@ function imprimirTablas() {
       if (d.sin_criterio) crit = 'sin criterio';
       if (d.ciclo === 1) crit = '—';
       if (d.practicado_en) crit += ` (+ ${d.practicado_en.join(', ')} practicado)`;
-      const nombre = (d.primera_calle ? '★' : '') + (d.primera_calle_cuarto ? '◆' : '') + (d.primera_calle || d.primera_calle_cuarto ? ' ' : '') + d.nombre + '<br>`' + d.id + '`';
+      const nombre = (d.primera_calle ? '★' : '') + (d.primera_calle_cuarto ? '◆' : '') + (d.primera_calle || d.primera_calle_cuarto ? ' ' : '') + d.nombre + (d.nombre_corto ? `<br>«${d.nombre_corto}»` : '') + '<br>`' + d.id + '`';
       console.log(fila(nombre, nombreTipo[d.tipo], plan, d.capitulo, d.lugares.join(', '), letras, nombreForma(d.respuesta), d.saberes.map(corto).join(', '), crit, d.prerrequisitos.map((p) => '`' + p + '`').join(', ') || '—'));
     }
   }
 
   titulo('las dos listas de la primera calle');
-  console.log(cabecera('Destreza', 'En 3.º', 'En 4.º', 'Lugares de la primera calle', 'Responde'));
+  console.log(cabecera('Destreza', 'En 3.º', 'En 4.º', 'Lugares de la primera calle', 'Responde', 'Para el niño (timbre y resguardo)', 'Variantes que pide el oro', 'Ágil'));
   const papelBonito = { principal: 'principal', practica: 'práctica', 'primer-ciclo': '1.er ciclo', previa: 'de 3.º, previa' };
   for (const d of destrezas.filter((x) => x.primera_calle || x.primera_calle_cuarto)) {
-    console.log(fila(`${d.nombre}<br>\`${d.id}\``, d.primera_calle ? papelBonito[papelEnLaLista(d, 3)] : '—', d.primera_calle_cuarto ? papelBonito[papelEnLaLista(d, 4)] : '—', d.lugares.filter((l) => lugaresCalle.has(l)).join(', '), [d.respuesta, ...d.respuestas_alternativas].map(nombreForma).join(' · ')));
+    const conVecino = (d.vecinos_con_mania || []).flatMap((v) => v.lugares).filter((l) => !d.lugares.includes(l));
+    const sitios = d.lugares.filter((l) => lugaresCalle.has(l)).join(', ') + (conVecino.length ? ` (y ${conVecino.join(', ')}, solo con su vecino)` : '');
+    const variantes = !llevaMedalla(d) ? '— (sin medalla)' : d.variantes?.length ? d.variantes.join(', ') + (generadores.has(d.id) ? ' (las del generador)' : '') : 'ninguna que exigir';
+    console.log(fila(`${d.nombre}<br>\`${d.id}\``, d.primera_calle ? papelBonito[papelEnLaLista(d, 3)] : '—', d.primera_calle_cuarto ? papelBonito[papelEnLaLista(d, 4)] : '—', sitios, [d.respuesta, ...d.respuestas_alternativas].map(nombreForma).join(' · '), d.nombre_corto, variantes, d.fluidez ? 'sí' : 'no'));
   }
 
   titulo('tres escalones de muestra');

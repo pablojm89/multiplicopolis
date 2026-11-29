@@ -19,7 +19,7 @@ Esta guía la leen dos lectores: quien dibuja (ChatGPT) y quien revisa (Pablo). 
 | Céntimo, el gato | Gráficos, barras, rectas numéricas y bloques |
 | Fondos de mostrador | Todos los textos: rótulos, precios, nombres, bocadillos, carteles de Tachón |
 | El cartel de la portada (sin título) y el icono | Los iconos de la pantalla, la campana, el farol con sus chispas, la franja de la obra |
-| | La sombra de cada edificio en el suelo, el gris de lo dormido y el color de los toldos |
+| Obras pequeñas y adornos, en hojas de piezas (el reloj de la fachada, con la esfera en blanco: las agujas las pone el juego) | La sombra de cada edificio en el suelo, el gris de lo dormido y el color de los toldos |
 
 La regla viene del concepto (apartado 10): la ilustración es el marco y el personaje; todo lo que hay que leer o contar con exactitud lo dibuja el programa. El programa **no** dibuja personas.
 
@@ -181,7 +181,9 @@ El lote 0 dibuja al mismo Rafa en dos tonos. Son los dos tonos de texto de `dise
 
 > **Tono A.** «Vecindario amable». Formas redondeadas, postura abierta y relajada, sonrisa franca y mirada cálida; luz suave. El gesto dice «pasa, que estás en tu casa».
 
-> **Tono B.** «Más actual y con más tensión». Formas más angulosas y postura dinámica y decidida (el peso en una pierna, los hombros hacia delante), una ceja levantada, media sonrisa y mirada directa al espectador; contraste más fuerte entre luces y sombras. Tiene que parecer protagonista de una serie de aventuras actual, no un personaje de cuento. Sin enfado, sin amenaza y sin nada que dé miedo.
+> **Tono B.** «Más actual y con más tensión». Formas más angulosas y postura dinámica y decidida (el peso en una pierna, los hombros hacia delante), una ceja levantada, media sonrisa y mirada directa al espectador; más contraste entre lo claro y lo oscuro de los colores, con las mismas sombras que pide el estilo. Decidido, con aire de protagonista, no de personaje de cuento. Sin enfado, sin amenaza y sin nada que dé miedo.
+
+Los dos Rafa van en el mismo estilo (el 1), para que lo único que cambie entre ellos sea el tono. Como el estilo 1 es el que corre el riesgo de parecer infantil, el tono no se fija con ellos si gana otro estilo: el lote 0 bis vuelve a dibujar los dos Rafa en el estilo ganador y el tono se confirma con esa pareja (`arte/lote-0/REVISION.md`, decisión 2).
 
 Cuando Pablo elija, el tono ganador entra solo (`python3 herramientas/encargo_arte.py --elegir-tono a` o `b`) en el texto de todo lo que tiene cara en la calle: los 18 personajes y las hojas de delegados, de vecinos con manía y de población. No entra en los edificios, las láminas, las piezas ni Céntimo, que es un gato con cara de pocos amigos y no debe sonreír por obligación.
 

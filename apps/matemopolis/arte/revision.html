@@ -20,15 +20,29 @@
   h2 { font-size: 1.15rem; margin: 1.6rem 0 0.2rem; border-top: 2px solid var(--raya); padding-top: 0.8rem; }
   p { margin: 0.3rem 0; }
   .barra { position: sticky; top: 0; z-index: 5; padding: 0.4rem 0.8rem; background: #fff; border-bottom: 2px solid var(--raya); }
-  .mandos { display: flex; gap: 0.4rem; align-items: center; overflow-x: auto; white-space: nowrap; }
+  /* Los mandos pasan a una segunda línea si no caben: en el móvil no se corta ninguno. */
+  .mandos { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
   .mandos > * { flex: none; }
   button, label.giro { font: inherit; padding: 0.55rem 0.8rem; min-height: 44px; border: 2px solid var(--tinta);
            border-radius: 0.5rem; background: #fff; color: var(--tinta); }
   button[aria-pressed="true"] { background: var(--acento); color: #fff; }
   label.giro { display: flex; gap: 0.5rem; align-items: center; }
-  .fila { display: flex; gap: 0.8rem; overflow-x: auto; padding: 0.5rem 0; scroll-snap-type: x proximity; }
-  .ficha { flex: 0 0 min(78vw, 360px); scroll-snap-align: start; background: #fff; border: 2px solid var(--raya);
-           border-radius: 0.6rem; padding: 0.5rem; }
+  @media (max-width: 760px) {
+    .barra { padding: 0.3rem 0.5rem; }
+    .mandos { gap: 0.3rem; }
+    button, label.giro { font-size: 0.9rem; padding: 0.35rem 0.55rem; min-height: 40px; }
+    label.giro input { width: 6.5rem; }
+  }
+  /* Una comparación: sus fichas, juntas en una fila que encoge hasta caber entera (sin desplazar de lado);
+     en pantallas estrechas, una debajo de otra y a todo el ancho. */
+  .fila { display: flex; gap: 0.8rem; padding: 0.5rem 0; }
+  .fila > .ficha { flex: 1 1 0; min-width: 0; max-width: 360px; }
+  @media (max-width: 760px) {
+    .fila { flex-direction: column; }
+    .fila > .ficha { flex: none; width: 100%; max-width: 480px; }
+  }
+  .todas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 0.8rem; padding: 0.5rem 0; }
+  .ficha { background: #fff; border: 2px solid var(--raya); border-radius: 0.6rem; padding: 0.5rem; overflow-wrap: anywhere; }
   .ficha h3 { font-size: 1rem; margin: 0.3rem 0 0; }
   .ficha .id { font: 0.8rem ui-monospace, monospace; }
   .lienzo { position: relative; border-radius: 0.4rem; overflow: hidden; background: #e9e4d8; }
@@ -189,13 +203,14 @@ if (datos.montaje) {
     pantalla.style.transform = `scale(${k})`;
     marco.style.height = 768 * k + 'px';
   };
-  addEventListener('resize', encajar);
+  // Se vuelve a encajar cada vez que cambia el ancho del marco (girar el móvil, o la barra de desplazamiento que
+  // aparece al cargar las imágenes), para que la pantalla de 1366 × 768 quepa siempre entera, encogida.
+  new ResizeObserver(encajar).observe(marco);
   encajar();
 }
 
 contenido.append(crea('h2', '', 'Todas las imágenes del lote, una a una'));
-const todas = crea('div', 'fila');
-todas.style.flexWrap = 'wrap';
+const todas = crea('div', 'todas');
 ids.forEach((id) => todas.append(ficha(id)));
 contenido.append(todas);
 

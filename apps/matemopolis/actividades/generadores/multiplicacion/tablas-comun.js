@@ -1,0 +1,359 @@
+// actividades/generadores/multiplicacion/tablas-comun.js
+// Lo que comparten los generadores de tablas («tablas-del-2-5-y-10» y «tablas-del-3-4-y-6»):
+// las palabras de cada lugar, las tres maneras de enseñar un hecho de la tabla y sus errores.
+// NO es un generador (no tiene «generar»): cada destreza tiene su archivo, que dice qué tablas
+// son las suyas, en qué lugares sale y cuál es su ejemplo resuelto.
+// No toca la pantalla, ni el reloj, ni el azar del navegador.
+//
+// CÓMO SE ENSEÑA UN HECHO (sección 03, fichas 3.13 y 3.14)
+//   Escalón 1  En una tienda: «Rafa saca del horno 3 bandejas de 6 molletes», con todas las
+//              bandejas a la vista. En la ronda de obra: «3 × 6», con las hileras de azulejos.
+//   Escalón 2  Lo mismo por un número del 2 al 10 y en los dos órdenes. En la tienda se ve una
+//              sola bandeja y un cartel; en la ronda, nada, y entran también × 0 y × 1.
+//   Escalón 3  Al revés: se da el total y lo que cabe en cada una. En la ronda, con hueco:
+//              «☐ × 5 = 45». Nada que se pueda contar.
+//
+// DUEÑO Y MOTIVO (concepto, apartado 3). En una tienda la cuenta es de alguien y sirve para
+// algo: la pide un cliente, el cole o la seño, o la necesita el tendero. Nunca sale la cuenta
+// suelta ni se nombra la operación. En la ronda de obra la cuenta es de Reme y va desnuda, con
+// su signo, porque la ronda «no finge ser otra cosa».
+import { crearAzar, semillaDe } from '../../../nucleo/azar.js';
+
+/** El hueco de «☐ × 5 = 45». La pantalla puede cambiarlo por una casilla dibujada. */
+export const HUECO = '☐';
+
+/** Los errores que reconocen los generadores de tablas, con una pista que vale para cualquier cuenta. */
+export const erroresDeTablas = Object.freeze({
+  'junta-los-dos-numeros': 'No se juntan los dos números. Son grupos iguales.',
+  'el-de-al-lado': 'Casi. Cuenta a saltos, un grupo cada vez.',
+  'quita-una-sola-vez': 'No se quita una sola vez. Llena grupos hasta acabar.',
+});
+
+// Las palabras de cada lugar. Cada escena lleva su frase entera, con su dueño, su motivo y su
+// concordancia escritos a mano («Cuántos» o «Cuántas», «una bandeja» o «un estante»): si las
+// palabras se cambiaran sin más saldría «¿cuántas estantes?».
+//   directa(g, c)   «g» grupos con «c» cosas cada uno: se pregunta el total
+//   alReves(t, c)   «t» cosas y caben «c» en cada grupo: se pregunta cuántos grupos
+const ESCENAS = Object.freeze({
+  panaderia: [
+    {
+      quien: 'rafa', grupos: 'bandejas', unGrupo: 'una bandeja', cosas: 'molletes', cuantasCosas: 'Cuántos',
+      directa: (g, c) => [`Rafa saca del horno ${g} bandejas de ${c} molletes.`],
+      preguntaDirecta: '¿Cuántos molletes saca?',
+      alReves: (t, c) => [`Rafa tiene ${t} molletes.`, `Caben ${c} en cada bandeja.`],
+      preguntaAlReves: '¿Cuántas bandejas se llenan?',
+    },
+    {
+      quien: 'cliente', grupos: 'bolsas', unGrupo: 'una bolsa', cosas: 'picos', cuantasCosas: 'Cuántos',
+      directa: (g, c) => [`Un cliente se lleva ${g} bolsas de ${c} picos.`],
+      preguntaDirecta: '¿Cuántos picos se lleva?',
+      alReves: (t, c) => [`Un cliente quiere ${t} picos en bolsas de ${c}.`],
+      preguntaAlReves: '¿Cuántas bolsas se lleva?',
+    },
+    {
+      quien: 'cole', grupos: 'bandejas', unGrupo: 'una bandeja', cosas: 'magdalenas', cuantasCosas: 'Cuántas',
+      directa: (g, c) => [`El cole pide ${g} bandejas de ${c} magdalenas.`],
+      preguntaDirecta: '¿Cuántas magdalenas pide?',
+      alReves: (t, c) => [`El cole pide ${t} magdalenas y caben ${c} en cada bandeja.`],
+      preguntaAlReves: '¿Cuántas bandejas se llenan?',
+    },
+  ],
+  papeleria: [
+    {
+      quien: 'yoli', grupos: 'estantes', unGrupo: 'un estante', cosas: 'cuadernos', cuantasCosas: 'Cuántos',
+      directa: (g, c) => [`Yoli llena ${g} estantes con ${c} cuadernos cada uno.`],
+      preguntaDirecta: '¿Cuántos cuadernos coloca?',
+      alReves: (t, c) => [`Yoli tiene ${t} cuadernos.`, `Caben ${c} en cada estante.`],
+      preguntaAlReves: '¿Cuántos estantes se llenan?',
+    },
+    {
+      quien: 'maestra', grupos: 'cajas', unGrupo: 'una caja', cosas: 'lápices', cuantasCosas: 'Cuántos',
+      directa: (g, c) => [`La seño pide ${g} cajas de ${c} lápices.`],
+      preguntaDirecta: '¿Cuántos lápices pide?',
+      alReves: (t, c) => [`La seño pide ${t} lápices en cajas de ${c}.`],
+      preguntaAlReves: '¿Cuántas cajas se lleva?',
+    },
+    {
+      quien: 'cliente', grupos: 'paquetes', unGrupo: 'un paquete', cosas: 'sobres', cuantasCosas: 'Cuántos',
+      directa: (g, c) => [`Un cliente se lleva ${g} paquetes de ${c} sobres.`],
+      preguntaDirecta: '¿Cuántos sobres se lleva?',
+      alReves: (t, c) => [`Un cliente quiere ${t} sobres en paquetes de ${c}.`],
+      preguntaAlReves: '¿Cuántos paquetes se lleva?',
+    },
+  ],
+});
+
+// La ronda de obra: la cuenta es de Reme y su material son las hileras de azulejos.
+const EN_LA_OBRA = Object.freeze({ quien: 'reme', grupos: 'hileras', unGrupo: 'una hilera', cosas: 'azulejos', cuantasCosas: 'Cuántos' });
+
+/** Quién firma cada cuenta («quien») y cómo se le nombra en el enunciado. Para la pantalla. */
+export const duenos = Object.freeze({
+  rafa: 'Rafa', yoli: 'Yoli', cliente: 'Un cliente', cole: 'El cole', maestra: 'La seño', reme: 'Reme',
+});
+
+const LUGARES_CON_PALABRAS = Object.freeze([...Object.keys(ESCENAS), 'obra']);
+
+const enMayuscula = (texto) => texto.charAt(0).toUpperCase() + texto.slice(1);
+const desdeHasta = (desde, hasta) => Array.from({ length: hasta - desde + 1 }, (_, i) => desde + i);
+
+/** El segundo camino de un producto: sumar «numero» tantas veces como dice «veces». */
+function sumaRepetida(veces, numero) {
+  let suma = 0;
+  for (let i = 0; i < veces; i += 1) suma += numero;
+  return suma;
+}
+
+/** El segundo camino de «al revés»: llenar grupos de «cabe» hasta acabar y contar los llenos. */
+function gruposQueSeLlenan(total, cabe) {
+  let quedan = total;
+  let llenos = 0;
+  while (quedan >= cabe) {
+    quedan -= cabe;
+    llenos += 1;
+  }
+  return { llenos, quedan };
+}
+
+/** «5 + 5 + 5 = 15»: la comprobación de un producto, con el factor que se deje sumar. */
+function comoSuma(g, c) {
+  const [veces, numero] = g >= 2 ? [g, c] : [c, g];
+  return `${Array(veces).fill(numero).join(' + ')} = ${g * c}`;
+}
+
+/** Los cuatro «de al lado» de g × c, del más corriente al menos: un grupo más, uno menos… */
+const vecinosDe = (g, c) => [(g + 1) * c, (g - 1) * c, g * (c + 1), g * (c - 1)];
+
+/**
+ * Fabrica el generador de una destreza de tablas.
+ *   destreza   el identificador del mapa de destrezas
+ *   version    sube si cambian los números que salen de una misma semilla
+ *   tablas     las tablas de la destreza: [2, 5, 10]
+ *   lugares    dónde sale: 'panaderia', 'papeleria' y 'obra' (la ronda de obra)
+ *   masVeces   optativo: los hechos que se sacan el doble de veces en los escalones 2 y 3,
+ *              por tabla: { 6: [7, 8, 9] } es 6 × 7, 6 × 8 y 6 × 9
+ * Devuelve lo que ofrece todo generador: lugares, variantes, errores, generar, reconocerError
+ * y gemela. El ejemplo resuelto lo pone el archivo de cada destreza.
+ */
+export function crearGeneradorDeTablas({ destreza, version, tablas, lugares, masVeces = {} }) {
+  for (const lugar of lugares) {
+    if (!LUGARES_CON_PALABRAS.includes(lugar)) throw new RangeError(`Las tablas no tienen palabras para «${lugar}»`);
+  }
+  const nombreDirecta = (t) => `tabla-del-${t}`;
+  const nombreAlReves = (t) => `al-reves-del-${t}`;
+  const tablaDeLaVariante = {};
+  for (const t of tablas) {
+    tablaDeLaVariante[nombreDirecta(t)] = t;
+    tablaDeLaVariante[nombreAlReves(t)] = t;
+  }
+
+  /** Qué variantes hay en cada escalón: una por tabla. La gemela de una cuenta es de su misma tabla. */
+  const variantes = Object.freeze({
+    1: Object.freeze(tablas.map(nombreDirecta)),
+    2: Object.freeze(tablas.map(nombreDirecta)),
+    3: Object.freeze(tablas.map(nombreAlReves)),
+  });
+
+  /** Los números por los que se multiplica la tabla en los escalones 2 y 3. */
+  function numerosPara(tabla, conCeroYUno) {
+    return [...(conCeroYUno ? [0, 1] : []), ...desdeHasta(2, 10), ...(masVeces[tabla] ?? [])];
+  }
+
+  const escenaDe = (cuenta) => (cuenta.lugar === 'obra' ? EN_LA_OBRA : ESCENAS[cuenta.lugar][cuenta.datos.escena]);
+
+  /**
+   * Fabrica una cuenta.
+   *   semilla    número entero: con la misma semilla sale la misma cuenta
+   *   escalon    1, 2 o 3
+   *   variante   una de las de «variantes[escalon]»; si no se dice, se sortea
+   *   lugar      uno de «lugares»: en una tienda cambia las palabras; en la obra va desnuda
+   *   sinContar  true si el dibujo no debe dejar contar la respuesta de uno en uno
+   */
+  function generar({ semilla, escalon, variante = null, lugar = lugares[0], sinContar = false }) {
+    if (!variantes[escalon]) throw new RangeError(`Escalón desconocido: ${escalon}`);
+    if (!lugares.includes(lugar)) throw new RangeError(`Esta destreza no sale en «${lugar}»`);
+    const azar = crearAzar(semilla);
+    // La variante se sortea siempre, aunque venga dicha: así, con la variante que salió y la
+    // misma semilla, se vuelve a fabricar la misma cuenta.
+    const sorteada = azar.elegir(variantes[escalon]);
+    const v = variante ?? sorteada;
+    if (!variantes[escalon].includes(v)) throw new RangeError(`La variante «${v}» no es del escalón ${escalon}`);
+    const tabla = tablaDeLaVariante[v];
+    const enLaObra = lugar === 'obra';
+
+    // Los números. El «numero» es el que no es la tabla: de él depende qué cuenta es gemela.
+    let numero;
+    let grupos;
+    let cabe;
+    if (escalon === 1) {
+      numero = azar.entero(2, 5); // de 2 a 5 bandejas de la tabla
+      [grupos, cabe] = [numero, tabla];
+    } else if (escalon === 2) {
+      numero = azar.elegir(numerosPara(tabla, enLaObra));
+      [grupos, cabe] = azar.elegir(['la-tabla-es-lo-que-cabe', 'la-tabla-son-los-grupos']) === 'la-tabla-es-lo-que-cabe' ? [numero, tabla] : [tabla, numero];
+    } else {
+      numero = azar.elegir(numerosPara(tabla, false));
+      [grupos, cabe] = [numero, tabla]; // se pregunta por el número: «45 en bandejas de 5»
+    }
+    const escena = enLaObra ? 0 : azar.entero(0, ESCENAS[lugar].length - 1);
+    const palabras = enLaObra ? EN_LA_OBRA : ESCENAS[lugar][escena];
+
+    // La respuesta, por dos caminos que no comparten pasos. Si no coinciden, no hay cuenta.
+    const total = grupos * cabe;
+    if (sumaRepetida(grupos, cabe) !== total || sumaRepetida(cabe, grupos) !== total) {
+      throw new Error(`${destreza}: ${grupos} × ${cabe} no da lo mismo por los dos caminos`);
+    }
+    const base = {
+      id: `${destreza}:${escalon}:${v}:${semilla}`, destreza, version, escalon, variante: v, semilla, lugar, sinContar: Boolean(sinContar),
+      quien: palabras.quien,
+      datos: { tabla, numero, grupos, cabe, total, sentido: escalon === 3 ? 'al-reves' : 'directa', escena },
+    };
+    if (escalon === 3) {
+      const comprobado = gruposQueSeLlenan(total, cabe);
+      if (comprobado.llenos !== grupos || comprobado.quedan !== 0) throw new Error(`${destreza}: ${total} en grupos de ${cabe} no da ${grupos}`);
+      return alReves(base, palabras);
+    }
+    return directa(base, palabras);
+  }
+
+  // Escalones 1 y 2: «7 bolsas de 5 picos», o «7 × 5» en la ronda.
+  function directa(base, e) {
+    const { grupos: g, cabe: c, total } = base.datos;
+    const enLaObra = base.lugar === 'obra';
+    const hayDibujo = base.escalon === 1 || !enLaObra;
+    const seCuenta = base.escalon === 1 && !base.sinContar;
+    const clave = enLaObra ? 'resultado' : 'total';
+    const junta = g + c;
+    const errores = [];
+    if (junta !== total) errores.push({ respuesta: { [clave]: junta }, codigo: 'junta-los-dos-numeros' });
+    const vecino = vecinosDe(g, c).find((x) => x >= 0 && x !== total && x !== junta);
+    if (vecino !== undefined) errores.push({ respuesta: { [clave]: vecino }, codigo: 'el-de-al-lado' });
+    return {
+      ...base,
+      texto: enLaObra
+        ? { situacion: [], pregunta: `${g} × ${c}` }
+        : { situacion: e.directa(g, c), pregunta: e.preguntaDirecta },
+      dibujo: hayDibujo ? { tipo: 'bandejas', nombre: e.grupos, cosas: e.cosas, cabe: c, grupos: g, contables: seCuenta } : null,
+      responder: { forma: 'teclear-numero', casillas: [{ id: clave, unidad: enLaObra ? '' : e.cosas }] },
+      solucion: { [clave]: total },
+      comprobacion: comoSuma(g, c),
+      errores,
+      pista: g < 2 || c < 2 ? 'Piensa en hileras de azulejos.' : `Cuenta de ${c} en ${c}, ${e.unGrupo} cada vez.`,
+      masPequeno: pequenoDeDirecta(e, g, c),
+    };
+  }
+
+  // El problema más pequeño de «g grupos de c»: un hecho más fácil con los mismos datos.
+  function pequenoDeDirecta(e, g, c) {
+    const cuantos = `¿${e.cuantasCosas} hay`;
+    const unidad = e.cosas;
+    // Con × 0 y × 1 (solo en la ronda) no hay hecho más pequeño: se dice la cuenta con azulejos.
+    if (g === 0) return { texto: `Ninguna hilera de ${c} azulejos. ¿Cuántos azulejos hay?`, solucion: { hay: 0 }, unidad };
+    if (g === 1) return { texto: `Una sola hilera de ${c} azulejos. ¿Cuántos azulejos hay?`, solucion: { hay: c }, unidad };
+    if (c === 0) return { texto: `${g} hileras vacías, sin azulejos. ¿Cuántos azulejos hay?`, solucion: { hay: 0 }, unidad };
+    if (c === 1) return { texto: `${g} hileras con un solo azulejo cada una. ¿Cuántos azulejos hay?`, solucion: { hay: g }, unidad };
+    if (g === 2) return { texto: `Son ${c} ${e.cosas} y ${c} ${e.cosas} más. ${cuantos}?`, solucion: { hay: sumaRepetida(2, c) }, unidad };
+    if (g <= 4) return { texto: `${enMayuscula(e.unGrupo)} tiene ${c} ${e.cosas}. ${cuantos} en dos ${e.grupos}?`, solucion: { hay: sumaRepetida(2, c) }, unidad };
+    if (g === 5) return { texto: `Dos ${e.grupos} tienen ${sumaRepetida(2, c)} ${e.cosas}. ${cuantos} en cuatro ${e.grupos}?`, solucion: { hay: sumaRepetida(4, c) }, unidad };
+    return { texto: `Empieza por 5 ${e.grupos} de ${c}. ¿${e.cuantasCosas} ${e.cosas} son?`, solucion: { son: sumaRepetida(5, c) }, unidad };
+  }
+
+  // Escalón 3: «45 magdalenas en bandejas de 5», o «☐ × 5 = 45» en la ronda.
+  function alReves(base, e) {
+    const { grupos: g, cabe: c, total } = base.datos;
+    const enLaObra = base.lugar === 'obra';
+    const clave = enLaObra ? 'hueco' : 'grupos';
+    const quita = total - c;
+    const errores = [];
+    if (quita !== g) errores.push({ respuesta: { [clave]: quita }, codigo: 'quita-una-sola-vez' });
+    const vecino = [g - 1, g + 1].find((x) => x >= 1 && x !== quita);
+    errores.push({ respuesta: { [clave]: vecino }, codigo: 'el-de-al-lado' });
+    // El problema más pequeño: llenar unos pocos grupos que ya sabe y mirar lo que queda.
+    const yaLlenos = g > 5 ? 5 : g > 2 ? 2 : 1;
+    const gastados = sumaRepetida(yaLlenos, c);
+    const llenados = yaLlenos === 1 ? e.unGrupo : `${yaLlenos} ${e.grupos}`;
+    return {
+      ...base,
+      texto: enLaObra
+        ? { situacion: [], pregunta: `${HUECO} × ${c} = ${total}` }
+        : { situacion: e.alReves(total, c), pregunta: e.preguntaAlReves },
+      dibujo: null, // al revés no hay nada que se pueda contar
+      responder: { forma: 'teclear-numero', casillas: [{ id: clave, unidad: enLaObra ? '' : e.grupos }] },
+      solucion: { [clave]: g },
+      comprobacion: `${g} × ${c} = ${total}`,
+      errores,
+      pista: enLaObra ? `Cuenta saltos de ${c} hasta llegar a ${total}.` : `Llena ${e.grupos} de ${c} hasta que no quede nada.`,
+      masPequeno: enLaObra
+        ? { texto: `${yaLlenos} × ${c} = ${gastados}. ¿Cuánto falta hasta ${total}?`, solucion: { falta: total - gastados }, unidad: '' }
+        : { texto: `Llena ${llenados} de ${c}: gastas ${gastados}. ¿${e.cuantasCosas} ${e.cosas} quedan?`, solucion: { quedan: total - gastados }, unidad: e.cosas },
+    };
+  }
+
+  /** La pista de un error con los números de esa cuenta. «dada» es el número que dijo el niño. */
+  function pistaDe(codigo, cuenta, dada) {
+    const e = escenaDe(cuenta);
+    const { grupos: g, cabe: c, total } = cuenta.datos;
+    const enLaObra = cuenta.lugar === 'obra';
+    if (codigo === 'junta-los-dos-numeros') {
+      if (g < 2 || c < 2) return 'El signo × no junta. Piensa en hileras de azulejos.';
+      return enLaObra
+        ? `No son ${g} y ${c} más. Son ${g} hileras de ${c}.`
+        : `No son ${g} ${e.cosas} y ${c} más. Son ${g} ${e.grupos} de ${c}.`;
+    }
+    if (codigo === 'quita-una-sola-vez') {
+      return enLaObra
+        ? `No se quita ${c} una sola vez. Cuenta saltos de ${c} hasta ${total}.`
+        : `No se quitan ${c} una sola vez. Llena ${e.grupos} de ${c} hasta acabar.`;
+    }
+    if (cuenta.datos.sentido === 'al-reves') {
+      if (enLaObra) return `Compruébalo: ¿${dada} × ${c} son ${total}?`;
+      return `Compruébalo: ¿con ${dada === 1 ? e.unGrupo : `${dada} ${e.grupos}`} de ${c} salen ${total}?`;
+    }
+    if (g < 2 || c < 2) return 'Casi. Piensa en hileras de azulejos.';
+    return `Casi. Cuenta de ${c} en ${c}, ${e.unGrupo} cada vez.`;
+  }
+
+  /**
+   * Si la respuesta dada es uno de los errores conocidos, devuelve su código y su pista.
+   * Primero se mira el primer error de la ficha y después el segundo: si los dos dan el mismo
+   * número, manda el primero. «El de al lado» se reconoce con cualquiera de sus vecinos, aunque
+   * la cuenta solo lleve apuntado uno (el contrato pide dos errores como mucho).
+   */
+  function reconocerError(cuenta, dada) {
+    const clave = cuenta.responder.casillas[0].id;
+    const x = dada?.[clave];
+    const buena = cuenta.solucion[clave];
+    if (!Number.isInteger(x) || x < 0 || x === buena) return null;
+    const { grupos: g, cabe: c, total, sentido } = cuenta.datos;
+    let codigo = null;
+    if (sentido === 'directa') {
+      if (x === g + c) codigo = 'junta-los-dos-numeros';
+      else if (vecinosDe(g, c).includes(x)) codigo = 'el-de-al-lado';
+    } else if (x === total - c) codigo = 'quita-una-sola-vez';
+    else if (x >= 1 && (x === g - 1 || x === g + 1)) codigo = 'el-de-al-lado';
+    return codigo ? { codigo, pista: pistaDe(codigo, cuenta, x) } : null;
+  }
+
+  /** Dice si «otra» vale como gemela de «cuenta»: misma tabla y sentido, y otro número que no sea el vecino. */
+  function esGemela(cuenta, otra) {
+    return otra.escalon === cuenta.escalon && otra.variante === cuenta.variante && otra.lugar === cuenta.lugar
+      && Math.abs(otra.datos.numero - cuenta.datos.numero) >= 2
+      && otra.datos.total !== cuenta.datos.total;
+  }
+
+  /**
+   * La cuenta gemela, para la revancha y para el cliente gemelo: la misma tabla y el mismo
+   * sentido, con otro número que no sea el vecino del fallado (si falló 6 × 8, no sale 6 × 7
+   * ni 6 × 9). «semilla» deja pedir otra gemela distinta de la misma cuenta.
+   */
+  function gemela(cuenta, semilla = cuenta.semilla) {
+    for (let intento = 0; intento < 500; intento += 1) {
+      const otra = generar({
+        semilla: semillaDe(semilla, 'gemela', intento), escalon: cuenta.escalon, variante: cuenta.variante, lugar: cuenta.lugar, sinContar: cuenta.sinContar,
+      });
+      if (esGemela(cuenta, otra)) return otra;
+    }
+    throw new Error(`${destreza}: no sale una gemela de ${cuenta.id}`);
+  }
+
+  return Object.freeze({ lugares: Object.freeze([...lugares]), variantes, errores: erroresDeTablas, generar, reconocerError, gemela, esGemela });
+}

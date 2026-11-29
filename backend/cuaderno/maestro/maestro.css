@@ -1,0 +1,164 @@
+/* La página del maestro del cuaderno. Sin dependencias y sin tipos de letra de fuera.
+   Se ve dentro de un cuadro de la hoja de Google (unos 1100 × 700) y también a pantalla completa. */
+:root {
+  --tinta: #1c2430;
+  --tinta-suave: #556070;
+  --fondo: #f5f6f8;
+  --papel: #ffffff;
+  --raya: #d5dae1;
+  --marca: #1f5f8b;
+  --marca-oscura: #17486a;
+  --marca-clara: #e6f0f7;
+  --bien: #1d6b43;
+  --bien-claro: #e4f3ea;
+  --ojo: #8a5a00;
+  --ojo-claro: #fff4d6;
+  --mal: #a3261e;
+  --mal-claro: #fdeceb;
+}
+* { box-sizing: border-box; }
+html { font-size: 16px; }
+body {
+  margin: 0; background: var(--fondo); color: var(--tinta);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; line-height: 1.45;
+}
+#pagina { max-width: 1060px; margin: 0 auto; padding: 14px 16px 40px; }
+.espera { color: var(--tinta-suave); padding: 40px 0; text-align: center; }
+h1 { font-size: 1.35rem; margin: 0; }
+h2 { font-size: 1.15rem; margin: 0 0 10px; }
+h3 { font-size: 1rem; margin: 0 0 6px; }
+p { margin: 0 0 10px; }
+small, .suave { color: var(--tinta-suave); }
+code, .tecla { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
+
+/* Cabecera */
+.cabecera { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; margin-bottom: 10px; }
+.cabecera .libro { color: var(--tinta-suave); font-size: .92rem; margin: 2px 0 0; }
+.banda { border-radius: 8px; padding: 9px 12px; margin: 0 0 10px; font-size: .95rem; border: 1px solid transparent; }
+.banda.ojo { background: var(--ojo-claro); border-color: #e6c873; color: #5c3d00; }
+.banda.mal { background: var(--mal-claro); border-color: #e7aaa5; color: #6f1711; }
+.banda.bien { background: var(--bien-claro); border-color: #a9d6bb; color: #124a2d; }
+.banda.nota { background: var(--marca-clara); border-color: #b5d0e3; color: #123a55; }
+.banda p:last-child, .banda ul:last-child, .banda ol:last-child { margin-bottom: 0; }
+
+/* Pestañas de la página */
+.pestanas { display: flex; gap: 6px; flex-wrap: wrap; border-bottom: 2px solid var(--raya); margin-bottom: 14px; }
+.pestanas button {
+  border: 0; background: transparent; padding: 10px 14px; font: inherit; font-weight: 600; color: var(--tinta-suave);
+  border-bottom: 3px solid transparent; margin-bottom: -2px; cursor: pointer; border-radius: 6px 6px 0 0;
+}
+.pestanas button:hover { background: #e9edf2; }
+.pestanas button[aria-selected="true"] { color: var(--marca-oscura); border-bottom-color: var(--marca); background: var(--papel); }
+
+/* Botones y casillas */
+button, input, select, textarea { font: inherit; color: inherit; }
+.boton {
+  border: 1px solid var(--marca); background: var(--papel); color: var(--marca-oscura); padding: 8px 14px; border-radius: 8px;
+  font-weight: 600; cursor: pointer; min-height: 40px;
+}
+.boton:hover { background: var(--marca-clara); }
+.boton.principal { background: var(--marca); color: #fff; }
+.boton.principal:hover { background: var(--marca-oscura); }
+.boton.peligro { border-color: var(--mal); color: var(--mal); }
+.boton.peligro:hover { background: var(--mal-claro); }
+.boton.peligro.principal { background: var(--mal); color: #fff; }
+.boton.pequeno { padding: 5px 10px; min-height: 32px; font-size: .9rem; }
+.boton:disabled { opacity: .55; cursor: default; }
+:focus-visible { outline: 3px solid #f0a500; outline-offset: 2px; }
+.botones { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 8px 0; }
+label { font-weight: 600; display: block; margin-bottom: 3px; }
+label.casilla { font-weight: 400; display: inline-flex; gap: 6px; align-items: center; margin: 0; }
+input[type="text"], input[type="number"], input[type="url"], input[type="search"], select, textarea {
+  border: 1px solid #9aa5b3; border-radius: 8px; padding: 8px 10px; background: #fff; min-height: 40px; max-width: 100%;
+}
+textarea { width: 100%; resize: vertical; }
+.campos { display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-end; }
+.campos > div { min-width: 120px; }
+.ayuda { color: var(--tinta-suave); font-size: .88rem; margin: 3px 0 0; }
+
+/* Tarjetas de contenido */
+.caja { background: var(--papel); border: 1px solid var(--raya); border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; }
+.caja > h2 { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.caja > h2 small { font-weight: 400; font-size: .88rem; }
+.etiqueta { display: inline-block; border-radius: 999px; padding: 1px 9px; font-size: .78rem; font-weight: 700; background: #e9edf2; color: var(--tinta-suave); vertical-align: middle; }
+.etiqueta.bien { background: var(--bien-claro); color: var(--bien); }
+.etiqueta.ojo { background: var(--ojo-claro); color: var(--ojo); }
+.etiqueta.mal { background: var(--mal-claro); color: var(--mal); }
+
+/* Elegir clase */
+.clases-para-elegir { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+.clases-para-elegir button { border: 1px solid var(--raya); background: var(--papel); border-radius: 999px; padding: 6px 14px; cursor: pointer; font-weight: 600; }
+.clases-para-elegir button[aria-pressed="true"] { background: var(--marca); border-color: var(--marca); color: #fff; }
+
+/* Lista de usuarios */
+.usuarios { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 10px 0 4px; }
+.usuario {
+  display: flex; gap: 8px; align-items: center; text-align: left; border: 1px solid var(--raya); background: var(--papel);
+  border-radius: 10px; padding: 7px 9px; cursor: pointer; min-height: 48px;
+}
+.usuario:hover { border-color: var(--marca); }
+.usuario[aria-pressed="true"] { border-color: var(--marca); background: var(--marca-clara); box-shadow: inset 0 0 0 1px var(--marca); }
+.usuario .quien { font-weight: 600; line-height: 1.2; }
+.usuario .quien small { display: block; font-weight: 400; }
+.figura {
+  flex: 0 0 auto; width: 32px; height: 32px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+  font-weight: 700; color: #fff; background: hsl(var(--tono, 205) 45% 42%);
+}
+.ficha { border-top: 1px solid var(--raya); margin-top: 12px; padding-top: 12px; }
+.clave-nueva { background: var(--bien-claro); border: 2px solid var(--bien); border-radius: 10px; padding: 12px 16px; margin: 10px 0; }
+.clave-nueva .clave { font-size: 2.2rem; font-weight: 700; letter-spacing: .04em; display: block; margin: 4px 0; user-select: all; }
+
+/* Tablas */
+.tabla-ancha { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--raya); vertical-align: top; }
+th { font-size: .82rem; text-transform: uppercase; letter-spacing: .03em; color: var(--tinta-suave); white-space: nowrap; }
+td.num, th.num { text-align: right; }
+tr.sin-jugar td { background: #fffaf0; }
+.cifras { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.cifra { background: var(--fondo); border: 1px solid var(--raya); border-radius: 10px; padding: 8px 14px; min-width: 150px; }
+.cifra b { display: block; font-size: 1.5rem; line-height: 1.15; }
+
+/* Enlaces de una clase */
+.enlace { margin: 10px 0; }
+.enlace textarea { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .82rem; min-height: 62px; word-break: break-all; }
+
+/* Lista de pasos */
+ol.pasos { margin: 6px 0 0; padding-left: 22px; }
+ol.pasos li { margin-bottom: 7px; }
+
+/* ── La hoja de tarjetas ─────────────────────────────────────── */
+.hoja-de-tarjetas { background: var(--papel); border: 1px solid var(--raya); border-radius: 10px; padding: 12px; margin-bottom: 14px; }
+.tarjetas { font-size: 0; }               /* sin huecos entre tarjetas: se recortan por la línea de puntos */
+.tarjeta {
+  display: inline-block; vertical-align: top; width: 92mm; height: 54mm; padding: 4mm 5mm; border: 1px dashed #666; margin: 0 -1px -1px 0;
+  font-size: 11pt; line-height: 1.3; color: #000; background: #fff; overflow: hidden; break-inside: avoid; page-break-inside: avoid;
+}
+.tarjeta .arriba { display: flex; justify-content: space-between; font-size: 9pt; color: #444; margin-bottom: 2mm; }
+.tarjeta .dato { margin: 0 0 1.2mm; }
+.tarjeta .dato span { display: inline-block; width: 25mm; color: #444; font-size: 9.5pt; }
+.tarjeta .dato b { font-family: ui-monospace, Menlo, Consolas, "Courier New", monospace; font-size: 15pt; letter-spacing: .02em; }
+.tarjeta .mano { margin: 3mm 0 1.5mm; font-size: 9.5pt; color: #444; display: flex; gap: 2mm; align-items: flex-end; }
+.tarjeta .mano i { flex: 1; border-bottom: 1px solid #777; height: 6mm; }
+.tarjeta .pie { font-size: 8pt; color: #444; margin: 0; }
+.sin-linea .tarjeta .mano { visibility: hidden; }
+.copia-del-maestro table { width: auto; min-width: 150mm; }
+.copia-del-maestro th, .copia-del-maestro td { border: 1px solid #777; padding: 2mm 3mm; font-size: 11pt; color: #000; }
+.copia-del-maestro td.tecla { font-family: ui-monospace, Menlo, Consolas, "Courier New", monospace; font-size: 12pt; }
+.copia-del-maestro td.a-mano { min-width: 55mm; }
+
+/* ── Al imprimir: solo la hoja elegida ───────────────────────── */
+@page { size: A4; margin: 10mm; }
+@media print {
+  html, body { background: #fff; }
+  #pagina { max-width: none; padding: 0; margin: 0; }
+  .no-imprimir, .cabecera, .pestanas, .banda { display: none !important; }
+  .hoja-de-tarjetas { border: 0; padding: 0; margin: 0; }
+  body[data-imprimir="tarjetas"] .copia-del-maestro { display: none; }
+  body[data-imprimir="maestro"] .tarjetas { display: none; }
+  .copia-del-maestro tr { break-inside: avoid; page-break-inside: avoid; }
+}
+@media (max-width: 560px) {
+  .tarjeta { width: 100%; height: auto; }
+  .pestanas button { padding: 9px 10px; }
+}

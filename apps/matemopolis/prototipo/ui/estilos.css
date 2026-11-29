@@ -1,0 +1,514 @@
+/* Matemópolis · prototipo de cajas grises · hoja de estilos
+   ------------------------------------------------------------------
+   Sale de la hoja de las maquetas (diseno/maquetas/estilos.css) y guarda sus medidas.
+   Todo se mide en «rem», y el tamaño de 1 rem sale del tamaño de la ventana:
+   a 1366 × 768, 1 rem = 16 px; a 1024 × 600, 1 rem = 12 px. Así la pantalla entera
+   encoge o crece a la vez y nada se descoloca. La pantalla mide 85,4 × 48 rem.
+   Lo que se pulsa mide al menos 4 rem de lado (64 px a 1366 × 768).
+   Sin tipografías ni piezas de fuera. Sin dibujos: cajas con su nombre.               */
+
+:root {
+  --letra: 1;
+  --blanco: #ffffff;
+  --gris-1: #f3f3f3;
+  --gris-2: #e3e3e3;
+  --gris-3: #cdcdcd;
+  --gris-4: #8a8a8a;
+  --gris-5: #555555;
+  --tinta: #1a1a1a;
+  --acento: #1f4b73;
+
+  --t-min: calc(1rem * var(--letra));
+  --t-texto: calc(1.125rem * var(--letra));
+  --t-titulo: calc(1.375rem * var(--letra));
+  --t-enunciado: calc(1.5rem * var(--letra));
+  --t-grande: calc(2rem * var(--letra));
+  --t-numero: calc(2.5rem * var(--letra));
+
+  --pulsable: 4rem;
+  --principal: 5rem;
+
+  --rayas: repeating-linear-gradient(45deg, var(--gris-3) 0 0.45rem, var(--gris-2) 0.45rem 0.9rem);
+  --andamio:
+    repeating-linear-gradient(0deg, transparent 0 0.9rem, var(--gris-4) 0.9rem 1rem),
+    repeating-linear-gradient(90deg, transparent 0 0.9rem, var(--gris-4) 0.9rem 1rem),
+    var(--gris-1);
+}
+
+* { box-sizing: border-box; }
+
+html {
+  font-size: min(1.171303vw, 2.083333vh);
+  scrollbar-width: none;
+}
+html::-webkit-scrollbar { display: none; }
+
+body {
+  margin: 0;
+  background: #777;
+  color: var(--tinta);
+  font-family: system-ui, "Segoe UI", Roboto, Ubuntu, "Noto Sans", "Liberation Sans", Arial, sans-serif;
+  line-height: 1.25;
+  overflow: hidden;
+}
+
+p, h1, h2, h3, ul, ol, dl, dd, dt { margin: 0; padding: 0; }
+ul { list-style: none; }
+h1 { font-size: var(--t-grande); }
+h2 { font-size: var(--t-titulo); }
+[hidden] { display: none !important; }
+
+/* ---------- La pantalla ---------- */
+
+.pantalla {
+  width: 85.4rem;
+  height: 48rem;
+  margin: 0 auto;
+  display: grid;
+  overflow: hidden;
+  position: relative;
+  background: var(--gris-2);
+  font-size: var(--t-min);
+}
+.cargando { place-self: center; font-size: var(--t-titulo); }
+
+/* ---------- Piezas comunes ---------- */
+
+.caja {
+  background: var(--gris-1);
+  border: 0.12rem solid var(--gris-5);
+  border-radius: 0.6rem;
+  padding: 0.75rem;
+  min-width: 0;
+}
+.caja.blanca { background: var(--blanco); }
+.caja.fuerte { border: 0.18rem solid var(--tinta); }
+
+.fila { display: flex; gap: 0.6rem; align-items: center; }
+.fila.entre { justify-content: space-between; }
+.fila.centro { justify-content: center; }
+.pila { display: flex; flex-direction: column; gap: 0.6rem; min-width: 0; }
+.crece { flex: 1 1 0; min-width: 0; }
+.centrado { text-align: center; align-items: center; }
+
+.rotulo { font-size: var(--t-min); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--gris-5); }
+.texto { font-size: var(--t-texto); }
+.titulo { font-size: var(--t-titulo); font-weight: 700; }
+.enunciado { font-size: var(--t-enunciado); line-height: 1.3; }
+.pregunta { font-size: var(--t-enunciado); font-weight: 700; margin-top: 0.5rem; }
+.grande { font-size: var(--t-grande); font-weight: 700; }
+.negrita { font-weight: 700; }
+.suave { color: var(--gris-5); }
+
+/* Botones: todo lo que se pulsa mide al menos 4 rem de lado */
+.boton {
+  appearance: none;
+  font: inherit;
+  font-size: var(--t-texto);
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--tinta);
+  background: var(--blanco);
+  border: 0.15rem solid var(--tinta);
+  border-radius: 0.6rem;
+  min-height: var(--pulsable);
+  min-width: var(--pulsable);
+  padding: 0.4rem 0.8rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  text-align: center;
+  cursor: pointer;
+}
+.boton .b-texto { display: block; min-width: 0; }
+.boton .b-titulo { display: block; }
+.boton small { display: block; font-size: var(--t-min); font-weight: 400; margin-top: 0.1rem; }
+.boton.principal {
+  background: var(--acento);
+  border-color: var(--acento);
+  color: var(--blanco);
+  font-size: var(--t-titulo);
+  font-weight: 700;
+  min-height: var(--principal);
+  min-width: 12rem;
+  padding: 0.5rem 1.4rem;
+}
+.boton.ancho { width: 100%; }
+.boton.izquierda { justify-content: space-between; text-align: left; }
+.boton.estrecho { max-width: 8.5rem; padding: 0.3rem 0.6rem; }
+.boton.no-se-puede {
+  background: var(--gris-2);
+  border-color: var(--gris-5);
+  border-style: dashed;
+  color: var(--gris-5);
+  cursor: not-allowed;
+}
+.boton.elegida { background: var(--tinta); color: var(--blanco); }
+.porque { border-left: 0.3rem solid var(--tinta); padding-left: 0.5rem; display: grid; gap: 0.2rem; }
+
+:focus-visible { outline: 0.3rem solid var(--tinta); outline-offset: 0.2rem; }
+.boton.principal:focus-visible { outline-color: var(--tinta); }
+
+/* La tecla que hace lo mismo que el botón */
+kbd {
+  font: inherit;
+  font-size: var(--t-min);
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+  border: 0.12rem solid currentColor;
+  border-bottom-width: 0.22rem;
+  border-radius: 0.35rem;
+  padding: 0 0.4rem;
+  min-width: 1.7rem;
+  text-align: center;
+  flex: none;
+  background: var(--blanco);
+  color: var(--tinta);
+}
+
+/* Hueco donde iría una ilustración: caja con su nombre */
+.ilus {
+  background:
+    linear-gradient(to top right, transparent calc(50% - 0.05rem), var(--gris-4) calc(50% - 0.05rem), var(--gris-4) calc(50% + 0.05rem), transparent calc(50% + 0.05rem)),
+    linear-gradient(to bottom right, transparent calc(50% - 0.05rem), var(--gris-4) calc(50% - 0.05rem), var(--gris-4) calc(50% + 0.05rem), transparent calc(50% + 0.05rem)),
+    var(--gris-3);
+  border: 0.1rem solid var(--gris-5);
+  border-radius: 0.4rem;
+  display: grid;
+  place-items: center;
+  min-height: 2rem;
+  min-width: 0;
+}
+.ilus > span { background: var(--gris-1); padding: 0 0.4rem; border-radius: 0.3rem; font-style: italic; font-size: var(--t-min); text-align: center; }
+.ilus.fig { width: 3.6rem; height: 3.6rem; flex: none; }
+.ilus.fig > span { font-style: normal; font-weight: 700; font-size: var(--t-titulo); }
+
+/* Bocadillo de un personaje */
+.bocadillo {
+  position: relative;
+  background: var(--blanco);
+  border: 0.15rem solid var(--tinta);
+  border-radius: 0.9rem;
+  padding: 0.5rem 0.8rem;
+  font-size: var(--t-texto);
+  font-family: inherit;
+  color: inherit;
+  text-align: left;
+  line-height: 1.2;
+}
+.bocadillo .quien { display: block; font-size: var(--t-min); font-weight: 700; color: var(--gris-5); }
+.bocadillo .dicho { display: block; }
+.bocadillo.pulsable { cursor: pointer; min-height: var(--pulsable); min-width: var(--pulsable); box-shadow: 0.2rem 0.2rem 0 var(--gris-5); }
+.bocadillo.pulsable kbd { position: absolute; right: 0.4rem; top: 0.35rem; }
+.bocadillo.pulsable .quien { padding-right: 3.4rem; }
+.bocadillo.con-mano { outline: 0.35rem solid var(--acento); outline-offset: 0.15rem; }
+/* La mano que señala, sin dibujo: una etiqueta con su flecha, colgada del bocadillo */
+.hueco-solar > .mano {
+  position: absolute; left: 1.6rem; top: 8.3rem; z-index: 3;
+  background: var(--acento); color: var(--blanco); font-weight: 700; font-size: var(--t-texto);
+  padding: 0.2rem 0.8rem; border-radius: 0.4rem;
+}
+.hueco-solar > .mano::before {
+  content: ""; position: absolute; left: 1.2rem; bottom: 100%;
+  border: 0.6rem solid transparent; border-bottom-color: var(--acento);
+}
+
+/* Etiqueta de estado: siempre con su palabra, nunca solo el color */
+.chip {
+  display: inline-block;
+  font-size: var(--t-min);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  padding: 0.05rem 0.5rem;
+  border-radius: 0.3rem;
+  border: 0.12rem solid var(--tinta);
+  background: var(--blanco);
+  color: var(--tinta);
+  white-space: nowrap;
+}
+.chip.lleno { background: var(--tinta); color: var(--blanco); }
+.chip.acento { background: var(--acento); border-color: var(--acento); color: var(--blanco); }
+.chip.raya { border-style: dashed; background: var(--gris-2); }
+
+/* Barra de una obra (y la campana): se lee por la forma, no por el color */
+.barra-obra {
+  height: 1.1rem;
+  border: 0.12rem solid var(--tinta);
+  background: var(--blanco);
+  border-radius: 0.55rem;
+  overflow: hidden;
+  display: flex;
+  width: 100%;
+}
+.barra-obra > i { display: block; height: 100%; flex: none; }
+.barra-obra > .lleno { background: var(--tinta); }
+.barra-obra > .ganado { background: repeating-linear-gradient(90deg, var(--tinta) 0 0.3rem, var(--gris-3) 0.3rem 0.6rem); }
+
+.ico { display: inline-block; flex: none; }
+.ico.ladrillo { width: 1.5rem; height: 0.95rem; border: 0.15rem solid var(--tinta); background: var(--gris-3); border-radius: 0.1rem; }
+.ico.chispa { width: 1rem; height: 1rem; background: var(--tinta); transform: rotate(45deg); margin: 0 0.22rem; }
+.ico.chispa.hueca { background: var(--blanco); border: 0.15rem solid var(--tinta); }
+.rombos { display: inline-flex; align-items: center; }
+
+/* Pregunta que se pone encima de la pantalla («¿Tocar el timbre?») */
+.dialogo-zona { position: absolute; inset: 0; background: rgba(26, 26, 26, 0.35); display: grid; place-items: center; z-index: 10; }
+.dialogo { padding: 1.5rem 2rem; gap: 1.2rem; box-shadow: 0.4rem 0.4rem 0 var(--gris-5); }
+
+/* ---------- Barra de arriba (mapa) ---------- */
+
+.barra {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--gris-1);
+  border-bottom: 0.15rem solid var(--tinta);
+  min-width: 0;
+}
+.barra .yo { display: flex; align-items: center; gap: 0.5rem; margin-right: 0.3rem; }
+.contador {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: var(--pulsable);
+  padding: 0.2rem 0.7rem;
+  border: 0.12rem solid var(--gris-5);
+  border-radius: 0.6rem;
+  background: var(--blanco);
+  white-space: nowrap;
+}
+.contador .valor { display: flex; align-items: center; gap: 0.4rem; font-size: var(--t-enunciado); font-weight: 700; line-height: 1.1; }
+.contador.campana { flex: 1 1 8rem; min-width: 8rem; white-space: normal; gap: 0.2rem; }
+.contador.campana .barra-obra { height: 1.3rem; }
+
+/* ---------- El mapa ---------- */
+
+.pantalla-mapa { grid-template-columns: minmax(0, 1fr) 23rem; grid-template-rows: auto minmax(0, 1fr); }
+.pantalla-mapa > .barra { grid-column: 1 / -1; }
+
+.mapa-zona {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto minmax(0, 0.92fr);
+  gap: 0.55rem;
+  padding: 0.7rem;
+  min-width: 0;
+  min-height: 0;
+}
+.mapa-zona.eligiendo { grid-template-rows: minmax(0, 1fr); }
+.fila-de-solares { display: grid; gap: 0.55rem; min-height: 0; }
+.fila-de-solares.arriba { grid-template-columns: 15rem minmax(0, 1fr); }
+.fila-de-solares.abajo { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.hueco-solar { position: relative; display: grid; min-width: 0; min-height: 0; }
+
+.solar {
+  appearance: none;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.3rem;
+  padding: 0.5rem;
+  font: inherit;
+  color: inherit;
+  text-align: center;
+  background: var(--blanco);
+  border: 0.15rem solid var(--tinta);
+  border-radius: 0.6rem;
+  cursor: pointer;
+  min-width: 0;
+  min-height: var(--pulsable);
+}
+.solar .nombre { font-size: var(--t-texto); font-weight: 700; line-height: 1.1; }
+.solar .dato { font-size: var(--t-min); line-height: 1.15; display: block; }
+.solar .datos { display: flex; flex-direction: column; align-items: center; gap: 0.2rem; width: 100%; }
+.solar .farol { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; margin: 0.3rem 0; }
+.solar.dormido { background: var(--rayas); border-style: dashed; }
+.solar.dormido .nombre, .solar.dormido .dato { background: var(--gris-1); padding: 0 0.3rem; border-radius: 0.2rem; }
+.solar.con-llave { background: var(--gris-1); }
+.solar.en-obras { background: var(--andamio); }
+.solar.en-obras .nombre, .solar.en-obras .dato { background: var(--gris-1); padding: 0 0.3rem; border-radius: 0.2rem; }
+.solar.por-inaugurar { background: var(--gris-1); border-width: 0.25rem; }
+.solar.abierto { border-top: 0.7rem solid var(--acento); }
+.solar.elegida { outline: 0.35rem solid var(--acento); outline-offset: 0.12rem; z-index: 2; }
+.hueco-solar.lugar > .solar, .hueco-solar.conserjeria > .solar { justify-content: flex-end; padding-bottom: 0.7rem; }
+.hueco-solar.lugar > .solar .nombre, .hueco-solar.conserjeria > .solar .nombre { order: -2; margin-bottom: auto; font-size: var(--t-titulo); }
+.hueco-solar > .sobre { position: absolute; left: 0.6rem; right: 0.6rem; top: 3.3rem; z-index: 3; }
+.hueco-solar.conserjeria > .sobre { top: 4.8rem; }
+
+/* El cole: una caja fija con sus arreglos dentro, que son los que se pulsan */
+.solar-fijo {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0.4rem;
+  padding: 0.5rem;
+  background: var(--blanco);
+  border: 0.15rem solid var(--tinta);
+  border-radius: 0.6rem;
+}
+.solar-fijo.dormido { background: var(--gris-1); border-style: dashed; }
+.solar-fijo.abierto { border-top: 0.7rem solid var(--acento); }
+.solar-fijo .nombre { font-size: var(--t-titulo); font-weight: 700; }
+.arreglos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 0.4rem; min-height: 0; }
+.solar.arreglo { padding: 0.3rem; gap: 0.15rem; justify-content: center; }
+.solar.arreglo .nombre { font-size: var(--t-min); }
+.solar.arreglo.abierto { border-top-width: 0.45rem; }
+
+.calle {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.6rem;
+  align-items: center;
+  min-height: 4.6rem;
+  padding: 0.3rem 0.6rem;
+  border: 0.1rem dashed var(--gris-5);
+  border-radius: 0.6rem;
+  background: var(--gris-1);
+}
+.calle .rotulo { max-width: 6rem; }
+.dichos { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+.dichos .bocadillo { padding: 0.3rem 0.7rem; }
+
+.columna {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0.6rem;
+  padding: 0.7rem 0.7rem 0.7rem 0;
+  min-height: 0;
+  min-width: 0;
+}
+.siguiente { display: flex; flex-direction: column; gap: 0.5rem; }
+.siguiente .boton { padding: 0.3rem 0.6rem; }
+.panel { display: flex; flex-direction: column; gap: 0.5rem; min-height: 0; overflow: hidden; }
+.panel > * { flex: none; }
+.panel.cerrado { background: transparent; border-style: dashed; }
+
+/* Elegir de una lista (la figurita, el nombre del cole) */
+.elegir-hoja { padding: 1.2rem 1.5rem; gap: 1rem; align-self: start; }
+.elegir { display: grid; gap: 0.6rem; }
+.elegir-figuritas { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.elegir-figuritas .boton { min-height: 9rem; font-size: var(--t-grande); flex-direction: column; }
+.elegir-nombres_de_colegio { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+/* ---------- La pantalla de una tarea ---------- */
+
+.pantalla-tarea { grid-template-columns: minmax(0, 1fr) 13.6rem; grid-template-rows: auto minmax(0, 1fr); }
+.pantalla-tarea > .franja { grid-column: 1 / -1; }
+
+.franja {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  min-height: 5rem;
+  background: var(--gris-1);
+  border-bottom: 0.15rem solid var(--tinta);
+  min-width: 0;
+}
+.franja .obra { flex: 1 1 16rem; min-width: 14rem; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.2rem 0.7rem; align-items: center; }
+.franja .obra .barra-obra { grid-column: 1 / -1; }
+.franja .turno { gap: 0.25rem; }
+.franja .t-timbre { max-width: 9rem; }
+.cola { display: flex; align-items: center; gap: 0.35rem; }
+.cola .punto {
+  width: 2rem; height: 2rem; border-radius: 50%;
+  border: 0.15rem solid var(--tinta);
+  display: grid; place-items: center;
+  font-weight: 700; font-size: var(--t-min);
+  background: var(--blanco);
+}
+.cola .punto.hecho { background: var(--tinta); color: var(--blanco); }
+.cola .punto.corregido { background: var(--gris-3); border-style: dashed; }
+.cola .punto.ahora { outline: 0.25rem solid var(--acento); outline-offset: 0.12rem; }
+
+.trabajo { display: grid; grid-template-columns: 23rem minmax(0, 1fr); gap: 0.7rem; padding: 0.7rem; min-width: 0; min-height: 0; }
+.t-izquierda { min-height: 0; }
+.t-quien { display: flex; flex-direction: column; gap: 0.3rem; flex: 1 1 0; min-height: 5rem; }
+.t-quien .mostrador { flex: 1 1 0; }
+.papel {
+  background: var(--blanco);
+  border: 0.15rem solid var(--tinta);
+  border-radius: 0.3rem;
+  padding: 0.9rem 1rem;
+  box-shadow: 0.3rem 0.3rem 0 var(--gris-3);
+}
+.cuenta-desnuda { font-size: calc(3rem * var(--letra)); font-weight: 700; margin: 0; line-height: 1.15; }
+.papel .cuenta-desnuda { text-align: center; }
+.t-bocadillo { min-height: 4.2rem; align-items: stretch; }
+
+.t-centro { position: relative; display: flex; flex-direction: column; gap: 0.6rem; min-width: 0; min-height: 0; }
+.t-dibujo { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 0.3rem; align-items: center; justify-content: center; overflow: hidden; }
+.t-dibujo .rotulo { align-self: flex-start; }
+.t-lienzo { line-height: 0; max-width: 100%; }
+.t-lienzo svg { display: block; margin: 0 auto; }
+.t-aviso { display: flex; flex-direction: column; gap: 0.3rem; }
+.t-aviso:empty { display: none; }
+.t-aviso .antes { color: var(--gris-5); }
+.casilla-antes { display: inline-block; border: 0.15rem dashed var(--gris-5); background: var(--gris-2); border-radius: 0.5rem; padding: 0.1rem 0.8rem; font-size: var(--t-titulo); font-weight: 700; }
+.bocadillo.calma { border-width: 0.25rem; font-size: var(--t-titulo); font-weight: 700; }
+.t-forma { flex: none; padding: 1rem; min-height: 0; display: flex; flex-direction: column; }
+.t-forma.llena { flex: 1 1 0; }
+.t-sitio { flex: 1 1 auto; min-height: 0; min-width: 0; }
+.t-ejemplo { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; gap: 0.6rem; padding: 1rem 1.2rem; overflow: hidden; }
+.t-ejemplo .pasos { margin: 0; padding-left: 1.6rem; display: grid; gap: 0.3rem; }
+.t-ejemplo .boton { align-self: flex-start; margin-top: auto; }
+
+.ayudas { display: flex; flex-direction: column; gap: 0.6rem; padding: 0.7rem 0.7rem 0.7rem 0; min-height: 0; }
+.ayudas .boton { min-height: 5rem; }
+
+/* ---------- Pantallas enteras (portada, inauguración, timbre, entrada de fase) ---------- */
+
+.lamina { position: relative; min-height: 0; min-width: 0; padding: 1.5rem; }
+.escena { display: grid; grid-template-columns: 30rem minmax(0, 1fr); gap: 1.5rem; }
+.escena .lado { min-height: 0; gap: 0.9rem; }
+.escena .lado.fin { align-items: center; justify-content: center; gap: 1.2rem; }
+.escena .lado.fin > .ilus { align-self: stretch; flex: 1 1 0; }
+.fachada { width: 26rem; min-height: 20rem; cursor: default; justify-content: flex-start; gap: 0.6rem; padding: 1rem; }
+.fachada .ilus { align-self: stretch; flex: 1 1 0; min-height: 8rem; }
+.fachada .nombre { font-size: var(--t-grande); }
+.cinta {
+  position: absolute; left: 0; right: 0; top: 55%;
+  background: var(--blanco); border: 0.2rem solid var(--tinta);
+  text-align: center; font-weight: 700; letter-spacing: 0.3em; padding: 0.3rem 0;
+}
+.resumen { padding: 1.3rem 1.6rem; gap: 1rem; }
+.caja-noche { padding: 1.3rem 1.8rem; gap: 0.9rem; min-width: 26rem; }
+.suma { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.3rem 2rem; align-items: baseline; font-size: var(--t-enunciado); }
+.suma .numero { text-align: right; }
+.suma .total { border-top: 0.2rem solid var(--tinta); padding-top: 0.3rem; }
+
+/* La entrada: el número de puesto */
+.lamina.entrada { margin: 2rem auto; width: 60rem; display: flex; flex-direction: column; align-items: center; gap: 1rem; padding: 1.5rem 2rem; align-self: start; }
+.numeros-de-puesto { display: grid; grid-template-columns: repeat(5, 7rem); gap: 0.7rem; }
+.boton.puesto { min-height: 5.5rem; font-size: var(--t-grande); }
+.elegido-puesto { min-width: 12rem; text-align: center; }
+.guardada { gap: 1rem; }
+
+/* La portada: el barrio dormido */
+.lamina.portada { display: grid; grid-template-columns: minmax(0, 1fr) 28rem; gap: 1.5rem; align-items: center; }
+.barrio-dormido { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.8rem; align-self: stretch; }
+.barrio-dormido .solar { cursor: default; justify-content: space-between; padding: 0.8rem; }
+.barrio-dormido .solar .ilus { align-self: stretch; flex: 1 1 0; background: var(--rayas); border-style: dashed; }
+.barrio-dormido .solar.con-luz .ilus { background: var(--blanco); border-style: solid; border-width: 0.2rem; }
+.cartel-portada { padding: 2rem 1.5rem; gap: 1rem; }
+
+/* Las tres puertas: del mismo tamaño */
+.puertas-hoja { display: flex; flex-direction: column; gap: 1.5rem; }
+.tres-puertas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; flex: 1 1 0; }
+.boton.puerta { font-size: var(--t-grande); flex-direction: column; border-width: 0.3rem; }
+.dentro-de-puerta { flex: 1 1 0; padding: 1.5rem; }
+.lista-album { display: grid; gap: 0.5rem; }
+
+/* ---------- La pantalla de datos (para el maestro) ---------- */
+
+.pantalla-datos { background: var(--gris-1); }
+.datos-hoja { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 0.6rem; padding: 0.8rem 1rem; min-height: 0; }
+.datos-cabecera { align-items: flex-start; gap: 1rem; }
+.datos-botones { flex-wrap: wrap; justify-content: flex-end; }
+.datos-rejilla { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; align-content: start; overflow-y: auto; min-height: 0; }
+.datos-bloque { padding: 0.5rem 0.7rem; display: grid; gap: 0.15rem; align-content: start; }
+.datos-fila { display: flex; justify-content: space-between; gap: 0.8rem; font-size: var(--t-min); border-bottom: 0.06rem solid var(--gris-3); }
+.datos-fila b { text-align: right; }
+.datos-fila span { flex: none; max-width: 72%; }

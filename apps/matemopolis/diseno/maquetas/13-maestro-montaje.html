@@ -9,15 +9,18 @@
 </head>
 <body>
 
-<!-- El montaje: una vez por ordenador, opcional. Solo listas y botones: ningún campo de texto libre. -->
+<!-- El montaje de la entrega 1a (documento 06, apartado 3.2). Solo listas y botones: ningún campo de texto libre.
+     Curso, fecha de inicio, minutos y «del centro» los trae el acceso directo del escritorio; lo demás se
+     guarda en este ordenador y con este usuario. -->
 <main class="pantalla libro maestro">
   <header class="barra">
-    <h1 class="crece">Zona del maestro · Ordenador n.º 12</h1>
+    <h1>Zona del maestro</h1>
+    <p class="texto crece">Los datos de la clase se miran solo en un ordenador del centro.</p>
     <a class="boton" href="01-portada.html?estado=2">Salir de la zona del maestro <kbd>Esc</kbd></a>
   </header>
 
   <section class="hoja montaje">
-    <nav class="pestanas" aria-label="Partes de la zona del maestro">
+    <nav class="pestanas" aria-label="Partes de la zona del maestro" data-estados="1">
       <a class="boton elegida" href="?estado=1">Montaje</a>
       <a class="boton" href="?estado=1">Fichas de este ordenador</a>
       <a class="boton" href="?estado=1">Galería de momentos</a>
@@ -26,55 +29,93 @@
       <a class="boton" href="?estado=1">Borrar datos</a>
     </nav>
 
-    <div class="dos-columnas">
+    <!-- Estado 1: todos los ajustes en una pantalla -->
+    <div class="tres-columnas" data-estados="1">
       <div class="caja blanca">
-        <div class="campo"><span class="que">Curso</span>
+        <h2>La clase</h2>
+        <div class="campo"><span class="que">Curso<small class="viaja">Del acceso directo</small></span>
           <span class="opciones"><a class="boton elegida" href="?estado=1">3.º</a><a class="boton" href="?estado=1">4.º</a></span></div>
-        <div class="campo"><span class="que">La clase empezó el<small>De aquí salen las llaves</small></span>
-          <span class="opciones"><span class="texto negrita">lunes 11 de enero de 2027</span><a class="boton" href="?estado=1">Cambiar</a></span></div>
-        <div class="campo"><span class="que">Minutos por jornada</span>
-          <span class="opciones"><a class="boton" href="?estado=1">20</a><a class="boton elegida" href="?estado=1">25</a><a class="boton" href="?estado=1">30</a><a class="boton" href="?estado=1">35</a></span></div>
-        <div class="campo"><span class="que">Jornadas por semana, como mucho</span>
-          <span class="opciones"><a class="boton" href="?estado=1">1</a><a class="boton" href="?estado=1">2</a><a class="boton elegida" href="?estado=1">3</a></span></div>
-        <div class="campo"><span class="que">Cómo se calcula en clase<small>Solo cambia el ejemplo resuelto</small></span>
-          <span class="opciones"><a class="boton elegida" href="?estado=1">Tradicional</a><a class="boton" href="?estado=1">ABN</a></span></div>
-        <div class="campo"><span class="que">Techo de contenidos</span>
-          <span class="opciones"><a class="boton elegida" href="?estado=1">El currículo</a><a class="boton" href="?estado=1">Ampliación de libro</a></span></div>
+        <div class="campo"><span class="que">La clase empezó el<small class="viaja">Del acceso directo</small></span>
+          <span class="opciones"><span class="texto negrita">11-1-2027</span><a class="boton" href="?estado=1">Cambiar</a></span></div>
+        <div class="campo"><span class="que">Trimestre del plan</span>
+          <span class="opciones"><span class="texto negrita">Según la fecha</span><a class="boton" href="?estado=1">Cambiar</a></span></div>
+        <div class="campo"><span class="que">Minutos por jornada<small class="viaja">Del acceso directo</small></span>
+          <span class="opciones"><span class="texto negrita">25</span><a class="boton" href="?estado=1">Cambiar</a></span></div>
+        <div class="campo"><span class="que">Jornadas, como mucho</span>
+          <span class="opciones"><span class="texto negrita">1 al día, 3 por semana</span><a class="boton" href="?estado=1">Cambiar</a></span></div>
       </div>
 
       <div class="caja blanca">
-        <div class="campo apilado"><span class="que">Bloques abiertos <small>Lo cerrado solo está en los talleres</small></span>
-          <span class="opciones">
-            <a class="boton elegida" href="?estado=1">Números y cálculo</a>
-            <a class="boton elegida" href="?estado=1">Dinero</a>
-            <a class="boton elegida" href="?estado=1">Problemas</a>
-            <a class="boton" href="?estado=1">Medida y tiempo</a>
-            <a class="boton" href="?estado=1">Geometría</a>
-            <a class="boton" href="?estado=1">Datos y azar</a>
-          </span></div>
-        <div class="campo"><span class="que">El dire: tratamiento</span>
-          <span class="opciones"><span class="texto negrita">el dire</span><a class="boton" href="?estado=1">Cambiar</a></span></div>
-        <div class="campo"><span class="que">El dire: figura</span>
-          <span class="opciones"><span class="ilus fig" title="Figura elegida para el dire"></span><a class="boton" href="?estado=1">Cambiar</a></span></div>
-        <div class="campo"><span class="que">Número de este ordenador<small>Sale en el carné de cada niño</small></span>
-          <span class="opciones"><a class="boton" href="?estado=1" aria-label="Uno menos">−</a><span class="casilla chica">12</span><a class="boton" href="?estado=1" aria-label="Uno más">+</a></span></div>
-        <div class="campo"><span class="que">Cartel de bombillas de la clase</span>
+        <h2>Qué se juega</h2>
+        <div class="campo"><span class="que">Cómo se calcula<small>En el ejemplo resuelto</small></span>
+          <span class="opciones"><span class="texto negrita">Tradicional</span><a class="boton" href="?estado=1">Cambiar</a></span></div>
+        <div class="campo"><span class="que">Techo de contenidos</span>
+          <span class="opciones"><span class="texto negrita">El del currículo</span><a class="boton" href="?estado=1">Cambiar</a></span></div>
+        <div class="campo"><span class="que">Bloques abiertos</span>
+          <span class="opciones"><span class="texto negrita">Según el plan</span><a class="boton" href="?estado=2">Cambiar</a></span></div>
+        <div class="campo"><span class="que">Taller para la clase</span>
+          <span class="opciones"><span class="texto negrita">La tabla del 4</span><a class="boton" href="?estado=1">Cambiar</a></span></div>
+        <div class="campo"><span class="que">Reto con tiempo</span>
           <span class="opciones"><a class="boton elegida" href="?estado=1">Sí</a><a class="boton" href="?estado=1">No</a></span></div>
+        <div class="campo"><span class="que">Parejas<small>«Hoy somos dos»</small></span>
+          <span class="opciones"><a class="boton elegida" href="?estado=1">Sí</a><a class="boton" href="?estado=1">No</a></span></div>
+      </div>
+
+      <div class="caja blanca">
+        <h2>Este ordenador</h2>
+        <div class="campo"><span class="que">Es del centro<small class="viaja">Del acceso directo</small></span>
+          <span class="opciones"><a class="boton elegida" href="?estado=1">Sí</a><a class="boton" href="?estado=1">No</a></span></div>
+        <div class="campo"><span class="que">Su número<small>Sale en «Tu carné»</small></span>
+          <span class="opciones"><a class="boton" href="?estado=1" aria-label="Uno menos">−</a><span class="casilla chica">12</span><a class="boton" href="?estado=1" aria-label="Uno más">+</a></span></div>
+        <div class="campo"><span class="que">El dire</span>
+          <span class="opciones"><span class="ilus fig" title="Figura elegida para el dire"></span><span class="texto negrita">el dire</span><a class="boton" href="?estado=1">Cambiar</a></span></div>
+        <div class="campo"><span class="que">Cartel de la clase<small>Bombillas por jornada</small></span>
+          <span class="opciones"><span class="texto negrita">No</span><a class="boton" href="?estado=1">Cambiar</a></span></div>
+        <div class="campo"><span class="que">Clave en las fichas</span>
+          <span class="opciones"><a class="boton" href="?estado=1">Sí</a><a class="boton elegida" href="?estado=1">No</a></span></div>
+        <div class="campo"><span class="que">Sonido</span>
+          <span class="opciones"><a class="boton" href="?estado=1">Sí</a><a class="boton elegida" href="?estado=1">No</a></span></div>
       </div>
     </div>
 
-    <div class="fila entre">
-      <p class="texto">Esto se guarda solo en este ordenador y hay que repetirlo en cada uno. Sin montaje, el juego sigue el plan de 3.º y cuenta las llaves desde su primera jornada. Los datos de la clase se miran solo en un ordenador del centro.</p>
+    <!-- Estado 2: los bloques, cada uno «según el plan» o «abierto ya». No hay opción de cerrar. -->
+    <div class="caja blanca fuerte bloques-capa" data-estados="2">
+      <div class="fila entre">
+        <div>
+          <h2>Bloques abiertos</h2>
+          <p class="texto">«Abierto ya» pone en los lugares lo que ya esté programado de ese bloque, aunque el plan aún no lo traiga. No se puede cerrar nada.</p>
+        </div>
+        <a class="boton" href="?estado=1">Listo <kbd>Esc</kbd></a>
+      </div>
+      <div class="bloques">
+        <div class="campo"><span class="que">Números</span><span class="opciones"><a class="boton elegida" href="?estado=2">Según el plan</a><a class="boton" href="?estado=2">Abierto ya</a></span></div>
+        <div class="campo"><span class="que">Sumar, restar y cálculo de cabeza</span><span class="opciones"><a class="boton elegida" href="?estado=2">Según el plan</a><a class="boton" href="?estado=2">Abierto ya</a></span></div>
+        <div class="campo"><span class="que">Multiplicar</span><span class="opciones"><a class="boton elegida" href="?estado=2">Según el plan</a><a class="boton" href="?estado=2">Abierto ya</a></span></div>
+        <div class="campo"><span class="que">Dividir</span><span class="opciones"><a class="boton elegida" href="?estado=2">Según el plan</a><a class="boton" href="?estado=2">Abierto ya</a></span></div>
+        <div class="campo"><span class="que">Fracciones</span><span class="opciones"><a class="boton elegida" href="?estado=2">Según el plan</a><a class="boton" href="?estado=2">Abierto ya</a></span></div>
+        <div class="campo"><span class="que">Dinero</span><span class="opciones"><a class="boton elegida" href="?estado=2">Según el plan</a><a class="boton" href="?estado=2">Abierto ya</a></span></div>
+        <div class="campo"><span class="que">Problemas y comprobaciones</span><span class="opciones"><a class="boton elegida" href="?estado=2">Según el plan</a><a class="boton" href="?estado=2">Abierto ya</a></span></div>
+        <div class="campo"><span class="que">Medida</span><span class="opciones"><a class="boton elegida" href="?estado=2">Según el plan</a><a class="boton" href="?estado=2">Abierto ya</a></span></div>
+        <div class="campo"><span class="que">Tiempo</span><span class="opciones"><a class="boton elegida" href="?estado=2">Según el plan</a><a class="boton" href="?estado=2">Abierto ya</a></span></div>
+        <div class="campo"><span class="que">Geometría y espacio</span><span class="opciones"><a class="boton elegida" href="?estado=2">Según el plan</a><a class="boton" href="?estado=2">Abierto ya</a></span></div>
+        <div class="campo"><span class="que">Series, igualdades y programas</span><span class="opciones"><a class="boton elegida" href="?estado=2">Según el plan</a><a class="boton" href="?estado=2">Abierto ya</a></span></div>
+        <div class="campo"><span class="que">Datos y azar</span><span class="opciones"><a class="boton elegida" href="?estado=2">Según el plan</a><a class="boton" href="?estado=2">Abierto ya</a></span></div>
+      </div>
+    </div>
+
+    <div class="fila entre pie-montaje">
+      <p class="texto">Lo marcado «del acceso directo» llega solo al abrir el juego y manda sobre esta pantalla. Lo demás se guarda en este ordenador y con este usuario: con un usuario por niño, hay que repetirlo en cada usuario.</p>
       <a class="boton principal" href="01-portada.html?estado=2">Guardar <kbd>Intro</kbd></a>
     </div>
   </section>
 </main>
 
 <nav class="tira-maqueta" aria-label="Tira de la maqueta: no es parte del juego">
-  <p>Maqueta 13 · Zona del maestro: el montaje. Esta tira no es parte del juego.</p>
+  <p>Maqueta 13 · Zona del maestro: el montaje (entrega 1a). Esta tira no es parte del juego. Aquí el acceso directo del aula trae 3.º, el 11 de enero, 25 minutos (los de la jornada de Vera) y «del centro». El taller para la clase es el cartel «Para toda la clase» de la maqueta 09. La nota y los días de revisión llegan con la entrega 1b y no salen todavía.</p>
   <a href="index.html">Todas las maquetas</a>
   <a href="12-carne.html">← Anterior</a>
   <a data-e="1" href="?estado=1">Estado 1 · El montaje</a>
+  <a data-e="2" href="?estado=2">Estado 2 · Los bloques abiertos</a>
   <a data-letra="normal" href="?">Letra normal</a>
   <a data-letra="grande" href="?letra=grande">Letra grande</a>
 </nav>

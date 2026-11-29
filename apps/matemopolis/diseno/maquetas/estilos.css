@@ -298,47 +298,89 @@ kbd {
 .pantalla.mapa { grid-template-columns: minmax(0, 1fr) 24.5rem; grid-template-rows: 5rem minmax(0, 1fr); }
 .pantalla.mapa > .barra { grid-column: 1 / -1; }
 
+/* El mapa es una lámina en tres cuartos: cada lugar es un rombo (su solar) con el edificio
+   encima y una sola placa con su nombre, su estado y un dato. Doce medias columnas: la fila
+   del fondo va en solares enteros y la de delante, corrida medio solar, como en una vista
+   isométrica. Las posiciones de verdad las fija la lámina de la calle. */
 .mapa-zona {
+  position: relative;
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(12, minmax(0, 1fr));
   grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
-  gap: 0.55rem;
+  column-gap: 0.5rem;
+  row-gap: 0.4rem;
   padding: 0.7rem;
   min-width: 0;
   min-height: 0;
+  background: var(--gris-2);
 }
 .solar {
   position: relative;
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto auto;
-  gap: 0.25rem;
-  justify-items: center;
-  padding: 0.45rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0;
+  padding: 0.2rem 0.1rem 0;
   font: inherit;
   color: inherit;
   text-align: center;
   text-decoration: none;
-  background: var(--blanco);
-  border: 0.15rem solid var(--tinta);
-  border-radius: 0.6rem;
   cursor: pointer;
   min-width: 0;
   min-height: 0;
+  border-radius: 0.6rem;
+  container-type: inline-size;
+}
+.solar .placa {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  max-width: 100%;
+  padding: 0.25rem 0.5rem;
+  background: var(--blanco);
+  border: 0.15rem solid var(--tinta);
+  border-radius: 0.5rem;
+  box-shadow: 0.15rem 0.15rem 0 var(--gris-4);
+  margin-bottom: -0.5rem;
+  flex: none;
 }
 .solar .nombre { font-size: var(--t-texto); font-weight: 700; line-height: 1.1; }
-.solar .ilus { width: 100%; height: 100%; }
-.solar .dato { font-size: var(--t-min); line-height: 1.15; }
-.solar .barra-obra { width: 100%; }
-.solar.dormido { background: var(--rayas); border-style: dashed; }
-.solar.dormido .ilus { background: var(--rayas); border-style: dashed; }
-.solar.con-llave { background: var(--gris-1); }
-.solar.en-obras .ilus { background: var(--andamio); }
-.solar.abierto { border-top: 0.7rem solid var(--acento); }
-.solar.abierto .ilus { background: var(--blanco); }
-.f1 { grid-row: 1; } .f3 { grid-row: 3; }
-.c1 { grid-column: 1; } .c2 { grid-column: 2; } .c3 { grid-column: 3; } .c4 { grid-column: 4; } .c5 { grid-column: 5; } .c6 { grid-column: 6; }
-.solar.doble.c3 { grid-column: 3 / span 2; }
-.solar.doble.c5 { grid-column: 5 / span 2; }
+.solar .linea { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0.15rem 0.35rem; font-size: var(--t-min); line-height: 1.15; }
+.solar .placa .barra-obra { width: 7rem; max-width: 100%; height: 0.9rem; }
+.solar.cole { cursor: default; }
+/* La escena: el edificio (hueco de ilustración) de pie sobre su rombo */
+.escena-solar { position: relative; width: 100%; flex: 0 1 100cqw; min-height: 50cqw; }
+.solar.doble .escena-solar { flex-basis: 50cqw; min-height: 25cqw; }
+.rombo {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 50cqw;
+  background: var(--tinta);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+.rombo::after {
+  content: ""; position: absolute; inset: 0.15rem 0.3rem;
+  background: var(--gris-3);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+.solar.doble .rombo { height: 25cqw; clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); }
+.solar.doble .rombo::after { clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); }
+.escena-solar .casa { position: absolute; left: 18%; right: 18%; top: 0; bottom: 25cqw; z-index: 1; place-items: start center; padding-top: 1rem; }
+.gato-obra { position: absolute; left: 4%; bottom: 8cqw; z-index: 2; }
+.solar.doble .escena-solar .casa { left: 14%; right: 14%; bottom: 12.5cqw; }
+.solar.dormido .rombo::after { background: var(--rayas); }
+.solar.dormido .placa { border-style: dashed; }
+.solar.con-llave .casa { background-color: var(--gris-1); }
+.solar.en-obras .casa { background: var(--andamio); }
+.solar.abierto .casa { background: var(--blanco); border: 0.3rem solid var(--acento); }
+.atras { grid-row: 1; } .delante { grid-row: 3; }
+.s1 { grid-column: 1 / span 2; } .s2 { grid-column: 2 / span 2; } .s3 { grid-column: 3 / span 2; }
+.s4 { grid-column: 4 / span 2; } .s5 { grid-column: 5 / span 2; } .s6 { grid-column: 6 / span 2; }
+.s8 { grid-column: 8 / span 2; } .s9 { grid-column: 9 / span 2; } .s10 { grid-column: 10 / span 2; }
+.s11 { grid-column: 11 / span 2; }
+.solar.doble.s5 { grid-column: 5 / span 4; }
 
 /* Lo elegido en cada estado de la maqueta */
 html[data-estado="1"] [data-elegido~="1"],
@@ -373,20 +415,28 @@ html:not([data-estado]) [data-elegido~="1"] {
   padding: 0.1rem 0.45rem;
 }
 
+/* La calle cruza entre las dos filas: en la lámina es un tramo de acera y calzada */
 .calle {
   grid-column: 1 / -1;
+  grid-row: 2;
+  position: relative;
   display: flex;
   align-items: stretch;
-  gap: 0.55rem;
-  padding: 0.4rem;
-  background: var(--gris-3);
-  border: 0.12rem dashed var(--gris-5);
-  border-radius: 0.6rem;
+  gap: 0.5rem;
+  padding: 0.35rem 1.2rem;
   min-width: 0;
 }
+.calle::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: var(--gris-3);
+  border-top: 0.15rem dashed var(--gris-5);
+  border-bottom: 0.15rem dashed var(--gris-5);
+  clip-path: polygon(1rem 0, 100% 0, calc(100% - 1rem) 100%, 0 100%);
+}
+.mapa-zona > .calle { z-index: 0; isolation: isolate; }
 .calle > * { min-width: 0; }
 .calle .pieza {
-  min-height: 5.2rem;
+  min-height: 4.6rem;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -403,11 +453,16 @@ html:not([data-estado]) [data-elegido~="1"] {
   text-decoration: none;
 }
 .calle a.pieza { border: 0.15rem solid var(--tinta); background: var(--blanco); min-width: var(--pulsable); cursor: pointer; }
+.calle .pieza.arreglos { flex: none; padding: 0.25rem 0.4rem; gap: 0.25rem; }
+.calle .pieza.arreglos > .fila { gap: 0.4rem; }
+.boton.arreglo { flex-direction: column; gap: 0; padding: 0.15rem 0.45rem; font-size: var(--t-min); line-height: 1.15; }
+.boton.arreglo > span { display: flex; align-items: center; gap: 0.25rem; white-space: nowrap; }
+.boton.arreglo .ico.ladrillo { width: 1.1rem; height: 0.7rem; }
 
-.sobre-celda { align-self: start; justify-self: center; margin-top: 2.7rem; z-index: 3; max-width: 94%; box-shadow: 0.2rem 0.2rem 0 var(--gris-5); }
-.solar.cole { cursor: default; }
+/* El bocadillo de Rafa, sobre su tienda y sin tapar la placa */
+.sobre-celda { grid-row: 3; grid-column: 1 / span 4; align-self: end; justify-self: center; margin-bottom: 0.6rem; z-index: 3; max-width: 12rem; box-shadow: 0.2rem 0.2rem 0 var(--gris-5); }
 .pieza.farol .fila { gap: 0.15rem; }
-.calle .pieza.vecinos { flex: 1 1 6rem; padding: 0.2rem; }
+.calle .pieza.vecinos { flex: 1 1 4rem; padding: 0.2rem; }
 
 .columna {
   display: grid;
@@ -627,6 +682,7 @@ span.bandeja { cursor: default; }
 .boton.ficha kbd { margin-left: auto; }
 .figurita-grande { width: 6rem; height: 6rem; flex: none; }
 .boton.esquina { position: absolute; right: 1.6rem; bottom: 1.6rem; }
+.boton.esquina.izquierda-abajo { right: auto; left: 1.6rem; }
 
 /* Inauguración, caja de la noche y timbre */
 .escena { display: grid; grid-template-columns: 26rem minmax(0, 1fr); gap: 1rem; min-height: 0; }
@@ -747,6 +803,7 @@ span.bandeja { cursor: default; }
 .opciones .boton { min-height: var(--pulsable); padding: 0.3rem 0.8rem; }
 .pestanas { display: flex; gap: 0.4rem; flex-wrap: wrap; }
 .montaje { grid-template-rows: auto minmax(0, 1fr) auto; }
+html[data-estado="2"] .montaje { grid-template-rows: minmax(0, 1fr) auto; }
 .dos-columnas { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; min-height: 0; }
 .dos-columnas .caja { padding: 0.3rem 0.75rem; }
 .campo:last-child { border-bottom: 0; }
@@ -755,6 +812,22 @@ span.bandeja { cursor: default; }
 .campo .que small { display: block; font-size: var(--t-min); font-weight: 400; }
 .casilla.chica { height: var(--pulsable); min-width: 5rem; font-size: var(--t-grande); }
 .maestro .boton.principal { flex: none; }
+.maestro .barra h1 { flex: none; }
+.tres-columnas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; min-height: 0; }
+.tres-columnas .caja { padding: 0.3rem 0.6rem; display: flex; flex-direction: column; min-height: 0; }
+.tres-columnas .caja > h2 { font-size: var(--t-texto); text-transform: uppercase; letter-spacing: 0.04em; color: var(--gris-5); padding-bottom: 0.1rem; border-bottom: 0.12rem solid var(--gris-5); }
+.tres-columnas .campo { grid-template-columns: minmax(0, 1fr) auto; padding: 0.25rem 0; gap: 0.4rem; }
+.tres-columnas .opciones { flex-wrap: nowrap; justify-content: flex-end; gap: 0.4rem; }
+.tres-columnas .opciones .boton { padding: 0.2rem 0.55rem; }
+.tres-columnas .opciones .texto { text-align: right; }
+.campo .que small.viaja { font-weight: 700; color: var(--acento); }
+.bloques-capa { display: flex; flex-direction: column; gap: 0.5rem; min-height: 0; padding: 0.6rem 0.9rem; }
+.bloques-capa .fila.entre > .boton { flex: none; }
+.bloques { display: grid; grid-template-columns: 1fr 1fr; column-gap: 1.6rem; min-height: 0; }
+.bloques .campo { grid-template-columns: minmax(0, 1fr) auto; padding: 0.2rem 0; }
+.bloques .campo:nth-last-child(2) { border-bottom: 0; }
+.bloques .opciones { flex-wrap: nowrap; }
+.pie-montaje .texto { min-width: 0; }
 
 /* ---------- Tira de la maqueta (debajo de la pantalla; no es parte del juego) ---------- */
 

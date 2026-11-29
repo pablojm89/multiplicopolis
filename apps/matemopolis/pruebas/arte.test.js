@@ -3,11 +3,13 @@
 // Uso:  node --test apps/matemopolis/pruebas/arte.test.js      (o, desde apps/matemopolis/:  node --test)
 //
 // Cinco grupos:
-//   1. El inventario del apartado 12.3 del concepto y el catálogo dicen lo mismo, fila a fila.
+//   1. El inventario del apartado 12.3 del concepto y el catálogo dicen lo mismo, fila a fila, y cada obra que se
+//      compra en datos/economia.json tiene su imagen.
 //   2. El lote 0 trae lo que el apartado 10 del concepto pide que decida el lote de prueba.
 //   3. Los textos de encargo se pueden copiar tal cual y no piden nada de lo que el juego dibuja por programa.
 //   4. Lo generado (encargo, issue, plantilla) está al día con el catálogo.
-//   5. Lo que pasa después del lote 0 (elegir estilo y tono, pedir correcciones), sobre una copia temporal.
+//   5. Las herramientas sobre una copia temporal: elegir estilo y tono, pedir correcciones, integrar una entrega,
+//      apuntar la subida del encargo y rechazar las órdenes mal escritas.
 //
 // No comprueba lo que solo se ve mirando: que un estilo guste, que un personaje caiga bien o que
 // una imagen entregada no lleve letras. Eso es la hoja arte/lote-0/REVISION.md.
@@ -67,11 +69,35 @@ describe('1 · El inventario del apartado 12.3 y el catálogo', () => {
     }
   });
 
-  it('ninguna imagen de la calle queda fuera de la tabla del concepto', () => {
+  it('fuera de la tabla solo está la hoja más de obras pequeñas que el concepto deja decidir al arte', () => {
     const filas = new Set(inventario.filas.map((f) => f.fila));
-    const sueltas = calle.filter(([, e]) => !filas.has(e.inventario)).map(([id]) => id);
-    assert.deepEqual(sueltas, []);
-    assert.equal(calle.length, inventario.total);
+    const fuera = calle.filter(([, e]) => !filas.has(e.inventario));
+    for (const [id, e] of fuera) assert.ok(e.fuera_de_la_tabla, `${id} no está en la tabla del concepto y no dice por qué`);
+    assert.deepEqual(fuera.map(([id]) => id), ['hoja-obras-del-patio']);
+    assert.match(concepto.slice(concepto.indexOf('### 12.3'), concepto.indexOf('### 12.4')), /una hoja más de obras pequeñas/);
+    assert.equal(calle.length, inventario.total + fuera.length);
+    assert.equal(calle.length, 48);
+  });
+
+  it('cada obra que se compra en datos/economia.json tiene su imagen', () => {
+    const economia = JSON.parse(leer('datos', 'economia.json'));
+    const obras = [
+      ...economia.lugares.lista, ...economia.mejoras.lista, ...economia.arreglos.lista, ...economia.adornos.lista,
+      ...economia.cole.niveles,
+    ].map((o) => o.id).concat(economia.solar_libre.piezas);
+    const dibujadas = new Map();
+    for (const [id, e] of calle) {
+      if (e.tipo === 'hoja' && e.obras) assert.equal(e.obras.length, e.celdas.length, `${id}: «obras» va celda a celda`);
+      for (const o of e.obras ?? []) if (o) dibujadas.set(o, id);
+    }
+    const sinImagen = obras.filter((o) => !dibujadas.has(o));
+    assert.deepEqual(sinImagen, [], `obras de economia.json sin imagen: ${sinImagen.join(', ')}`);
+    const deMas = [...dibujadas.keys()].filter((o) => !obras.includes(o));
+    assert.deepEqual(deMas, [], `el catálogo de arte nombra obras que economia.json no tiene: ${deMas.join(', ')}`);
+    // Lo que abre el calendario es una obra con imagen, o el solar libre, que se ve por la pieza que se elige.
+    for (const semana of economia.calendario.semanas) {
+      for (const o of semana.abre) assert.ok(dibujadas.has(o) || o === economia.solar_libre.id, `semana ${semana.semana}: «${o}» no tiene imagen`);
+    }
   });
 
   it('el lote de prueba tiene las imágenes que el concepto cuenta aparte', () => {
@@ -89,13 +115,15 @@ describe('1 · El inventario del apartado 12.3 y el catálogo', () => {
     }
   });
 
-  it('las hojas dicen cuántos elementos llevan: seis, seis, seis, tres posturas de Céntimo y las diez piezas de adornos', () => {
+  it('las hojas dicen cuántos elementos llevan: seis, seis, seis, tres posturas de Céntimo y quince piezas de obras y adornos', () => {
     const celdas = (id) => arte[id].celdas.length;
     assert.equal(celdas('hoja-vecinos-con-mania'), 6);
     assert.equal(celdas('hoja-poblacion'), 6);
     assert.equal(celdas('hoja-delegados'), 6);
     assert.equal(celdas('hoja-centimo'), 3);
     assert.equal(celdas('hoja-obras-pequenas') + celdas('hoja-adornos'), 10);
+    assert.equal(celdas('hoja-obras-del-patio'), 5);
+    for (const id of ['hoja-obras-pequenas', 'hoja-adornos', 'hoja-obras-del-patio']) assert.ok(celdas(id) <= 6, `${id}: más de seis piezas`);
   });
 
   it('mientras no haya estilo elegido, la calle está descrita pero sin lanzar', () => {
@@ -295,11 +323,12 @@ describe('4 · Lo generado está al día', () => {
     }
   });
 
-  it('el issue lleva el título con el formato de La Lupa y no está creado', () => {
+  it('el issue lleva el título con el formato de La Lupa y dice si ya se puede crear, sin huecos que rellenar a mano', () => {
     const issue = leer('arte', 'lote-0', 'ISSUE.md');
     const pedidas = lote0.filter(([, e]) => ['lista-para-encargar', 'encargada', 'editar', 'repetir'].includes(e.estado)).length;
     assert.ok(issue.includes(`Matemópolis · Lote 0: prueba de estilo (${pedidas} imágenes)`));
-    assert.match(issue, /El issue no está creado/);
+    assert.match(issue, /Todavía no se puede crear|Listo para crear|Issue creado/);
+    assert.doesNotMatch(issue, /`RAMA`|`COMMIT`/);
     if (arte._lotes['0'].issue === null) assert.equal(arte._lotes['0'].estado, 'listo para lanzar');
   });
 
@@ -323,6 +352,7 @@ describe('4 · Lo generado está al día', () => {
   it('la guía de estilo trae el texto exacto de los tres estilos y las medidas de la base', () => {
     const guia = leer('arte', 'GUIA-DE-ESTILO.md');
     for (const estilo of Object.values(arte._estilos)) assert.ok(guia.includes(estilo.texto), `la guía no trae el texto exacto de «${estilo.nombre}»`);
+    for (const tono of Object.values(arte._tonos)) assert.ok(guia.includes(tono.texto), `la guía no trae el texto exacto del tono «${tono.nombre}»`);
     assert.ok(guia.includes(arte._nunca), 'la guía no trae las prohibiciones tal cual');
     for (const c of arte._paleta) assert.ok(guia.includes(c.hex), `la guía no trae ${c.hex}`);
     for (const dato of ['900', '450', '(512, 962)', '0,94']) assert.ok(guia.includes(dato), `la guía no trae la medida ${dato}`);
@@ -339,7 +369,7 @@ describe('5 · Después del lote 0, sobre una copia temporal del juego', () => {
   const encargoArte = (dir, ...args) => spawnSync('python3', [path.join(dir, 'herramientas', 'encargo_arte.py'), '--raiz', dir, ...args], { encoding: 'utf8' });
   const catalogo = (dir) => JSON.parse(readFileSync(path.join(dir, 'datos', 'arte.json'), 'utf8'));
 
-  it('elegir tono y estilo monta los 47 textos de la calle, con el tono solo donde hay caras', () => {
+  it('elegir tono y estilo monta los 48 textos de la calle, con el tono solo donde hay caras', () => {
     const dir = copia();
     try {
       let r = encargoArte(dir, '--elegir-tono', 'b');
@@ -349,7 +379,7 @@ describe('5 · Después del lote 0, sobre una copia temporal del juego', () => {
       const despues = catalogo(dir);
       const tonoB = 'TONO: ' + despues._tonos.b.texto;
       const deLaCalle = Object.entries(despues).filter(([id, e]) => !id.startsWith('_') && e.lote !== 0);
-      assert.equal(deLaCalle.length, 47);
+      assert.equal(deLaCalle.length, 48);
       for (const [id, e] of deLaCalle) {
         assert.equal(e.estado, 'lista-para-encargar', id);
         assert.ok(e.encargo.includes(despues._estilos.plana.texto), `${id}: no lleva el estilo elegido`);
@@ -390,6 +420,127 @@ describe('5 · Después del lote 0, sobre una copia temporal del juego', () => {
       assert.ok(repetir.startsWith(antes['l0-tachon'].encargo + '\n\nCORRECCIÓN (ronda 2)'));
       assert.ok(repetir.endsWith('La pluma, más gorda.'));
       assert.match(encargo, /- `arte\/referencias\/para-editar\/l0-reme-lapiz\.png`/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  const integrarArte = (dir, ...args) => spawnSync('python3', [path.join(dir, 'herramientas', 'integrar_arte.py'), '--raiz', dir, ...args], { encoding: 'utf8' });
+  const hayPillow = spawnSync('python3', ['-c', 'import PIL']).status === 0;
+
+  it('el integrador mete una entrega buena, quita el magenta, rechaza una firma que no coincide y apunta veredictos', { skip: !hayPillow && 'falta Pillow' }, () => {
+    const dir = copia();
+    try {
+      // Tres personajes de mentira: uno con fondo transparente, uno sobre magenta y uno con la firma cambiada.
+      const fabricar = `
+import hashlib, json, sys
+from pathlib import Path
+from PIL import Image, ImageDraw
+ent = Path(sys.argv[1]) / 'arte' / 'entrega'
+def muneco(fondo):
+    img = Image.new('RGBA', (1024, 1536), fondo)
+    d = ImageDraw.Draw(img)
+    d.ellipse([362, 150, 662, 450], fill=(240, 200, 170, 255))
+    d.rectangle([332, 450, 692, 1380], fill=(208, 95, 69, 255))
+    return img
+muneco((0, 0, 0, 0)).save(ent / 'l0-reme-jarras.png')
+muneco((255, 0, 255, 255)).convert('RGB').save(ent / 'l0-reme-lapiz.png')
+muneco((0, 0, 0, 0)).save(ent / 'l0-tachon.png')
+firmas = [{'nombre': n, 'sha256': hashlib.sha256((ent / n).read_bytes()).hexdigest(), 'ancho': 1024, 'alto': 1536, 'notas': ''}
+          for n in ('l0-reme-jarras.png', 'l0-reme-lapiz.png')]
+firmas.append({'nombre': 'l0-tachon.png', 'sha256': '0' * 64, 'ancho': 1024, 'alto': 1536, 'notas': ''})
+(ent / 'MANIFIESTO.json').write_text(json.dumps({'lote': 0, 'archivos': firmas}))
+`;
+      const r0 = spawnSync('python3', ['-c', fabricar, dir], { encoding: 'utf8' });
+      assert.equal(r0.status, 0, r0.stderr);
+      const r = integrarArte(dir, '--borrar');
+      assert.equal(r.status, 1, 'con un rechazo el integrador termina avisando');
+      assert.match(r.stdout, /Integradas: 2/);
+      assert.match(r.stdout, /l0-tachon\.png: su firma SHA-256 no coincide/);
+      const despues = catalogo(dir);
+      assert.equal(despues['l0-reme-jarras'].estado, 'entregada');
+      assert.deepEqual(despues['l0-reme-jarras'].avisos, []);
+      assert.ok(despues['l0-reme-lapiz'].avisos.some((a) => a.includes('magenta')), 'falta el aviso del magenta');
+      assert.equal(despues['l0-tachon'].estado, 'lista-para-encargar');
+      assert.ok(existsSync(path.join(dir, 'arte', 'lote-0', 'l0-reme-jarras.webp')));
+      assert.ok(existsSync(path.join(dir, 'arte', 'lote-0', 'l0-reme-lapiz.webp')));
+      assert.ok(!existsSync(path.join(dir, 'arte', 'entrega', 'l0-reme-jarras.png')), '--borrar quita lo integrado');
+      assert.ok(existsSync(path.join(dir, 'arte', 'entrega', 'l0-tachon.png')), 'lo rechazado se queda en la entrega');
+
+      // Veredictos: sin nota no se acepta; «editar» deja la imagen para adjuntar y su recuadro en el encargo.
+      assert.equal(integrarArte(dir, '--veredicto', 'l0-reme-jarras', 'editar').status, 1);
+      const v = integrarArte(dir, '--veredicto', 'l0-reme-lapiz', 'editar', 'Que el lápiz se vea entero.');
+      assert.equal(v.status, 0, v.stdout + v.stderr);
+      assert.equal(catalogo(dir)['l0-reme-lapiz'].estado, 'editar');
+      assert.ok(existsSync(path.join(dir, 'arte', 'referencias', 'para-editar', 'l0-reme-lapiz.png')));
+      assert.match(readFileSync(path.join(dir, 'arte', 'lote-0', 'ENCARGO.md'), 'utf8'), /CAMBIA SOLO ESTO: Que el lápiz se vea entero\./);
+      assert.equal(integrarArte(dir, '--veredicto', 'l0-reme-jarras', 'aprobada', '--referencia').status, 0);
+      assert.ok(existsSync(path.join(dir, 'arte', 'referencias', 'aprobadas', 'l0-reme-jarras.png')));
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('--subido escribe en el issue el repositorio, la rama y el commit, y las rutas del repo donde está el juego', () => {
+    const dir = copia();
+    const remoto = mkdtempSync(path.join(tmpdir(), 'matemopolis-remoto-'));
+    const g = (cwd, ...args) => spawnSync('git', ['-c', 'user.name=prueba', '-c', 'user.email=prueba@example.invalid', ...args], { cwd, encoding: 'utf8' });
+    try {
+      // Antes de subir, el issue avisa de que todavía no se puede crear.
+      assert.equal(encargoArte(dir, '--subido', '0').status, 1, 'fuera de git no hay nada que apuntar');
+      assert.match(readFileSync(path.join(dir, 'arte', 'lote-0', 'ISSUE.md'), 'utf8'), /Todavía no se puede crear/);
+      // Un repositorio con el juego en la raíz, como uno propio del juego, y un «GitHub» de mentira.
+      assert.equal(g(remoto, 'init', '--bare', '-q').status, 0);
+      g(dir, 'init', '-q', '-b', 'claude/lote-0');
+      assert.equal(encargoArte(dir, '0').status, 0);
+      g(dir, 'add', '-A');
+      g(dir, 'commit', '-q', '-m', 'encargo');
+      let r = encargoArte(dir, '--subido', '0');
+      assert.equal(r.status, 1, 'sin subir a GitHub no se apunta');
+      assert.match(r.stdout, /no está en GitHub/);
+      g(dir, 'remote', 'add', 'origin', remoto);
+      assert.equal(g(dir, 'push', '-q', 'origin', 'claude/lote-0').status, 0);
+      r = encargoArte(dir, '--subido', '0');
+      assert.equal(r.status, 0, r.stdout + r.stderr);
+      const commit = g(dir, 'rev-parse', 'HEAD').stdout.trim();
+      const issue = readFileSync(path.join(dir, 'arte', 'lote-0', 'ISSUE.md'), 'utf8');
+      assert.match(issue, /Listo para crear/);
+      assert.ok(issue.includes(`rama \`claude/lote-0\` (commit \`${commit.slice(0, 7)}\`)`));
+      assert.ok(issue.includes('**Qué leer:** `arte/lote-0/ENCARGO.md`'), 'con el juego en la raíz, las rutas van sin apps/matemopolis/');
+      assert.ok(issue.includes('creada desde `claude/lote-0`'));
+      assert.equal(catalogo(dir)._lotes['0'].subido.commit, commit);
+      assert.equal(encargoArte(dir, '--comprobar').status, 0);
+      // Si después cambia el encargo, el issue deja de apuntar a ese commit.
+      const cambiado = catalogo(dir);
+      cambiado['l0-tachon'].estado = 'descartada';
+      writeFileSync(path.join(dir, 'datos', 'arte.json'), JSON.stringify(cambiado, null, 2) + '\n');
+      assert.equal(encargoArte(dir, '0').status, 0);
+      assert.match(readFileSync(path.join(dir, 'arte', 'lote-0', 'ISSUE.md'), 'utf8'), /Todavía no se puede crear[^\n]*ha cambiado desde que se subió/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+      rmSync(remoto, { recursive: true, force: true });
+    }
+  });
+
+  it('una orden mal escrita o --help no tocan nada', () => {
+    const dir = copia();
+    try {
+      const ruta = path.join(dir, 'arte', 'lote-0', 'ENCARGO.md');
+      writeFileSync(ruta, 'marca');
+      const catalogoAntes = readFileSync(path.join(dir, 'datos', 'arte.json'), 'utf8');
+      let r = encargoArte(dir, '--help');
+      assert.equal(r.status, 0);
+      assert.match(r.stdout, /Uso \(desde apps\/matemopolis\/\)/);
+      for (const mal of [['--ayuda'], ['--lanzado', '0'], ['--comprobar', '0'], ['siete'], ['9']]) {
+        r = encargoArte(dir, ...mal);
+        assert.equal(r.status, 2, `${mal.join(' ')}: ${r.stdout}`);
+      }
+      for (const mal of [['--help'], ['--ayuda'], ['--borrar', 'algo'], ['--veredicto', 'l0-tachon']]) {
+        r = integrarArte(dir, ...mal);
+        assert.equal(r.status, mal[0] === '--help' ? 0 : 2, `${mal.join(' ')}: ${r.stdout}`);
+      }
+      assert.equal(readFileSync(ruta, 'utf8'), 'marca', 'una orden mal escrita ha vuelto a escribir el encargo');
+      assert.equal(readFileSync(path.join(dir, 'datos', 'arte.json'), 'utf8'), catalogoAntes);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

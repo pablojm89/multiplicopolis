@@ -4,18 +4,25 @@
 //
 // Seis grupos:
 //   1. El alfabeto: 23 signos, sin vocales y sin dos que se confundan entre sí.
-//   2. El plano de la primera calle: su tamaño REAL (queda escrito aquí para que el documento
-//      y el programa no puedan decir cosas distintas) y que no se descuadre de los datos del juego.
+//   2. Los planos de la primera calle, uno para 3.º y otro para 4.º: su tamaño REAL (queda escrito
+//      aquí para que el documento y el programa no puedan decir cosas distintas), la tabla de lo
+//      que costaría recortar (apartado 8.7 de diseno/08-tecnica.md) y que no se descuadren de los
+//      datos del juego.
 //   3. Ida y vuelta: todo barrio que se codifica vuelve igual.
 //   4. El control: qué errores de copia delata, y el único que se sabe que no.
 //   5. Lo que el niño teclea: minúsculas, espacios, letras parecidas y los siete motivos de rechazo.
 //   6. El puente con la partida de sim/economia.js.
+//   7. Los dos comprobadores de datos (el mapa de destrezas y las plantillas de problemas), para
+//      que `node --test` falle si el mapa o las plantillas se descuadran: el plano del código
+//      depende del mapa, y sin esto el mapa se podía estropear sin que ninguna prueba avisara.
 //
 // El azar de estas pruebas lleva semilla fija: siempre salen los mismos casos.
 
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import * as cb from '../nucleo/codigo-barrio.js';
 import * as eco from '../sim/economia.js';
 
@@ -24,7 +31,8 @@ const economia = leer('../datos/economia.json');
 const mapa = leer('../datos/mapa-destrezas.json');
 const textos = leer('../datos/textos-calle-1.json');
 
-const PLANO = cb.PLANO_CALLE_1;
+const PLANO = cb.PLANO_CALLE_1; // 3.º
+const PLANO4 = cb.PLANO_CALLE_1_CUARTO; // 4.º
 const N = cb.ALFABETO.length;
 const aSimbolos = (codigo) => [...codigo].map((c) => cb.ALFABETO.indexOf(c));
 const aTexto = (simbolos) => simbolos.map((s) => cb.ALFABETO[s]).join('');
@@ -42,9 +50,9 @@ function azar(semilla) {
 }
 
 // Un barrio cualquiera que cumple las reglas: se sortea todo y se arregla lo que no puede ser.
-function barrioAlAzar(dado) {
+function barrioAlAzar(dado, plano = PLANO) {
   const c = {};
-  for (const campo of PLANO.campos) c[campo.nombre] = campo.desde + Math.floor(dado() * campo.valores);
+  for (const campo of plano.campos) c[campo.nombre] = campo.desde + Math.floor(dado() * campo.valores);
   const cuantas = Math.floor(dado() * 3); // 0, 1 o 2 obras en marcha
   const puestos = [...cb.OBRAS_DE_LA_CALLE_1.keys()].sort(() => dado() - 0.5).slice(0, cuantas).sort((a, b) => a - b);
   for (const n of [1, 2]) {
@@ -66,7 +74,6 @@ function barrioDeVera() {
   return cb.camposVacios(PLANO, {
     alias: 0, // Lince 7
     figurita: 2,
-    curso: 3,
     cole: 1,
     primera_tienda: 1,
     'obra.panaderia': 1,
@@ -84,7 +91,7 @@ function barrioDeVera() {
     'medalla.filas-por-columnas': 2,
     'medalla.tablas-del-2-5-y-10': 4,
     'medalla.dar-la-vuelta': 1,
-    hueso: cb.DESTREZAS_DE_LA_CALLE_1.indexOf('dar-la-vuelta') + 1,
+    hueso: cb.DESTREZAS_DE_LA_CALLE_1[3].indexOf('dar-la-vuelta') + 1,
     ladrillos: 30,
     farol: 0,
     estrellas: 6,
@@ -92,6 +99,22 @@ function barrioDeVera() {
     semana: 3,
     jornadas_semana: 1,
   });
+}
+
+// El mismo barrio en un grupo de 4.º: sus medallas son las de la lista de 4.º del mapa, entre
+// ellas una previa de 3.º (las tablas del 2, 5 y 10) que hace de escalón previo.
+function barrioDeCuarto() {
+  const comun = Object.fromEntries(Object.entries(barrioDeVera()).filter(([k]) => !k.startsWith('medalla.') && k !== 'hueso'));
+  return {
+    ...cb.camposVacios(PLANO4),
+    ...comun,
+    'medalla.tablas-del-7-8-y-9': 3,
+    'medalla.multiplicar-por-dos-cifras': 1,
+    'medalla.dividir-entre-una-cifra': 2,
+    'medalla.problema-con-el-dato-escondido': 1,
+    'medalla.tablas-del-2-5-y-10': 6,
+    hueso: cb.DESTREZAS_DE_LA_CALLE_1[4].indexOf('problema-de-dos-pasos') + 1,
+  };
 }
 
 // =============================================================================================
@@ -138,23 +161,35 @@ describe('1. El alfabeto', () => {
 });
 
 // =============================================================================================
-describe('2. El plano de la primera calle', () => {
+describe('2. Los planos de la primera calle', () => {
   const medida = cb.medirPlano(PLANO);
+  const medida4 = cb.medirPlano(PLANO4);
+  const valores = (plano, nombre) => plano.campos.find((c) => c.nombre === nombre).valores;
 
-  it('mide 203,1 bits: 45 caracteres de datos, 48 en total, 12 grupos de cuatro', (t) => {
-    assert.equal(medida.campos, 73);
-    assert.ok(Math.abs(medida.bits - 203.14) < 0.01, `bits: ${medida.bits}`);
+  it('el de 3.º mide 202,1 bits: 45 caracteres de datos, 48 en total, 12 grupos de cuatro', (t) => {
+    assert.equal(medida.campos, 72);
+    assert.ok(Math.abs(medida.bits - 202.14) < 0.01, `bits: ${medida.bits}`);
     assert.equal(medida.caracteresDeDatos, 45);
     assert.equal(medida.caracteres, 48);
     assert.equal(medida.grupos, 12);
     t.diagnostic(`bits por bloque: ${Object.entries(medida.bloques).map(([k, v]) => `${k} ${v.toFixed(1)}`).join(' · ')}`);
   });
 
-  it('reparte los bits así entre sus bloques', () => {
-    const redondeado = Object.fromEntries(Object.entries(medida.bloques).map(([k, v]) => [k, Math.round(v * 10) / 10]));
-    assert.deepEqual(redondeado, {
-      ficha: 8.9, elecciones: 23.1, adornos: 13.6, tachon: 10, medallas: 46.6, obras: 43.8, contadores: 39.4, calendario: 17.7,
-    });
+  it('el de 4.º mide 211,4 bits: 47 caracteres de datos, 50 en total, 13 grupos (el último de dos)', () => {
+    assert.equal(medida4.campos, 75);
+    assert.ok(Math.abs(medida4.bits - 211.45) < 0.01, `bits: ${medida4.bits}`);
+    assert.equal(medida4.caracteresDeDatos, 47);
+    assert.equal(medida4.caracteres, 50);
+    assert.equal(medida4.grupos, 13);
+  });
+
+  it('reparte los bits así entre sus bloques, y los dos cursos solo se distinguen en las medallas', () => {
+    const redondeado = (m) => Object.fromEntries(Object.entries(m.bloques).map(([k, v]) => [k, Math.round(v * 10) / 10]));
+    const comun = { ficha: 7.9, elecciones: 23.1, adornos: 13.6, tachon: 10, obras: 43.8, contadores: 39.4, calendario: 17.7 };
+    assert.deepEqual(redondeado(medida), { ...comun, medallas: 46.6 });
+    assert.deepEqual(redondeado(medida4), { ...comun, medallas: 56 });
+    const sinMedallas = (plano) => plano.campos.filter((c) => c.bloque !== 'medallas').map((c) => [c.nombre, c.valores, c.desde]);
+    assert.deepEqual(sinMedallas(PLANO4), sinMedallas(PLANO));
   });
 
   it('en 20 caracteres caben 76,9 bits: menos que las medallas y las obras juntas', () => {
@@ -164,21 +199,77 @@ describe('2. El plano de la primera calle', () => {
     assert.ok(medida.bits > 2.6 * caben);
   });
 
-  it('con 32 signos en vez de 23 serían 41 de datos y 44 en total: cuatro menos', () => {
-    assert.equal(Math.ceil(medida.bits / 5), 41);
+  it('con 32 signos en vez de 23 serían 44 caracteres en 3.º y 46 en 4.º: cuatro menos', () => {
+    assert.equal(1 + Math.ceil(medida.bits / 5) + cb.CARACTERES_DE_CONTROL, 44);
+    assert.equal(1 + Math.ceil(medida4.bits / 5) + cb.CARACTERES_DE_CONTROL, 46);
   });
 
-  it('no repite nombres de campo y ninguno tiene menos de dos valores', () => {
-    const nombres = PLANO.campos.map((c) => c.nombre);
-    assert.equal(new Set(nombres).size, nombres.length);
-    for (const c of PLANO.campos) assert.ok(c.valores >= 2 && c.que_es.length > 0, c.nombre);
+  // La tabla del apartado 8.7: lo que costaría recortar o crecer. Cada fila es el plano de verdad
+  // con bloques quitados o campos cambiados de tamaño, medido con la misma función.
+  it('la tabla de lo que costaría recortar (apartado 8.7)', (t) => {
+    const variante = (plano, { quitar = [], tamanos = {}, anadir = [], quedarse = null } = {}) => cb.medirPlano({
+      campos: [
+        ...plano.campos
+          .filter((c) => !quitar.includes(c.bloque) && (!quedarse || quedarse(c)))
+          .map((c) => ({ ...c, valores: tamanos[c.bloque]?.(c) ?? c.valores })),
+        ...anadir,
+      ],
+    });
+    const ajustes = Array.from({ length: 6 }, (_, i) => ({ bloque: 'ajustes', valores: 2, nombre: `ajuste${i}` }));
+    const esqueleto = (c) => ['alias', 'figurita', 'ladrillos', 'estrellas'].includes(c.nombre)
+      || c.nombre.startsWith('obra.') || c.nombre.startsWith('medalla.');
+    const otraCalle = () => [
+      ...Array.from({ length: 20 }, (_, i) => ({ bloque: 'calle-2', valores: 2, nombre: `obra2.${i}` })),
+      ...Array.from({ length: 10 }, (_, i) => ({ bloque: 'calle-2', valores: 8, nombre: `medalla2.${i}` })),
+      ...['plaza', 'nombre1', 'toldo1', 'nombre2', 'toldo2'].map((n) => ({ bloque: 'calle-2', valores: 9, nombre: n })),
+    ];
+    const filas = {
+      entero: cb.medirPlano(PLANO),
+      sinAdornosNiTachon: variante(PLANO, { quitar: ['adornos', 'tachon'] }),
+      ademasSinCalendario: variante(PLANO, { quitar: ['adornos', 'tachon', 'calendario'] }),
+      ademasCincoEstados: variante(PLANO, { quitar: ['adornos', 'tachon', 'calendario'], tamanos: { medallas: (c) => (c.nombre === 'hueso' ? c.valores : 5) } }),
+      conAjustes: variante(PLANO, { anadir: ajustes }),
+      conMasFiestasYAdornos: variante(PLANO, { tamanos: { contadores: (c) => (c.nombre === 'fiestas' ? 32 : c.valores), adornos: (c) => (c.nombre === 'regalo' ? c.valores : 64) } }),
+      esqueleto: variante(PLANO, { quedarse: esqueleto, tamanos: { medallas: () => 4 } }),
+      dosCalles: variante(PLANO, { anadir: otraCalle() }),
+      entero4: cb.medirPlano(PLANO4),
+      esqueleto4: variante(PLANO4, { quedarse: esqueleto, tamanos: { medallas: () => 4 } }),
+      dosCalles4: variante(PLANO4, { anadir: otraCalle() }),
+    };
+    const tabla = Object.fromEntries(Object.entries(filas).map(([k, m]) => [k, [Math.round(m.bits * 10) / 10, m.caracteres]]));
+    t.diagnostic(JSON.stringify(tabla));
+    assert.deepEqual(tabla, {
+      entero: [202.1, 48],
+      sinAdornosNiTachon: [178.6, 43],
+      ademasSinCalendario: [160.9, 39],
+      ademasCincoEstados: [151.4, 37],
+      conAjustes: [208.1, 50],
+      conMasFiestasYAdornos: [211.1, 50],
+      esqueleto: [77.2, 21],
+      dosCalles: [268, 63],
+      entero4: [211.4, 50],
+      esqueleto4: [83.2, 22],
+      dosCalles4: [277.3, 65],
+    });
   });
 
-  it('la letra de cada plano es del alfabeto y no es la del cero', () => {
+  it('no repiten nombres de campo y ninguno tiene menos de dos valores', () => {
+    for (const plano of [PLANO, PLANO4]) {
+      const nombres = plano.campos.map((c) => c.nombre);
+      assert.equal(new Set(nombres).size, nombres.length);
+      for (const c of plano.campos) assert.ok(c.valores >= 2 && c.que_es.length > 0, c.nombre);
+    }
+  });
+
+  it('la letra de cada plano es del alfabeto, no es la del cero y dice su curso', () => {
     for (const [letra, plano] of Object.entries(cb.PLANOS)) {
       assert.equal(plano.letra, letra);
       assert.ok(cb.ALFABETO.indexOf(letra) > 0);
     }
+    assert.deepEqual(Object.values(cb.PLANOS).map((p) => p.curso).sort(), [...cb.CURSOS]);
+    assert.equal(cb.planoDelCurso(3), PLANO);
+    assert.equal(cb.planoDelCurso(4), PLANO4);
+    assert.throws(() => cb.planoDelCurso(5), /3 o 4/);
   });
 
   it('sus 20 obras son las de datos/economia.json, ni una más ni una menos', () => {
@@ -195,40 +286,60 @@ describe('2. El plano de la primera calle', () => {
     assert.deepEqual([...cb.PIEZAS_DEL_SOLAR], economia.solar_libre.piezas);
     assert.deepEqual([...cb.TIENDAS_PRIMERAS], economia.inicio.tiendas_a_elegir);
     assert.deepEqual([...cb.ADORNOS], economia.adornos.lista.map((a) => a.id));
-    assert.equal(economia.adelanto_de_la_noche.regalos_de_reme.length, PLANO.campos.find((c) => c.nombre === 'regalo').valores);
+    assert.equal(economia.adelanto_de_la_noche.regalos_de_reme.length, valores(PLANO, 'regalo'));
   });
 
   it('el farol, el tope de ladrillos y las jornadas por semana caben', () => {
-    const valores = (nombre) => PLANO.campos.find((c) => c.nombre === nombre).valores;
-    assert.equal(valores('farol'), economia.farol.capacidad + 1);
-    assert.ok(economia.almacen.base + economia.almacen.por_arreglo * economia.arreglos.lista.length < valores('ladrillos'));
-    assert.equal(valores('jornadas_semana'), economia.jornada.tope_por_semana + 1);
+    assert.equal(valores(PLANO, 'farol'), economia.farol.capacidad + 1);
+    assert.ok(economia.almacen.base + economia.almacen.por_arreglo * economia.arreglos.lista.length < valores(PLANO, 'ladrillos'));
+    assert.equal(valores(PLANO, 'jornadas_semana'), economia.jornada.tope_por_semana + 1);
   });
 
-  it('sus 24 destrezas y sus 14 medallas son las de la primera calle en datos/mapa-destrezas.json', () => {
-    const calle = mapa.destrezas.filter((d) => d.primera_calle);
-    assert.deepEqual([...cb.DESTREZAS_DE_LA_CALLE_1].sort(), calle.map((d) => d.id).sort());
-    const conMedalla = calle.filter((d) => d.tipo === 'principal' || d.tipo === 'primer-ciclo');
-    assert.deepEqual([...cb.MEDALLAS_DE_LA_CALLE_1].sort(), conMedalla.map((d) => d.id).sort());
+  it('las destrezas y las medallas de cada curso son las de «primera_calle_por_curso» en datos/mapa-destrezas.json', () => {
+    const porId = new Map(mapa.destrezas.map((d) => [d.id, d]));
+    const listas = mapa.primera_calle_por_curso;
+    const enLaLista = {
+      3: [...listas[3].principales, ...listas[3].practica, ...listas[3].primer_ciclo],
+      4: [...listas[4].principales, ...listas[4].practica, ...listas[4].previas_de_tercero],
+    };
+    for (const curso of cb.CURSOS) {
+      assert.deepEqual([...cb.DESTREZAS_DE_LA_CALLE_1[curso]].sort(), [...enLaLista[curso]].sort(), `destrezas de ${curso}.º`);
+      const conMedalla = enLaLista[curso].filter((id) => ['principal', 'primer-ciclo'].includes(porId.get(id).tipo));
+      assert.deepEqual([...cb.MEDALLAS_DE_LA_CALLE_1[curso]].sort(), conMedalla.sort(), `medallas de ${curso}.º`);
+    }
+    assert.equal(cb.DESTREZAS_DE_LA_CALLE_1[3].length, 24);
+    assert.equal(cb.DESTREZAS_DE_LA_CALLE_1[4].length, 30);
+    assert.equal(cb.MEDALLAS_DE_LA_CALLE_1[3].length, 14);
+    assert.equal(cb.MEDALLAS_DE_LA_CALLE_1[4].length, 17);
+    // El mapa dice que la primera calle tiene 22 destrezas con medalla entre los dos cursos.
+    assert.equal(new Set([...cb.MEDALLAS_DE_LA_CALLE_1[3], ...cb.MEDALLAS_DE_LA_CALLE_1[4]]).size, 22);
+    assert.equal(valores(PLANO, 'hueso'), 25);
+    assert.equal(valores(PLANO4, 'hueso'), 31);
   });
 
   it('las listas cerradas de datos/textos-calle-1.json tienen el tamaño que espera el plano', () => {
-    const valores = (nombre) => PLANO.campos.find((c) => c.nombre === nombre).valores;
-    assert.equal(textos.listas.alias_de_delegado.length, valores('alias'));
-    assert.equal(textos.listas.nombres_de_colegio.length + 1, valores('cole'));
-    assert.equal(textos.listas.nombres_de_plaza.length + 1, valores('plaza'));
-    for (const t of cb.TIENDAS_PRIMERAS) assert.equal(textos.listas.nombres_de_tienda[t].length + 1, valores(`nombre.${t}`));
+    assert.equal(textos.listas.alias_de_delegado.length, valores(PLANO, 'alias'));
+    assert.equal(textos.listas.nombres_de_colegio.length + 1, valores(PLANO, 'cole'));
+    assert.equal(textos.listas.nombres_de_plaza.length + 1, valores(PLANO, 'plaza'));
+    for (const t of cb.TIENDAS_PRIMERAS) assert.equal(textos.listas.nombres_de_tienda[t].length + 1, valores(PLANO, `nombre.${t}`));
     assert.equal(textos.papeles_de_tachon.length, cb.PAPELES_DE_TACHON);
+  });
+
+  it('los lugares del título de calle son los de datos/economia.json, menos la Conserjería, que ya está abierta', () => {
+    assert.deepEqual([...cb.LUGARES_DEL_TITULO, ...cb.SIEMPRE_HECHAS].sort(), economia.lugares.lista.map((l) => l.id).sort());
   });
 });
 
 // =============================================================================================
 describe('3. Ida y vuelta', () => {
-  it('un barrio recién estrenado', () => {
-    const campos = cb.camposVacios();
-    const codigo = cb.codificar(campos);
-    assert.equal(codigo.length, 48);
-    assert.deepEqual(cb.decodificar(codigo), { ok: true, plano: 'calle-1', campos, codigo });
+  it('un barrio recién estrenado, en 3.º y en 4.º', () => {
+    for (const [plano, largo] of [[PLANO, 48], [PLANO4, 50]]) {
+      const campos = cb.camposVacios(plano);
+      const codigo = cb.codificar(campos, plano);
+      assert.equal(codigo.length, largo);
+      assert.equal(codigo[0], plano.letra);
+      assert.deepEqual(cb.decodificar(codigo), { ok: true, plano: plano.id, curso: plano.curso, campos, codigo });
+    }
   });
 
   it('el barrio de Vera tras su tercera jornada', (t) => {
@@ -238,6 +349,29 @@ describe('3. Ida y vuelta', () => {
     assert.deepEqual(cb.decodificar(cb.presentar(codigo)).campos, campos);
   });
 
+  // El caso que no funcionaba cuando el código solo conocía la lista de 3.º.
+  it('un barrio de 4.º con sus medallas: las tablas del 7, 8 y 9, dividir entre una cifra y el hueso', (t) => {
+    const campos = barrioDeCuarto();
+    const codigo = cb.codificar(campos, PLANO4);
+    t.diagnostic(`código de ejemplo de 4.º: ${cb.presentar(codigo)}`);
+    const vuelta = cb.decodificar(cb.presentar(codigo));
+    assert.equal(vuelta.ok, true, JSON.stringify(vuelta));
+    assert.equal(vuelta.curso, 4);
+    assert.deepEqual(vuelta.campos, campos);
+    assert.equal(vuelta.campos['medalla.tablas-del-7-8-y-9'], 3);
+    assert.equal(cb.DESTREZAS_DE_LA_CALLE_1[4][vuelta.campos.hueso - 1], 'problema-de-dos-pasos');
+    const soloLa7 = cb.camposVacios(PLANO4, { 'medalla.tablas-del-7-8-y-9': 3 });
+    assert.deepEqual(cb.decodificar(cb.codificar(soloLa7, PLANO4)).campos, soloLa7);
+  });
+
+  it('cada plano rechaza las medallas del otro curso y el campo «curso», que ya no viaja', () => {
+    assert.throws(() => cb.codificar(cb.camposVacios(PLANO, { 'medalla.tablas-del-7-8-y-9': 3 })), /tablas-del-7-8-y-9.*calle-1-tercero/);
+    assert.throws(() => cb.codificar(cb.camposVacios(PLANO4, { 'medalla.dobles-y-mitades': 1 }), PLANO4), /dobles-y-mitades.*calle-1-cuarto/);
+    assert.throws(() => cb.codificar(barrioDeCuarto(), PLANO), /no está en el plano/);
+    assert.throws(() => cb.codificar({ ...barrioDeVera(), curso: 3 }), /curso/);
+    assert.throws(() => cb.codificar({ ...barrioDeCuarto(), hueso: 31 }, PLANO4), /hueso/);
+  });
+
   it('el barrio con todos los campos en su valor más alto que cumple las reglas', () => {
     const campos = {};
     for (const c of PLANO.campos) campos[c.nombre] = c.desde + c.valores - 1;
@@ -245,17 +379,20 @@ describe('3. Ida y vuelta', () => {
     assert.deepEqual(cb.decodificar(cb.codificar(campos)).campos, campos);
   });
 
-  it('5 000 barrios al azar vuelven iguales, miden 48 y solo usan el alfabeto', () => {
+  it('5 000 barrios al azar de cada curso vuelven iguales, miden 48 o 50 y solo usan el alfabeto', () => {
     const dado = azar(20261129);
-    for (let i = 0; i < 5000; i += 1) {
-      const campos = barrioAlAzar(dado);
-      const codigo = cb.codificar(campos);
-      assert.equal(codigo.length, 48);
-      assert.ok([...codigo].every((c) => cb.ALFABETO.includes(c)));
-      assert.equal(codigo[0], 'C');
-      const vuelta = cb.decodificar(codigo);
-      assert.equal(vuelta.ok, true, JSON.stringify(vuelta));
-      assert.deepEqual(vuelta.campos, campos);
+    for (const [plano, largo] of [[PLANO, 48], [PLANO4, 50]]) {
+      for (let i = 0; i < 5000; i += 1) {
+        const campos = barrioAlAzar(dado, plano);
+        const codigo = cb.codificar(campos, plano);
+        assert.equal(codigo.length, largo);
+        assert.ok([...codigo].every((c) => cb.ALFABETO.includes(c)));
+        assert.equal(codigo[0], plano.letra);
+        const vuelta = cb.decodificar(codigo);
+        assert.equal(vuelta.ok, true, JSON.stringify(vuelta));
+        assert.equal(vuelta.curso, plano.curso);
+        assert.deepEqual(vuelta.campos, campos);
+      }
     }
   });
 
@@ -288,7 +425,6 @@ describe('3. Ida y vuelta', () => {
     assert.throws(() => cb.codificar({ ...bueno, inventado: 1 }), /inventado/);
     assert.throws(() => cb.codificar({ ...bueno, ladrillos: 10000 }), /ladrillos/);
     assert.throws(() => cb.codificar({ ...bueno, ladrillos: 12.5 }), /ladrillos/);
-    assert.throws(() => cb.codificar({ ...bueno, curso: 2 }), /curso/);
     assert.throws(() => cb.codificar({ ...bueno, 'obra.cole-3': 1 }), /nivel 3/);
     assert.throws(() => cb.codificar({ ...bueno, solar: 2 }), /solar/);
     assert.throws(() => cb.codificar({ ...bueno, marcha2: bueno.marcha1 }), /obras en marcha/);
@@ -301,8 +437,10 @@ describe('3. Ida y vuelta', () => {
 // =============================================================================================
 describe('4. El control', () => {
   const dado = azar(1234);
+  // Ocho códigos: seis de 3.º (48 caracteres) y dos de 4.º (50).
   const codigos = [cb.codificar(cb.camposVacios()), cb.codificar(barrioDeVera())];
   for (let i = 0; i < 4; i += 1) codigos.push(cb.codificar(barrioAlAzar(dado)));
+  codigos.push(cb.codificar(barrioDeCuarto(), PLANO4), cb.codificar(barrioAlAzar(dado, PLANO4), PLANO4));
 
   it('delata cualquier carácter cambiado por otro, en cualquier puesto, y dice dónde mirar', () => {
     let probados = 0;
@@ -323,7 +461,19 @@ describe('4. El control', () => {
         }
       }
     }
-    assert.equal(probados, codigos.length * 48 * 22);
+    assert.equal(probados, (6 * 48 + 2 * 50) * 22); // 8 536 cambios
+  });
+
+  it('una letra de plano mal copiada (la C de 3.º por la K de 4.º, o al revés) no pasa', () => {
+    const tercero = codigos[1];
+    const cuarto = codigos[6];
+    // No dice «faltan dos» ni «sobran dos»: el largo es el del otro plano, así que habla el
+    // control, y su pista lleva al primer grupo.
+    for (const mal of [`K${tercero.slice(1)}`, `C${cuarto.slice(1)}`]) {
+      const r = cb.decodificar(mal);
+      assert.equal(r.motivo, 'control');
+      assert.ok(r.pista.grupos.includes(1), JSON.stringify(r.pista));
+    }
   });
 
   it('delata cualquier pareja de vecinos cambiados de orden, y dice dónde mirar', () => {
@@ -468,11 +618,12 @@ describe('5. Lo que el niño teclea', () => {
     assert.equal(cb.decodificar(`${codigo.slice(0, 47)}?`).motivo, 'caracter');
   });
 
-  it('motivo «largo»: dice cuántos esperaba y cuántos hay', () => {
+  it('motivo «largo»: dice cuántos esperaba y cuántos hay, según la letra del plano', () => {
     assert.deepEqual(
       { ...cb.decodificar(codigo.slice(0, 47)), codigo: undefined },
       { ok: false, motivo: 'largo', codigo: undefined, esperados: 48, tecleados: 47 },
     );
+    assert.equal(cb.decodificar(`K${codigo.slice(1)}2`).esperados, 50);
     assert.equal(cb.decodificar(`${codigo}2`).motivo, 'largo');
     assert.equal(cb.decodificar(`${codigo}${codigo}`).tecleados, 96);
   });
@@ -497,8 +648,10 @@ describe('5. Lo que el niño teclea', () => {
   });
 
   it('motivo «rango»: el control cuadra pero el número no es de ningún barrio', () => {
-    const simbolos = [cb.ALFABETO.indexOf('C'), ...Array(45).fill(N - 1)];
-    assert.equal(cb.decodificar(aTexto([...simbolos, ...cb.controlDe(simbolos)])).motivo, 'rango');
+    for (const [letra, datos] of [['C', 45], ['K', 47]]) {
+      const simbolos = [cb.ALFABETO.indexOf(letra), ...Array(datos).fill(N - 1)];
+      assert.equal(cb.decodificar(aTexto([...simbolos, ...cb.controlDe(simbolos)])).motivo, 'rango', letra);
+    }
   });
 
   it('motivo «incoherente»: el control cuadra pero el barrio no cumple sus reglas', () => {
@@ -523,15 +676,16 @@ describe('5. Lo que el niño teclea', () => {
 // =============================================================================================
 describe('6. El puente con la partida de sim/economia.js', () => {
   // Los campos que la partida no conoce (ficha, nombres, toldos, Tachón, medallas, calendario).
-  const elResto = () => {
-    const vera = barrioDeVera();
+  const elResto = (plano = PLANO) => {
+    const ejemplo = plano === PLANO4 ? barrioDeCuarto() : barrioDeVera();
     const propios = new Set(Object.keys(cb.camposDeLaPartida(eco.crearPartida(economia)).campos));
-    return Object.fromEntries(Object.entries(vera).filter(([k]) => !propios.has(k)));
+    return Object.fromEntries(Object.entries(ejemplo).filter(([k]) => !propios.has(k)));
   };
-  const viaje = (partida) => {
+  const viaje = (partida, plano = PLANO) => {
     const { campos, recortes } = cb.camposDeLaPartida(partida);
-    const vuelta = cb.decodificar(cb.codificar({ ...elResto(), ...campos }));
+    const vuelta = cb.decodificar(cb.codificar({ ...elResto(plano), ...campos }, plano));
     assert.equal(vuelta.ok, true, JSON.stringify(vuelta));
+    assert.equal(vuelta.curso, plano.curso);
     return { partida: cb.partidaDesdeCampos(vuelta.campos, economia), recortes, campos: vuelta.campos };
   };
   const loQueViaja = (p) => ({
@@ -573,11 +727,31 @@ describe('6. El puente con la partida de sim/economia.js', () => {
     p = eco.avanzar(r.partida, economia, 200).partida; // a la cancela le quedan 8 min menos 200 s: 4 min 40 s
     p = eco.comprarAdorno(p, economia, 'banco').partida;
     p = eco.tocarElTimbre(p).partida;
-    const { partida, recortes } = viaje(p);
-    assert.deepEqual(recortes, []);
-    assert.deepEqual(loQueViaja(partida), loQueViaja(p));
-    assert.deepEqual(partida.obras, [{ id: 'cancela', restante_seg: 240, total_seg: 480 }]);
-    assert.equal(partida.jornada, null);
+    for (const plano of [PLANO, PLANO4]) {
+      const { partida, recortes } = viaje(p, plano);
+      assert.deepEqual(recortes, []);
+      assert.deepEqual(loQueViaja(partida), loQueViaja(p));
+      assert.deepEqual(partida.obras, [{ id: 'cancela', restante_seg: 240, total_seg: 480 }]);
+      assert.equal(partida.jornada, null);
+    }
+  });
+
+  it('el título de calle sale de las obras: llega al cortar la cinta del último lugar, no antes', () => {
+    const p = eco.crearPartida(economia);
+    p.hechas.push('panaderia', 'papeleria', 'aula', 'cancela');
+    p.primera_tienda = 'panaderia';
+    assert.equal(cb.tieneElTituloDeLaCalle(viaje(p).campos), false, 'falta el Huerto');
+    p.obras.push({ id: 'huerto', restante_seg: 300, total_seg: 1440 });
+    assert.equal(cb.tieneElTituloDeLaCalle(viaje(p).campos), false, 'el Huerto está en obras');
+    const terminado = structuredClone(p); // la obra ha terminado y falta cortar la cinta
+    terminado.obras = [];
+    terminado.hechas.push('huerto');
+    terminado.por_inaugurar.push('huerto');
+    assert.equal(cb.tieneElTituloDeLaCalle(viaje(terminado).campos), false, 'falta cortar la cinta');
+    const abierto = eco.inaugurar(terminado, 'huerto');
+    assert.equal(cb.tieneElTituloDeLaCalle(viaje(abierto).campos), true);
+    assert.equal(cb.tieneElTituloDeLaCalle(viaje(abierto, PLANO4).campos), true, 'igual en 4.º');
+    assert.equal(abierto.fiestas, 0, 'sin chocolatada');
   });
 
   it('la partida que vuelve sirve para seguir jugando: abre jornada, Reme adelanta y se puede comprar', () => {
@@ -702,6 +876,21 @@ describe('6. El puente con la partida de sim/economia.js', () => {
     assert.equal(partidas, 5 * 2 * (12 + 36));
   });
 
+  it('las partidas del robot medio, con una jornada por semana, viajan igual con el plano de 4.º', async () => {
+    const sim = await import('../herramientas/simular-economia.js');
+    const escenario = { jornadas_por_semana: 1, respuestas: 30 };
+    const dado = sim.crearAzar(7919);
+    const estado = { partida: eco.crearPartida(economia), turno_en: 0, hueso: false, hueso_probado: false };
+    for (let j = 0; j < 12; j += 1) {
+      sim.jugarJornada(economia, sim.ROBOTS.medio, escenario, estado, dado);
+      const tercero = viaje(estado.partida, PLANO).campos;
+      const cuarto = viaje(estado.partida, PLANO4).campos;
+      const delBarrio = (c) => Object.fromEntries(Object.entries(c).filter(([k]) => !k.startsWith('medalla.') && k !== 'hueso'));
+      assert.deepEqual(delBarrio(cuarto), delBarrio(tercero), `jornada ${j + 1}`);
+      assert.deepEqual(viaje(cb.partidaDesdeCampos(cuarto, economia), PLANO4).campos, cuarto);
+    }
+  });
+
   it('se niega con una obra que no es de la calle o con tres obras en marcha', () => {
     const p = eco.crearPartida(economia);
     p.obras.push({ id: 'fruteria', restante_seg: 600, total_seg: 600 });
@@ -721,4 +910,17 @@ describe('6. El puente con la partida de sim/economia.js', () => {
     assert.equal(cb.diaDeLaFecha('no es una fecha'), null);
     for (const dia of [0, 59, 365, 500, 1023]) assert.equal(cb.diaDeLaFecha(cb.fechaDelDia(dia)), dia);
   });
+});
+
+// =============================================================================================
+describe('7. Los comprobadores de datos terminan sin errores', () => {
+  for (const herramienta of ['comprobar-mapa.js', 'comprobar-problemas.js']) {
+    it(`herramientas/${herramienta} dice que todo cuadra`, () => {
+      const ruta = fileURLToPath(new URL(`../herramientas/${herramienta}`, import.meta.url));
+      const r = spawnSync(process.execPath, [ruta], { encoding: 'utf8', timeout: 120000 });
+      const final = `${r.stdout ?? ''}${r.stderr ?? ''}`.trim().split('\n').slice(-15).join('\n');
+      assert.equal(r.status, 0, `${herramienta} ha terminado con el código ${r.status}:\n${final}`);
+      assert.match(r.stdout, /Todo cuadra/);
+    });
+  }
 });

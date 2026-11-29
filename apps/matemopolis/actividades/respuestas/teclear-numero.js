@@ -233,6 +233,7 @@ const ESTILOS = `
 .resp :focus-visible{outline:.3rem solid var(--tinta,#1a1a1a);outline-offset:.2rem}
 .resp-voz{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .resp-lienzo{max-width:100%;line-height:0}
+.resp .resp-lienzo:focus,.resp .resp-lienzo:focus-visible{outline:none}
 .resp-lienzo svg{display:block;margin:0 auto}
 .resp-lienzo [data-bandeja]{cursor:pointer}
 .resp-lienzo [data-bandeja]:focus-visible{outline:.3rem solid var(--acento,#1f4b73);outline-offset:.1rem}
@@ -306,7 +307,7 @@ export function crearCasillas(doc, casillas, alGesto, { conRotulo = casillas.len
     casilla.setAttribute('type', 'button');
     casilla.setAttribute('data-casilla', c.id);
     casilla.addEventListener('click', () => alGesto({ tipo: 'casilla', id: c.id }));
-    casilla.addEventListener('focus', () => alGesto({ tipo: 'casilla', id: c.id }));
+    casilla.addEventListener('focus', () => alGesto({ tipo: 'casilla', id: c.id, porFoco: true }));
     fila.append(casilla);
     if (c.unidades) {
       for (const unidad of c.unidades) {
@@ -369,10 +370,14 @@ export function esPulsable(el) {
  * Pinta la forma en su sitio y escucha el ratón y el teclado.
  *   sitio     el elemento donde se pinta
  *   cuenta    la cuenta, tal como la devuelve un generador
- *   avisos    alCambiar(estado, gesto): después de cada gesto que cambia algo
+ *   avisos    alTocar(gesto): cada vez que el niño hace algo, cambie o no la respuesta
+ *             alCambiar(estado, gesto): después de cada gesto que cambia algo
  *             alConfirmar(respuesta, estado): cuando el niño confirma una respuesta completa
+ *             Los tres son optativos. Con ellos el hilo de la jornada mide el tiempo.
  *   opciones  estado: una respuesta a medio escribir, para retomarla
  * Devuelve cómo quitarla, cómo darle el foco y cómo enseñar una respuesta.
+ * La forma escucha el teclado de toda la página. Si hay dos montadas a la vez (la cuenta y su
+ * problema más pequeño), hay que dejar quieta con «bloquear» la que no toca.
  * Esta forma no pinta el dibujo de la cuenta: va aparte, encima, y lo pinta la pantalla de la
  * tarea con «actividades/visuales/bandejas.js».
  * Después de confirmar, la forma se queda quieta hasta que se llame a «ensenar» o a «bloquear(false)»:
@@ -407,6 +412,7 @@ export function montar(sitio, cuenta, avisos = {}, opciones = {}) {
 
   function hacer(gesto) {
     if (bloqueada) return;
+    if (!gesto.porFoco) avisos.alTocar?.(gesto); // el foco que mueve la propia forma no es un toque del niño
     const despues = aplicar(estado, gesto);
     if (despues === estado) return;
     estado = despues;
@@ -417,6 +423,7 @@ export function montar(sitio, cuenta, avisos = {}, opciones = {}) {
 
   function confirmar() {
     if (bloqueada) return;
+    avisos.alTocar?.({ tipo: 'confirmar' });
     if (!lista(estado)) {
       // Una respuesta vacía o a medias no se confirma, y por eso nunca cuenta como fallo.
       nota.classList.add('resp-falta');
@@ -472,6 +479,8 @@ export function montar(sitio, cuenta, avisos = {}, opciones = {}) {
       bloqueada = false;
       nota.classList.remove('resp-falta');
       pintar();
+      // El foco vuelve a la primera casilla, que es donde está otra vez el recuadro azul.
+      if (raiz.contains(doc.activeElement)) casillas.enfocar(estado.activa);
     },
     /** Deja la forma quieta (true) o la suelta (false): mientras está quieta no hace caso a nada. */
     bloquear(siONo = true) {

@@ -1,0 +1,363 @@
+// actividades/generadores/division/repartir-en-cajas-con-resto.js
+// Generador de «Repartir en cajas y bolsas, con lo que sobra» (sección 03, ficha 3.15).
+// Una destreza, un archivo. No toca la pantalla, ni el reloj, ni el azar del navegador.
+// Sale del generador del anexo A de la sección 08, con los números de la ficha 3.15.
+//
+// QUÉ FABRICA EN CADA ESCALÓN
+//   1  Reparto justo. Bolsas de 2, 3, 4, 5, 6 o 10; salen de 2 a 6 bolsas. Se llenan con clics.
+//   2  Con resto. Bolsas de 2 a 6; de 2 a 9 bolsas llenas; siempre sobra algo; el total no pasa
+//      de 59. Se llenan las bolsas con clics y se teclea lo que sobra.
+//   3  «¿Cuántas hacen falta para que…?» Cajas de 2, 3, 4, 5, 6, 10 o 12; hacen falta de 2 a 9
+//      y hay 59 alumnos como mucho. Tres variantes: «hace-falta-una-mas» (no sale justo y hay
+//      que añadir una), «sale-justo» y «llenas-y-sobran» (una pregunta del escalón 2, tecleada
+//      en dos casillas, para que haya que leer). Sin dibujo. Si no se dice la variante, de cada
+//      cinco cuentas tres son de añadir una, una sale justa y una es de llenas y sobran.
+//
+// SIN DOBLE LECTURA. La pregunta lleva siempre una de estas dos formas completas: «¿Cuántas
+//   bolsas llenas…? ¿Cuántos molletes sobran?» o «¿Cuántas cajas hacen falta para que…?».
+//   Nunca «¿cuántas bolsas?» a secas.
+//
+// «sinContar» (lo pide el motor desde la plata): en los escalones 1 y 2 el montón es un saco
+//   cerrado con su cartel. En el 3 no cambia nada: no hay dibujo.
+//
+// LO QUE LLEVA CADA CUENTA ADEMÁS DEL CONTRATO (sección 08, apartado 5.2)
+//   sinContar    lo que se pidió: con los campos de la cuenta se vuelve a fabricar la misma
+//   datos        los números: { total, cabe, llenas, sobran } (cuántas se llenan del todo y
+//                cuántos quedan sueltos, se pregunte lo que se pregunte)
+//   errores[i]   además de «respuesta» y «codigo»: «pista», con los números de esa cuenta
+//   masPequeno   además de «texto» y «solucion»: «unidad»
+import { crearAzar, semillaDe } from '../../../nucleo/azar.js';
+
+export const destreza = 'repartir-en-cajas-con-resto'; // el mismo id que en datos/mapa-destrezas.json
+export const version = 1; // sube si cambian los números que salen de una misma semilla
+
+/**
+ * Los lugares donde sale, como dice el mapa de destrezas. «mapa» es el botón «Lo calculo yo».
+ * El Comedor, que el mapa también le da, es del capítulo 2 y no tiene todavía sus palabras.
+ */
+export const lugares = Object.freeze(['panaderia', 'papeleria', 'mapa']);
+
+/** Qué variantes hay en cada escalón. Las del escalón 3 son las que pide la medalla de oro. */
+export const variantes = Object.freeze({
+  1: Object.freeze(['exacto']),
+  2: Object.freeze(['llenas-y-sobran']),
+  3: Object.freeze(['hace-falta-una-mas', 'sale-justo', 'llenas-y-sobran']),
+});
+
+/** Los errores que este generador sabe reconocer, con una pista que vale para cualquier cuenta. */
+export const errores = Object.freeze({
+  'cuenta-la-que-no-se-llena': 'Mira la última: ¿está llena del todo?',
+  'aun-cabe-otra': 'Con lo que te sobra todavía llenas otra.',
+  'se-deja-a-alguien-fuera': 'Cuenta cuántos caben así. ¿Están todos?',
+  'una-de-mas': 'Mira si con menos también caben todos.',
+});
+
+// Con qué frecuencia sale cada variante cuando no se pide ninguna. En el escalón 3, «más o
+// menos una vez de cada cinco sale justo» (ficha 3.15).
+const SORTEO = Object.freeze({
+  1: variantes[1],
+  2: variantes[2],
+  3: Object.freeze(['hace-falta-una-mas', 'hace-falta-una-mas', 'hace-falta-una-mas', 'sale-justo', 'llenas-y-sobran']),
+});
+
+const TOTAL_MAXIMO = 59; // en los escalones 2 y 3
+
+// Las palabras de cada lugar, con su concordancia escrita (cuántos o cuántas, llenas o llenos).
+// La pregunta va completa, para que un reparto con resto no tenga dos lecturas.
+const ESCENAS = Object.freeze({
+  panaderia: Object.freeze({ cosas: 'molletes', cuantasCosas: 'Cuántos', grupos: 'bolsas', grupo: 'bolsa', cuantosGrupos: 'Cuántas', llenos: 'llenas', laUltima: 'La última', llena: 'llena', esa: 'esa', otra: 'otra', verbo: 'puedes vender', noSe: 'no se vende' }),
+  papeleria: Object.freeze({ cosas: 'lápices', cuantasCosas: 'Cuántos', grupos: 'cajas', grupo: 'caja', cuantosGrupos: 'Cuántas', llenos: 'llenas', laUltima: 'La última', llena: 'llena', esa: 'esa', otra: 'otra', verbo: 'puedes vender', noSe: 'no se vende' }),
+  mapa: Object.freeze({ cosas: 'azulejos', cuantasCosas: 'Cuántos', grupos: 'cajas', grupo: 'caja', cuantosGrupos: 'Cuántas', llenos: 'llenas', laUltima: 'La última', llena: 'llena', esa: 'esa', otra: 'otra', verbo: 'puedes llevar a la obra', noSe: 'no se lleva' }),
+});
+const NECESIDADES = Object.freeze({
+  panaderia: Object.freeze({ quienes: 'alumnos', cosas: 'molletes', cuantasCosas: 'cuántos', grupos: 'bolsas', grupo: 'bolsa', cuantosGrupos: 'Cuántas', uno: 'una', para: 'para que todos tengan mollete' }),
+  papeleria: Object.freeze({ quienes: 'alumnos', cosas: 'lápices', cuantasCosas: 'cuántos', grupos: 'cajas', grupo: 'caja', cuantosGrupos: 'Cuántas', uno: 'una', para: 'para que todos tengan lápiz' }),
+  mapa: Object.freeze({ quienes: 'alumnos', cosas: 'asientos', cuantasCosas: 'cuántos', grupos: 'bancos', grupo: 'banco', cuantosGrupos: 'Cuántos', uno: 'uno', para: 'para que nadie se quede de pie' }),
+});
+
+/** «1 caja» o «3 cajas». */
+const tantos = (n, palabras) => `${n} ${n === 1 ? palabras.grupo : palabras.grupos}`;
+
+/** El segundo camino de un reparto: quitar grupos enteros, de uno en uno, hasta que no llegue para otro. */
+function quitandoDeUnoEnUno(total, cabe) {
+  let sobran = total;
+  let llenas = 0;
+  while (sobran >= cabe) {
+    sobran -= cabe;
+    llenas += 1;
+  }
+  return { llenas, sobran };
+}
+
+/** El segundo camino de «hacen falta»: ir añadiendo cajas hasta que haya para todos. */
+function anadiendoDeUnaEnUna(total, cabe) {
+  let hay = 0;
+  let cajas = 0;
+  while (hay < total) {
+    hay += cabe;
+    cajas += 1;
+  }
+  return cajas;
+}
+
+/** Todos los repartos de un escalón y una variante: ternas [cabe, llenas, sobran]. */
+function repartosDe(escalon, variante) {
+  const ternas = [];
+  if (escalon === 1) {
+    for (const cabe of [2, 3, 4, 5, 6, 10]) {
+      for (let llenas = 2; llenas <= 6; llenas += 1) ternas.push([cabe, llenas, 0]);
+    }
+  } else if (variante === 'llenas-y-sobran') {
+    for (const cabe of [2, 3, 4, 5, 6]) {
+      for (let llenas = 2; llenas <= 9; llenas += 1) {
+        for (let sobran = 1; sobran < cabe; sobran += 1) {
+          if (llenas * cabe + sobran <= TOTAL_MAXIMO) ternas.push([cabe, llenas, sobran]);
+        }
+      }
+    }
+  } else {
+    // «Hacen falta»: de 2 a 9. Si sale justo, todas van llenas; si no, la última va a medias.
+    for (const cabe of [2, 3, 4, 5, 6, 10, 12]) {
+      for (let hacenFalta = 2; hacenFalta <= 9; hacenFalta += 1) {
+        if (variante === 'sale-justo') {
+          if (hacenFalta * cabe <= TOTAL_MAXIMO) ternas.push([cabe, hacenFalta, 0]);
+        } else {
+          for (let sobran = 1; sobran < cabe; sobran += 1) {
+            if ((hacenFalta - 1) * cabe + sobran <= TOTAL_MAXIMO) ternas.push([cabe, hacenFalta - 1, sobran]);
+          }
+        }
+      }
+    }
+  }
+  return Object.freeze(ternas.map((t) => Object.freeze(t)));
+}
+
+// Los repartos posibles, ya contados: 30 en el escalón 1, 120 en el 2 y, en el 3, 209 de añadir
+// una, 47 justos y los 120 de llenas y sobran.
+const REPARTOS = Object.freeze(Object.fromEntries(Object.keys(variantes).map((escalon) => [
+  escalon,
+  Object.freeze(Object.fromEntries(variantes[escalon].map((v) => [v, repartosDe(Number(escalon), v)]))),
+])));
+
+/** Cuántos repartos distintos puede sacar de un escalón y una variante. Lo usan las pruebas. */
+export function cuantosRepartos(escalon, variante) {
+  return REPARTOS[escalon][variante].length;
+}
+
+/**
+ * Fabrica una cuenta.
+ *   semilla    número entero: con la misma semilla sale la misma cuenta
+ *   escalon    1, 2 o 3
+ *   variante   una de las de «variantes[escalon]»; si no se dice, se sortea
+ *   lugar      uno de «lugares»: solo cambia las palabras
+ *   sinContar  true si el dibujo no debe dejar contar la respuesta de uno en uno
+ */
+export function generar({ semilla, escalon, variante = null, lugar = 'panaderia', sinContar = false }) {
+  // El escalón tiene que ser el número 1, 2 o 3: con el texto «1» saldría una cuenta de otro escalón.
+  if (!Number.isInteger(escalon) || !variantes[escalon]) throw new RangeError(`Escalón desconocido: ${escalon}`);
+  if (!lugares.includes(lugar)) throw new RangeError(`Esta destreza no sale en «${lugar}»`);
+  const azar = crearAzar(semilla);
+  // La variante se sortea siempre, aunque venga dicha: así, con la variante que salió y la
+  // misma semilla, se vuelve a fabricar la misma cuenta.
+  const sorteada = azar.elegir(SORTEO[escalon]);
+  const v = variante ?? sorteada;
+  if (!variantes[escalon].includes(v)) throw new RangeError(`La variante «${v}» no es del escalón ${escalon}`);
+  const [cabe, llenas, sobran] = azar.elegir(REPARTOS[escalon][v]);
+  return fabricar({ semilla, escalon, variante: v, lugar, sinContar: Boolean(sinContar), cabe, llenas, sobran });
+}
+
+/** Monta la cuenta de unos números ya elegidos. Es la misma para «generar» y para «ejemplo». */
+function fabricar({ semilla, escalon, variante, lugar, sinContar, cabe, llenas, sobran }) {
+  const total = llenas * cabe + sobran;
+  // La prueba de la división, por un camino que no comparte pasos con el de arriba.
+  const comprobado = quitandoDeUnoEnUno(total, cabe);
+  if (comprobado.llenas !== llenas || comprobado.sobran !== sobran || sobran >= cabe) {
+    throw new Error(`${destreza}: ${total} en grupos de ${cabe} no da ${llenas} y sobran ${sobran}`);
+  }
+  const base = {
+    id: `${destreza}:${escalon}:${variante}:${semilla}`, destreza, version, escalon, variante, semilla, lugar, sinContar,
+    datos: { total, cabe, llenas, sobran },
+  };
+  if (variante === 'hace-falta-una-mas' || variante === 'sale-justo') return cuantasHacenFalta(base);
+  return llenasYSobran(base);
+}
+
+// Las pistas de cada error, con los números de la cuenta. «dada» es lo que dijo el niño.
+const PISTAS = Object.freeze({
+  'cuenta-la-que-no-se-llena': (cuenta) => {
+    const e = ESCENAS[cuenta.lugar];
+    return `${e.laUltima} ${e.grupo} no está ${e.llena}: ${e.esa} ${e.noSe}.`;
+  },
+  'aun-cabe-otra': (cuenta, dada) => {
+    const e = ESCENAS[cuenta.lugar];
+    if (cuenta.escalon === 1) return `Todavía quedan ${e.cosas}: con ellos se llena ${e.otra} ${e.grupo}.`;
+    return `Con los ${dada.sobran} que sobran todavía se llena ${e.otra} ${e.grupo}.`;
+  },
+  'se-deja-a-alguien-fuera': (cuenta, dada) => {
+    const n = NECESIDADES[cuenta.lugar];
+    return `Con ${tantos(dada.hacenFalta, n)} hay ${dada.hacenFalta * cuenta.datos.cabe} ${n.cosas}. ¿Llega para ${cuenta.datos.total} ${n.quienes}?`;
+  },
+  'una-de-mas': (cuenta, dada) => {
+    const n = NECESIDADES[cuenta.lugar];
+    return `Has puesto ${dada.hacenFalta}. Mira si con ${n.uno} menos llega para todos.`;
+  },
+});
+
+// Cómo se sabe si lo que dijo el niño es cada error. Solo se miran los de la cuenta.
+const ES_EL_ERROR = Object.freeze({
+  // En las llenas pone una más (30 y 4 → 8), diga lo que diga de lo que sobra.
+  'cuenta-la-que-no-se-llena': ({ datos }, dada) => dada.llenas === datos.llenas + 1,
+  // Deja de sobra lo que aún llena otra (30 y 4 → 6 llenas y sobran 6). En el reparto justo, deja bolsas sin llenar.
+  'aun-cabe-otra': ({ datos, solucion }, dada) => Number.isInteger(dada.llenas) && dada.llenas >= 0 && dada.llenas < datos.llenas
+    && (!('sobran' in solucion) || dada.sobran === datos.total - dada.llenas * datos.cabe),
+  // Se queda con las que se llenan del todo (25 y 12 → 2).
+  'se-deja-a-alguien-fuera': ({ solucion }, dada) => dada.hacenFalta === solucion.hacenFalta - 1,
+  'una-de-mas': ({ solucion }, dada) => dada.hacenFalta === solucion.hacenFalta + 1,
+});
+
+/** Apunta un error típico en la cuenta, con su pista. «cuenta» lleva ya el lugar, el escalón y los datos. */
+const errorDe = (cuenta, codigo, respuesta) => ({ respuesta, codigo, pista: PISTAS[codigo](cuenta, respuesta) });
+
+// Escalones 1 y 2, y la variante «llenas y sobran» del 3: «30 molletes en bolsas de 4».
+function llenasYSobran(base) {
+  const e = ESCENAS[base.lugar];
+  const { total, cabe, llenas, sobran } = base.datos;
+  const situacion = [`${total} ${e.cosas} en ${e.grupos} de ${cabe}.`];
+  const dibujo = { tipo: 'bandejas', nombre: e.grupos, cosas: e.cosas, cabe, hay: total, contables: !base.sinContar };
+  if (base.escalon === 1) {
+    return {
+      ...base,
+      texto: { situacion, pregunta: `¿${e.cuantosGrupos} ${e.grupos} ${e.llenos} salen?` },
+      dibujo,
+      responder: { forma: 'marcar-dibujo', casillas: [{ id: 'llenas', unidad: e.grupos, origen: 'dibujo' }] },
+      solucion: { llenas },
+      comprobacion: `${llenas} × ${cabe} = ${total}`,
+      errores: [errorDe(base, 'aun-cabe-otra', { llenas: llenas - 1 })],
+      pista: `Llena ${e.grupos} de ${cabe} hasta que no quede nada.`,
+      masPequeno: { texto: `Ya has llenado ${llenas - 1}. ¿${e.cuantasCosas} ${e.cosas} quedan por meter?`, solucion: { quedan: cabe }, unidad: e.cosas },
+    };
+  }
+  const tecleada = base.escalon === 3; // en el escalón alto no hay dibujo que deje contar
+  return {
+    ...base,
+    texto: { situacion, pregunta: `¿${e.cuantosGrupos} ${e.grupos} ${e.llenos} ${e.verbo}? ¿${e.cuantasCosas} ${e.cosas} sobran?` },
+    dibujo: tecleada ? null : dibujo,
+    responder: tecleada
+      ? { forma: 'teclear-numero', casillas: [{ id: 'llenas', unidad: e.grupos }, { id: 'sobran', unidad: e.cosas }] }
+      : { forma: 'marcar-dibujo', casillas: [{ id: 'llenas', unidad: e.grupos, origen: 'dibujo' }, { id: 'sobran', unidad: e.cosas, origen: 'teclado' }] },
+    solucion: { llenas, sobran },
+    comprobacion: `${llenas} × ${cabe} + ${sobran} = ${total}`,
+    errores: [
+      errorDe(base, 'cuenta-la-que-no-se-llena', { llenas: llenas + 1, sobran: 0 }),
+      errorDe(base, 'aun-cabe-otra', { llenas: llenas - 1, sobran: sobran + cabe }),
+    ],
+    // Sin dibujo no hay bolsas que llenar: la pista habla de contar a saltos.
+    pista: tecleada ? `Cuenta de ${cabe} en ${cabe} sin pasarte de ${total}.` : `Llena ${e.grupos} de ${cabe} hasta que no llegue para ${e.otra}.`,
+    masPequeno: { texto: `Con ${llenas} ${e.grupos} ${e.llenos} llevas ${llenas * cabe}. ¿${e.cuantasCosas} faltan hasta ${total}?`, solucion: { faltan: sobran }, unidad: e.cosas },
+  };
+}
+
+// Escalón 3: «25 alumnos y cajas de 12 lápices. ¿Cuántas cajas hacen falta para que todos tengan lápiz?»
+function cuantasHacenFalta(base) {
+  const n = NECESIDADES[base.lugar];
+  const { total, cabe, llenas, sobran } = base.datos;
+  const justo = base.variante === 'sale-justo';
+  const hacenFalta = justo ? llenas : llenas + 1;
+  // El segundo camino: con una menos no llega y con esas sí.
+  if (anadiendoDeUnaEnUna(total, cabe) !== hacenFalta || (hacenFalta - 1) * cabe >= total || hacenFalta * cabe < total || justo !== (sobran === 0)) {
+    throw new Error(`${destreza}: para ${total} con grupos de ${cabe} no hacen falta ${hacenFalta}`);
+  }
+  return {
+    ...base,
+    texto: {
+      situacion: [`${total} ${n.quienes} y ${n.grupos} de ${cabe} ${n.cosas}.`],
+      pregunta: `¿${n.cuantosGrupos} ${n.grupos} hacen falta ${n.para}?`,
+    },
+    dibujo: null, // en el escalón alto no hay dibujo que deje contar
+    responder: { forma: 'teclear-numero', casillas: [{ id: 'hacenFalta', unidad: n.grupos }] },
+    solucion: { hacenFalta },
+    comprobacion: justo
+      ? `${llenas} × ${cabe} = ${total}`
+      : `${llenas} × ${cabe} = ${llenas * cabe}, que no llega a ${total}; ${llenas + 1} × ${cabe} = ${(llenas + 1) * cabe}, que sí`,
+    errores: [justo
+      ? errorDe(base, 'una-de-mas', { hacenFalta: hacenFalta + 1 })
+      : errorDe(base, 'se-deja-a-alguien-fuera', { hacenFalta: hacenFalta - 1 })],
+    pista: `Cuenta de ${cabe} en ${cabe} hasta llegar a ${total} o pasarte.`,
+    masPequeno: { texto: `En ${tantos(llenas, n)} hay ${llenas * cabe} ${n.cosas}. ¿A ${n.cuantasCosas} ${n.quienes} no les llega?`, solucion: { faltan: sobran }, unidad: n.quienes },
+  };
+}
+
+/**
+ * Si la respuesta dada es uno de los errores conocidos, devuelve su código y su pista, con los
+ * números de lo que dijo el niño. Se miran por orden los errores de la cuenta. Dos se reconocen
+ * también cuando no son letra por letra la respuesta apuntada: una bolsa llena de más con
+ * cualquier resto, y cualquier resto con el que todavía se llena otra bolsa.
+ */
+export function reconocerError(cuenta, dada) {
+  if (!dada || typeof dada !== 'object') return null;
+  if (Object.keys(cuenta.solucion).every((id) => dada[id] === cuenta.solucion[id])) return null;
+  for (const { codigo } of cuenta.errores) {
+    if (ES_EL_ERROR[codigo](cuenta, dada)) return { codigo, pista: PISTAS[codigo](cuenta, dada) };
+  }
+  return null;
+}
+
+/** Los números que el niño ve o escribe en una cuenta: el total, lo que cabe y su respuesta. */
+const numerosDe = (cuenta) => [cuenta.datos.total, cuenta.datos.cabe, ...Object.values(cuenta.solucion)];
+
+/**
+ * Dice si «otra» vale como gemela de «cuenta» (sección 03, apartado 2.5 y ficha 3.15): el mismo
+ * escalón, la misma pregunta (la variante) y el mismo lugar, sin repetir ningún número de la
+ * primera. Si en la fallada sobraba algo, en la gemela también: lo da la variante.
+ */
+export function esGemela(cuenta, otra) {
+  return otra.destreza === cuenta.destreza && otra.escalon === cuenta.escalon && otra.variante === cuenta.variante
+    && otra.lugar === cuenta.lugar && otra.sinContar === cuenta.sinContar
+    && numerosDe(otra).every((n) => !numerosDe(cuenta).includes(n));
+}
+
+/**
+ * La cuenta gemela, para la revancha y para el cliente gemelo. Es una cuenta como las demás:
+ * sale de «generar» con otra semilla, y con su «id» se vuelve a fabricar.
+ * «semilla» deja pedir otra gemela distinta de la misma cuenta.
+ */
+export function gemela(cuenta, semilla = cuenta.semilla) {
+  for (let intento = 0; intento < 500; intento += 1) {
+    const otra = generar({
+      semilla: semillaDe(semilla, 'gemela', intento), escalon: cuenta.escalon, variante: cuenta.variante, lugar: cuenta.lugar, sinContar: cuenta.sinContar,
+    });
+    if (esGemela(cuenta, otra)) return otra;
+  }
+  throw new Error(`${destreza}: no sale una gemela de ${cuenta.id}`);
+}
+
+// Los tres ejemplos del mapa de destrezas: dónde pasan, sus números y sus pasos.
+const EJEMPLOS = Object.freeze({
+  1: {
+    variante: 'exacto', lugar: 'panaderia', cabe: 6, llenas: 4, sobran: 0,
+    pasos: ['Busco en la tabla del 6 el que da 24.', '4 × 6 = 24, así que 24 ÷ 6 = 4.', 'No sobra ninguno: 4 bolsas llenas.'],
+    respuesta: '4 bolsas',
+  },
+  2: {
+    variante: 'llenas-y-sobran', lugar: 'panaderia', cabe: 4, llenas: 7, sobran: 2,
+    pasos: ['Busco en la tabla del 4 sin pasarme de 30.', '7 × 4 = 28 y 8 × 4 = 32, que se pasa.', 'De 28 a 30 van 2: sobran 2 molletes.', 'Son 7 bolsas llenas. La prueba: 7 × 4 + 2 = 30.'],
+    respuesta: '7 bolsas llenas y sobran 2 molletes',
+  },
+  3: {
+    variante: 'hace-falta-una-mas', lugar: 'papeleria', cabe: 12, llenas: 2, sobran: 1,
+    pasos: ['Con 2 cajas hay 2 × 12 = 24 lápices.', '24 no llega para 25: falta 1.', 'Con 3 cajas hay 3 × 12 = 36, y llega.', 'Hacen falta 3 cajas.'],
+    respuesta: '3 cajas',
+  },
+});
+
+/**
+ * El ejemplo resuelto de «Enséñame uno», paso a paso, en estilo tradicional y con los números
+ * del mapa de destrezas. El enunciado lo escribe el mismo programa que escribe las cuentas.
+ */
+export function ejemplo(escalon) {
+  const elegido = Number.isInteger(escalon) ? EJEMPLOS[escalon] : null;
+  if (!elegido) throw new RangeError(`Escalón desconocido: ${escalon}`);
+  const { variante, lugar, cabe, llenas, sobran, pasos, respuesta } = elegido;
+  const cuenta = fabricar({ semilla: 0, escalon, variante, lugar, sinContar: false, cabe, llenas, sobran });
+  return { estilo: 'tradicional', texto: cuenta.texto, dibujo: cuenta.dibujo, pasos: [...pasos], solucion: cuenta.solucion, respuesta };
+}

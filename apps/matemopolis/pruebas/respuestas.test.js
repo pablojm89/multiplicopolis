@@ -11,7 +11,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 import * as teclear from '../actividades/respuestas/teclear-numero.js';
 import * as marcar from '../actividades/respuestas/marcar-dibujo.js';
-import { dibujarBandejas, prepararBandejas } from '../actividades/visuales/bandejas.js';
+import { dibujarBandejas, prepararBandejas, medidasDeBandejas } from '../actividades/visuales/bandejas.js';
 import { cuentasDeEjemplo } from './apoyo/cuentas-de-ejemplo.js';
 import { crearPantalla } from './apoyo/pantalla-de-mentira.js';
 
@@ -62,9 +62,11 @@ function comprobarCuenta(cuenta, etiqueta) {
   // 2. La buena: sus gestos dan «bien», y a medio camino todavía no se puede confirmar.
   const gestos = forma.gestosPara(cuenta, cuenta.solucion);
   assert.ok(gestos.length > 0, `${etiqueta}: la respuesta buena no tiene gestos`);
-  if (gestos.length > 1) {
-    const aMedias = responder(forma, cuenta, gestos.slice(0, cuenta.responder.casillas.length > 1 ? -cifras(Object.values(cuenta.solucion).at(-1)).length : 0));
-    if (cuenta.responder.casillas.length > 1) assert.equal(forma.lista(aMedias), false, `${etiqueta}: una respuesta a medias se puede confirmar`);
+  const corte = gestos.map((g) => g.tipo).lastIndexOf('siguiente');
+  if (corte >= 0) {
+    // Hasta el último cambio de casilla: la última queda en blanco.
+    const aMedias = responder(forma, cuenta, gestos.slice(0, corte + 1));
+    assert.equal(forma.lista(aMedias), false, `${etiqueta}: una respuesta a medias se puede confirmar`);
   }
   const buena = responder(forma, cuenta, gestos);
   assert.equal(forma.lista(buena), true, `${etiqueta}: la respuesta buena no se puede confirmar`);
@@ -408,13 +410,27 @@ describe('Marcar en un dibujo, sin pantalla', () => {
     assert.equal(marcar.decir(e), 'Quedan 3 por colocar. 2 de 5 bolsas con algo dentro. sobran: 3 molletes.');
   });
 
-  test('la casilla y su teclado van al lado o debajo, donde el dibujo se ve más grande', () => {
+  test('la casilla y su teclado van al lado o debajo, donde el dibujo cabe y se ve más grande', () => {
     const filas = marcar.partesDe(filasParaLlenar).dibujo;
     assert.equal(marcar.colocar(filas, { ancho: 688, alto: 600 }, true).alLado, true, 'un dibujo estrecho deja sitio al lado');
     const muchas = prepararBandejas({ tipo: 'bandejas', nombre: 'bolsas', cabe: 6, hay: 59, contables: true });
-    assert.equal(marcar.colocar(muchas, { ancho: 688, alto: 600 }, true).alLado, false, 'un dibujo ancho manda el teclado debajo');
     assert.equal(marcar.colocar(muchas, { ancho: 400, alto: 600 }, true).alLado, false, 'en un sitio estrecho, debajo');
-    assert.deepEqual(marcar.colocar(muchas, { ancho: 688, alto: 600 }, false), { alLado: false, anchoMax: 688, altoMax: 462 });
+    assert.deepEqual(marcar.colocar(muchas, { ancho: 688, alto: 600 }, false), { alLado: false, anchoMax: 688, altoMax: 462 }, 'sin casilla, todo el sitio es del dibujo');
+    // Con los números de las destrezas del prototipo, el dibujo cabe siempre en el sitio que se le deja
+    // en la pantalla de la maqueta (688 × 600 unidades), y las cosas no bajan de 22 unidades.
+    for (const cabe of [2, 3, 4, 5, 6, 10]) {
+      for (const llenas of [2, 5, 9]) {
+        for (const contables of [true, false]) {
+          const hay = llenas * cabe + cabe - 1;
+          if (hay > 59) continue;
+          const dibujo = prepararBandejas({ tipo: 'bandejas', nombre: 'bolsas', cabe, hay, contables });
+          const lugar = marcar.colocar(dibujo, { ancho: 688, alto: 600 }, true);
+          const m = medidasDeBandejas(dibujo, {}, { ...lugar, pulsables: true });
+          assert.ok(m.ancho <= lugar.anchoMax && m.alto <= lugar.altoMax, `${hay} en bolsas de ${cabe}: ${m.ancho} × ${m.alto} no cabe en ${lugar.anchoMax} × ${lugar.altoMax}`);
+          assert.ok(m.cosa >= 22, `${hay} en bolsas de ${cabe}: las cosas miden ${m.cosa}`);
+        }
+      }
+    }
   });
 });
 
@@ -484,6 +500,16 @@ describe('Teclear un número, con pantalla (de mentira)', () => {
     assert.deepEqual(p.avisos.cambios, []);
   });
 
+  test('avisa de todo lo que el niño toca, cambie o no la respuesta', () => {
+    const pantalla = crearPantalla();
+    const tocado = [];
+    const cambiado = [];
+    teclear.montar(pantalla.sitio, restaDeCabeza, { alTocar: (g) => tocado.push(g.tipo), alCambiar: (e, g) => cambiado.push(g.tipo) });
+    for (const tecla of ['Backspace', 'Enter', '4', '7', 'Enter', '9']) pantalla.teclear(tecla);
+    assert.deepEqual(tocado, ['borrar', 'confirmar', 'cifra', 'cifra', 'confirmar']);
+    assert.deepEqual(cambiado, ['cifra', 'cifra']);
+  });
+
   test('con dos casillas: a medias no se confirma, y el tabulador pasa a la segunda', () => {
     const dos = { ...repartoConResto, responder: { forma: 'teclear-numero', casillas: repartoConResto.responder.casillas } };
     const p = montar(dos);
@@ -533,6 +559,22 @@ describe('Teclear un número, con pantalla (de mentira)', () => {
     p.teclear('7');
     p.teclear('Enter');
     assert.deepEqual(p.avisos.confirmadas, [{ resultado: 53 }, { resultado: 47 }]);
+  });
+
+  test('con dos casillas, tras enseñar una respuesta el foco vuelve a la primera', () => {
+    const dos = { ...repartoConResto, responder: { forma: 'teclear-numero', casillas: repartoConResto.responder.casillas } };
+    const p = montar(dos);
+    for (const tecla of ['3', 'Tab', '0', 'Enter']) p.teclear(tecla);
+    assert.equal(p.doc.activeElement, casillasDe(p)[1]);
+    p.forma.ensenar({ llenas: 3, sobran: 0 });
+    assert.equal(p.doc.activeElement, casillasDe(p)[0]);
+    assert.match(p.sitio.textContent, /Antes has puesto3 y 0/);
+    p.teclear('2');
+    // En un navegador, el tabulador lleva el foco de la primera casilla a la segunda.
+    casillasDe(p)[1].focus();
+    p.teclear('3');
+    p.teclear('Enter');
+    assert.deepEqual(p.avisos.confirmadas, [{ llenas: 3, sobran: 0 }, { llenas: 2, sobran: 3 }]);
   });
 
   test('Intro y las cifras sobre otro botón o sobre un campo de texto no son para la forma', () => {
@@ -663,6 +705,16 @@ describe('Marcar en un dibujo, con pantalla (de mentira)', () => {
     assert.equal(p.forma.estado().activa, marcar.EN_EL_DIBUJO);
   });
 
+  test('avisa de todo lo que el niño toca, cambie o no la respuesta', () => {
+    const pantalla = crearPantalla();
+    const tocado = [];
+    const cambiado = [];
+    marcar.montar(pantalla.sitio, repartoConResto, { alTocar: (g) => tocado.push(g.tipo), alCambiar: (e, g) => cambiado.push(g.tipo) });
+    for (const tecla of ['Enter', '3', ' ', ' ', 'Enter', '3', 'Enter']) pantalla.teclear(tecla);
+    assert.deepEqual(tocado, ['confirmar', 'cifra', 'llenar', 'llenar', 'siguiente', 'cifra', 'confirmar']);
+    assert.deepEqual(cambiado, ['llenar', 'llenar', 'siguiente', 'cifra']);
+  });
+
   test('Retroceso y «Vaciar la última» vacían la última bolsa', () => {
     const p = montar(repartoConResto);
     p.teclear(' ');
@@ -781,12 +833,15 @@ function archivosDeGeneradores(carpeta) {
 
 describe('Formas de responder: todas las cuentas de todos los generadores', async () => {
   const SEMILLAS = 300;
-  const archivos = archivosDeGeneradores(join(JUEGO, 'actividades', 'generadores'));
+  // Para ensayar esta parte con generadores que aún no están en su sitio:
+  //   CARPETA_DE_GENERADORES=/otra/carpeta node --test pruebas/respuestas.test.js
+  const carpeta = process.env.CARPETA_DE_GENERADORES || join(JUEGO, 'actividades', 'generadores');
+  const archivos = archivosDeGeneradores(carpeta);
   const modulos = [];
   for (const archivo of archivos) {
     const modulo = await import(pathToFileURL(archivo).href);
     // Un archivo de apoyo (palabras comunes, por ejemplo) no es un generador: no tiene «generar».
-    if (typeof modulo.generar === 'function') modulos.push({ archivo: archivo.slice(JUEGO.length + 1), modulo });
+    if (typeof modulo.generar === 'function') modulos.push({ archivo: archivo.startsWith(JUEGO) ? archivo.slice(JUEGO.length + 1) : archivo, modulo });
   }
 
   if (modulos.length === 0) {

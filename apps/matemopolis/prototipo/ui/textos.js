@@ -1,0 +1,212 @@
+// Matemópolis · prototipo de cajas · los textos que solo hacen falta en la pantalla.
+//
+// Los del juego están en datos/textos-calle-1.json (claves «c1.») y en datos/prototipo.json
+// (claves «p0.»). Aquí van los que faltaban para pintar las pantallas (claves «ui.»), con la
+// misma forma y las mismas reglas: doce palabras como mucho por frase (seis en un botón),
+// nadie anuncia la operación y ninguno le pone género al jugador. Lo vigila
+// pruebas/pantallas-prototipo.test.js.
+//
+// Los comodines van entre llaves: {n}, {lugar}… Los rellena la pantalla.
+
+export const TEXTOS_DE_LA_PANTALLA = Object.freeze([
+  // La entrada
+  { clave: 'ui.entrada.puesto', quien: 'juego', tipo: 'rotulo', texto: 'Puesto {n}' },
+  { clave: 'ui.entrada.ayuda', quien: 'juego', tipo: 'rotulo', texto: 'Pulsa tu número. Está en el papel de tu mesa.' },
+  { clave: 'ui.entrada.guardada', quien: 'juego', tipo: 'rotulo', texto: 'En este ordenador hay una partida de otro día.' },
+  { clave: 'ui.entrada.datos', quien: 'juego', tipo: 'boton', texto: 'Ver sus datos' },
+  { clave: 'ui.portada.dormido', quien: 'juego', tipo: 'rotulo', texto: 'El barrio duerme. Solo hay luz en la Conserjería.' },
+  { clave: 'ui.portada.version', quien: 'juego', tipo: 'rotulo', texto: 'Versión {n}' },
+
+  // El mapa
+  { clave: 'ui.barra.ladrillos', quien: 'juego', tipo: 'rotulo', texto: 'Ladrillos' },
+  { clave: 'ui.barra.chispas', quien: 'juego', tipo: 'rotulo', texto: 'Chispas' },
+  { clave: 'ui.barra.chispas_valor', quien: 'juego', tipo: 'rotulo', texto: '{n} de {m}' },
+  { clave: 'ui.barra.campana', quien: 'juego', tipo: 'rotulo', texto: 'Campana de la jornada' },
+  { clave: 'ui.timbre.pregunta', quien: 'juego', tipo: 'rotulo', texto: '¿Tocar el timbre?' },
+  { clave: 'ui.timbre.si', quien: 'juego', tipo: 'boton', texto: 'Sí, tocar' },
+  { clave: 'ui.timbre.no', quien: 'juego', tipo: 'boton', texto: 'Seguir jugando' },
+  { clave: 'ui.timbre.pedido', quien: 'juego', tipo: 'rotulo', texto: 'El timbre sonará al acabar esta tarea.' },
+  { clave: 'ui.mapa.siguiente', quien: 'juego', tipo: 'rotulo', texto: 'Lo siguiente' },
+  { clave: 'ui.mapa.flechas', quien: 'juego', tipo: 'rotulo', texto: 'Con el teclado: flechas e Intro eligen una caja.' },
+  { clave: 'ui.mapa.farol', quien: 'juego', tipo: 'rotulo', texto: 'Farol de Reme' },
+  { clave: 'ui.mapa.farol_valor', quien: 'juego', tipo: 'rotulo', texto: '{n} chispas guardadas' },
+  { clave: 'ui.mapa.la_primera', quien: 'juego', tipo: 'rotulo', texto: 'Tu primera tienda' },
+  { clave: 'ui.mapa.precio', quien: 'juego', tipo: 'rotulo', texto: '{n} ladrillos' },
+  { clave: 'ui.mapa.quedan', quien: 'juego', tipo: 'rotulo', texto: 'Quedan {n} min' },
+  { clave: 'ui.mapa.queda_poco', quien: 'juego', tipo: 'rotulo', texto: 'Queda menos de 1 min' },
+  { clave: 'ui.mapa.dicen', quien: 'juego', tipo: 'rotulo', texto: 'En la calle dicen' },
+  { clave: 'ui.mapa.despacha', quien: 'juego', tipo: 'rotulo', texto: 'Hoy despacha sin ayuda' },
+  { clave: 'ui.mapa.caja_lista', quien: 'tendero', tipo: 'bocadillo', texto: 'Caja lista: {n} ladrillos' },
+  { clave: 'ui.mapa.mano', quien: 'juego', tipo: 'rotulo', texto: 'Pulsa aquí' },
+  { clave: 'ui.mapa.quien_atiende', quien: 'juego', tipo: 'rotulo', texto: 'Quien atiende' },
+
+  { clave: 'ui.siguiente.turno', quien: 'juego', tipo: 'boton', texto: 'Échale una mano a {quien}' },
+  { clave: 'ui.siguiente.turno_sin_dueno', quien: 'juego', tipo: 'boton', texto: 'Echa una mano en {lugar}' },
+  { clave: 'ui.siguiente.turno_detalle', quien: 'juego', tipo: 'rotulo', texto: 'Turno de {n} clientes' },
+  { clave: 'ui.siguiente.ronda_detalle', quien: 'juego', tipo: 'rotulo', texto: 'Ronda de obra: {n} cuentas rápidas' },
+  { clave: 'ui.siguiente.caja', quien: 'juego', tipo: 'boton', texto: 'Recoge la caja de la noche' },
+  { clave: 'ui.siguiente.caja_tienda', quien: 'juego', tipo: 'boton', texto: 'Recoge la caja de {lugar}' },
+  { clave: 'ui.siguiente.farol', quien: 'juego', tipo: 'boton', texto: 'Gasta el farol en {lugar}' },
+  { clave: 'ui.siguiente.farol_detalle', quien: 'juego', tipo: 'rotulo', texto: '{n} chispas guardadas' },
+  { clave: 'ui.siguiente.ladrillos', quien: 'juego', tipo: 'rotulo', texto: '{n} ladrillos' },
+  { clave: 'ui.siguiente.nada', quien: 'juego', tipo: 'rotulo', texto: 'Mira el mapa. El orden lo decides tú.' },
+  { clave: 'ui.siguiente.espera', quien: 'juego', tipo: 'rotulo', texto: 'La obra sigue sola. Puedes mirar.' },
+
+  // El panel de una caja
+  { clave: 'ui.panel.cerrar', quien: 'juego', tipo: 'boton', texto: 'Cerrar' },
+  { clave: 'ui.panel.construir_detalle', quien: 'juego', tipo: 'rotulo', texto: '{n} ladrillos · tarda {m} min' },
+  { clave: 'ui.panel.ocupada', quien: 'juego', tipo: 'rotulo', texto: 'La cuadrilla está en {lugar}. Espera a que acabe.' },
+  { clave: 'ui.panel.no_toca', quien: 'juego', tipo: 'rotulo', texto: 'Ahora toca otra cosa. Mira «Lo siguiente».' },
+  { clave: 'ui.panel.dormido', quien: 'juego', tipo: 'rotulo', texto: 'Todavía duerme. Le falta su llave.' },
+  { clave: 'ui.panel.mano', quien: 'juego', tipo: 'boton', texto: 'Echar una mano' },
+  { clave: 'ui.panel.mano_detalle', quien: 'juego', tipo: 'rotulo', texto: 'Turno de {n} clientes' },
+  { clave: 'ui.panel.puesto', quien: 'juego', tipo: 'rotulo', texto: 'Con llave ya se despacha, en un puesto.' },
+  { clave: 'ui.panel.farol', quien: 'juego', tipo: 'boton', texto: 'Usar el farol aquí' },
+  { clave: 'ui.panel.farol_detalle', quien: 'juego', tipo: 'rotulo', texto: '{n} chispas guardadas para esta obra' },
+  { clave: 'ui.panel.ronda_detalle', quien: 'juego', tipo: 'rotulo', texto: '{n} cuentas rápidas para la obra' },
+  { clave: 'ui.panel.gestion_detalle', quien: 'juego', tipo: 'rotulo', texto: 'Una cuenta. Si quieres.' },
+  { clave: 'ui.panel.sin_obra', quien: 'reme', tipo: 'bocadillo', texto: 'Ahora no hay obra. Las chispas van al farol.' },
+  { clave: 'ui.panel.reme', quien: 'reme', tipo: 'bocadillo', texto: 'Aquí guardo el farol y llevo las obras.' },
+  { clave: 'ui.panel.abierto_arreglo', quien: 'juego', tipo: 'rotulo', texto: 'Ya está hecho. Queda para siempre.' },
+  { clave: 'ui.panel.recoger_detalle', quien: 'juego', tipo: 'rotulo', texto: '{n} ladrillos' },
+
+  // La pantalla de una tarea
+  { clave: 'ui.franja.obra', quien: 'juego', tipo: 'rotulo', texto: 'Obra en curso: {lugar}' },
+  { clave: 'ui.franja.quedan', quien: 'juego', tipo: 'rotulo', texto: 'Quedan {n} min' },
+  { clave: 'ui.franja.queda_poco', quien: 'juego', tipo: 'rotulo', texto: 'Queda menos de 1 min' },
+  { clave: 'ui.franja.menos', quien: 'juego', tipo: 'rotulo', texto: '{n} minutos menos' },
+  { clave: 'ui.franja.menos_uno', quien: 'juego', tipo: 'rotulo', texto: '1 minuto menos' },
+  { clave: 'ui.franja.menos_poco', quien: 'juego', tipo: 'rotulo', texto: 'Un poco menos' },
+  { clave: 'ui.franja.sin_obra', quien: 'juego', tipo: 'rotulo', texto: 'Sin obra: las chispas van al farol' },
+  { clave: 'ui.franja.farol', quien: 'juego', tipo: 'rotulo', texto: 'Una luz más en el farol' },
+  { clave: 'ui.franja.terminada', quien: 'juego', tipo: 'rotulo', texto: '{lugar}: obra terminada. Espera la cinta.' },
+  { clave: 'ui.tarea.cliente', quien: 'juego', tipo: 'rotulo', texto: '{lugar} · cliente {n} de {m}' },
+  { clave: 'ui.tarea.cliente_suelto', quien: 'juego', tipo: 'rotulo', texto: '{lugar} · cliente {n}' },
+  { clave: 'ui.tarea.ronda', quien: 'juego', tipo: 'rotulo', texto: 'Ronda de obra · cuenta {n} de {m}' },
+  { clave: 'ui.tarea.gestion', quien: 'juego', tipo: 'rotulo', texto: 'Lo calculo yo · una cuenta' },
+  { clave: 'ui.tarea.revancha', quien: 'juego', tipo: 'rotulo', texto: 'La revancha' },
+  { clave: 'ui.tarea.pide', quien: 'juego', tipo: 'rotulo', texto: 'Quién pide' },
+  { clave: 'ui.tarea.pequeno', quien: 'juego', tipo: 'rotulo', texto: 'Primero, una cuenta más pequeña' },
+  { clave: 'ui.tarea.otra_vez', quien: 'juego', tipo: 'rotulo', texto: 'Ahora, la cuenta de antes' },
+  { clave: 'ui.tarea.gemelo', quien: 'juego', tipo: 'rotulo', texto: 'Llega un cliente parecido' },
+  { clave: 'ui.tarea.antes', quien: 'juego', tipo: 'rotulo', texto: 'Antes has puesto' },
+  { clave: 'ui.tarea.asi_queda', quien: 'juego', tipo: 'rotulo', texto: 'Así queda lo que has puesto' },
+  { clave: 'ui.tarea.mira', quien: 'juego', tipo: 'rotulo', texto: 'Míralo en el dibujo' },
+  { clave: 'ui.tarea.asi_sale', quien: 'juego', tipo: 'rotulo', texto: 'Así sale la de antes' },
+  { clave: 'ui.tarea.ejemplo', quien: 'juego', tipo: 'rotulo', texto: 'Un ejemplo parecido, paso a paso' },
+  { clave: 'ui.tarea.ejemplo_cerrar', quien: 'juego', tipo: 'boton', texto: 'Cerrar el ejemplo' },
+  { clave: 'ui.tarea.respuesta', quien: 'juego', tipo: 'rotulo', texto: 'Respuesta: {n}' },
+  { clave: 'ui.tarea.apoyo', quien: 'tendero', tipo: 'bocadillo', texto: 'Mira cómo sale. Ahora, uno parecido.' },
+  { clave: 'ui.tarea.ayuda_dada', quien: 'tendero', tipo: 'bocadillo', texto: 'Vamos por partes. Empieza por esto.' },
+  { clave: 'ui.tarea.un_cliente', quien: 'juego', tipo: 'rotulo', texto: 'Un cliente' },
+  { clave: 'ui.tarea.el_cole', quien: 'juego', tipo: 'rotulo', texto: 'El cole' },
+  { clave: 'ui.tarea.la_seno', quien: 'juego', tipo: 'rotulo', texto: 'La seño' },
+
+  // Lo que dicen en la calle después de una tarea
+  { clave: 'ui.calle.turno', quien: 'tendero', tipo: 'bocadillo', texto: 'Turno hecho. Toma: {n} ladrillos.' },
+  { clave: 'ui.calle.ronda', quien: 'reme', tipo: 'bocadillo', texto: 'Ronda hecha: {n} chispas para la obra.' },
+  { clave: 'ui.calle.ronda_cero', quien: 'reme', tipo: 'bocadillo', texto: 'Ronda hecha. La obra sigue a su paso.' },
+  { clave: 'ui.calle.gestion', quien: 'reme', tipo: 'bocadillo', texto: 'Cuenta hecha. Se nota en la obra.' },
+  { clave: 'ui.calle.gestion_cero', quien: 'reme', tipo: 'bocadillo', texto: 'Cuenta hecha. La obra sigue igual.' },
+  { clave: 'ui.calle.obra', quien: 'reme', tipo: 'bocadillo', texto: 'Obra en marcha: {lugar}. Tarda {n} minutos.' },
+  { clave: 'ui.calle.caja', quien: 'reme', tipo: 'bocadillo', texto: 'Caja recogida: {n} ladrillos más.' },
+  { clave: 'ui.calle.farol', quien: 'reme', tipo: 'bocadillo', texto: 'Farol gastado: {n} chispas para {lugar}.' },
+  { clave: 'ui.calle.rebosa', quien: 'reme', tipo: 'bocadillo', texto: 'El farol está lleno. Gástalo en una obra.' },
+  { clave: 'ui.calle.abierto', quien: 'dire', tipo: 'bocadillo', texto: '{lugar}: persiana arriba. Buen trabajo.' },
+
+  // La inauguración
+  { clave: 'ui.cinta.titulo', quien: 'juego', tipo: 'rotulo', texto: 'Inauguración' },
+  { clave: 'ui.cinta.lista', quien: 'reme', tipo: 'bocadillo', texto: '{lugar}: obra terminada. Falta la cinta.' },
+  { clave: 'ui.cinta.cinta', quien: 'juego', tipo: 'rotulo', texto: 'C I N T A' },
+  { clave: 'ui.cinta.cortada', quien: 'juego', tipo: 'rotulo', texto: 'Cinta cortada' },
+  { clave: 'ui.cinta.seguir', quien: 'juego', tipo: 'boton', texto: 'Seguir (Intro)' },
+
+  // El salto a la parte B y la entrada al rato final
+  { clave: 'ui.entrada_b.arreglo', quien: 'juego', tipo: 'rotulo', texto: 'un banco' },
+  { clave: 'ui.noche.titulo', quien: 'juego', tipo: 'rotulo', texto: 'La caja de la noche' },
+  { clave: 'ui.noche.vecinos', quien: 'juego', tipo: 'rotulo', texto: 'De los vecinos' },
+  { clave: 'ui.noche.tiendas', quien: 'juego', tipo: 'rotulo', texto: 'De las tiendas abiertas' },
+  { clave: 'ui.noche.mejoras', quien: 'juego', tipo: 'rotulo', texto: 'De las mejoras' },
+  { clave: 'ui.noche.total', quien: 'juego', tipo: 'rotulo', texto: 'En total' },
+  { clave: 'ui.noche.antes', quien: 'juego', tipo: 'rotulo', texto: 'Tienes {n} ladrillos.' },
+  { clave: 'ui.noche.despues', quien: 'juego', tipo: 'rotulo', texto: 'Tenías {a} ladrillos. Ahora tienes {b}.' },
+  { clave: 'ui.noche.recoger', quien: 'juego', tipo: 'boton', texto: 'Recoger la caja (Intro)' },
+  { clave: 'ui.final.titulo', quien: 'juego', tipo: 'rotulo', texto: 'El último rato' },
+  { clave: 'ui.cortada.tarea', quien: 'reme', tipo: 'bocadillo', texto: 'La tarea se quedó a medias. Empieza otra cuando quieras.' },
+
+  // El timbre y su resumen
+  { clave: 'ui.resumen.abierto', quien: 'juego', tipo: 'resumen', texto: 'Hoy has abierto: {lista}.' },
+  { clave: 'ui.resumen.abierto_muchas', quien: 'juego', tipo: 'resumen', texto: 'Hoy has abierto {n} obras: {lista} y más.' },
+  { clave: 'ui.resumen.nada_abierto', quien: 'juego', tipo: 'resumen', texto: 'Hoy no has abierto nada nuevo.' },
+  { clave: 'ui.resumen.puertas', quien: 'juego', tipo: 'resumen', texto: 'Ahora, cinco minutos con tres puertas.' },
+  { clave: 'ui.resumen.final', quien: 'juego', tipo: 'resumen', texto: 'Ya solo queda leer tres preguntas.' },
+  { clave: 'ui.resumen.espera', quien: 'juego', tipo: 'rotulo', texto: 'El botón se enciende en tres segundos.' },
+
+  // Las tres puertas (lo de dentro es de la tarea 16)
+  { clave: 'ui.puertas.cambiar', quien: 'juego', tipo: 'boton', texto: 'Cambiar de puerta' },
+  { clave: 'ui.puertas.album_vacio', quien: 'juego', tipo: 'rotulo', texto: 'Todavía no has inaugurado nada.' },
+  { clave: 'ui.puertas.album_linea', quien: 'juego', tipo: 'rotulo', texto: '{lugar}, en el minuto {n}' },
+  { clave: 'ui.puertas.pendiente', quien: 'juego', tipo: 'rotulo', texto: 'Esta puerta está a medio montar.' },
+  { clave: 'ui.enunciados.pendiente', quien: 'juego', tipo: 'rotulo', texto: 'Aquí irán tres preguntas para leer.' },
+
+  // El final
+  { clave: 'ui.fin.titulo', quien: 'juego', tipo: 'rotulo', texto: 'Has llegado al final' },
+  { clave: 'ui.fin.gracias', quien: 'reme', tipo: 'bocadillo', texto: 'Gracias por probarlo. El barrio queda apuntado.' },
+  { clave: 'ui.fin.pulsa', quien: 'juego', tipo: 'rotulo', texto: 'Pulsa «Terminar» para guardar tu partida.' },
+  { clave: 'ui.fin.terminar', quien: 'juego', tipo: 'boton', texto: 'Terminar (Intro)' },
+  { clave: 'ui.fin.hecho', quien: 'juego', tipo: 'rotulo', texto: 'Guardado. Ya puedes dejar el ordenador.' },
+]);
+
+/** Cómo se nombra cada caja dentro de una frase, con su artículo. */
+export const CON_ARTICULO = Object.freeze({
+  conserjeria: 'la Conserjería',
+  panaderia: 'la Panadería',
+  papeleria: 'la Papelería',
+  huerto: 'el Huerto',
+  cancela: 'la cancela',
+  fuente: 'la fuente',
+  porche: 'el porche',
+  albero: 'el albero',
+  naranjos: 'los naranjos',
+  'pista-pintada': 'la pista',
+  'reloj-de-la-fachada': 'el reloj',
+  persianas: 'las persianas',
+});
+
+/** El nombre corto de cada personaje, para la cabecera de su bocadillo. */
+export const NOMBRE_DE = Object.freeze({
+  reme: 'Reme',
+  rafa: 'Rafa',
+  yoli: 'Yoli',
+  dire: 'El dire',
+  apoyo: 'La seño de apoyo',
+  juego: '',
+});
+
+/** Las frases de sabor de cada tendero al empezar un turno (claves de datos/textos-calle-1.json). */
+export const FRASE_DEL_TURNO = Object.freeze({
+  rafa: 'c1.comun.rafa.molletes',
+  yoli: 'c1.comun.yoli.etiqueta',
+  reme: 'c1.comun.reme.refran_mano',
+});
+
+/** La pista de un tendero cuando la cuenta no trae la suya. */
+export const PISTA_DE = Object.freeze({
+  rafa: 'c1.comun.rafa.pista_filas',
+  yoli: 'c1.comun.yoli.pista_cajas',
+});
+
+/** Los textos de la pantalla, solo para quien los lee con ojos de maestro (la pantalla de datos). */
+export const ROTULOS_DE_DATOS = Object.freeze({
+  titulo: 'Datos de este puesto',
+  guardado_si: 'El registro está guardado en este navegador.',
+  guardado_no: 'Este navegador NO deja guardar: copia estos números a mano.',
+  descargar: 'Descargar el archivo',
+  volver: 'Volver al juego',
+  nueva: 'Borrar y empezar otra',
+  nueva_seguro: '¿Borrar esta partida? No se puede deshacer.',
+  nueva_si: 'Sí, borrar',
+  nueva_no: 'No, dejarla',
+  anterior: 'Descargar la partida anterior',
+  sin_dato: '—',
+});

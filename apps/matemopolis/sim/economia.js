@@ -86,7 +86,7 @@ export function crearPartida(datos) {
     dias_jugados: [], // { fecha, semana } de cada jornada abierta, para los topes
     jornada: null,
     reloj_ms: null, // última lectura del reloj de fuera
-    cuenta: { ladrillos_ganados: 0, chispas_ganadas: 0, chispas_a_la_hucha: 0, ladrillos_a_la_hucha: 0 },
+    cuenta: { ladrillos_ganados: 0, chispas_ganadas: 0, chispas_a_la_hucha: 0, ladrillos_a_la_hucha: 0 }, // y «ladrillos_sin_sitio» si la hucha llega a su tope
   };
 }
 
@@ -299,6 +299,25 @@ export function elegirObra(partida, id) {
 // Ladrillos, chispas, farol y hucha
 // ---------------------------------------------------------------------------------------------
 
+/** Tope de la hucha de la fiesta: el número más alto del ciclo (9 999). */
+export function topeDeLaHucha(datos) {
+  return datos.hucha_de_la_fiesta.tope;
+}
+
+// Guarda ladrillos en la hucha de la fiesta hasta su tope. Lo que ya no cabe no se apunta en
+// ningún contador que vea el niño (ninguno pasa de 9 999); queda en la cuenta interna de la
+// partida para que se sepa que ha pasado. Cambia «p». Devuelve lo que ha entrado.
+function guardarEnLaHucha(p, datos, ladrillos, eventos) {
+  const entra = Math.max(0, Math.min(ladrillos, topeDeLaHucha(datos) - p.hucha));
+  p.hucha += entra;
+  const sobra = ladrillos - entra;
+  if (sobra > 0) {
+    p.cuenta.ladrillos_sin_sitio = (p.cuenta.ladrillos_sin_sitio ?? 0) + sobra;
+    eventos.push({ tipo: 'hucha-llena', ladrillos: sobra });
+  }
+  return entra;
+}
+
 // Ingresa ladrillos en el almacén; lo que no cabe va a la hucha. Cambia «p» (ya copiada).
 function ingresar(p, datos, ladrillos, eventos) {
   if (ladrillos <= 0) return;
@@ -308,8 +327,7 @@ function ingresar(p, datos, ladrillos, eventos) {
   p.ladrillos += entra;
   const rebosa = ladrillos - entra;
   if (rebosa > 0) {
-    p.hucha += rebosa;
-    p.cuenta.ladrillos_a_la_hucha += rebosa;
+    p.cuenta.ladrillos_a_la_hucha += guardarEnLaHucha(p, datos, rebosa, eventos);
     eventos.push({ tipo: 'rebosa-el-almacen', ladrillos: rebosa });
   }
 }
@@ -363,7 +381,7 @@ export function darChispas(partida, datos, chispas) {
     const rebosan = sobran - alFarol;
     if (rebosan > 0) {
       const ladrillos = rebosan * datos.farol.ladrillos_de_hucha_por_chispa_que_rebosa;
-      p.hucha += ladrillos;
+      guardarEnLaHucha(p, datos, ladrillos, eventos);
       p.cuenta.chispas_a_la_hucha += rebosan;
       eventos.push({ tipo: 'rebosa-el-farol', chispas: rebosan, ladrillos });
     }
@@ -519,6 +537,7 @@ export function abrirJornada(partida, datos, { semana, hoy = null, minutos = nul
     pedidos_cobrados: 0,
     lugares_bien_atendidos: [],
     estrellas_hoy: [],
+    fiesta_hoy: false,
   };
   if (!esLaPrimera) {
     // El adelanto de Reme: 15 minutos a cada obra que quedó en marcha.
@@ -652,10 +671,20 @@ function unidadesDePaga(resultados, parteDelCorregido) {
   return unidades;
 }
 
-/** Caja que deja un turno, sin cambiar nada: sirve para enseñarla antes de cobrar. */
+/** ¿Tiene ya ese lugar su mejora terminada? */
+export function lugarMejorado(partida, datos, lugar) {
+  return datos.mejoras.lista.some((m) => m.lugar === lugar && hecha(partida, m.id));
+}
+
+/**
+ * Caja que deja un turno, sin cambiar nada: sirve para enseñarla antes de cobrar.
+ * Puesto provisional, tienda abierta o tienda mejorada (la mejora sube la caja de sus turnos).
+ */
 export function cajaDelTurno(partida, datos, { lugar, resultados }) {
   const abierto = hecha(partida, lugar);
-  const base = abierto ? datos.turnos.caja_tienda : datos.turnos.caja_puesto;
+  const t = datos.turnos;
+  let base = abierto ? t.caja_tienda : t.caja_puesto;
+  if (abierto && lugarMejorado(partida, datos, lugar)) base = t.caja_tienda_mejorada ?? t.caja_tienda;
   const completa = !partida.jornada || partida.jornada.turnos_cobrados < datos.tope_de_paga.turnos;
   const parte = completa ? 1 : datos.tope_de_paga.parte_despues_del_tope;
   const unidades = unidadesDePaga(resultados, datos.turnos.parte_del_corregido);
@@ -704,8 +733,7 @@ export function cobrarPedido(partida, datos, { resultados, de_fiesta = false }) 
   const eventos = [];
   const caja = cajaDelPedido(p, datos, { resultados });
   if (de_fiesta) {
-    p.hucha += caja.ladrillos;
-    p.cuenta.ladrillos_a_la_hucha += caja.ladrillos;
+    p.cuenta.ladrillos_a_la_hucha += guardarEnLaHucha(p, datos, caja.ladrillos, eventos);
   } else {
     ingresar(p, datos, caja.ladrillos, eventos);
   }
@@ -739,10 +767,12 @@ export function cobrarMisionDeTresClientes(partida, datos) {
 export function estadoDeLaFiesta(partida, datos, semana) {
   const h = datos.hucha_de_la_fiesta;
   const visible = partida.nivel_cole >= h.pide_nivel;
+  const yaHoy = Boolean(partida.jornada && partida.jornada.fiesta_hoy);
   return {
     visible,
     faltan: Math.max(0, h.meta - partida.hucha),
-    se_puede_celebrar: visible && partida.hucha >= h.meta && semana >= h.desde_semana,
+    ya_hoy: yaHoy,
+    se_puede_celebrar: visible && partida.hucha >= h.meta && semana >= h.desde_semana && !yaHoy,
   };
 }
 
@@ -755,12 +785,16 @@ export function hayPedidosDeFiesta(partida, datos, semana) {
   return semana >= datos.pedidos.pedidos_de_fiesta_desde_semana && partida.hucha < datos.hucha_de_la_fiesta.meta;
 }
 
-/** Celebra la chocolatada: gasta la meta de la hucha y deja lo que sobre para la siguiente. */
+/**
+ * Celebra la chocolatada: gasta la meta de la hucha y deja lo que sobre para la siguiente.
+ * Una por jornada como mucho: es el estreno del día, no algo que se repite a cada rato.
+ */
 export function celebrarLaFiesta(partida, datos, semana) {
   if (!estadoDeLaFiesta(partida, datos, semana).se_puede_celebrar) return { partida, eventos: [], ok: false };
   const p = copiar(partida);
   p.hucha -= datos.hucha_de_la_fiesta.meta;
   p.fiestas += 1;
+  if (p.jornada) p.jornada.fiesta_hoy = true;
   return { partida: p, eventos: [{ tipo: 'fiesta', numero: p.fiestas }], ok: true };
 }
 

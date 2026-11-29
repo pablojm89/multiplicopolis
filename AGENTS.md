@@ -18,6 +18,8 @@ No toques `apps/la-lupa/arte/*.webp` ni `datos/arte.json`: los genera el script 
 
 ## Si vienes a hacer las ilustraciones de Matemópolis
 
+Manda lo que diga el issue del lote: nombra el repositorio, la rama y el commit del encargo, y las rutas tal como están allí. Las de abajo son las de este repositorio (`apps/matemopolis/...`); si el juego vive en su propio repositorio, son las mismas sin `apps/matemopolis/`.
+
 1. Lee **`apps/matemopolis/arte/README.md`** (cómo funciona la zona) y **`apps/matemopolis/arte/GUIA-DE-ESTILO.md`** (cámara, base de los edificios con medidas, paleta y lo que nunca debe aparecer).
 2. El trabajo de cada lote está en **`apps/matemopolis/arte/lote-<n>/ENCARGO.md`**: una imagen, un texto completo. Cópialo tal cual, genera las imágenes en el orden indicado y adjunta las imágenes de entrada que nombre cada texto (la plantilla está en `apps/matemopolis/arte/referencias/`).
 3. Entrégalas como PNG en `apps/matemopolis/arte/entrega/` con el nombre exacto, en una rama tuya `gpt/matemopolis-lote-<n>` (nunca en `main` ni en la rama de Claude), con un `MANIFIESTO.json` de SHA-256. Toca solo esa carpeta. Si no puedes escribir en el repo, dáselas a Pablo con esos nombres.

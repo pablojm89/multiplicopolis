@@ -90,7 +90,7 @@
     },
     "b": {
       "nombre": "Más actual y con más tensión",
-      "texto": "«Más actual y con más tensión». Formas más angulosas y postura dinámica y decidida (el peso en una pierna, los hombros hacia delante), una ceja levantada, media sonrisa y mirada directa al espectador; contraste más fuerte entre luces y sombras. Tiene que parecer protagonista de una serie de aventuras actual, no un personaje de cuento. Sin enfado, sin amenaza y sin nada que dé miedo."
+      "texto": "«Más actual y con más tensión». Formas más angulosas y postura dinámica y decidida (el peso en una pierna, los hombros hacia delante), una ceja levantada, media sonrisa y mirada directa al espectador; más contraste entre lo claro y lo oscuro de los colores, con las mismas sombras que pide el estilo. Decidido, con aire de protagonista, no de personaje de cuento. Sin enfado, sin amenaza y sin nada que dé miedo."
     }
   },
   "_tono_elegido": null,
@@ -588,7 +588,7 @@
     ],
     "frase": "Años con la persiana bajada. Se acabó.",
     "prueba": "Muestra de personaje del tono B, con el mismo Rafa. Se enseña junto a la frase que dice en ese tono.",
-    "encargo": "ARCHIVO: `l0-rafa-tono-b.png`. Juego: Matemópolis: el cole y su barrio, un juego educativo de matemáticas para niñas y niños de 8 a 10 años (3.º y 4.º de Primaria, Andalucía).\n\nESTILO: Maqueta escolar hecha a mano con cartulina, papel recortado y cartón, como un trabajo de clase muy bien acabado: planos de color lisos y mates, capas de papel superpuestas con un pequeño grosor visible en los bordes, pliegues y solapas sencillos y textura suave de cartulina. Formas simples y de silueta clara, con proporciones un poco achatadas, de juguete. Las personas son figuras de papel recortado por capas, de cabeza grande y cara muy expresiva (ojos, cejas y boca grandes). Sombras cortas y suaves solo dentro del propio objeto. Todo nítido: sin desenfoque, sin profundidad de campo, sin viñeta, sin brillos ni destellos y sin aspecto de fotografía.\n\nMUNDO: Un barrio andaluz de hoy, corriente y reconocible, alrededor de un colegio público: casas bajas encaladas con zócalo de color, tejas de barro, toldos, persianas, rejas sencillas, macetas, naranjos en sus alcorques, suelo de albero y aceras de baldosa. Es un barrio de vecinos de toda la vida, no una postal para turistas: sin trajes regionales, sin fiestas religiosas, sin toros y sin monumentos. Paleta común: blanco cal (#F6F1E7), amarillo albero (#E3A93C), azul añil (#2F4B8F), verde hoja de naranjo (#356B3B), rojo teja (#D05F45), naranja (#F08A24) y gris piedra claro (#CFCAC0) para las bases y las aceras. Colores limpios y vivos, de saturación media; nada de negro puro ni de colores fluorescentes. Luz de media mañana, limpia y cálida, que viene siempre de arriba a la izquierda; sombras cortas. Cada cosa se distingue de la de al lado también por lo clara u oscura que es, no solo por su color, porque el juego enseña la misma imagen en blanco y negro cuando el lugar está dormido. Tono cálido y con humor de vecindario; ni cursi ni de preescolar.\n\nTONO: «Más actual y con más tensión». Formas más angulosas y postura dinámica y decidida (el peso en una pierna, los hombros hacia delante), una ceja levantada, media sonrisa y mirada directa al espectador; contraste más fuerte entre luces y sombras. Tiene que parecer protagonista de una serie de aventuras actual, no un personaje de cuento. Sin enfado, sin amenaza y sin nada que dé miedo.\n\nVISTA: Personaje de cuerpo entero, de pie, girado un poco hacia la derecha de la imagen y mirando al espectador. Cabeza grande: el cuerpo mide entre cuatro y cinco cabezas de alto. Ocupa casi todo el alto de la imagen, con margen libre por los cuatro lados: ni los pies, ni la cabeza, ni las manos, ni lo que lleve tocan el borde. Sin suelo, sin sombra en el suelo y sin fondo.\n\nQUÉ SE VE: Rafa, el panadero: hombre grandullón de unos cuarenta y cinco años, con delantal blanco, harina hasta en las cejas, gorro de tela ladeado y un trapo al hombro. Cejas muy expresivas: se le nota todo en la cara. Gesto: se remanga con decisión, con un pie adelantado y el trapo echado al hombro, listo para ponerse a trabajar.\n\nIMÁGENES DE ENTRADA: Imagen 1: `l0-rafa-tono-a.png` (el mismo personaje: la misma cara, la misma ropa y los mismos colores; cambian la actitud y el acabado).\n\nFORMATO: Imagen vertical de 1024 × 1536 píxeles; si no puedes dar ese tamaño exacto, la misma proporción y como mínimo ese tamaño. Fondo totalmente transparente (PNG con canal alfa): sin fondo de color, sin tablero de cuadros dibujado, sin sombra en el suelo y sin halo ni brillo alrededor. Si no puedes dar transparencia de verdad, usa un fondo liso magenta (#FF00FF) y dilo al entregar; nunca un tablero de cuadros.\n\nNUNCA: Nada de texto, letras ni números en ninguna parte: rótulos, carteles, pizarras, papeles, etiquetas, libros, relojes y pantallas van en blanco o con rayitas que no se pueden leer. Nada de monedas, billetes, relojes con cifras, balanzas con escala, reglas graduadas, calendarios, cuadrículas ni gráficos: todo lo que hay que leer o contar con exactitud lo dibuja el juego. Nada de marcas, logotipos, escudos ni banderas. Nada de símbolos religiosos. Nada de personas reales ni de parecidos con personas reales; nada de personajes de series, juegos o películas. Nada de armas, de violencia ni de cosas que den miedo. Nada de trajes regionales, toros ni tópicos de postal."
+    "encargo": "ARCHIVO: `l0-rafa-tono-b.png`. Juego: Matemópolis: el cole y su barrio, un juego educativo de matemáticas para niñas y niños de 8 a 10 años (3.º y 4.º de Primaria, Andalucía).\n\nESTILO: Maqueta escolar hecha a mano con cartulina, papel recortado y cartón, como un trabajo de clase muy bien acabado: planos de color lisos y mates, capas de papel superpuestas con un pequeño grosor visible en los bordes, pliegues y solapas sencillos y textura suave de cartulina. Formas simples y de silueta clara, con proporciones un poco achatadas, de juguete. Las personas son figuras de papel recortado por capas, de cabeza grande y cara muy expresiva (ojos, cejas y boca grandes). Sombras cortas y suaves solo dentro del propio objeto. Todo nítido: sin desenfoque, sin profundidad de campo, sin viñeta, sin brillos ni destellos y sin aspecto de fotografía.\n\nMUNDO: Un barrio andaluz de hoy, corriente y reconocible, alrededor de un colegio público: casas bajas encaladas con zócalo de color, tejas de barro, toldos, persianas, rejas sencillas, macetas, naranjos en sus alcorques, suelo de albero y aceras de baldosa. Es un barrio de vecinos de toda la vida, no una postal para turistas: sin trajes regionales, sin fiestas religiosas, sin toros y sin monumentos. Paleta común: blanco cal (#F6F1E7), amarillo albero (#E3A93C), azul añil (#2F4B8F), verde hoja de naranjo (#356B3B), rojo teja (#D05F45), naranja (#F08A24) y gris piedra claro (#CFCAC0) para las bases y las aceras. Colores limpios y vivos, de saturación media; nada de negro puro ni de colores fluorescentes. Luz de media mañana, limpia y cálida, que viene siempre de arriba a la izquierda; sombras cortas. Cada cosa se distingue de la de al lado también por lo clara u oscura que es, no solo por su color, porque el juego enseña la misma imagen en blanco y negro cuando el lugar está dormido. Tono cálido y con humor de vecindario; ni cursi ni de preescolar.\n\nTONO: «Más actual y con más tensión». Formas más angulosas y postura dinámica y decidida (el peso en una pierna, los hombros hacia delante), una ceja levantada, media sonrisa y mirada directa al espectador; más contraste entre lo claro y lo oscuro de los colores, con las mismas sombras que pide el estilo. Decidido, con aire de protagonista, no de personaje de cuento. Sin enfado, sin amenaza y sin nada que dé miedo.\n\nVISTA: Personaje de cuerpo entero, de pie, girado un poco hacia la derecha de la imagen y mirando al espectador. Cabeza grande: el cuerpo mide entre cuatro y cinco cabezas de alto. Ocupa casi todo el alto de la imagen, con margen libre por los cuatro lados: ni los pies, ni la cabeza, ni las manos, ni lo que lleve tocan el borde. Sin suelo, sin sombra en el suelo y sin fondo.\n\nQUÉ SE VE: Rafa, el panadero: hombre grandullón de unos cuarenta y cinco años, con delantal blanco, harina hasta en las cejas, gorro de tela ladeado y un trapo al hombro. Cejas muy expresivas: se le nota todo en la cara. Gesto: se remanga con decisión, con un pie adelantado y el trapo echado al hombro, listo para ponerse a trabajar.\n\nIMÁGENES DE ENTRADA: Imagen 1: `l0-rafa-tono-a.png` (el mismo personaje: la misma cara, la misma ropa y los mismos colores; cambian la actitud y el acabado).\n\nFORMATO: Imagen vertical de 1024 × 1536 píxeles; si no puedes dar ese tamaño exacto, la misma proporción y como mínimo ese tamaño. Fondo totalmente transparente (PNG con canal alfa): sin fondo de color, sin tablero de cuadros dibujado, sin sombra en el suelo y sin halo ni brillo alrededor. Si no puedes dar transparencia de verdad, usa un fondo liso magenta (#FF00FF) y dilo al entregar; nunca un tablero de cuadros.\n\nNUNCA: Nada de texto, letras ni números en ninguna parte: rótulos, carteles, pizarras, papeles, etiquetas, libros, relojes y pantallas van en blanco o con rayitas que no se pueden leer. Nada de monedas, billetes, relojes con cifras, balanzas con escala, reglas graduadas, calendarios, cuadrículas ni gráficos: todo lo que hay que leer o contar con exactitud lo dibuja el juego. Nada de marcas, logotipos, escudos ni banderas. Nada de símbolos religiosos. Nada de personas reales ni de parecidos con personas reales; nada de personajes de series, juegos o películas. Nada de armas, de violencia ni de cosas que den miedo. Nada de trajes regionales, toros ni tópicos de postal."
   },
   "l0-tachon": {
     "lote": 0,
@@ -802,7 +802,7 @@
     "modo": "nueva",
     "inventario": "Lámina de la calle y lámina del barrio entero dormido",
     "estado": "pendiente-del-estilo",
-    "descripcion": "La calle del Colegio entera, vacía y a pleno color: suelo de albero, aceras de baldosa, naranjos en sus alcorques, tapias encaladas y, a la derecha, una placita. Lleva diez solares vacíos: una fila de cinco al fondo (el del centro, doble de ancho, es el del colegio) y otra fila de cinco delante, con la calle entre las dos. Delante del solar del colegio queda sitio libre para una cancela, una fuente y un porche; en la placita, sitio para un tablón, un buzón y un farol. La colocación exacta de los solares se copia de la maqueta del mapa antes de lanzar el encargo.",
+    "descripcion": "La calle del Colegio entera, vacía y a pleno color: suelo de albero, aceras de baldosa, naranjos en sus alcorques, tapias encaladas y, a la derecha, una placita. Lleva diez solares vacíos: una fila de cinco al fondo (el del centro, doble de ancho, es el del colegio) y otra fila de cinco delante, con la calle entre las dos. Delante del solar del colegio queda sitio libre para una cancela, una fuente, un porche y las obras del patio; en la placita, sitio para un tablón, un buzón y un farol. La colocación exacta de los solares se copia de la maqueta del mapa antes de lanzar el encargo.",
     "uso": "Fondo del mapa de la calle (disposición «Mapa», zona central de 974 × 688 a 1366 × 768). Encima van los edificios, cada uno en su solar.",
     "encargo": null
   },
@@ -853,7 +853,10 @@
       }
     ],
     "uso": "El mapa de la calle (disposición «Mapa»), en su solar; la pantalla de inauguración, a tamaño grande, con la ola de color; y, en gris, cuando el lugar está dormido.",
-    "encargo": null
+    "encargo": null,
+    "obras": [
+      "conserjeria"
+    ]
   },
   "aula-n1": {
     "lote": 1,
@@ -880,7 +883,10 @@
       }
     ],
     "uso": "El mapa de la calle (disposición «Mapa»), en su solar; la pantalla de inauguración, a tamaño grande, con la ola de color; y, en gris, cuando el lugar está dormido.",
-    "encargo": null
+    "encargo": null,
+    "obras": [
+      "aula"
+    ]
   },
   "huerto-n1": {
     "lote": 1,
@@ -907,7 +913,10 @@
       }
     ],
     "uso": "El mapa de la calle (disposición «Mapa»), en su solar; la pantalla de inauguración, a tamaño grande, con la ola de color; y, en gris, cuando el lugar está dormido.",
-    "encargo": null
+    "encargo": null,
+    "obras": [
+      "huerto"
+    ]
   },
   "panaderia-n1": {
     "lote": 1,
@@ -934,7 +943,10 @@
       }
     ],
     "uso": "El mapa de la calle (disposición «Mapa»), en su solar; la pantalla de inauguración, a tamaño grande, con la ola de color; y, en gris, cuando el lugar está dormido.",
-    "encargo": null
+    "encargo": null,
+    "obras": [
+      "panaderia"
+    ]
   },
   "papeleria-n1": {
     "lote": 1,
@@ -961,7 +973,10 @@
       }
     ],
     "uso": "El mapa de la calle (disposición «Mapa»), en su solar; la pantalla de inauguración, a tamaño grande, con la ola de color; y, en gris, cuando el lugar está dormido.",
-    "encargo": null
+    "encargo": null,
+    "obras": [
+      "papeleria"
+    ]
   },
   "colegio-n1": {
     "lote": 1,
@@ -980,7 +995,7 @@
     "modo": "nueva",
     "inventario": "El colegio, en dos aspectos",
     "estado": "pendiente-del-estilo",
-    "descripcion": "El colegio del barrio recién reabierto. Ocupa dos solares: su base es un rombo alargado, como dos bases normales unidas por un lado, y la imagen es apaisada. Edificio de dos plantas, encalado, con zócalo amarillo albero, tejado de teja, dos filas de ventanas con las persianas subidas y una puerta principal grande de madera en la fachada derecha, con una placa lisa y en blanco al lado. Delante, un trozo de patio de albero sin pintar. Sin cancela, sin fuente y sin porche: esas piezas van aparte. Sin mástil ni bandera. Las medidas exactas de esta base doble se fijan, con su propia plantilla, al cerrar el lote 0.",
+    "descripcion": "El colegio del barrio recién reabierto. Ocupa dos solares: su base es un rombo alargado, como dos bases normales unidas por un lado, y la imagen es apaisada. Edificio de dos plantas, encalado, con zócalo amarillo albero, tejado de teja, dos filas de ventanas con las persianas viejas, descoloridas y subidas y una puerta principal grande de madera en la fachada derecha, con una placa lisa y en blanco al lado. Delante, un trozo de patio de tierra, liso y sin pintar, sin árboles. Sin cancela, sin fuente, sin porche y nada colgado en la fachada derecha encima de la puerta: esas piezas van aparte. Sin mástil ni bandera. Las medidas exactas de esta base doble se fijan, con su propia plantilla, al cerrar el lote 0.",
     "uso": "El mapa de la calle, en el solar doble del centro, mientras el cole está en nivel 1. El juego escribe en la placa el nivel y los vecinos.",
     "encargo": null
   },
@@ -1147,7 +1162,15 @@
       "El templete: un templete de música de ocho lados, de hierro, con zócalo de azulejo, tres escalones y atriles."
     ],
     "uso": "Recortadas, van sobre la lámina de la calle: los arreglos, delante del colegio; la pieza elegida, en el solar libre de la plaza.",
-    "encargo": null
+    "encargo": null,
+    "obras": [
+      "cancela",
+      "fuente",
+      "porche",
+      "quiosco",
+      "petanca",
+      "templete"
+    ]
   },
   "reme-jarras": {
     "lote": 1,
@@ -1587,7 +1610,10 @@
     "conserva": "la base de rombo, con su tamaño y su posición en la imagen; la cámara; la luz; los colores; las paredes, el zócalo, la puerta y todo lo que no se nombra arriba. El edificio no se mueve ni cambia de tamaño. Fondo totalmente transparente, como el original.",
     "comparar_con": "conserjeria-n1",
     "uso": "El mapa de la calle y la inauguración de la mejora: es el segundo aspecto del lugar, cuando se compra su mejora.",
-    "encargo": null
+    "encargo": null,
+    "obras": [
+      "taller-de-reme"
+    ]
   },
   "aula-n2": {
     "lote": 2,
@@ -1611,7 +1637,10 @@
     "conserva": "la base de rombo, con su tamaño y su posición en la imagen; la cámara; la luz; los colores; las paredes, el zócalo, la puerta y todo lo que no se nombra arriba. El edificio no se mueve ni cambia de tamaño. Fondo totalmente transparente, como el original.",
     "comparar_con": "aula-n1",
     "uso": "El mapa de la calle y la inauguración de la mejora: es el segundo aspecto del lugar, cuando se compra su mejora.",
-    "encargo": null
+    "encargo": null,
+    "obras": [
+      "pizarra-nueva"
+    ]
   },
   "huerto-n2": {
     "lote": 2,
@@ -1635,7 +1664,10 @@
     "conserva": "la base de rombo, con su tamaño y su posición en la imagen; la cámara; la luz; los colores; las paredes, el zócalo, la puerta y todo lo que no se nombra arriba. El edificio no se mueve ni cambia de tamaño. Fondo totalmente transparente, como el original.",
     "comparar_con": "huerto-n1",
     "uso": "El mapa de la calle y la inauguración de la mejora: es el segundo aspecto del lugar, cuando se compra su mejora.",
-    "encargo": null
+    "encargo": null,
+    "obras": [
+      "riego"
+    ]
   },
   "panaderia-n2": {
     "lote": 2,
@@ -1659,7 +1691,10 @@
     "conserva": "la base de rombo, con su tamaño y su posición en la imagen; la cámara; la luz; los colores; las paredes, el zócalo, la puerta y todo lo que no se nombra arriba. El edificio no se mueve ni cambia de tamaño. Fondo totalmente transparente, como el original.",
     "comparar_con": "panaderia-n1",
     "uso": "El mapa de la calle y la inauguración de la mejora: es el segundo aspecto del lugar, cuando se compra su mejora.",
-    "encargo": null
+    "encargo": null,
+    "obras": [
+      "horno-nuevo"
+    ]
   },
   "papeleria-n2": {
     "lote": 2,
@@ -1683,7 +1718,10 @@
     "conserva": "la base de rombo, con su tamaño y su posición en la imagen; la cámara; la luz; los colores; las paredes, el zócalo, la puerta y todo lo que no se nombra arriba. El edificio no se mueve ni cambia de tamaño. Fondo totalmente transparente, como el original.",
     "comparar_con": "papeleria-n1",
     "uso": "El mapa de la calle y la inauguración de la mejora: es el segundo aspecto del lugar, cuando se compra su mejora.",
-    "encargo": null
+    "encargo": null,
+    "obras": [
+      "estanterias"
+    ]
   },
   "colegio-n2": {
     "lote": 2,
@@ -1707,7 +1745,11 @@
     "conserva": "la base de rombo, con su tamaño y su posición en la imagen; la cámara; la luz; los colores; las paredes, el zócalo, la puerta y todo lo que no se nombra arriba. El edificio no se mueve ni cambia de tamaño. Fondo totalmente transparente, como el original.",
     "comparar_con": "colegio-n1",
     "uso": "El mapa de la calle, en el solar doble, desde que el cole sube a nivel 2. El nivel 3 usa este mismo aspecto: lo distinguen la placa, que escribe el juego, y los preparativos de la fiesta.",
-    "encargo": null
+    "encargo": null,
+    "obras": [
+      "cole-2",
+      "cole-3"
+    ]
   },
   "hoja-adornos": {
     "lote": 2,
@@ -1735,11 +1777,54 @@
       "Un buzón de pie de color azul añil, sin logotipo ni letras, con la ranura a la vista."
     ],
     "uso": "Recortados, van sobre la lámina de la calle: el niño los compra y los coloca; el buzón está siempre en la plaza y recibe las cartas de Tachón.",
+    "encargo": null,
+    "obras": [
+      "naranjo",
+      "banco",
+      "farola",
+      null
+    ]
+  },
+  "hoja-obras-del-patio": {
+    "lote": 2,
+    "orden": 8,
+    "tipo": "hoja",
+    "nombre": "Hoja de obras del patio y de la fachada: los otros cinco arreglos del cole",
+    "tamano": [
+      1536,
+      1024
+    ],
+    "final": [
+      1536,
+      1024
+    ],
+    "transparente": true,
+    "modo": "nueva",
+    "inventario": "Una hoja más de obras pequeñas (albero, naranjos del patio, pista pintada, reloj de la fachada y persianas)",
+    "fuera_de_la_tabla": "La tabla del apartado 12.3 del concepto dibuja tres arreglos; el párrafo de debajo deja al documento de arte elegir entre una hoja más de obras pequeñas, que sube el total a 48, o pintarlos por programa. Se elige la hoja: los cinco son arreglos que se compran, se inauguran y viajan en el código del barrio.",
+    "estado": "pendiente-del-estilo",
+    "vista": "hoja-piezas",
+    "descripcion": "Cinco piezas en dos filas: tres arriba y dos abajo.",
+    "celdas": [
+      "El albero del patio: un trozo de patio recién cubierto de albero amarillo, liso y apisonado, con forma de rombo apaisado como los solares y un bordillo bajo de ladrillo, con un rastrillo apoyado en una esquina.",
+      "Los naranjos del patio: dos naranjos jóvenes con naranjas, plantados en un mismo arriate alargado de ladrillo encalado, de modo que formen una sola pieza.",
+      "La pista pintada: un rectángulo de suelo de cemento liso con las rayas de una pista de juego recién pintadas en blanco y azul añil (una raya en medio, un círculo en el centro y un área en cada punta) y dos porterías pequeñas de hierro.",
+      "Un reloj de fachada sin cifras ni agujas, redondo, con marco de hierro forjado, un tejadillo de teja encima y una ménsula para colgarlo de la pared, con la esfera totalmente lisa y en blanco (las agujas las pone el juego), visto con la misma inclinación que la fachada derecha de los edificios.",
+      "Las persianas del cole: una tira de cuatro persianas enrollables nuevas, de lamas verde hoja de naranjo, bajadas hasta la mitad, cada una con su cajón encalado y unidas por una misma repisa, de modo que formen una sola pieza, vista con la misma inclinación que la fachada derecha de los edificios."
+    ],
+    "obras": [
+      "albero",
+      "naranjos",
+      "pista-pintada",
+      "reloj-de-la-fachada",
+      "persianas"
+    ],
+    "uso": "Recortadas, van sobre el colegio: el albero, los naranjos y la pista, en el patio de delante; el reloj y las persianas, sobre la fachada derecha, en el sitio que Claude mide en los dos aspectos del colegio, como la puerta (supuesto: que casen sin retocar; si no casan, el reloj y las persianas se pintan por programa sobre el colegio).",
     "encargo": null
   },
   "apoyo-barra": {
     "lote": 2,
-    "orden": 8,
+    "orden": 9,
     "tipo": "personaje",
     "nombre": "La seño de apoyo · ofreciendo una barra",
     "tamano": [
@@ -1760,7 +1845,7 @@
   },
   "apoyo-recta": {
     "lote": 2,
-    "orden": 9,
+    "orden": 10,
     "tipo": "personaje",
     "nombre": "La seño de apoyo · desenrollando la cinta",
     "tamano": [
@@ -1787,7 +1872,7 @@
   },
   "apoyo-carrito": {
     "lote": 2,
-    "orden": 10,
+    "orden": 11,
     "tipo": "personaje",
     "nombre": "La seño de apoyo · recogiendo el carrito",
     "tamano": [
@@ -1814,7 +1899,7 @@
   },
   "tachon-papel": {
     "lote": 2,
-    "orden": 11,
+    "orden": 12,
     "tipo": "personaje",
     "nombre": "Don Próspero Tachón · ofreciendo un papel con sonrisa",
     "tamano": [
@@ -1835,7 +1920,7 @@
   },
   "tachon-reloj": {
     "lote": 2,
-    "orden": 12,
+    "orden": 13,
     "tipo": "personaje",
     "nombre": "Don Próspero Tachón · mirando su reloj con suficiencia",
     "tamano": [
@@ -1862,7 +1947,7 @@
   },
   "tachon-corbata": {
     "lote": 2,
-    "orden": 13,
+    "orden": 14,
     "tipo": "personaje",
     "nombre": "Don Próspero Tachón · recolocándose la corbata",
     "tamano": [
@@ -1889,7 +1974,7 @@
   },
   "hoja-vecinos-con-mania": {
     "lote": 2,
-    "orden": 14,
+    "orden": 15,
     "tipo": "hoja",
     "nombre": "Hoja de los seis clientes con manía",
     "tamano": [
@@ -1919,7 +2004,7 @@
   },
   "hoja-poblacion": {
     "lote": 2,
-    "orden": 15,
+    "orden": 16,
     "tipo": "hoja",
     "nombre": "Hoja de seis figuritas de población",
     "tamano": [
@@ -1949,7 +2034,7 @@
   },
   "hoja-centimo": {
     "lote": 2,
-    "orden": 16,
+    "orden": 17,
     "tipo": "hoja",
     "nombre": "Hoja de Céntimo, el gato de Reme, en tres posturas",
     "tamano": [

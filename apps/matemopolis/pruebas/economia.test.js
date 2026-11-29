@@ -5,7 +5,7 @@
 // Tres grupos:
 //   1. Los datos (datos/economia.json) son leíbles por un niño de 3.º y no se contradicen.
 //   2. Las reglas (sim/economia.js) hacen lo que dice diseno/01-economia-y-reloj.md.
-//   3. «La comprobación que importa» del apartado 2.1 del concepto y las seis cotas del final
+//   3. «La comprobación que importa» del apartado 2.1 del concepto y las siete cotas del final
 //      de su apartado 7, medidas con los alumnos robot de herramientas/simular-economia.js.
 //
 // Las pruebas marcadas «todo» son cotas que hoy NO se cumplen y se sabe por qué (está contado
@@ -102,6 +102,31 @@ describe('1. Los datos de la primera calle', () => {
       assert.ok(lugar && lugar.tipo === 'lugar', `${m.id}: lugar «${m.lugar}»`);
       assert.ok(lugar.semana <= eco.obraDelCatalogo(datos, m.id).semana);
     }
+  });
+
+  it('la hucha de la fiesta tiene tope, que es el número más alto del ciclo, y su meta cabe de sobra', () => {
+    assert.equal(datos.hucha_de_la_fiesta.tope, 9999);
+    assert.ok(datos.hucha_de_la_fiesta.meta < datos.hucha_de_la_fiesta.tope);
+  });
+
+  it('el almacén, con todos los arreglos hechos, tampoco pasa de 9 999', () => {
+    assert.ok(datos.almacen.base + datos.almacen.por_arreglo * datos.arreglos.lista.length <= 9999);
+  });
+
+  it('las dos variantes de la calle que esperan decisión son de números leíbles: precios redondos y cada obra en una sola semana', () => {
+    const d = sim.variante(datos, 'una-pequena-por-llave');
+    const lista = eco.catalogo(d).lista;
+    assert.equal(lista.length - d.inicio.hechas.length, 26);
+    const abiertas = d.calendario.semanas.flatMap((x) => x.abre);
+    assert.equal(new Set(abiertas).size, abiertas.length);
+    for (const semana of [5, 6, 7, 8, 9, 10]) {
+      const pequenas = lista.filter((o) => o.semana === semana && o.precio <= 80 && o.tipo === 'arreglo');
+      assert.equal(pequenas.length, 1, `semana ${semana}: una obra pequeña`);
+      assert.equal(pequenas[0].precio % 10, 0);
+    }
+    const m = sim.variante(datos, 'mejoras-que-rinden');
+    assert.equal(m.caja_de_la_noche.por_mejora % 5, 0);
+    assert.equal(m.turnos.caja_tienda_mejorada % 5, 0);
   });
 
   it('el almacén vacío de arreglos ya alcanza para la compra más cara', () => {
@@ -477,6 +502,46 @@ describe('2. Las reglas', () => {
     assert.equal(eco.problemasDelPedido(datos, 60), 1);
   });
 
+  it('la hucha de la fiesta no pasa de su tope; lo que ya no cabe no se apunta en ningún contador', () => {
+    let p = abrir(partidaDeLaSemana3());
+    p.hucha = datos.hucha_de_la_fiesta.tope - 10;
+    p.ladrillos = eco.capacidadDelAlmacen(p, datos);
+    const r = eco.cobrarTurno(p, datos, { lugar: 'panaderia', resultados: Array(5).fill('primera') });
+    assert.equal(r.partida.hucha, datos.hucha_de_la_fiesta.tope);
+    assert.equal(r.partida.cuenta.ladrillos_sin_sitio, 40);
+    assert.ok(r.eventos.some((e) => e.tipo === 'hucha-llena'));
+    // Lo mismo con las chispas que rebosan del farol y con un pedido de la fiesta.
+    let q = r.partida;
+    q.chispas_farol = datos.farol.capacidad;
+    q = eco.darChispas(q, datos, 3).partida;
+    assert.equal(q.hucha, datos.hucha_de_la_fiesta.tope);
+    q = eco.cobrarPedido(q, datos, { resultados: ['primera'], de_fiesta: true }).partida;
+    assert.equal(q.hucha, datos.hucha_de_la_fiesta.tope);
+  });
+
+  it('la chocolatada se celebra una vez por jornada como mucho, aunque la hucha dé para más', () => {
+    const p = abrir(partidaDeLaSemana3(), 12);
+    p.nivel_cole = 3;
+    p.hucha = 3 * datos.hucha_de_la_fiesta.meta;
+    const r = eco.celebrarLaFiesta(p, datos, 12);
+    assert.ok(r.ok);
+    assert.equal(eco.celebrarLaFiesta(r.partida, datos, 12).ok, false, 'otra en la misma jornada, no');
+    assert.equal(eco.estadoDeLaFiesta(r.partida, datos, 12).ya_hoy, true);
+    const manana = abrir(eco.tocarElTimbre(r.partida).partida, 12);
+    assert.ok(eco.celebrarLaFiesta(manana, datos, 12).ok, 'en la jornada siguiente, sí');
+  });
+
+  it('la mejora no cambia la caja del turno de su lugar, salvo en la variante «mejoras-que-rinden»', () => {
+    const p = abrir(partidaDeLaSemana3(), 7);
+    p.hechas.push('horno-nuevo');
+    const cinco = Array(5).fill('primera');
+    assert.equal(eco.cajaDelTurno(p, datos, { lugar: 'panaderia', resultados: cinco }).ladrillos, 50);
+    const d = sim.variante(datos, 'mejoras-que-rinden');
+    assert.equal(eco.cajaDelTurno(p, d, { lugar: 'panaderia', resultados: cinco }).ladrillos, 60);
+    assert.equal(eco.cajaDelTurno(p, d, { lugar: 'papeleria', resultados: cinco }).ladrillos, 50, 'solo el lugar mejorado');
+    assert.equal(eco.cajaDeLaNoche(p, d).mejoras, 15);
+  });
+
   it('la chocolatada pide el cole en nivel 3, la hucha llena y la semana 12', () => {
     const p = partidaDeLaSemana3();
     p.hucha = datos.hucha_de_la_fiesta.meta + 40;
@@ -513,7 +578,7 @@ describe('2. Las reglas', () => {
 });
 
 // =============================================================================================
-describe('3. La comprobación que importa y las seis cotas del concepto', () => {
+describe('3. La comprobación que importa y las siete cotas del concepto', () => {
   let R;
   const unaPorSemana = () => R.escenarios.filter((e) => e.escenario.jornadas_por_semana === 1);
   const nombre = (e) => `${e.escenario.jornadas_por_semana} por semana y ${e.escenario.respuestas} respuestas`;
@@ -686,6 +751,30 @@ describe('3. La comprobación que importa y las seis cotas del concepto', () => 
     it('con dos y tres jornadas por semana y el calendario por semanas', { todo: 'No: entre el 32 y el 82 % de la jornada, porque las llaves van por semanas y en una de cada tres jornadas (con dos por semana) o en una de cada dos (con tres) no hay nada abierto que comprar. Ver el apartado 9.' }, () => {
       for (const e of R.escenarios.filter((x) => x.escenario.jornadas_por_semana > 1)) {
         assert.ok(e.robots.medio.farol_lleno_media <= TERCIO, `${nombre(e)}: ${(e.robots.medio.farol_lleno_media * 100).toFixed(0)} %`);
+      }
+    });
+  });
+
+  // ---------------------------------------------------------------------------------------
+  describe('Cota 7: con una jornada semanal, el alumno lento también abre los cinco lugares de la calle, y gana su título, dentro de las 12 jornadas', () => {
+    it('en todas las tiradas, también la peor, y para los tres robots', () => {
+      for (const e of unaPorSemana()) {
+        for (const robot of ['lento', 'medio', 'rapido']) {
+          const r = e.robots[robot];
+          assert.equal(r.tiradas_sin_titulo, 0, `${robot}, ${nombre(e)}: ${r.tiradas_sin_titulo} tiradas sin los cinco lugares`);
+          assert.ok(r.jornada_titulo_peor <= 12, `${robot}, ${nombre(e)}: jornada ${r.jornada_titulo_peor}`);
+        }
+      }
+    });
+  });
+
+  // ---------------------------------------------------------------------------------------
+  describe('Además: ningún contador que ve el niño pasa de 9 999 (apartado 3 del concepto)', () => {
+    it('ni los ladrillos, ni el farol, ni las estrellas, ni la hucha, ni las fiestas, ni los vecinos, en ninguno de los nueve escenarios', () => {
+      for (const e of R.escenarios) {
+        for (const [robot, r] of Object.entries(e.robots)) {
+          assert.ok(r.contador_mas_alto <= 9999, `${robot}, ${nombre(e)}: ${r.contador_mas_alto}`);
+        }
       }
     });
   });

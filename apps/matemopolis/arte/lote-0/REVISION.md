@@ -87,9 +87,14 @@ Se miran juntos los dos Rafa, cada uno con su frase, y se leen en voz alta las d
 | La frase de Rafa al inaugurar | «¡Abierto! Llevaba años con ganas de decirlo.» | «Años con la persiana bajada. Se acabó.» |
 | A Pablo le convence más | | |
 | Lo eligen (de 4 alumnos) | | |
-| Algún alumno dice que da miedo o que está enfadado | | |
+| Alumnos que dicen que es «de pequeños» o «ñoño» | | |
+| Alumnos que dicen que da miedo o que está enfadado | | |
 
-**Criterio.** Gana el tono que elijan Pablo y al menos dos alumnos. Si no coinciden, decide Pablo. Si algún alumno dice del tono B que da miedo, B se descarta.
+Los dos Rafa están dibujados en el mismo estilo, el 1, para que solo cambie el tono. Al preguntar se pide que se fijen en cómo está Rafa y en lo que dice, no en el dibujo.
+
+**Criterio.** Las dos salidas tienen el mismo listón: un tono se descarta si **dos o más** de los cuatro alumnos dicen que es «de pequeños» o «ñoño», o si dos o más dicen que da miedo o que está enfadado. Entre los que quedan, gana el que elijan Pablo y al menos dos alumnos; si no coinciden, decide Pablo. Si se descartan los dos, se reescriben los textos de los dos tonos y se repiten los dos Rafa.
+
+**Si gana el estilo 2 o el 3,** este resultado es provisional: el lote 0 bis dibuja los dos Rafa en el estilo ganador, se repite esta decisión con esa pareja y con los mismos alumnos, y solo entonces se fija el tono.
 
 ### Decisión 3 · La cámara, la escala y la base; y el nivel 2 por edición
 
@@ -172,7 +177,7 @@ Tres o cuatro alumnos, **de uno en uno**, para que no se copien la respuesta. Ci
 
 **Los dos tonos (los dos Rafa, con su frase leída en voz alta):**
 
-5. ¿Cuál de los dos te gusta más? ¿Por qué?
+5. Fíjate solo en cómo está Rafa y en lo que dice, no en el dibujo. ¿Cuál de los dos te gusta más? ¿Por qué? ¿Alguno te parece para niños más pequeños? ¿Alguno te da miedo o parece enfadado?
 6. (Con las dos cartas de Tachón.) ¿Cuál leerías entera? ¿Cuál de los dos Tachón te da más ganas de pillarlo?
 7. ¿Hay alguna frase que te suene a libro de texto?
 
@@ -195,7 +200,7 @@ Tres o cuatro alumnos, **de uno en uno**, para que no se copien la respuesta. Ci
 | 2. Estilo que elige | | | | |
 | 3. Estilo «de pequeños» | | | | |
 | 4. Reconoce el sitio y el oficio | | | | |
-| 5. Tono que elige | | | | |
+| 5. Tono que elige; si alguno es «de pequeños» o da miedo | | | | |
 | 6. Carta que leería y Tachón que quiere pillar | | | | |
 | 7. Frase que suena a libro de texto | | | | |
 | 8 y 9. Tachón: se fía, miedo, risa, ganas de pillarlo | | | | |
@@ -211,10 +216,10 @@ Tres o cuatro alumnos no son una muestra: sirven para descartar lo que clarament
 | Si pasa esto | Se hace esto |
 |---|---|
 | **Gana el estilo 1** y la decisión 3 está aprobada | Claude fija el estilo (`--elegir-estilo cartulina`), guarda como referencia las imágenes aprobadas y prepara los encargos de la primera calle, que se lanzan después del piloto |
-| **Gana el estilo 2 o el 3** | Antes de fijarlo se pide un lote 0 bis de 7 imágenes en ese estilo (el nivel 2, la Papelería, la calle, los otros dos gestos de Reme y los dos Rafa), porque la cámara, la edición y los gestos solo se han probado en el estilo 1 |
+| **Gana el estilo 2 o el 3** | Antes de fijarlo se pide un lote 0 bis de 7 imágenes en ese estilo (el nivel 2, la Papelería, la calle, los otros dos gestos de Reme y los dos Rafa), porque la cámara, la edición, los gestos y los dos tonos solo se han probado en el estilo 1. Con los dos Rafa nuevos se repite la decisión 2 antes de fijar el tono |
 | **Ningún estilo cumple el criterio** | Una ronda de corrección del texto del estilo que más se acerque, con las mismas tres imágenes. Si tampoco, se le llevan a Pablo dos estilos nuevos, que es una decisión suya |
-| **Gana el tono A** | Los textos siguen como están (el guion está escrito en A). Claude fija el tono (`--elegir-tono a`) y los personajes de la calle se encargan con el texto del tono A |
-| **Gana el tono B** | Cambian tres grupos de textos y ninguna cuenta: lo que dice Reme en las inauguraciones, las cartas de Tachón y la despedida de cada papel. Claude fija el tono (`--elegir-tono b`) y los personajes de la calle se encargan con el texto del tono B |
+| **Gana el tono A** (en el estilo ganador) | Los textos siguen como están (el guion está escrito en A). Claude fija el tono (`--elegir-tono a`) y los personajes de la calle se encargan con el texto del tono A |
+| **Gana el tono B** (en el estilo ganador) | Cambian tres grupos de textos y ninguna cuenta: lo que dice Reme en las inauguraciones, las cartas de Tachón y la despedida de cada papel. Claude fija el tono (`--elegir-tono b`) y los personajes de la calle se encargan con el texto del tono B |
 | **Las bases no coinciden** (decisión 3), pero el ángulo sí | Una ronda de corrección. Si sigue igual, Claude coloca y escala cada edificio por programa con las medidas que ya toma el integrador |
 | **El ángulo cambia de un edificio a otro** | Una ronda de corrección con el texto de la vista reforzado. Si sigue igual, hay que cambiar la vista del mapa, que es una decisión del concepto: se le plantea a Pablo antes de dibujar nada más |
 | **El nivel 2 por edición mueve o cambia el edificio** | Una ronda. Si sigue igual, el nivel 2 se dibuja como edificio nuevo con el nivel 1 de referencia, o se reduce a adornos que pone el juego encima |

@@ -15,6 +15,7 @@
     "fracciones": "propias",
     "denominador_maximo": 12,
     "principales_por_trimestre_maximo": 10,
+    "nombre_corto_maximo": 32,
     "cuarto_y_mitad": {
       "gramos": 750,
       "otras_zonas_gramos": 375,
@@ -27,6 +28,7 @@
   "campos_de_cada_destreza": {
     "id": "Identificador estable, en minúsculas y con guiones. No se cambia nunca: de él cuelgan el perfil del niño y el generador.",
     "nombre": "Como lo ve el niño en «Mi libreta» y en los talleres de tarde.",
+    "nombre_corto": "Lo que se dice al niño en el timbre y lo que copia en el resguardo de salida: en plural, empieza por «los» o «las» y tiene 32 letras como mucho (contando los espacios), para que encaje detrás de «Ya te salen…», «Tu hueso de hoy:…» y «Mi hueso de hoy:…» y quepa en un renglón. Lo llevan todas las que se corrigen solas y las de 1.er ciclo.",
     "bloque": "Uno de los bloques de la lista «bloques».",
     "ciclo": "2 para las destrezas de 3.º y 4.º; 1 para los escalones previos de 1.º y 2.º.",
     "tipo": "principal (con medalla), practica (sin medalla), primer-ciclo o maestro (no se corrige sola).",
@@ -42,12 +44,16 @@
     "capitulo": "Capítulo con el que se entrega su contenido (su pantalla de trabajo y su generador), no el capítulo en que el niño la ve.",
     "lugares": "Lugares donde sale. Un lugar puede ser de un capítulo posterior: allí reaparece.",
     "entradas": "Por dónde entra: turno, pedido, gestion, ronda o aula.",
+    "vecinos_con_mania": "Opcional. Los vecinos con manía del guion (datos/textos-calle-1.json) que traen esta destreza al mostrador, y en qué mostradores. Esos mostradores pueden no estar en «lugares»: allí la destreza solo llega con su vecino, en un turno. La herramienta coteja esta lista con la del guion.",
     "acciones": "Números de las acciones del apartado 4.2 del concepto a las que da contenido.",
     "respuesta": "Forma principal de responder. «respuestas_alternativas» son las otras que usa en algún escalón.",
     "respuestas_mas_adelante": "Opcional. Formas de responder de un capítulo posterior que la destreza usará cuando existan. En la primera calle no se usan.",
     "prerrequisitos": "Destrezas que hay que tener antes; el motor de dominio baja a ellas cuando esta se atasca.",
     "generador": "Archivo previsto para su generador de cuentas (una destreza, un archivo).",
-    "escalones": "Tres escalones de dificultad con un ejemplo resuelto cada uno. El oro se certifica en el tercero. «comprobacion» son las cuentas que la herramienta vuelve a hacer. En el escalón alto de algunas destrezas que vuelven en 4.º, «cuarto» trae la descripción y el ejemplo con los números de 4.º.",
+    "variantes": "En las destrezas con medalla de las dos listas de la primera calle: las variantes del escalón alto en las que hay que acertar al menos una vez para el oro (concepto, apartado 8: con resto y sin resto, al revés…). Donde ya hay generador, son las suyas. Una lista vacía quiere decir que el escalón alto no tiene variantes que exigir.",
+    "fluidez": "En las destrezas de las dos listas: true si el oro pide respuesta ágil (tablas y cálculo de cabeza).",
+    "opciones": "Opcional. Cuántas opciones hay cuando la forma principal de responder es elegir una opción.",
+    "escalones": "Tres escalones de dificultad con un ejemplo resuelto cada uno. El oro se certifica en el tercero. «comprobacion» son las cuentas que la herramienta vuelve a hacer. En el escalón alto de algunas destrezas que vuelven en 4.º, «cuarto» trae la descripción y el ejemplo con los números de 4.º. Un escalón 1 o 2 puede llevar «equivale» (el id de un prerrequisito) si es la misma tarea que el escalón alto de ese prerrequisito: lo hecho ahí cuenta también para él. Hoy ninguno lo lleva, porque en ningún caso coinciden.",
     "nota": "Opcional. Aclaración o excepción."
   },
   "bloques": [
@@ -865,6 +871,7 @@
     {
       "id": "sumar-y-restar-hasta-20",
       "nombre": "Sumar y restar de cabeza hasta 20",
+      "nombre_corto": "las sumas y restas hasta 20",
       "bloque": "calculo",
       "ciclo": 1,
       "tipo": "primer-ciclo",
@@ -908,6 +915,7 @@
     {
       "id": "sumas-y-restas-sin-llevadas",
       "nombre": "Sumar y restar sin llevadas",
+      "nombre_corto": "las cuentas sin llevadas",
       "bloque": "calculo",
       "ciclo": 1,
       "tipo": "primer-ciclo",
@@ -922,6 +930,8 @@
       "acciones": [],
       "respuesta": "teclear-numero",
       "respuestas_alternativas": [],
+      "variantes": ["suma", "resta"],
+      "fluidez": false,
       "prerrequisitos": ["sumar-y-restar-hasta-20"],
       "generador": "actividades/generadores/calculo/sumas-y-restas-sin-llevadas.js",
       "escalones": [
@@ -951,6 +961,7 @@
     {
       "id": "numeros-hasta-999",
       "nombre": "Leer y descomponer números hasta 999",
+      "nombre_corto": "los números hasta 999",
       "bloque": "numeracion",
       "ciclo": 1,
       "tipo": "primer-ciclo",
@@ -1006,6 +1017,7 @@
     {
       "id": "comparar-hasta-999",
       "nombre": "Comparar y ordenar números hasta 999",
+      "nombre_corto": "las comparaciones hasta 999",
       "bloque": "numeracion",
       "ciclo": 1,
       "tipo": "primer-ciclo",
@@ -1049,6 +1061,7 @@
     {
       "id": "contar-a-saltos",
       "nombre": "Contar de 2 en 2, de 5 en 5 y de 10 en 10",
+      "nombre_corto": "los saltos de 2, de 5 y de 10",
       "bloque": "numeracion",
       "ciclo": 1,
       "tipo": "primer-ciclo",
@@ -1092,6 +1105,7 @@
     {
       "id": "dobles-y-mitades",
       "nombre": "Dobles y mitades",
+      "nombre_corto": "los dobles y las mitades",
       "bloque": "calculo",
       "ciclo": 1,
       "tipo": "primer-ciclo",
@@ -1106,6 +1120,8 @@
       "acciones": [],
       "respuesta": "teclear-numero",
       "respuestas_alternativas": [],
+      "variantes": ["doble", "mitad-de-decena-par", "mitad-de-decena-impar"],
+      "fluidez": true,
       "prerrequisitos": ["sumar-y-restar-hasta-20"],
       "generador": "actividades/generadores/calculo/dobles-y-mitades.js",
       "escalones": [
@@ -1139,6 +1155,7 @@
     {
       "id": "euros-enteros",
       "nombre": "Pagar y dar la vuelta con euros enteros",
+      "nombre_corto": "las cuentas con euros enteros",
       "bloque": "dinero",
       "ciclo": 1,
       "tipo": "primer-ciclo",
@@ -1153,6 +1170,8 @@
       "acciones": [],
       "respuesta": "poner-monedas",
       "respuestas_alternativas": [],
+      "variantes": ["paga-con-5", "paga-con-10", "paga-con-20"],
+      "fluidez": false,
       "prerrequisitos": ["sumas-y-restas-sin-llevadas"],
       "generador": "actividades/generadores/dinero/euros-enteros.js",
       "escalones": [
@@ -1186,6 +1205,7 @@
     {
       "id": "reloj-en-punto-y-media",
       "nombre": "El reloj: las horas en punto y las horas y media",
+      "nombre_corto": "las horas en punto y las medias",
       "bloque": "tiempo",
       "ciclo": 1,
       "tipo": "primer-ciclo",
@@ -1200,6 +1220,8 @@
       "acciones": [],
       "respuesta": "poner-hora",
       "respuestas_alternativas": [],
+      "variantes": ["desde-en-punto", "desde-y-media"],
+      "fluidez": false,
       "prerrequisitos": [],
       "generador": "actividades/generadores/tiempo/reloj-en-punto-y-media.js",
       "escalones": [
@@ -1239,6 +1261,7 @@
     {
       "id": "problemas-de-juntar-y-quitar-faciles",
       "nombre": "Problemas de juntar y de quitar con números pequeños",
+      "nombre_corto": "los problemas fáciles",
       "bloque": "problemas",
       "ciclo": 1,
       "tipo": "primer-ciclo",
@@ -1290,6 +1313,7 @@
     {
       "id": "leer-y-descomponer-hasta-9999",
       "nombre": "Leer y descomponer números hasta 9 999 (el del camión)",
+      "nombre_corto": "los números de cuatro cifras",
       "bloque": "numeracion",
       "ciclo": 2,
       "tipo": "principal",
@@ -1307,6 +1331,8 @@
       "acciones": [16],
       "respuesta": "marcar-dibujo",
       "respuestas_alternativas": ["teclear-numero"],
+      "variantes": ["en-paquetes-de-100", "en-paquetes-de-10", "con-cajas-ya-contadas"],
+      "fluidez": false,
       "prerrequisitos": ["numeros-hasta-999"],
       "generador": "actividades/generadores/numeracion/leer-y-descomponer-hasta-9999.js",
       "escalones": [
@@ -1348,6 +1374,7 @@
     {
       "id": "comparar-y-ordenar-hasta-9999",
       "nombre": "Comparar y ordenar números",
+      "nombre_corto": "las comparaciones de números",
       "bloque": "numeracion",
       "ciclo": 2,
       "tipo": "practica",
@@ -1364,6 +1391,7 @@
       "acciones": [8],
       "respuesta": "ordenar-clics",
       "respuestas_alternativas": ["elegir-opcion"],
+      "fluidez": false,
       "prerrequisitos": ["comparar-hasta-999", "leer-y-descomponer-hasta-9999"],
       "generador": "actividades/generadores/numeracion/comparar-y-ordenar-hasta-9999.js",
       "escalones": [
@@ -1401,6 +1429,7 @@
     {
       "id": "contar-a-saltos-y-recta",
       "nombre": "Contar a saltos y colocar números en la recta",
+      "nombre_corto": "los saltos en la recta",
       "bloque": "numeracion",
       "ciclo": 2,
       "tipo": "practica",
@@ -1451,6 +1480,7 @@
     {
       "id": "ordinales",
       "nombre": "El turno: los números ordinales",
+      "nombre_corto": "los números ordinales",
       "bloque": "numeracion",
       "ciclo": 2,
       "tipo": "practica",
@@ -1508,6 +1538,7 @@
     {
       "id": "numeros-romanos",
       "nombre": "Leer números romanos hasta el XII",
+      "nombre_corto": "los números romanos",
       "bloque": "numeracion",
       "ciclo": 2,
       "tipo": "practica",
@@ -1523,6 +1554,8 @@
       "acciones": [31],
       "respuesta": "elegir-opcion",
       "respuestas_alternativas": ["teclear-numero"],
+      "fluidez": false,
+      "opciones": 3,
       "prerrequisitos": [],
       "generador": "actividades/generadores/numeracion/numeros-romanos.js",
       "escalones": [
@@ -1551,7 +1584,7 @@
         {
           "n": 3,
           "descripcion": "Una letra pequeña delante, que se resta.",
-          "ejemplo": { "enunciado": "En el reloj de la plaza la aguja corta señala el IX. ¿Qué hora es?", "respuesta": "Las 9", "resolucion": "10 − 1 = 9." },
+          "ejemplo": { "enunciado": "En el reloj de la plaza la aguja corta señala el IX y la larga, el XII. ¿Qué hora es?", "respuesta": "Las 9 en punto", "resolucion": "La I va delante de la X, así que se quita: 10 − 1 = 9. La larga en el XII: en punto." },
           "se_comprueba": "con cuenta",
           "comprobacion": ["10-1=9"]
         }
@@ -1560,6 +1593,7 @@
     {
       "id": "redondear",
       "nombre": "Redondear a la decena, a la centena y al millar",
+      "nombre_corto": "los redondeos",
       "bloque": "numeracion",
       "ciclo": 2,
       "tipo": "practica",
@@ -1575,6 +1609,7 @@
       "acciones": [],
       "respuesta": "elegir-opcion",
       "respuestas_alternativas": ["teclear-numero"],
+      "fluidez": false,
       "prerrequisitos": ["leer-y-descomponer-hasta-9999"],
       "generador": "actividades/generadores/numeracion/redondear.js",
       "escalones": [
@@ -1612,6 +1647,7 @@
     {
       "id": "sumar-y-restar-de-cabeza-hasta-100",
       "nombre": "Sumar y restar de cabeza hasta 100",
+      "nombre_corto": "las cuentas de cabeza hasta 100",
       "bloque": "calculo",
       "ciclo": 2,
       "tipo": "principal",
@@ -1625,10 +1661,13 @@
       "plan": { "curso": 3, "trimestre": 1 },
       "capitulo": 1,
       "lugares": ["obra", "aula"],
-      "entradas": ["ronda"],
+      "entradas": ["ronda", "turno"],
+      "vecinos_con_mania": [{ "id": "nora", "lugares": ["panaderia", "papeleria"] }],
       "acciones": [5, 37],
       "respuesta": "teclear-numero",
       "respuestas_alternativas": [],
+      "variantes": ["suma-pasando-de-decena", "resta-pasando-de-decena"],
+      "fluidez": true,
       "prerrequisitos": ["sumar-y-restar-hasta-20", "sumas-y-restas-sin-llevadas"],
       "generador": "actividades/generadores/calculo/sumar-y-restar-de-cabeza-hasta-100.js",
       "escalones": [
@@ -1658,6 +1697,7 @@
     {
       "id": "completar-a-100-y-a-1000",
       "nombre": "Lo que falta hasta 100 y hasta 1 000",
+      "nombre_corto": "las cuentas de lo que falta",
       "bloque": "calculo",
       "ciclo": 2,
       "tipo": "practica",
@@ -1675,6 +1715,7 @@
       "acciones": [1, 37],
       "respuesta": "teclear-numero",
       "respuestas_alternativas": [],
+      "fluidez": true,
       "prerrequisitos": ["sumar-y-restar-de-cabeza-hasta-100"],
       "generador": "actividades/generadores/calculo/completar-a-100-y-a-1000.js",
       "escalones": [
@@ -1708,6 +1749,7 @@
     {
       "id": "sumar-y-restar-con-ceros",
       "nombre": "Sumar y restar decenas, centenas y millares completos",
+      "nombre_corto": "las cuentas con ceros",
       "bloque": "calculo",
       "ciclo": 2,
       "tipo": "practica",
@@ -1725,6 +1767,7 @@
       "acciones": [37],
       "respuesta": "teclear-numero",
       "respuestas_alternativas": [],
+      "fluidez": false,
       "prerrequisitos": ["sumar-y-restar-de-cabeza-hasta-100", "leer-y-descomponer-hasta-9999"],
       "generador": "actividades/generadores/calculo/sumar-y-restar-con-ceros.js",
       "escalones": [
@@ -1754,6 +1797,7 @@
     {
       "id": "suma-con-llevadas-hasta-999",
       "nombre": "Suma con llevadas hasta 999",
+      "nombre_corto": "las sumas con llevadas",
       "bloque": "calculo",
       "ciclo": 2,
       "tipo": "practica",
@@ -1771,6 +1815,7 @@
       "acciones": [],
       "respuesta": "teclear-numero",
       "respuestas_alternativas": [],
+      "fluidez": false,
       "prerrequisitos": ["sumas-y-restas-sin-llevadas", "sumar-y-restar-de-cabeza-hasta-100"],
       "generador": "actividades/generadores/calculo/suma-con-llevadas-hasta-999.js",
       "escalones": [
@@ -1800,6 +1845,7 @@
     {
       "id": "resta-con-llevadas-hasta-999",
       "nombre": "Resta con llevadas hasta 999",
+      "nombre_corto": "las restas con llevadas",
       "bloque": "calculo",
       "ciclo": 2,
       "tipo": "principal",
@@ -1813,10 +1859,13 @@
       "plan": { "curso": 3, "trimestre": 1 },
       "capitulo": 1,
       "lugares": ["aula"],
-      "entradas": ["ronda"],
+      "entradas": ["ronda", "turno"],
+      "vecinos_con_mania": [{ "id": "fermin", "lugares": ["papeleria", "panaderia"] }],
       "acciones": [],
       "respuesta": "teclear-numero",
       "respuestas_alternativas": [],
+      "variantes": ["cero-en-las-decenas", "cero-en-las-unidades", "centena-completa"],
+      "fluidez": false,
       "prerrequisitos": ["suma-con-llevadas-hasta-999"],
       "generador": "actividades/generadores/calculo/resta-con-llevadas-hasta-999.js",
       "escalones": [
@@ -1846,6 +1895,7 @@
     {
       "id": "sumar-y-restar-hasta-9999",
       "nombre": "Sumas y restas con números de cuatro cifras",
+      "nombre_corto": "las cuentas de cuatro cifras",
       "bloque": "calculo",
       "ciclo": 2,
       "tipo": "principal",
@@ -1861,6 +1911,8 @@
       "acciones": [],
       "respuesta": "teclear-numero",
       "respuestas_alternativas": [],
+      "variantes": ["un-cero", "dos-ceros", "tres-ceros"],
+      "fluidez": false,
       "prerrequisitos": ["resta-con-llevadas-hasta-999", "leer-y-descomponer-hasta-9999"],
       "generador": "actividades/generadores/calculo/sumar-y-restar-hasta-9999.js",
       "escalones": [
@@ -1902,6 +1954,7 @@
     {
       "id": "calculo-mental-por-compensacion",
       "nombre": "Sumar y restar 9, 11, 19 y 99 de cabeza",
+      "nombre_corto": "los trucos del 9, el 11 y el 99",
       "bloque": "calculo",
       "ciclo": 2,
       "tipo": "practica",
@@ -1918,6 +1971,7 @@
       "acciones": [37],
       "respuesta": "teclear-numero",
       "respuestas_alternativas": [],
+      "fluidez": true,
       "prerrequisitos": ["sumar-y-restar-con-ceros"],
       "generador": "actividades/generadores/calculo/calculo-mental-por-compensacion.js",
       "escalones": [
@@ -1947,6 +2001,7 @@
     {
       "id": "estimar-una-cuenta",
       "nombre": "Estimar antes de calcular",
+      "nombre_corto": "las cuentas aproximadas",
       "bloque": "calculo",
       "ciclo": 2,
       "tipo": "practica",
@@ -1962,6 +2017,8 @@
       "acciones": [],
       "respuesta": "elegir-opcion",
       "respuestas_alternativas": [],
+      "fluidez": false,
+      "opciones": 3,
       "prerrequisitos": ["redondear", "suma-con-llevadas-hasta-999"],
       "generador": "actividades/generadores/calculo/estimar-una-cuenta.js",
       "escalones": [
@@ -2003,6 +2060,7 @@
     {
       "id": "me-llega",
       "nombre": "¿Me llega?",
+      "nombre_corto": "las cuentas de si llega",
       "bloque": "calculo",
       "ciclo": 2,
       "tipo": "practica",
@@ -2019,6 +2077,8 @@
       "acciones": [2],
       "respuesta": "elegir-opcion",
       "respuestas_alternativas": ["teclear-numero"],
+      "fluidez": false,
+      "opciones": 2,
       "prerrequisitos": ["sumar-y-restar-de-cabeza-hasta-100"],
       "generador": "actividades/generadores/calculo/me-llega.js",
       "escalones": [
@@ -2060,6 +2120,7 @@
     {
       "id": "filas-por-columnas",
       "nombre": "Filas por columnas: el de las bandejas y los bancales",
+      "nombre_corto": "las bandejas y los bancales",
       "bloque": "multiplicacion",
       "ciclo": 2,
       "tipo": "principal",
@@ -2077,6 +2138,8 @@
       "acciones": [3, 13],
       "respuesta": "marcar-dibujo",
       "respuestas_alternativas": ["teclear-numero"],
+      "variantes": ["tal-cual", "girada", "al-reves"],
+      "fluidez": false,
       "prerrequisitos": ["contar-a-saltos", "sumas-y-restas-sin-llevadas"],
       "generador": "actividades/generadores/multiplicacion/filas-por-columnas.js",
       "escalones": [
@@ -2118,6 +2181,7 @@
     {
       "id": "tablas-del-2-5-y-10",
       "nombre": "Las tablas del 2, del 5 y del 10",
+      "nombre_corto": "las tablas del 2, del 5 y del 10",
       "bloque": "multiplicacion",
       "ciclo": 2,
       "tipo": "principal",
@@ -2132,9 +2196,12 @@
       "capitulo": 1,
       "lugares": ["panaderia", "aula", "obra"],
       "entradas": ["turno", "ronda"],
+      "vecinos_con_mania": [{ "id": "mellizas", "lugares": ["panaderia", "papeleria"] }],
       "acciones": [13, 37],
       "respuesta": "teclear-numero",
       "respuestas_alternativas": [],
+      "variantes": ["al-reves-del-2", "al-reves-del-5", "al-reves-del-10"],
+      "fluidez": true,
       "prerrequisitos": ["filas-por-columnas", "dobles-y-mitades"],
       "generador": "actividades/generadores/multiplicacion/tablas-del-2-5-y-10.js",
       "escalones": [
@@ -2164,6 +2231,7 @@
     {
       "id": "tablas-del-3-4-y-6",
       "nombre": "Las tablas del 3, del 4 y del 6",
+      "nombre_corto": "las tablas del 3, del 4 y del 6",
       "bloque": "multiplicacion",
       "ciclo": 2,
       "tipo": "principal",
@@ -2178,9 +2246,12 @@
       "capitulo": 1,
       "lugares": ["panaderia", "papeleria", "aula", "obra"],
       "entradas": ["turno", "ronda"],
+      "vecinos_con_mania": [{ "id": "evaristo", "lugares": ["panaderia", "papeleria"] }],
       "acciones": [13, 37],
       "respuesta": "teclear-numero",
       "respuestas_alternativas": [],
+      "variantes": ["al-reves-del-3", "al-reves-del-4", "al-reves-del-6"],
+      "fluidez": true,
       "prerrequisitos": ["tablas-del-2-5-y-10"],
       "generador": "actividades/generadores/multiplicacion/tablas-del-3-4-y-6.js",
       "escalones": [
@@ -2214,6 +2285,7 @@
     {
       "id": "tablas-del-7-8-y-9",
       "nombre": "Las tablas del 7, del 8 y del 9",
+      "nombre_corto": "las tablas del 7, del 8 y del 9",
       "bloque": "multiplicacion",
       "ciclo": 2,
       "tipo": "principal",
@@ -2231,6 +2303,8 @@
       "acciones": [13, 37],
       "respuesta": "teclear-numero",
       "respuestas_alternativas": [],
+      "variantes": ["al-reves-del-7", "al-reves-del-8", "al-reves-del-9"],
+      "fluidez": true,
       "prerrequisitos": ["tablas-del-3-4-y-6"],
       "generador": "actividades/generadores/multiplicacion/tablas-del-7-8-y-9.js",
       "escalones": [
@@ -2260,6 +2334,7 @@
     {
       "id": "doble-triple-y-mitad",
       "nombre": "El doble, el triple y la mitad",
+      "nombre_corto": "los dobles, triples y mitades",
       "bloque": "multiplicacion",
       "ciclo": 2,
       "tipo": "practica",
@@ -2305,6 +2380,7 @@
     {
       "id": "multiplicar-por-10-100-y-1000",
       "nombre": "Multiplicar por 10, por 100 y por 1 000",
+      "nombre_corto": "las cuentas por 10, 100 y 1 000",
       "bloque": "multiplicacion",
       "ciclo": 2,
       "tipo": "practica",
@@ -2321,6 +2397,7 @@
       "acciones": [37],
       "respuesta": "teclear-numero",
       "respuestas_alternativas": [],
+      "fluidez": false,
       "prerrequisitos": ["leer-y-descomponer-hasta-9999", "tablas-del-2-5-y-10"],
       "generador": "actividades/generadores/multiplicacion/multiplicar-por-10-100-y-1000.js",
       "escalones": [
@@ -2354,6 +2431,7 @@
     {
       "id": "multiplicar-por-una-cifra",
       "nombre": "Multiplicar por una cifra",
+      "nombre_corto": "las cuentas por una cifra",
       "bloque": "multiplicacion",
       "ciclo": 2,
       "tipo": "principal",
@@ -2370,6 +2448,8 @@
       "acciones": [],
       "respuesta": "teclear-numero",
       "respuestas_alternativas": [],
+      "variantes": ["una-llevada", "dos-llevadas"],
+      "fluidez": false,
       "prerrequisitos": ["tablas-del-7-8-y-9", "suma-con-llevadas-hasta-999", "multiplicar-por-10-100-y-1000"],
       "generador": "actividades/generadores/multiplicacion/multiplicar-por-una-cifra.js",
       "escalones": [
@@ -2399,6 +2479,7 @@
     {
       "id": "multiplicar-por-dos-cifras",
       "nombre": "Multiplicar por dos cifras",
+      "nombre_corto": "las cuentas por dos cifras",
       "bloque": "multiplicacion",
       "ciclo": 2,
       "tipo": "principal",
@@ -2414,6 +2495,8 @@
       "acciones": [],
       "respuesta": "teclear-numero",
       "respuestas_alternativas": [],
+      "variantes": [],
+      "fluidez": false,
       "prerrequisitos": ["multiplicar-por-una-cifra"],
       "generador": "actividades/generadores/multiplicacion/multiplicar-por-dos-cifras.js",
       "escalones": [
@@ -2455,6 +2538,7 @@
     {
       "id": "trucos-para-multiplicar",
       "nombre": "Trucos para multiplicar: cambiar el orden y partir la cuenta",
+      "nombre_corto": "los trucos para multiplicar",
       "bloque": "multiplicacion",
       "ciclo": 2,
       "tipo": "practica",
@@ -2503,6 +2587,7 @@
     {
       "id": "repartir-en-cajas-con-resto",
       "nombre": "Repartir en cajas y bolsas, con lo que sobra",
+      "nombre_corto": "los repartos en cajas y bolsas",
       "bloque": "division",
       "ciclo": 2,
       "tipo": "principal",
@@ -2516,9 +2601,12 @@
       "capitulo": 1,
       "lugares": ["panaderia", "papeleria", "comedor", "mapa"],
       "entradas": ["turno", "gestion"],
+      "vecinos_con_mania": [{ "id": "quique", "lugares": ["panaderia", "papeleria"] }],
       "acciones": [3, 15, 17, 21],
       "respuesta": "marcar-dibujo",
       "respuestas_alternativas": ["teclear-numero"],
+      "variantes": ["hace-falta-una-mas", "sale-justo", "llenas-y-sobran"],
+      "fluidez": false,
       "prerrequisitos": ["tablas-del-2-5-y-10", "filas-por-columnas"],
       "generador": "actividades/generadores/division/repartir-en-cajas-con-resto.js",
       "escalones": [
@@ -2556,6 +2644,7 @@
     {
       "id": "dividir-entre-una-cifra",
       "nombre": "Dividir entre una cifra",
+      "nombre_corto": "las divisiones entre una cifra",
       "bloque": "division",
       "ciclo": 2,
       "tipo": "principal",
@@ -2571,6 +2660,8 @@
       "acciones": [21, 29],
       "respuesta": "teclear-numero",
       "respuestas_alternativas": [],
+      "variantes": ["dividendo-de-tres-cifras", "dividendo-de-cuatro-cifras"],
+      "fluidez": false,
       "prerrequisitos": ["multiplicar-por-una-cifra", "repartir-en-cajas-con-resto", "resta-con-llevadas-hasta-999"],
       "generador": "actividades/generadores/division/dividir-entre-una-cifra.js",
       "escalones": [
@@ -2612,6 +2703,7 @@
     {
       "id": "prueba-de-la-division",
       "nombre": "Comprobar una división",
+      "nombre_corto": "las pruebas de la división",
       "bloque": "division",
       "ciclo": 2,
       "tipo": "practica",
@@ -2627,6 +2719,7 @@
       "acciones": [12],
       "respuesta": "teclear-numero",
       "respuestas_alternativas": ["elegir-opcion"],
+      "fluidez": false,
       "prerrequisitos": ["repartir-en-cajas-con-resto", "tablas-del-7-8-y-9"],
       "generador": "actividades/generadores/division/prueba-de-la-division.js",
       "escalones": [
@@ -2660,6 +2753,7 @@
     {
       "id": "medios-y-cuartos",
       "nombre": "Medios y cuartos",
+      "nombre_corto": "los medios y los cuartos",
       "bloque": "fracciones",
       "ciclo": 2,
       "tipo": "principal",
@@ -2713,6 +2807,7 @@
     {
       "id": "fracciones-hasta-doceavos",
       "nombre": "Fracciones: leerlas, escribirlas y pintarlas",
+      "nombre_corto": "las fracciones",
       "bloque": "fracciones",
       "ciclo": 2,
       "tipo": "principal",
@@ -2761,6 +2856,7 @@
     {
       "id": "comparar-fracciones",
       "nombre": "¿Qué fracción es mayor?",
+      "nombre_corto": "las comparaciones de fracciones",
       "bloque": "fracciones",
       "ciclo": 2,
       "tipo": "principal",
@@ -2813,6 +2909,7 @@
     {
       "id": "fraccion-de-una-cantidad",
       "nombre": "La mitad, un tercio y un cuarto de una cantidad",
+      "nombre_corto": "las fracciones de una cantidad",
       "bloque": "fracciones",
       "ciclo": 2,
       "tipo": "practica",
@@ -2861,6 +2958,7 @@
     {
       "id": "juntar-una-cantidad-con-monedas",
       "nombre": "Juntar una cantidad con monedas",
+      "nombre_corto": "los pagos con monedas",
       "bloque": "dinero",
       "ciclo": 2,
       "tipo": "practica",
@@ -2877,6 +2975,7 @@
       "acciones": [14],
       "respuesta": "poner-monedas",
       "respuestas_alternativas": [],
+      "fluidez": false,
       "prerrequisitos": ["euros-enteros"],
       "generador": "actividades/generadores/dinero/juntar-una-cantidad-con-monedas.js",
       "escalones": [
@@ -2914,6 +3013,7 @@
     {
       "id": "dar-la-vuelta",
       "nombre": "Dar la vuelta",
+      "nombre_corto": "las vueltas",
       "bloque": "dinero",
       "ciclo": 2,
       "tipo": "principal",
@@ -2927,9 +3027,12 @@
       "capitulo": 1,
       "lugares": ["panaderia", "papeleria"],
       "entradas": ["turno"],
+      "vecinos_con_mania": [{ "id": "angustias", "lugares": ["panaderia", "papeleria"] }],
       "acciones": [14],
       "respuesta": "poner-monedas",
       "respuestas_alternativas": [],
+      "variantes": ["paga-con-10", "paga-con-20"],
+      "fluidez": false,
       "prerrequisitos": ["juntar-una-cantidad-con-monedas", "completar-a-100-y-a-1000"],
       "generador": "actividades/generadores/dinero/dar-la-vuelta.js",
       "escalones": [
@@ -2981,6 +3084,7 @@
     {
       "id": "el-tique",
       "nombre": "Hacer la cuenta de un tique",
+      "nombre_corto": "las cuentas del tique",
       "bloque": "dinero",
       "ciclo": 2,
       "tipo": "practica",
@@ -3038,6 +3142,7 @@
     {
       "id": "ingresos-gastos-y-ahorro",
       "nombre": "Ingresos, gastos y ahorro: la hucha del cole",
+      "nombre_corto": "las cuentas de la hucha",
       "bloque": "dinero",
       "ciclo": 2,
       "tipo": "principal",
@@ -3094,6 +3199,7 @@
     {
       "id": "comparar-ofertas",
       "nombre": "¿Qué oferta conviene?",
+      "nombre_corto": "las cuentas de las ofertas",
       "bloque": "dinero",
       "ciclo": 2,
       "tipo": "practica",
@@ -3150,6 +3256,7 @@
     {
       "id": "que-operacion-es",
       "nombre": "¿Qué operación es?",
+      "nombre_corto": "las operaciones de los problemas",
       "bloque": "problemas",
       "ciclo": 2,
       "tipo": "principal",
@@ -3166,6 +3273,9 @@
       "acciones": [34],
       "respuesta": "elegir-opcion",
       "respuestas_alternativas": [],
+      "variantes": ["palabra-de-juntar", "palabra-de-quitar", "grupos-iguales", "dato-que-sobra"],
+      "fluidez": false,
+      "opciones": 4,
       "prerrequisitos": ["problemas-de-juntar-y-quitar-faciles"],
       "generador": "actividades/generadores/problemas/que-operacion-es.js",
       "escalones": [
@@ -3207,6 +3317,7 @@
     {
       "id": "problema-de-un-paso",
       "nombre": "Problema de un paso",
+      "nombre_corto": "los problemas de un paso",
       "bloque": "problemas",
       "ciclo": 2,
       "tipo": "principal",
@@ -3223,6 +3334,8 @@
       "acciones": [34],
       "respuesta": "teclear-numero",
       "respuestas_alternativas": ["elegir-opcion"],
+      "variantes": ["juntar-o-quitar", "comparar-o-igualar", "grupos-iguales", "dato-que-sobra"],
+      "fluidez": false,
       "prerrequisitos": ["que-operacion-es", "sumar-y-restar-de-cabeza-hasta-100"],
       "generador": "actividades/generadores/problemas/problema-de-un-paso.js",
       "escalones": [
@@ -3264,6 +3377,7 @@
     {
       "id": "problema-de-repartir-y-agrupar",
       "nombre": "Problema de repartir y de hacer grupos",
+      "nombre_corto": "los problemas de repartir",
       "bloque": "problemas",
       "ciclo": 2,
       "tipo": "principal",
@@ -3280,6 +3394,8 @@
       "acciones": [34],
       "respuesta": "teclear-numero",
       "respuestas_alternativas": ["elegir-opcion"],
+      "variantes": ["llenas-y-sobran", "hacen-falta"],
+      "fluidez": false,
       "prerrequisitos": ["problema-de-un-paso", "repartir-en-cajas-con-resto"],
       "generador": "actividades/generadores/problemas/problema-de-repartir-y-agrupar.js",
       "escalones": [
@@ -3317,6 +3433,7 @@
     {
       "id": "dato-que-sobra-o-falta",
       "nombre": "El dato que sobra y el dato que falta",
+      "nombre_corto": "los datos que sobran o faltan",
       "bloque": "problemas",
       "ciclo": 2,
       "tipo": "practica",
@@ -3372,6 +3489,7 @@
     {
       "id": "problema-de-dos-pasos-guiado",
       "nombre": "Problema de dos pasos, con pregunta intermedia",
+      "nombre_corto": "los dos pasos con ayuda",
       "bloque": "problemas",
       "ciclo": 2,
       "tipo": "practica",
@@ -3388,6 +3506,7 @@
       "acciones": [34],
       "respuesta": "ordenar-clics",
       "respuestas_alternativas": ["teclear-numero"],
+      "fluidez": false,
       "prerrequisitos": ["problema-de-un-paso", "tablas-del-3-4-y-6"],
       "generador": "actividades/generadores/problemas/problema-de-dos-pasos-guiado.js",
       "escalones": [
@@ -3429,6 +3548,7 @@
     {
       "id": "problema-de-dos-pasos",
       "nombre": "Problema de dos pasos, sin ayuda",
+      "nombre_corto": "los problemas de dos pasos",
       "bloque": "problemas",
       "ciclo": 2,
       "tipo": "principal",
@@ -3444,6 +3564,8 @@
       "acciones": [34],
       "respuesta": "teclear-numero",
       "respuestas_alternativas": ["elegir-opcion"],
+      "variantes": ["multiplicar-y-juntar", "multiplicar-y-quitar"],
+      "fluidez": false,
       "prerrequisitos": ["problema-de-dos-pasos-guiado", "problema-de-repartir-y-agrupar"],
       "generador": "actividades/generadores/problemas/problema-de-dos-pasos.js",
       "escalones": [
@@ -3486,6 +3608,7 @@
     {
       "id": "problema-con-el-dato-escondido",
       "nombre": "Problema con el dato escondido",
+      "nombre_corto": "los problemas del dato escondido",
       "bloque": "problemas",
       "ciclo": 2,
       "tipo": "principal",
@@ -3501,6 +3624,8 @@
       "acciones": [34],
       "respuesta": "teclear-numero",
       "respuestas_alternativas": ["elegir-opcion"],
+      "variantes": ["palabra-mas", "palabra-menos", "palabra-total"],
+      "fluidez": false,
       "prerrequisitos": ["problema-de-un-paso", "resta-con-llevadas-hasta-999"],
       "generador": "actividades/generadores/problemas/problema-con-el-dato-escondido.js",
       "escalones": [
@@ -3508,12 +3633,12 @@
           "n": 1,
           "descripcion": "Se sabe cómo empieza y cómo acaba; se busca el cambio.",
           "ejemplo": {
-            "enunciado": "El lunes había 340 libros en la biblioteca. El viernes hay 295. ¿Cuántos se han prestado?",
-            "respuesta": "45 libros",
-            "resolucion": "340 − 295 = 45."
+            "enunciado": "El lunes había 450 folios en la conserjería. El viernes Reme cuenta 150. ¿Cuántos folios se han gastado?",
+            "respuesta": "300 folios",
+            "resolucion": "450 − 150 = 300. La prueba: 300 + 150 = 450."
           },
           "se_comprueba": "con cuenta",
-          "comprobacion": ["340-295=45"]
+          "comprobacion": ["450-150=300", "300+150=450"]
         },
         {
           "n": 2,
@@ -3543,6 +3668,7 @@
     {
       "id": "problemas-de-doble-triple-y-mitad",
       "nombre": "Problemas de el doble, el triple y la mitad",
+      "nombre_corto": "los problemas de doble y mitad",
       "bloque": "problemas",
       "ciclo": 2,
       "tipo": "practica",
@@ -3599,6 +3725,7 @@
     {
       "id": "combinaciones",
       "nombre": "¿Cuántas combinaciones salen?",
+      "nombre_corto": "las combinaciones",
       "bloque": "problemas",
       "ciclo": 2,
       "tipo": "practica",
@@ -3655,6 +3782,7 @@
     {
       "id": "pedido-abierto",
       "nombre": "Pedido abierto: vale más de una solución",
+      "nombre_corto": "los pedidos abiertos",
       "bloque": "problemas",
       "ciclo": 2,
       "tipo": "practica",
@@ -3713,6 +3841,7 @@
     {
       "id": "redactar-un-pedido",
       "nombre": "Redactar un pedido para el tablón",
+      "nombre_corto": "los pedidos para el tablón",
       "bloque": "problemas",
       "ciclo": 2,
       "tipo": "practica",
@@ -3771,6 +3900,7 @@
     {
       "id": "cuela-cuentas",
       "nombre": "¿Cuela? Revisar una cuenta",
+      "nombre_corto": "los papeles con trampa",
       "bloque": "problemas",
       "ciclo": 2,
       "tipo": "practica",
@@ -3787,6 +3917,8 @@
       "acciones": [12],
       "respuesta": "elegir-opcion",
       "respuestas_alternativas": ["teclear-numero"],
+      "fluidez": false,
+      "opciones": 2,
       "prerrequisitos": ["sumar-y-restar-de-cabeza-hasta-100"],
       "generador": "actividades/generadores/problemas/cuela-cuentas.js",
       "escalones": [
@@ -3838,6 +3970,7 @@
     {
       "id": "la-calculadora",
       "nombre": "La calculadora: para comprobar y para explorar",
+      "nombre_corto": "las cuentas con calculadora",
       "bloque": "problemas",
       "ciclo": 2,
       "tipo": "practica",
@@ -3894,6 +4027,7 @@
     {
       "id": "que-se-mide-y-con-que",
       "nombre": "¿Qué se mide y con qué?",
+      "nombre_corto": "los instrumentos de medir",
       "bloque": "medida",
       "ciclo": 2,
       "tipo": "practica",
@@ -3948,6 +4082,7 @@
     {
       "id": "cuela-medidas",
       "nombre": "¿Esa medida puede ser?",
+      "nombre_corto": "las medidas que no cuelan",
       "bloque": "medida",
       "ciclo": 2,
       "tipo": "practica",
@@ -4004,6 +4139,7 @@
     {
       "id": "medir-con-regla-y-cinta",
       "nombre": "Medir con la regla y con la cinta",
+      "nombre_corto": "las medidas con regla y cinta",
       "bloque": "medida",
       "ciclo": 2,
       "tipo": "principal",
@@ -4053,6 +4189,7 @@
     {
       "id": "medir-a-pasos-y-con-cuadricula",
       "nombre": "Medir a pasos y con cuadrícula",
+      "nombre_corto": "las medidas a pasos y cuadros",
       "bloque": "medida",
       "ciclo": 2,
       "tipo": "practica",
@@ -4084,14 +4221,14 @@
         },
         {
           "n": 2,
-          "descripcion": "Contar cuadros.",
+          "descripcion": "Contar los cuadros de una figura que no es un rectángulo, uno a uno.",
           "ejemplo": {
-            "enunciado": "El bancal ocupa 4 cuadros de largo y 3 de ancho. ¿Cuántos cuadros ocupa?",
-            "respuesta": "12 cuadros",
-            "resolucion": "4 × 3 = 12."
+            "enunciado": "En la cuadrícula, el bancal tiene forma de L: una fila de 5 cuadros y, encima del primero, una columna de 3 cuadros más. ¿Cuántos cuadros ocupa?",
+            "respuesta": "8 cuadros",
+            "resolucion": "Se cuentan uno a uno, sin saltar ninguno: 5 abajo y 3 encima son 8."
           },
           "se_comprueba": "con cuenta",
-          "comprobacion": ["4*3=12"]
+          "comprobacion": ["5+3=8"]
         },
         {
           "n": 3,
@@ -4109,6 +4246,7 @@
     {
       "id": "pesar-en-la-balanza",
       "nombre": "Pesar en la balanza: kilos y gramos",
+      "nombre_corto": "los pesos en la balanza",
       "bloque": "medida",
       "ciclo": 2,
       "tipo": "principal",
@@ -4165,6 +4303,7 @@
     {
       "id": "precio-por-kilo",
       "nombre": "El precio por kilo",
+      "nombre_corto": "los precios por kilo",
       "bloque": "medida",
       "ciclo": 2,
       "tipo": "practica",
@@ -4223,6 +4362,7 @@
     {
       "id": "leer-la-jarra",
       "nombre": "Litros y mililitros: la jarra",
+      "nombre_corto": "los litros de la jarra",
       "bloque": "medida",
       "ciclo": 2,
       "tipo": "practica",
@@ -4280,6 +4420,7 @@
     {
       "id": "estimar-medidas",
       "nombre": "Estimar largos, pesos y capacidades",
+      "nombre_corto": "las medidas a ojo",
       "bloque": "medida",
       "ciclo": 2,
       "tipo": "practica",
@@ -4335,6 +4476,7 @@
     {
       "id": "cambiar-de-unidad-longitud",
       "nombre": "De kilómetros a metros y de metros a centímetros",
+      "nombre_corto": "los metros y los centímetros",
       "bloque": "medida",
       "ciclo": 2,
       "tipo": "principal",
@@ -4379,6 +4521,7 @@
     {
       "id": "cambiar-de-unidad-masa-y-capacidad",
       "nombre": "De kilos a gramos y de litros a mililitros",
+      "nombre_corto": "los kilos, gramos y mililitros",
       "bloque": "medida",
       "ciclo": 2,
       "tipo": "practica",
@@ -4427,6 +4570,7 @@
     {
       "id": "comparar-y-ordenar-medidas",
       "nombre": "Comparar y ordenar medidas",
+      "nombre_corto": "las medidas en orden",
       "bloque": "medida",
       "ciclo": 2,
       "tipo": "practica",
@@ -4483,6 +4627,7 @@
     {
       "id": "cortar-a-medida",
       "nombre": "Cortar listones a medida",
+      "nombre_corto": "los listones a medida",
       "bloque": "medida",
       "ciclo": 2,
       "tipo": "practica",
@@ -4535,6 +4680,7 @@
     {
       "id": "el-angulo-recto",
       "nombre": "El ángulo recto: más abierto o más cerrado",
+      "nombre_corto": "los ángulos rectos",
       "bloque": "medida",
       "ciclo": 2,
       "tipo": "practica",
@@ -4588,6 +4734,7 @@
     {
       "id": "leer-el-reloj-y-duraciones",
       "nombre": "Leer el reloj y duraciones sencillas",
+      "nombre_corto": "las horas del reloj",
       "bloque": "tiempo",
       "ciclo": 2,
       "tipo": "practica",
@@ -4604,6 +4751,7 @@
       "acciones": [5, 6],
       "respuesta": "poner-hora",
       "respuestas_alternativas": ["teclear-numero"],
+      "fluidez": false,
       "prerrequisitos": ["reloj-en-punto-y-media"],
       "generador": "actividades/generadores/tiempo/leer-el-reloj-y-duraciones.js",
       "escalones": [
@@ -4623,11 +4771,11 @@
           "descripcion": "De cinco en cinco minutos, pasando del reloj digital al de agujas.",
           "ejemplo": {
             "enunciado": "El reloj digital marca las 10:40. Pon igual el reloj de agujas.",
-            "respuesta": "La aguja larga en el 8 y la corta un poco pasada del 10",
-            "resolucion": "Cada número del reloj son 5 minutos: 8 × 5 = 40."
+            "respuesta": "La aguja larga en el 8 y la corta entre el 10 y el 11, más cerca del 11",
+            "resolucion": "Cada número del reloj son 5 minutos: 8 × 5 = 40. Faltan 20 minutos para las 11, así que la aguja corta ya ha pasado la mitad del camino del 10 al 11."
           },
           "se_comprueba": "con cuenta",
-          "comprobacion": ["8*5=40"]
+          "comprobacion": ["8*5=40", "60-40=20", "10+1=11"]
         },
         {
           "n": 3,
@@ -4645,6 +4793,7 @@
     {
       "id": "calendario",
       "nombre": "El calendario: días, semanas y meses",
+      "nombre_corto": "las cuentas del calendario",
       "bloque": "tiempo",
       "ciclo": 2,
       "tipo": "practica",
@@ -4694,6 +4843,7 @@
     {
       "id": "horarios-y-duraciones",
       "nombre": "Horarios: cuánto dura y a qué hora llega",
+      "nombre_corto": "los horarios del autobús",
       "bloque": "tiempo",
       "ciclo": 2,
       "tipo": "principal",
@@ -4750,6 +4900,7 @@
     {
       "id": "perimetro-en-cuadricula",
       "nombre": "Vallar el huerto: el borde en la cuadrícula",
+      "nombre_corto": "las vallas del huerto",
       "bloque": "geometria",
       "ciclo": 2,
       "tipo": "practica",
@@ -4766,6 +4917,7 @@
       "acciones": [4],
       "respuesta": "marcar-dibujo",
       "respuestas_alternativas": ["teclear-numero"],
+      "fluidez": false,
       "prerrequisitos": ["sumar-y-restar-de-cabeza-hasta-100"],
       "generador": "actividades/generadores/geometria/perimetro-en-cuadricula.js",
       "escalones": [
@@ -4807,6 +4959,7 @@
     {
       "id": "perimetro-de-figuras",
       "nombre": "El perímetro: el borde de una figura",
+      "nombre_corto": "los bordes de las figuras",
       "bloque": "geometria",
       "ciclo": 2,
       "tipo": "practica",
@@ -4864,6 +5017,7 @@
     {
       "id": "figuras-planas",
       "nombre": "Figuras planas: lados y vértices",
+      "nombre_corto": "las figuras planas",
       "bloque": "geometria",
       "ciclo": 2,
       "tipo": "principal",
@@ -4918,6 +5072,7 @@
     {
       "id": "lineas-paralelas-y-perpendiculares",
       "nombre": "Líneas paralelas, perpendiculares y oblicuas",
+      "nombre_corto": "las paralelas y perpendiculares",
       "bloque": "geometria",
       "ciclo": 2,
       "tipo": "practica",
@@ -4972,6 +5127,7 @@
     {
       "id": "cuerpos-geometricos",
       "nombre": "Cajas y botes: caras, aristas y vértices",
+      "nombre_corto": "las cajas y los botes",
       "bloque": "geometria",
       "ciclo": 2,
       "tipo": "practica",
@@ -5027,6 +5183,7 @@
     {
       "id": "armar-figuras",
       "nombre": "Armar figuras con piezas",
+      "nombre_corto": "las figuras con piezas",
       "bloque": "geometria",
       "ciclo": 2,
       "tipo": "practica",
@@ -5082,6 +5239,7 @@
     {
       "id": "simetria",
       "nombre": "Simetría: la otra mitad del azulejo",
+      "nombre_corto": "las simetrías",
       "bloque": "geometria",
       "ciclo": 2,
       "tipo": "principal",
@@ -5136,6 +5294,7 @@
     {
       "id": "cenefas-y-traslaciones",
       "nombre": "Cenefas: repetir y trasladar",
+      "nombre_corto": "las cenefas",
       "bloque": "geometria",
       "ciclo": 2,
       "tipo": "practica",
@@ -5192,6 +5351,7 @@
     {
       "id": "ordenes-con-flechas",
       "nombre": "Órdenes con flechas: el circuito",
+      "nombre_corto": "las órdenes con flechas",
       "bloque": "geometria",
       "ciclo": 2,
       "tipo": "principal",
@@ -5247,6 +5407,7 @@
     {
       "id": "itinerarios-en-el-plano",
       "nombre": "Seguir un itinerario en el plano",
+      "nombre_corto": "los caminos en el plano",
       "bloque": "geometria",
       "ciclo": 2,
       "tipo": "principal",
@@ -5302,6 +5463,7 @@
     {
       "id": "programar-y-corregir",
       "nombre": "Programar y corregir programas",
+      "nombre_corto": "los programas del robot",
       "bloque": "geometria",
       "ciclo": 2,
       "tipo": "principal",
@@ -5358,6 +5520,7 @@
     {
       "id": "series-y-patrones",
       "nombre": "Series: ¿qué viene después?",
+      "nombre_corto": "las series",
       "bloque": "patrones-y-programas",
       "ciclo": 2,
       "tipo": "practica",
@@ -5411,6 +5574,7 @@
     {
       "id": "igualdad-con-hueco",
       "nombre": "Igualdad con hueco",
+      "nombre_corto": "las igualdades con hueco",
       "bloque": "patrones-y-programas",
       "ciclo": 2,
       "tipo": "practica",
@@ -5427,6 +5591,7 @@
       "acciones": [30, 37],
       "respuesta": "teclear-numero",
       "respuestas_alternativas": [],
+      "fluidez": false,
       "prerrequisitos": ["sumar-y-restar-de-cabeza-hasta-100", "tablas-del-3-4-y-6"],
       "generador": "actividades/generadores/patrones-y-programas/igualdad-con-hueco.js",
       "escalones": [
@@ -5447,9 +5612,9 @@
         {
           "n": 3,
           "descripcion": "Con el hueco al otro lado del signo igual.",
-          "ejemplo": { "enunciado": "12 + 6 = ☐ × 3", "respuesta": "6", "resolucion": "12 + 6 = 6 × 3." },
+          "ejemplo": { "enunciado": "12 + 9 = ☐ × 3", "respuesta": "7", "resolucion": "12 + 9 = 21, y 21 = 7 × 3." },
           "se_comprueba": "con cuenta",
-          "comprobacion": ["12+6=6*3"],
+          "comprobacion": ["12+9=21", "21=7*3"],
           "cuarto": {
             "descripcion": "En 4.º: números de tres y cuatro cifras, con una cuenta a cada lado del signo igual.",
             "ejemplo": {
@@ -5466,6 +5631,7 @@
     {
       "id": "igual-o-no-es-igual",
       "nombre": "¿Es igual o no es igual?",
+      "nombre_corto": "los signos igual y distinto",
       "bloque": "patrones-y-programas",
       "ciclo": 2,
       "tipo": "practica",
@@ -5510,6 +5676,7 @@
     {
       "id": "leer-un-grafico-de-barras",
       "nombre": "Leer un gráfico de barras",
+      "nombre_corto": "los gráficos de barras",
       "bloque": "datos-y-azar",
       "ciclo": 2,
       "tipo": "practica",
@@ -5527,6 +5694,7 @@
       "acciones": [9],
       "respuesta": "teclear-numero",
       "respuestas_alternativas": ["elegir-opcion"],
+      "fluidez": false,
       "prerrequisitos": ["sumar-y-restar-de-cabeza-hasta-100", "tablas-del-3-4-y-6"],
       "generador": "actividades/generadores/datos-y-azar/leer-un-grafico-de-barras.js",
       "escalones": [
@@ -5567,6 +5735,7 @@
     {
       "id": "leer-tablas-y-pictogramas",
       "nombre": "Leer tablas y pictogramas",
+      "nombre_corto": "las tablas y los pictogramas",
       "bloque": "datos-y-azar",
       "ciclo": 2,
       "tipo": "practica",
@@ -5624,6 +5793,7 @@
     {
       "id": "recontar-y-hacer-el-grafico",
       "nombre": "Recontar y hacer el gráfico",
+      "nombre_corto": "los recuentos y los gráficos",
       "bloque": "datos-y-azar",
       "ciclo": 2,
       "tipo": "principal",
@@ -5682,6 +5852,7 @@
     {
       "id": "la-moda",
       "nombre": "La moda: lo que más se repite",
+      "nombre_corto": "los datos que más se repiten",
       "bloque": "datos-y-azar",
       "ciclo": 2,
       "tipo": "practica",
@@ -5738,6 +5909,7 @@
     {
       "id": "comparar-dos-graficos",
       "nombre": "Comparar dos gráficos y sacar conclusiones",
+      "nombre_corto": "las comparaciones de gráficos",
       "bloque": "datos-y-azar",
       "ciclo": 2,
       "tipo": "principal",
@@ -5795,6 +5967,7 @@
     {
       "id": "seguro-posible-imposible",
       "nombre": "Seguro, posible o imposible: la tómbola",
+      "nombre_corto": "las bolas de la tómbola",
       "bloque": "datos-y-azar",
       "ciclo": 2,
       "tipo": "principal",
@@ -5850,6 +6023,7 @@
     {
       "id": "mas-probable-o-menos-probable",
       "nombre": "¿Qué es más probable?",
+      "nombre_corto": "las probabilidades del bombo",
       "bloque": "datos-y-azar",
       "ciclo": 2,
       "tipo": "practica",

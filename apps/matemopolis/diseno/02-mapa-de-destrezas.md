@@ -1,6 +1,6 @@
 # Matemópolis · 02 · El mapa único de destrezas de todo el ciclo
 
-**Resumen.** El mapa tiene **95 destrezas de 2.º ciclo** (34 con medalla, 52 de práctica y 9 que valora el maestro) y **9 de 1.er ciclo** como escalón previo, cada una con sus saberes, su criterio, su plan, su lugar, su forma de responder y tres escalones con un ejemplo resuelto **en estilo tradicional**. Desde el 29-11-2026 lleva **las dos listas de la primera calle**, porque Pablo da un curso distinto cada año: 24 destrezas para 3.º y **30 para 4.º** (10 principales, 10 de práctica y 10 de 3.º como escalón previo, que no suben la nota de 4.º), todas con las seis formas de responder de la calle. La herramienta que lo coteja con el currículo oficial y con el concepto dice que **todo cuadra** (20 comprobaciones). Al detallar han salido **once puntos del concepto que no encajan entre sí** (apartado 10).
+**Resumen.** El mapa tiene **95 destrezas de 2.º ciclo** (34 con medalla, 52 de práctica y 9 que valora el maestro) y **9 de 1.er ciclo** como escalón previo, cada una con sus saberes, su criterio, su plan, su lugar, su forma de responder y tres escalones con un ejemplo resuelto **en estilo tradicional**. Desde el 29-11-2026 lleva **las dos listas de la primera calle**, porque Pablo da un curso distinto cada año: 24 destrezas para 3.º y **30 para 4.º** (10 principales, 10 de práctica y 10 de 3.º como escalón previo, que no suben la nota de 4.º), todas con las seis formas de responder de la calle. Cada destreza que ve el niño trae además un **nombre corto** para el timbre y el resguardo («las vueltas», «los repartos en cajas y bolsas»), y las 22 con medalla de la primera calle traen las **variantes que pide el oro** y si piden respuesta ágil, cotejadas con los generadores que ya existen. La herramienta que lo coteja con el currículo oficial, con el concepto, con los generadores y con los vecinos del guion dice que **todo cuadra** (23 comprobaciones, ejecutada el 29-11-2026 sobre el archivo que hay en disco). Al detallar han salido **trece puntos del concepto o de otras secciones que no encajan entre sí** (apartado 10).
 
 Escrito el 28-11-2026 y actualizado el 29-11-2026 con las decisiones de Pablo de ese día (bitácora): la primera calle para 4.º (apartado 2.4), el ejemplo resuelto en estilo tradicional con el ABN como opción del montaje, y «cuarto y mitad» como tres cuartos de kilo, 750 g, solo en la calle 2 (apartado 10.1). Los archivos de esta sección son tres:
 
@@ -24,6 +24,7 @@ Cada destreza lleva estos datos:
 |---|---|---|
 | Identificador | Nombre interno, estable, en minúsculas y con guiones. No se cambia nunca | `dar-la-vuelta` |
 | Nombre | Como lo ve el niño en «Mi libreta» y en los talleres | Dar la vuelta |
+| Nombre corto | Lo que dice el timbre («Ya te salen…», «Tu hueso de hoy:…») y lo que el niño copia en el resguardo («Mi hueso de hoy:…»). En plural, empieza por «los» o «las» y tiene 32 letras como mucho, para que quepa en un renglón | las vueltas |
 | Bloque | Uno de trece bloques del juego (números, multiplicar, medida…) | Dinero |
 | Tipo | Principal (con medalla), de práctica, de 1.er ciclo, o del maestro | Principal |
 | Primera calle | Si es una de las 24 de la lista de 3.º del apartado 12.2 del concepto (★ en las tablas) | Sí |
@@ -36,8 +37,12 @@ Cada destreza lleva estos datos:
 | Capítulo | Con qué capítulo se entrega su contenido | 1 |
 | Lugares | Dónde sale | Panadería y Papelería |
 | Entrada | Turno (T), pedido del tablón (P), cuenta de la gestión (G), ronda (R) o capa de aula (A) | Turno |
+| Vecinos con manía | Solo en las seis destrezas que trae un vecino del guion: qué vecino y a qué mostradores. Allí la destreza llega solo con él, aunque el mostrador no esté en sus lugares | Doña Angustias, en la Panadería y la Papelería |
 | Forma de responder | Una de las seis de la primera calle o una pieza nueva | Poner monedas |
 | Prerrequisitos | Qué hay que tener antes; a ellas baja el motor si esta se atasca | Juntar una cantidad con monedas; lo que falta hasta 100 |
+| Variantes del oro | Solo en las destrezas con medalla de la primera calle: en qué variantes del escalón alto hay que acertar al menos una vez para el oro (concepto, apartado 8: «con resto y sin resto», «7 × 8 y también ¿56 entre 7?»). Donde ya hay generador, son las suyas | Paga con 10 € y paga con 20 € |
+| Respuesta ágil | En las 40 de la primera calle: si el oro pide responder con soltura (tablas y cálculo de cabeza) | No |
+| Opciones | Cuántas opciones hay cuando se responde eligiendo | — |
 | Escalones | Tres, de menos a más, con un ejemplo resuelto en estilo tradicional. El oro se certifica en el tercero. Algunas destrezas que vuelven en 4.º traen además los números de 4.º de su escalón alto | Ver abajo |
 
 Los tres escalones de tres destrezas de la primera calle, tal como están en el mapa:
@@ -139,49 +144,50 @@ Comprobado:
 - **4.º:** 30 destrezas, 10 principales, 10 de práctica y 10 de 3.º como escalón previo (las de 1.er ciclo no entran). Las principales y las de práctica son del plan de 4.º en el primer o el segundo trimestre, o vuelven en 4.º en esos trimestres.
 - **Las dos:** todas se entregan con el capítulo 1, tienen sitio en un lugar de la calle (Conserjería, Aula, Huerto, Panadería, Papelería, tablón, ronda de obra, papeles con trampa o botones de gestión) y usan solo las seis formas de responder. Ninguna depende de una destreza de 2.º ciclo que no esté en alguna de las dos listas. **14 están en las dos y entre las dos suman 40,** que son las cifras del concepto.
 - **Para llegar ahí se ha cambiado el mapa:** se han adelantado al capítulo 1 dieciséis destrezas; a las dos que no tenían sitio en la calle se les ha dado uno, como propone el concepto (redondear, en la Papelería; los números romanos, en las llaves de la Conserjería), y a otras cuatro se les ha añadido una tienda de la calle (estimar, sumar y restar con cuatro cifras y multiplicar por dos cifras, en la Papelería; dividir, en la Panadería); los dos problemas de 4.º que se respondían montando las barras (una pieza del capítulo 2) se responden en la calle eligiendo entre dos dibujos y guardan la otra forma en `respuestas_mas_adelante`; y los ejemplos de varias destrezas de 4.º que estaban en el comedor, la caja de ahorros o el mercadillo se han pasado a la Panadería y la Papelería.
+- **Lo que leen el motor de dominio y el timbre** (comprobado). Las 40 llevan su nombre corto y dicen si piden respuesta ágil (7 sí). Las 22 con medalla dicen qué variantes del escalón alto pide el oro: en las cinco que ya tienen generador (sumar y restar de cabeza, filas por columnas, las tablas del 2, 5 y 10 y del 3, 4 y 6 y repartir en cajas) son exactamente las del generador, y la herramienta lo vigila; en las demás salen de las fichas del documento 03 (apartados 2.7 y 14.3) y son un supuesto. «Multiplicar por dos cifras» no tiene variantes que exigir. Tres destrezas llegan además a un mostrador que no está en sus lugares, de la mano de su vecino con manía: sumar y restar de cabeza (Nora) y la resta con llevadas (don Fermín) a la Panadería y la Papelería, y las tablas del 2, 5 y 10 (las mellizas Vega) a la Papelería (apartado 10.2, punto 12).
 
-| Destreza | En 3.º | En 4.º | Lugares de la primera calle | Responde |
-| --- | --- | --- | --- | --- |
-| Sumar y restar sin llevadas<br>`sumas-y-restas-sin-llevadas` | 1.er ciclo | — | aula, obra | Teclear un número |
-| Dobles y mitades<br>`dobles-y-mitades` | 1.er ciclo | — | panaderia, obra | Teclear un número |
-| Pagar y dar la vuelta con euros enteros<br>`euros-enteros` | 1.er ciclo | — | panaderia, papeleria | Poner monedas |
-| El reloj: las horas en punto y las horas y media<br>`reloj-en-punto-y-media` | 1.er ciclo | — | conserjeria | Poner la hora |
-| Leer y descomponer números hasta 9 999 (el del camión)<br>`leer-y-descomponer-hasta-9999` | principal | principal | papeleria | Llenar o marcar en un dibujo · Teclear un número |
-| Comparar y ordenar números<br>`comparar-y-ordenar-hasta-9999` | práctica | práctica | papeleria, mapa | Ordenar con clics · Elegir entre opciones |
-| Leer números romanos hasta el XII<br>`numeros-romanos` | — | práctica | conserjeria | Elegir entre opciones · Teclear un número |
-| Redondear a la decena, a la centena y al millar<br>`redondear` | — | práctica | papeleria | Elegir entre opciones · Teclear un número |
-| Sumar y restar de cabeza hasta 100<br>`sumar-y-restar-de-cabeza-hasta-100` | principal | — | obra, aula | Teclear un número |
-| Lo que falta hasta 100 y hasta 1 000<br>`completar-a-100-y-a-1000` | práctica | — | obra, aula, mapa | Teclear un número |
-| Sumar y restar decenas, centenas y millares completos<br>`sumar-y-restar-con-ceros` | — | de 3.º, previa | obra, aula | Teclear un número |
-| Suma con llevadas hasta 999<br>`suma-con-llevadas-hasta-999` | práctica | — | aula | Teclear un número |
-| Resta con llevadas hasta 999<br>`resta-con-llevadas-hasta-999` | principal | de 3.º, previa | aula | Teclear un número |
-| Sumas y restas con números de cuatro cifras<br>`sumar-y-restar-hasta-9999` | — | principal | papeleria, aula | Teclear un número |
-| Sumar y restar 9, 11, 19 y 99 de cabeza<br>`calculo-mental-por-compensacion` | — | práctica | obra, aula | Teclear un número |
-| Estimar antes de calcular<br>`estimar-una-cuenta` | — | práctica | papeleria, tablon | Elegir entre opciones |
-| ¿Me llega?<br>`me-llega` | práctica | — | mapa, papeleria | Elegir entre opciones · Teclear un número |
-| Filas por columnas: el de las bandejas y los bancales<br>`filas-por-columnas` | principal | de 3.º, previa | panaderia, huerto, mapa | Llenar o marcar en un dibujo · Teclear un número |
-| Las tablas del 2, del 5 y del 10<br>`tablas-del-2-5-y-10` | principal | de 3.º, previa | panaderia, aula, obra | Teclear un número |
-| Las tablas del 3, del 4 y del 6<br>`tablas-del-3-4-y-6` | principal | de 3.º, previa | panaderia, papeleria, aula, obra | Teclear un número |
-| Las tablas del 7, del 8 y del 9<br>`tablas-del-7-8-y-9` | — | principal | panaderia, aula, obra | Teclear un número |
-| Multiplicar por 10, por 100 y por 1 000<br>`multiplicar-por-10-100-y-1000` | — | práctica | papeleria, obra | Teclear un número |
-| Multiplicar por una cifra<br>`multiplicar-por-una-cifra` | — | principal | papeleria, aula | Teclear un número |
-| Multiplicar por dos cifras<br>`multiplicar-por-dos-cifras` | — | principal | papeleria, aula | Teclear un número |
-| Repartir en cajas y bolsas, con lo que sobra<br>`repartir-en-cajas-con-resto` | principal | de 3.º, previa | panaderia, papeleria, mapa | Llenar o marcar en un dibujo · Teclear un número |
-| Dividir entre una cifra<br>`dividir-entre-una-cifra` | — | principal | panaderia, aula | Teclear un número |
-| Comprobar una división<br>`prueba-de-la-division` | — | práctica | papeles-con-trampa, aula | Teclear un número · Elegir entre opciones |
-| Juntar una cantidad con monedas<br>`juntar-una-cantidad-con-monedas` | práctica | — | panaderia, papeleria | Poner monedas |
-| Dar la vuelta<br>`dar-la-vuelta` | principal | principal | panaderia, papeleria | Poner monedas |
-| ¿Qué operación es?<br>`que-operacion-es` | principal | principal | tablon | Elegir entre opciones |
-| Problema de un paso<br>`problema-de-un-paso` | principal | de 3.º, previa | tablon | Teclear un número · Elegir entre opciones |
-| Problema de repartir y de hacer grupos<br>`problema-de-repartir-y-agrupar` | — | de 3.º, previa | tablon | Teclear un número · Elegir entre opciones |
-| Problema de dos pasos, con pregunta intermedia<br>`problema-de-dos-pasos-guiado` | — | de 3.º, previa | tablon | Ordenar con clics · Teclear un número |
-| Problema de dos pasos, sin ayuda<br>`problema-de-dos-pasos` | — | principal | tablon | Teclear un número · Elegir entre opciones |
-| Problema con el dato escondido<br>`problema-con-el-dato-escondido` | — | principal | tablon | Teclear un número · Elegir entre opciones |
-| ¿Cuela? Revisar una cuenta<br>`cuela-cuentas` | práctica | práctica | papeles-con-trampa | Elegir entre opciones · Teclear un número |
-| Leer el reloj y duraciones sencillas<br>`leer-el-reloj-y-duraciones` | práctica | práctica | conserjeria, mapa | Poner la hora · Teclear un número |
-| Vallar el huerto: el borde en la cuadrícula<br>`perimetro-en-cuadricula` | práctica | de 3.º, previa | huerto | Llenar o marcar en un dibujo · Teclear un número |
-| Igualdad con hueco<br>`igualdad-con-hueco` | práctica | práctica | aula, obra | Teclear un número |
-| Leer un gráfico de barras<br>`leer-un-grafico-de-barras` | práctica | — | panaderia, mapa | Teclear un número · Elegir entre opciones |
+| Destreza | En 3.º | En 4.º | Lugares de la primera calle | Responde | Para el niño (timbre y resguardo) | Variantes que pide el oro | Ágil |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Sumar y restar sin llevadas<br>`sumas-y-restas-sin-llevadas` | 1.er ciclo | — | aula, obra | Teclear un número | las cuentas sin llevadas | suma, resta | no |
+| Dobles y mitades<br>`dobles-y-mitades` | 1.er ciclo | — | panaderia, obra | Teclear un número | los dobles y las mitades | doble, mitad-de-decena-par, mitad-de-decena-impar | sí |
+| Pagar y dar la vuelta con euros enteros<br>`euros-enteros` | 1.er ciclo | — | panaderia, papeleria | Poner monedas | las cuentas con euros enteros | paga-con-5, paga-con-10, paga-con-20 | no |
+| El reloj: las horas en punto y las horas y media<br>`reloj-en-punto-y-media` | 1.er ciclo | — | conserjeria | Poner la hora | las horas en punto y las medias | desde-en-punto, desde-y-media | no |
+| Leer y descomponer números hasta 9 999 (el del camión)<br>`leer-y-descomponer-hasta-9999` | principal | principal | papeleria | Llenar o marcar en un dibujo · Teclear un número | los números de cuatro cifras | en-paquetes-de-100, en-paquetes-de-10, con-cajas-ya-contadas | no |
+| Comparar y ordenar números<br>`comparar-y-ordenar-hasta-9999` | práctica | práctica | papeleria, mapa | Ordenar con clics · Elegir entre opciones | las comparaciones de números | — (sin medalla) | no |
+| Leer números romanos hasta el XII<br>`numeros-romanos` | — | práctica | conserjeria | Elegir entre opciones · Teclear un número | los números romanos | — (sin medalla) | no |
+| Redondear a la decena, a la centena y al millar<br>`redondear` | — | práctica | papeleria | Elegir entre opciones · Teclear un número | los redondeos | — (sin medalla) | no |
+| Sumar y restar de cabeza hasta 100<br>`sumar-y-restar-de-cabeza-hasta-100` | principal | — | obra, aula (y panaderia, papeleria, solo con su vecino) | Teclear un número | las cuentas de cabeza hasta 100 | suma-pasando-de-decena, resta-pasando-de-decena (las del generador) | sí |
+| Lo que falta hasta 100 y hasta 1 000<br>`completar-a-100-y-a-1000` | práctica | — | obra, aula, mapa | Teclear un número | las cuentas de lo que falta | — (sin medalla) | sí |
+| Sumar y restar decenas, centenas y millares completos<br>`sumar-y-restar-con-ceros` | — | de 3.º, previa | obra, aula | Teclear un número | las cuentas con ceros | — (sin medalla) | no |
+| Suma con llevadas hasta 999<br>`suma-con-llevadas-hasta-999` | práctica | — | aula | Teclear un número | las sumas con llevadas | — (sin medalla) | no |
+| Resta con llevadas hasta 999<br>`resta-con-llevadas-hasta-999` | principal | de 3.º, previa | aula (y papeleria, panaderia, solo con su vecino) | Teclear un número | las restas con llevadas | cero-en-las-decenas, cero-en-las-unidades, centena-completa | no |
+| Sumas y restas con números de cuatro cifras<br>`sumar-y-restar-hasta-9999` | — | principal | papeleria, aula | Teclear un número | las cuentas de cuatro cifras | un-cero, dos-ceros, tres-ceros | no |
+| Sumar y restar 9, 11, 19 y 99 de cabeza<br>`calculo-mental-por-compensacion` | — | práctica | obra, aula | Teclear un número | los trucos del 9, el 11 y el 99 | — (sin medalla) | sí |
+| Estimar antes de calcular<br>`estimar-una-cuenta` | — | práctica | papeleria, tablon | Elegir entre opciones | las cuentas aproximadas | — (sin medalla) | no |
+| ¿Me llega?<br>`me-llega` | práctica | — | mapa, papeleria | Elegir entre opciones · Teclear un número | las cuentas de si llega | — (sin medalla) | no |
+| Filas por columnas: el de las bandejas y los bancales<br>`filas-por-columnas` | principal | de 3.º, previa | panaderia, huerto, mapa | Llenar o marcar en un dibujo · Teclear un número | las bandejas y los bancales | tal-cual, girada, al-reves (las del generador) | no |
+| Las tablas del 2, del 5 y del 10<br>`tablas-del-2-5-y-10` | principal | de 3.º, previa | panaderia, aula, obra (y papeleria, solo con su vecino) | Teclear un número | las tablas del 2, del 5 y del 10 | al-reves-del-2, al-reves-del-5, al-reves-del-10 (las del generador) | sí |
+| Las tablas del 3, del 4 y del 6<br>`tablas-del-3-4-y-6` | principal | de 3.º, previa | panaderia, papeleria, aula, obra | Teclear un número | las tablas del 3, del 4 y del 6 | al-reves-del-3, al-reves-del-4, al-reves-del-6 (las del generador) | sí |
+| Las tablas del 7, del 8 y del 9<br>`tablas-del-7-8-y-9` | — | principal | panaderia, aula, obra | Teclear un número | las tablas del 7, del 8 y del 9 | al-reves-del-7, al-reves-del-8, al-reves-del-9 | sí |
+| Multiplicar por 10, por 100 y por 1 000<br>`multiplicar-por-10-100-y-1000` | — | práctica | papeleria, obra | Teclear un número | las cuentas por 10, 100 y 1 000 | — (sin medalla) | no |
+| Multiplicar por una cifra<br>`multiplicar-por-una-cifra` | — | principal | papeleria, aula | Teclear un número | las cuentas por una cifra | una-llevada, dos-llevadas | no |
+| Multiplicar por dos cifras<br>`multiplicar-por-dos-cifras` | — | principal | papeleria, aula | Teclear un número | las cuentas por dos cifras | ninguna que exigir | no |
+| Repartir en cajas y bolsas, con lo que sobra<br>`repartir-en-cajas-con-resto` | principal | de 3.º, previa | panaderia, papeleria, mapa | Llenar o marcar en un dibujo · Teclear un número | los repartos en cajas y bolsas | hace-falta-una-mas, sale-justo, llenas-y-sobran (las del generador) | no |
+| Dividir entre una cifra<br>`dividir-entre-una-cifra` | — | principal | panaderia, aula | Teclear un número | las divisiones entre una cifra | dividendo-de-tres-cifras, dividendo-de-cuatro-cifras | no |
+| Comprobar una división<br>`prueba-de-la-division` | — | práctica | papeles-con-trampa, aula | Teclear un número · Elegir entre opciones | las pruebas de la división | — (sin medalla) | no |
+| Juntar una cantidad con monedas<br>`juntar-una-cantidad-con-monedas` | práctica | — | panaderia, papeleria | Poner monedas | los pagos con monedas | — (sin medalla) | no |
+| Dar la vuelta<br>`dar-la-vuelta` | principal | principal | panaderia, papeleria | Poner monedas | las vueltas | paga-con-10, paga-con-20 | no |
+| ¿Qué operación es?<br>`que-operacion-es` | principal | principal | tablon | Elegir entre opciones | las operaciones de los problemas | palabra-de-juntar, palabra-de-quitar, grupos-iguales, dato-que-sobra | no |
+| Problema de un paso<br>`problema-de-un-paso` | principal | de 3.º, previa | tablon | Teclear un número · Elegir entre opciones | los problemas de un paso | juntar-o-quitar, comparar-o-igualar, grupos-iguales, dato-que-sobra | no |
+| Problema de repartir y de hacer grupos<br>`problema-de-repartir-y-agrupar` | — | de 3.º, previa | tablon | Teclear un número · Elegir entre opciones | los problemas de repartir | llenas-y-sobran, hacen-falta | no |
+| Problema de dos pasos, con pregunta intermedia<br>`problema-de-dos-pasos-guiado` | — | de 3.º, previa | tablon | Ordenar con clics · Teclear un número | los dos pasos con ayuda | — (sin medalla) | no |
+| Problema de dos pasos, sin ayuda<br>`problema-de-dos-pasos` | — | principal | tablon | Teclear un número · Elegir entre opciones | los problemas de dos pasos | multiplicar-y-juntar, multiplicar-y-quitar | no |
+| Problema con el dato escondido<br>`problema-con-el-dato-escondido` | — | principal | tablon | Teclear un número · Elegir entre opciones | los problemas del dato escondido | palabra-mas, palabra-menos, palabra-total | no |
+| ¿Cuela? Revisar una cuenta<br>`cuela-cuentas` | práctica | práctica | papeles-con-trampa | Elegir entre opciones · Teclear un número | los papeles con trampa | — (sin medalla) | no |
+| Leer el reloj y duraciones sencillas<br>`leer-el-reloj-y-duraciones` | práctica | práctica | conserjeria, mapa | Poner la hora · Teclear un número | las horas del reloj | — (sin medalla) | no |
+| Vallar el huerto: el borde en la cuadrícula<br>`perimetro-en-cuadricula` | práctica | de 3.º, previa | huerto | Llenar o marcar en un dibujo · Teclear un número | las vallas del huerto | — (sin medalla) | no |
+| Igualdad con hueco<br>`igualdad-con-hueco` | práctica | práctica | aula, obra | Teclear un número | las igualdades con hueco | — (sin medalla) | no |
+| Leer un gráfico de barras<br>`leer-un-grafico-de-barras` | práctica | — | panaderia, mapa | Teclear un número · Elegir entre opciones | los gráficos de barras | — (sin medalla) | no |
 
 **La nota con la primera calle** (comprobado; concepto, apartado 9). Cuentan solo las principales y las de práctica de la lista del curso del niño. Con la primera calle, en 3.º tienen una sola destreza que cuente los criterios 1.1, 2.2, 4.2 y 5.1, y no tienen ninguna principal el 4.2 y el 5.1; en 4.º tienen una sola el 1.1, el 2.1 y el 4.2, y no tienen ninguna principal el 2.3 y el 4.2. En esos criterios la nota de lo dominado no se puede calcular y sale solo del día de revisión, que es lo que dice el concepto.
 
@@ -490,7 +496,9 @@ node apps/matemopolis/herramientas/comprobar-mapa.js --tablas
 
 La primera orden comprueba y dice si todo cuadra. La segunda imprime las tablas de este documento. No necesita instalar nada. Lee el currículo oficial del repositorio `normativa-primaria-andalucia`, que tiene que estar junto a este; si no, se le da la ruta con `--curriculo=`.
 
-Salida de hoy (ejecutada en esta sesión): **20 comprobaciones, 0 errores** y cinco notas, que están explicadas en el apartado 10.
+Salida de hoy (ejecutada el 29-11-2026 sobre el archivo que hay en disco, versión 2 del mapa): **23 comprobaciones, 0 errores** y cinco notas, que están explicadas en el apartado 10. Con ese mismo archivo, la herramienta de los problemas del tablón (`herramientas/comprobar-problemas.js`, de la sección de actividades) también dice 0 errores, y su autoprueba detecta los 42 estropicios.
+
+**Cuidado: esta herramienta no está dentro de `node --test`.** Las pruebas del juego pasan aunque el mapa esté roto, así que después de tocar el mapa (o de cualquier operación de git que lo pueda devolver a una versión antigua) hay que ejecutarla a mano.
 
 | N.º | Qué comprueba | Resultado de hoy |
 |---|---|---|
@@ -510,17 +518,22 @@ Salida de hoy (ejecutada en esta sesión): **20 comprobaciones, 0 errores** y ci
 | 14 | Qué criterios pueden tener nota con cada lista (al menos dos destrezas que cuentan, y una principal) | Las notas del apartado 2.4 |
 | 15 | No hay más de diez principales en ningún trimestre, contando en 4.º las de 3.º que vuelven, ni ningún trimestre sin principales | 8, 6, 7, 8, 5 y 6 |
 | 16 | Límites del ciclo en todos los textos, también en los ejemplos de 4.º: ningún número mayor de 9 999 (999 en 1.er ciclo), ningún decimal, fracciones propias con denominador hasta 12 | 1 364 textos |
-| 17 | Las cuentas de los ejemplos (también los de 4.º) están bien y cada número de la respuesta sale del enunciado o de esas cuentas | 265 ejemplos con 452 cuentas; 50 «mirando» |
+| 17 | Las cuentas de los ejemplos (también los de 4.º) están bien y cada número de la respuesta sale del enunciado o de esas cuentas | 265 ejemplos con 456 cuentas; 50 «mirando» |
 | 18 | El ejemplo resuelto va en estilo tradicional: así lo dice la cabecera y ningún ejemplo resuelto tiene forma de ABN («le paso…», «le quito… y quedan…», la escalera) | 315 ejemplos resueltos |
 | 19 | «Cuarto y mitad» vale 750 g, solo en la calle 2 y en gramos; mientras Pablo no lo confirme, ningún texto la usa | 0 textos la usan |
-| 20 | Los números romanos de los ejemplos no pasan del XII | 7 |
+| 20 | Los números romanos de los ejemplos no pasan del XII | 11 |
+| 21 | Nombre corto: lo llevan todas las destrezas que ve el niño (y ninguna del maestro), empieza por «los» o «las», tiene 32 letras como mucho, no se repite y respeta los límites del ciclo | 95; el más largo, 32 letras |
+| 22 | Variantes del oro: las llevan las 22 destrezas con medalla de la primera calle (y ninguna sin medalla), sin repetir y nunca una sola; donde ya hay generador, coinciden con las de su escalón alto. Respuesta ágil dicha en las 40. Opciones solo donde se responde eligiendo. Un escalón que «equivale» a otra destreza no puede ser el alto y tiene que apuntar a un paso previo con medalla | 22, 5 cotejadas con su generador; 7 ágiles |
+| 23 | Vecinos con manía: los seis del guion (`datos/textos-calle-1.json`) están apuntados en su destreza con los mismos mostradores, esos mostradores existen y no son de un capítulo posterior, y la destreza entra por turno | 6; 3 llegan a un mostrador fuera de sus lugares |
 
-**Además, el 28-11-2026** las 435 cuentas de entonces se volvieron a calcular con un segundo programa escrito aparte (en Python): ninguna falsa. Y se estropeó el mapa a propósito de catorce maneras (un código inventado, una cuenta mal hecha, un número de cinco cifras, un decimal, una fracción impropia, un ciclo de prerrequisitos, una forma de responder desconocida, un criterio de 3.º sin capítulo…): la herramienta las detectó las catorce. **El 29-11-2026**, para las comprobaciones nuevas, se ha estropeado de otras catorce maneras (un «cuarto y mitad» de 375 g, otro en la calle 1, un ejemplo resuelto en ABN, una destreza de 4.º que pide montar las barras, un XIV, una destreza que falta en la lista de 4.º, otra en el capítulo 3, otra sin lugar de la calle, un «en 4.º» que no cuadra, una previa de 1.er ciclo, la cabecera descuadrada, un ejemplo de 4.º mal calculado…), con un programa de usar y tirar que no está en el repositorio: las ha detectado las catorce.
+**Además, el 28-11-2026** las 435 cuentas de entonces se volvieron a calcular con un segundo programa escrito aparte (en Python): ninguna falsa. Y se estropeó el mapa a propósito de catorce maneras (un código inventado, una cuenta mal hecha, un número de cinco cifras, un decimal, una fracción impropia, un ciclo de prerrequisitos, una forma de responder desconocida, un criterio de 3.º sin capítulo…): la herramienta las detectó las catorce. **El 29-11-2026**, para las comprobaciones nuevas, se ha estropeado de otras catorce maneras (un «cuarto y mitad» de 375 g, otro en la calle 1, un ejemplo resuelto en ABN, una destreza de 4.º que pide montar las barras, un XIV, una destreza que falta en la lista de 4.º, otra en el capítulo 3, otra sin lugar de la calle, un «en 4.º» que no cuadra, una previa de 1.er ciclo, la cabecera descuadrada, un ejemplo de 4.º mal calculado…), con un programa de usar y tirar que no está en el repositorio: las ha detectado las catorce. Para las comprobaciones 21 a 23 se ha estropeado de dieciséis maneras más (un nombre corto de 43 letras, otro sin artículo, otro repetido, otro que falta, uno puesto a una destreza del maestro; unas variantes que faltan, otras distintas de las del generador, una sola variante, variantes en una destreza sin medalla; la respuesta ágil sin decir; opciones donde no se elige; un «equivale» en el escalón alto y otro que apunta a una destreza que no es paso previo; un vecino con otro mostrador, otro que falta y otro cuya destreza no entra por turno): las ha detectado las dieciséis.
 
 **Lo que la herramienta no puede comprobar,** y sigue siendo trabajo de personas:
 
 - Que cada destreza sea una buena actividad, que los tres escalones estén bien graduados y que el criterio asignado sea el justo.
 - Los 50 ejemplos marcados «mirando».
+- Que el nombre corto suene bien en boca de un niño y diga lo mismo que el nombre largo. La herramienta solo mira su forma.
+- Que las variantes del oro de las destrezas que todavía no tienen generador sean las que acabará fabricando su generador: hoy salen de las fichas del documento 03.
 - Que la cuenta escrita corresponda de verdad al enunciado: comprueba que la cuenta está bien y que la respuesta sale de ella, no que el problema pida esa cuenta. Se han repasado a mano los 42 ejemplos en los que algún número del enunciado no entra en las cuentas (dinero en dos unidades, series, opciones y datos que sobran): todos tienen explicación.
 - Que los enunciados que fabriquen después los generadores respeten los límites. Aquí solo se vigilan los ejemplos del mapa.
 
@@ -528,99 +541,99 @@ Salida de hoy (ejecutada en esta sesión): **20 comprobaciones, 0 errores** y ci
 
 ## 9. Lista completa de destrezas
 
-La ★ marca las 24 de la lista de 3.º de la primera calle y el ◆, las 30 de la de 4.º. «Entra»: T turno, P pedido del tablón, G cuenta de la gestión, R ronda, A capa de aula. Los saberes van sin el prefijo «MAT.2.» (o «MAT.1.» en las de 1.er ciclo) y los criterios sin el prefijo del curso; en el archivo van completos. Los ejemplos resueltos de cada escalón están en el archivo de datos.
+La ★ marca las 24 de la lista de 3.º de la primera calle y el ◆, las 30 de la de 4.º. Debajo del nombre, entre comillas, va el nombre corto del timbre y del resguardo. «Entra»: T turno, P pedido del tablón, G cuenta de la gestión, R ronda, A capa de aula. Los saberes van sin el prefijo «MAT.2.» (o «MAT.1.» en las de 1.er ciclo) y los criterios sin el prefijo del curso; en el archivo van completos. Los ejemplos resueltos de cada escalón están en el archivo de datos.
 
 **Números**
 
 | Destreza | Tipo | Plan | Cap. | Lugares | Entra | Responde | Saberes | Criterios | Antes hace falta |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Leer y descomponer números hasta 999<br>`numeros-hasta-999` | 1.er ciclo | 1.er ciclo | 2 | papeleria | T | Llenar o marcar en un dibujo | A.2.2, A.4.1 | — | — |
-| Comparar y ordenar números hasta 999<br>`comparar-hasta-999` | 1.er ciclo | 1.er ciclo | 2 | papeleria | T | Ordenar con clics | A.2.2, D.3.3 | — | `numeros-hasta-999` |
-| Contar de 2 en 2, de 5 en 5 y de 10 en 10<br>`contar-a-saltos` | 1.er ciclo | 1.er ciclo | 2 | conserjeria, obra | R | Teclear un número | A.1.2, D.1.1 | — | — |
-| ★◆ Leer y descomponer números hasta 9 999 (el del camión)<br>`leer-y-descomponer-hasta-9999` | principal | 3.º T1 (y 4.º T1) | 1 | papeleria, ayuntamiento, seno-de-apoyo | T | Llenar o marcar en un dibujo | A.2.3, A.2.1, A.1.1, A.4.1 | 6.1, 1.2 (+ 6.2 practicado) | `numeros-hasta-999` |
-| ★◆ Comparar y ordenar números<br>`comparar-y-ordenar-hasta-9999` | práctica | 3.º T1 (y 4.º T1) | 1 | papeleria, mapa | T G | Ordenar con clics | A.4.2, D.3.3 | 6.1 | `comparar-hasta-999`, `leer-y-descomponer-hasta-9999` |
-| Contar a saltos y colocar números en la recta<br>`contar-a-saltos-y-recta` | práctica | 3.º T1 | 2 | papeleria, seno-de-apoyo | T | Teclear un número | A.1.1, A.2.3 | 1.2 (+ 6.2 practicado) | `contar-a-saltos`, `leer-y-descomponer-hasta-9999` |
-| El turno: los números ordinales<br>`ordinales` | práctica | 3.º T2 | 2 | carniceria | T | Teclear un número | A.2.7 | 6.1 | `numeros-hasta-999` |
-| ◆ Leer números romanos hasta el XII<br>`numeros-romanos` | práctica | 4.º T1 | 1 | conserjeria, biblioteca, ayuntamiento | T | Elegir entre opciones | A.2.8 | 6.1 | — |
-| ◆ Redondear a la decena, a la centena y al millar<br>`redondear` | práctica | 4.º T1 | 1 | papeleria, ultramarinos, almazara | T | Elegir entre opciones | A.2.2, A.2.1 | 5.2 | `leer-y-descomponer-hasta-9999` |
+| Leer y descomponer números hasta 999<br>«los números hasta 999»<br>`numeros-hasta-999` | 1.er ciclo | 1.er ciclo | 2 | papeleria | T | Llenar o marcar en un dibujo | A.2.2, A.4.1 | — | — |
+| Comparar y ordenar números hasta 999<br>«las comparaciones hasta 999»<br>`comparar-hasta-999` | 1.er ciclo | 1.er ciclo | 2 | papeleria | T | Ordenar con clics | A.2.2, D.3.3 | — | `numeros-hasta-999` |
+| Contar de 2 en 2, de 5 en 5 y de 10 en 10<br>«los saltos de 2, de 5 y de 10»<br>`contar-a-saltos` | 1.er ciclo | 1.er ciclo | 2 | conserjeria, obra | R | Teclear un número | A.1.2, D.1.1 | — | — |
+| ★◆ Leer y descomponer números hasta 9 999 (el del camión)<br>«los números de cuatro cifras»<br>`leer-y-descomponer-hasta-9999` | principal | 3.º T1 (y 4.º T1) | 1 | papeleria, ayuntamiento, seno-de-apoyo | T | Llenar o marcar en un dibujo | A.2.3, A.2.1, A.1.1, A.4.1 | 6.1, 1.2 (+ 6.2 practicado) | `numeros-hasta-999` |
+| ★◆ Comparar y ordenar números<br>«las comparaciones de números»<br>`comparar-y-ordenar-hasta-9999` | práctica | 3.º T1 (y 4.º T1) | 1 | papeleria, mapa | T G | Ordenar con clics | A.4.2, D.3.3 | 6.1 | `comparar-hasta-999`, `leer-y-descomponer-hasta-9999` |
+| Contar a saltos y colocar números en la recta<br>«los saltos en la recta»<br>`contar-a-saltos-y-recta` | práctica | 3.º T1 | 2 | papeleria, seno-de-apoyo | T | Teclear un número | A.1.1, A.2.3 | 1.2 (+ 6.2 practicado) | `contar-a-saltos`, `leer-y-descomponer-hasta-9999` |
+| El turno: los números ordinales<br>«los números ordinales»<br>`ordinales` | práctica | 3.º T2 | 2 | carniceria | T | Teclear un número | A.2.7 | 6.1 | `numeros-hasta-999` |
+| ◆ Leer números romanos hasta el XII<br>«los números romanos»<br>`numeros-romanos` | práctica | 4.º T1 | 1 | conserjeria, biblioteca, ayuntamiento | T | Elegir entre opciones | A.2.8 | 6.1 | — |
+| ◆ Redondear a la decena, a la centena y al millar<br>«los redondeos»<br>`redondear` | práctica | 4.º T1 | 1 | papeleria, ultramarinos, almazara | T | Elegir entre opciones | A.2.2, A.2.1 | 5.2 | `leer-y-descomponer-hasta-9999` |
 
 **Sumar, restar y cálculo de cabeza**
 
 | Destreza | Tipo | Plan | Cap. | Lugares | Entra | Responde | Saberes | Criterios | Antes hace falta |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Sumar y restar de cabeza hasta 20<br>`sumar-y-restar-hasta-20` | 1.er ciclo | 1.er ciclo | 2 | obra, aula | R | Teclear un número | A.3.1 | — | — |
-| ★ Sumar y restar sin llevadas<br>`sumas-y-restas-sin-llevadas` | 1.er ciclo | 1.er ciclo | 1 | aula, obra | R | Teclear un número | A.3.2, A.4.1 | — | `sumar-y-restar-hasta-20` |
-| ★ Dobles y mitades<br>`dobles-y-mitades` | 1.er ciclo | 1.er ciclo | 1 | panaderia, obra | T R | Teclear un número | A.3.1 | — | `sumar-y-restar-hasta-20` |
-| ★ Sumar y restar de cabeza hasta 100<br>`sumar-y-restar-de-cabeza-hasta-100` | principal | 3.º T1 | 1 | obra, aula | R | Teclear un número | A.3.1, A.3.4 | sin criterio | `sumar-y-restar-hasta-20`, `sumas-y-restas-sin-llevadas` |
-| ★ Lo que falta hasta 100 y hasta 1 000<br>`completar-a-100-y-a-1000` | práctica | 3.º T1 | 1 | obra, aula, mapa | R G | Teclear un número | A.3.1, A.4.3 | sin criterio | `sumar-y-restar-de-cabeza-hasta-100` |
-| ◆ Sumar y restar decenas, centenas y millares completos<br>`sumar-y-restar-con-ceros` | práctica | 3.º T1 | 1 | obra, aula | R | Teclear un número | A.3.1, A.4.1 | sin criterio | `sumar-y-restar-de-cabeza-hasta-100`, `leer-y-descomponer-hasta-9999` |
-| ★ Suma con llevadas hasta 999<br>`suma-con-llevadas-hasta-999` | práctica | 3.º T1 | 1 | aula | R | Teclear un número | A.3.4, A.4.1 | sin criterio | `sumas-y-restas-sin-llevadas`, `sumar-y-restar-de-cabeza-hasta-100` |
-| ★◆ Resta con llevadas hasta 999<br>`resta-con-llevadas-hasta-999` | principal | 3.º T1 | 1 | aula | R | Teclear un número | A.3.4, A.4.1 | sin criterio | `suma-con-llevadas-hasta-999` |
-| ◆ Sumas y restas con números de cuatro cifras<br>`sumar-y-restar-hasta-9999` | principal | 4.º T1 | 1 | papeleria, caja-de-ahorros, aula | T R | Teclear un número | A.3.4, A.4.1 | 5.2 | `resta-con-llevadas-hasta-999`, `leer-y-descomponer-hasta-9999` |
-| ◆ Sumar y restar 9, 11, 19 y 99 de cabeza<br>`calculo-mental-por-compensacion` | práctica | 4.º T1 | 1 | obra, aula | R | Teclear un número | A.3.1 | sin criterio | `sumar-y-restar-con-ceros` |
-| ◆ Estimar antes de calcular<br>`estimar-una-cuenta` | práctica | 4.º T1 | 1 | papeleria, ultramarinos, tablon | T P | Elegir entre opciones | A.2.2, A.3.7 | 2.2 | `redondear`, `suma-con-llevadas-hasta-999` |
-| ★ ¿Me llega?<br>`me-llega` | práctica | 3.º T1 | 1 | mapa, papeleria | G T | Elegir entre opciones | A.2.2, A.3.7, D.2.1 | 5.2 | `sumar-y-restar-de-cabeza-hasta-100` |
+| Sumar y restar de cabeza hasta 20<br>«las sumas y restas hasta 20»<br>`sumar-y-restar-hasta-20` | 1.er ciclo | 1.er ciclo | 2 | obra, aula | R | Teclear un número | A.3.1 | — | — |
+| ★ Sumar y restar sin llevadas<br>«las cuentas sin llevadas»<br>`sumas-y-restas-sin-llevadas` | 1.er ciclo | 1.er ciclo | 1 | aula, obra | R | Teclear un número | A.3.2, A.4.1 | — | `sumar-y-restar-hasta-20` |
+| ★ Dobles y mitades<br>«los dobles y las mitades»<br>`dobles-y-mitades` | 1.er ciclo | 1.er ciclo | 1 | panaderia, obra | T R | Teclear un número | A.3.1 | — | `sumar-y-restar-hasta-20` |
+| ★ Sumar y restar de cabeza hasta 100<br>«las cuentas de cabeza hasta 100»<br>`sumar-y-restar-de-cabeza-hasta-100` | principal | 3.º T1 | 1 | obra, aula | R T | Teclear un número | A.3.1, A.3.4 | sin criterio | `sumar-y-restar-hasta-20`, `sumas-y-restas-sin-llevadas` |
+| ★ Lo que falta hasta 100 y hasta 1 000<br>«las cuentas de lo que falta»<br>`completar-a-100-y-a-1000` | práctica | 3.º T1 | 1 | obra, aula, mapa | R G | Teclear un número | A.3.1, A.4.3 | sin criterio | `sumar-y-restar-de-cabeza-hasta-100` |
+| ◆ Sumar y restar decenas, centenas y millares completos<br>«las cuentas con ceros»<br>`sumar-y-restar-con-ceros` | práctica | 3.º T1 | 1 | obra, aula | R | Teclear un número | A.3.1, A.4.1 | sin criterio | `sumar-y-restar-de-cabeza-hasta-100`, `leer-y-descomponer-hasta-9999` |
+| ★ Suma con llevadas hasta 999<br>«las sumas con llevadas»<br>`suma-con-llevadas-hasta-999` | práctica | 3.º T1 | 1 | aula | R | Teclear un número | A.3.4, A.4.1 | sin criterio | `sumas-y-restas-sin-llevadas`, `sumar-y-restar-de-cabeza-hasta-100` |
+| ★◆ Resta con llevadas hasta 999<br>«las restas con llevadas»<br>`resta-con-llevadas-hasta-999` | principal | 3.º T1 | 1 | aula | R T | Teclear un número | A.3.4, A.4.1 | sin criterio | `suma-con-llevadas-hasta-999` |
+| ◆ Sumas y restas con números de cuatro cifras<br>«las cuentas de cuatro cifras»<br>`sumar-y-restar-hasta-9999` | principal | 4.º T1 | 1 | papeleria, caja-de-ahorros, aula | T R | Teclear un número | A.3.4, A.4.1 | 5.2 | `resta-con-llevadas-hasta-999`, `leer-y-descomponer-hasta-9999` |
+| ◆ Sumar y restar 9, 11, 19 y 99 de cabeza<br>«los trucos del 9, el 11 y el 99»<br>`calculo-mental-por-compensacion` | práctica | 4.º T1 | 1 | obra, aula | R | Teclear un número | A.3.1 | sin criterio | `sumar-y-restar-con-ceros` |
+| ◆ Estimar antes de calcular<br>«las cuentas aproximadas»<br>`estimar-una-cuenta` | práctica | 4.º T1 | 1 | papeleria, ultramarinos, tablon | T P | Elegir entre opciones | A.2.2, A.3.7 | 2.2 | `redondear`, `suma-con-llevadas-hasta-999` |
+| ★ ¿Me llega?<br>«las cuentas de si llega»<br>`me-llega` | práctica | 3.º T1 | 1 | mapa, papeleria | G T | Elegir entre opciones | A.2.2, A.3.7, D.2.1 | 5.2 | `sumar-y-restar-de-cabeza-hasta-100` |
 
 **Multiplicar**
 
 | Destreza | Tipo | Plan | Cap. | Lugares | Entra | Responde | Saberes | Criterios | Antes hace falta |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ★◆ Filas por columnas: el de las bandejas y los bancales<br>`filas-por-columnas` | principal | 3.º T1 | 1 | panaderia, huerto, mapa | T G | Llenar o marcar en un dibujo | A.3.3, C.4.2 | 1.2 (+ 6.2 practicado) | `contar-a-saltos`, `sumas-y-restas-sin-llevadas` |
-| ★◆ Las tablas del 2, del 5 y del 10<br>`tablas-del-2-5-y-10` | principal | 3.º T1 | 1 | panaderia, aula, obra | T R | Teclear un número | A.3.3, A.4.3 | 5.2 (+ 6.2 practicado) | `filas-por-columnas`, `dobles-y-mitades` |
-| ★◆ Las tablas del 3, del 4 y del 6<br>`tablas-del-3-4-y-6` | principal | 3.º T2 | 1 | panaderia, papeleria, aula, obra | T R | Teclear un número | A.3.3, A.4.3 | 5.2 (+ 6.2 practicado) | `tablas-del-2-5-y-10` |
-| ◆ Las tablas del 7, del 8 y del 9<br>`tablas-del-7-8-y-9` | principal | 3.º T2 (y 4.º T1) | 1 | comedor, panaderia, aula, obra | T R | Teclear un número | A.3.3, A.4.3 | 5.2 (+ 6.2 practicado) | `tablas-del-3-4-y-6` |
-| El doble, el triple y la mitad<br>`doble-triple-y-mitad` | práctica | 3.º T2 | 2 | panaderia, obra | T R | Teclear un número | A.3.1 | 5.2 | `dobles-y-mitades`, `tablas-del-2-5-y-10` |
-| ◆ Multiplicar por 10, por 100 y por 1 000<br>`multiplicar-por-10-100-y-1000` | práctica | 3.º T2 (y 4.º T1) | 1 | papeleria, obra | T R | Teclear un número | A.3.1, A.4.1 | 5.2 | `leer-y-descomponer-hasta-9999`, `tablas-del-2-5-y-10` |
-| ◆ Multiplicar por una cifra<br>`multiplicar-por-una-cifra` | principal | 3.º T2 (y 4.º T1) | 1 | papeleria, comedor, aula | T R | Teclear un número | A.3.4, A.4.1 | 5.2 | `tablas-del-7-8-y-9`, `suma-con-llevadas-hasta-999`, `multiplicar-por-10-100-y-1000` |
-| ◆ Multiplicar por dos cifras<br>`multiplicar-por-dos-cifras` | principal | 4.º T1 | 1 | papeleria, ultramarinos, aula | T R | Teclear un número | A.3.4 | 5.2 | `multiplicar-por-una-cifra` |
-| Trucos para multiplicar: cambiar el orden y partir la cuenta<br>`trucos-para-multiplicar` | práctica | 4.º T1 | 4 | taller-del-robot, aula, obra | R | Teclear un número | A.3.4, D.3.1 | 6.1 | `tablas-del-7-8-y-9`, `multiplicar-por-10-100-y-1000` |
+| ★◆ Filas por columnas: el de las bandejas y los bancales<br>«las bandejas y los bancales»<br>`filas-por-columnas` | principal | 3.º T1 | 1 | panaderia, huerto, mapa | T G | Llenar o marcar en un dibujo | A.3.3, C.4.2 | 1.2 (+ 6.2 practicado) | `contar-a-saltos`, `sumas-y-restas-sin-llevadas` |
+| ★◆ Las tablas del 2, del 5 y del 10<br>«las tablas del 2, del 5 y del 10»<br>`tablas-del-2-5-y-10` | principal | 3.º T1 | 1 | panaderia, aula, obra | T R | Teclear un número | A.3.3, A.4.3 | 5.2 (+ 6.2 practicado) | `filas-por-columnas`, `dobles-y-mitades` |
+| ★◆ Las tablas del 3, del 4 y del 6<br>«las tablas del 3, del 4 y del 6»<br>`tablas-del-3-4-y-6` | principal | 3.º T2 | 1 | panaderia, papeleria, aula, obra | T R | Teclear un número | A.3.3, A.4.3 | 5.2 (+ 6.2 practicado) | `tablas-del-2-5-y-10` |
+| ◆ Las tablas del 7, del 8 y del 9<br>«las tablas del 7, del 8 y del 9»<br>`tablas-del-7-8-y-9` | principal | 3.º T2 (y 4.º T1) | 1 | comedor, panaderia, aula, obra | T R | Teclear un número | A.3.3, A.4.3 | 5.2 (+ 6.2 practicado) | `tablas-del-3-4-y-6` |
+| El doble, el triple y la mitad<br>«los dobles, triples y mitades»<br>`doble-triple-y-mitad` | práctica | 3.º T2 | 2 | panaderia, obra | T R | Teclear un número | A.3.1 | 5.2 | `dobles-y-mitades`, `tablas-del-2-5-y-10` |
+| ◆ Multiplicar por 10, por 100 y por 1 000<br>«las cuentas por 10, 100 y 1 000»<br>`multiplicar-por-10-100-y-1000` | práctica | 3.º T2 (y 4.º T1) | 1 | papeleria, obra | T R | Teclear un número | A.3.1, A.4.1 | 5.2 | `leer-y-descomponer-hasta-9999`, `tablas-del-2-5-y-10` |
+| ◆ Multiplicar por una cifra<br>«las cuentas por una cifra»<br>`multiplicar-por-una-cifra` | principal | 3.º T2 (y 4.º T1) | 1 | papeleria, comedor, aula | T R | Teclear un número | A.3.4, A.4.1 | 5.2 | `tablas-del-7-8-y-9`, `suma-con-llevadas-hasta-999`, `multiplicar-por-10-100-y-1000` |
+| ◆ Multiplicar por dos cifras<br>«las cuentas por dos cifras»<br>`multiplicar-por-dos-cifras` | principal | 4.º T1 | 1 | papeleria, ultramarinos, aula | T R | Teclear un número | A.3.4 | 5.2 | `multiplicar-por-una-cifra` |
+| Trucos para multiplicar: cambiar el orden y partir la cuenta<br>«los trucos para multiplicar»<br>`trucos-para-multiplicar` | práctica | 4.º T1 | 4 | taller-del-robot, aula, obra | R | Teclear un número | A.3.4, D.3.1 | 6.1 | `tablas-del-7-8-y-9`, `multiplicar-por-10-100-y-1000` |
 
 **Dividir**
 
 | Destreza | Tipo | Plan | Cap. | Lugares | Entra | Responde | Saberes | Criterios | Antes hace falta |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ★◆ Repartir en cajas y bolsas, con lo que sobra<br>`repartir-en-cajas-con-resto` | principal | 3.º T2 | 1 | panaderia, papeleria, comedor, mapa | T G | Llenar o marcar en un dibujo | A.3.4, A.4.3 | 5.2, 1.2 | `tablas-del-2-5-y-10`, `filas-por-columnas` |
-| ◆ Dividir entre una cifra<br>`dividir-entre-una-cifra` | principal | 4.º T2 | 1 | panaderia, comedor, parada-del-autobus, aula | T R | Teclear un número | A.3.4, A.4.3 | 5.2 | `multiplicar-por-una-cifra`, `repartir-en-cajas-con-resto`, `resta-con-llevadas-hasta-999` |
-| ◆ Comprobar una división<br>`prueba-de-la-division` | práctica | 4.º T2 | 1 | papeles-con-trampa, aula | G R | Teclear un número | A.2.5, A.4.3 | 2.3 | `repartir-en-cajas-con-resto`, `tablas-del-7-8-y-9` |
+| ★◆ Repartir en cajas y bolsas, con lo que sobra<br>«los repartos en cajas y bolsas»<br>`repartir-en-cajas-con-resto` | principal | 3.º T2 | 1 | panaderia, papeleria, comedor, mapa | T G | Llenar o marcar en un dibujo | A.3.4, A.4.3 | 5.2, 1.2 | `tablas-del-2-5-y-10`, `filas-por-columnas` |
+| ◆ Dividir entre una cifra<br>«las divisiones entre una cifra»<br>`dividir-entre-una-cifra` | principal | 4.º T2 | 1 | panaderia, comedor, parada-del-autobus, aula | T R | Teclear un número | A.3.4, A.4.3 | 5.2 | `multiplicar-por-una-cifra`, `repartir-en-cajas-con-resto`, `resta-con-llevadas-hasta-999` |
+| ◆ Comprobar una división<br>«las pruebas de la división»<br>`prueba-de-la-division` | práctica | 4.º T2 | 1 | papeles-con-trampa, aula | G R | Teclear un número | A.2.5, A.4.3 | 2.3 | `repartir-en-cajas-con-resto`, `tablas-del-7-8-y-9` |
 
 **Fracciones**
 
 | Destreza | Tipo | Plan | Cap. | Lugares | Entra | Responde | Saberes | Criterios | Antes hace falta |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Medios y cuartos<br>`medios-y-cuartos` | principal | 3.º T2 | 2 | comedor, carniceria, fruteria | T | Partes iguales | A.2.4 | 6.1 | `dobles-y-mitades` |
-| Fracciones: leerlas, escribirlas y pintarlas<br>`fracciones-hasta-doceavos` | principal | 4.º T2 | 2 | comedor | T | Partes iguales | A.2.4 | 6.1 | `medios-y-cuartos` |
-| ¿Qué fracción es mayor?<br>`comparar-fracciones` | principal | 4.º T2 | 2 | carniceria, comedor | T | Elegir entre opciones | A.4.2, A.2.4 | 6.1 | `fracciones-hasta-doceavos` |
-| La mitad, un tercio y un cuarto de una cantidad<br>`fraccion-de-una-cantidad` | práctica | 4.º T2 | 2 | fruteria, carniceria | T | Teclear un número | A.3.1, A.2.4 | 5.2 | `medios-y-cuartos`, `tablas-del-3-4-y-6` |
+| Medios y cuartos<br>«los medios y los cuartos»<br>`medios-y-cuartos` | principal | 3.º T2 | 2 | comedor, carniceria, fruteria | T | Partes iguales | A.2.4 | 6.1 | `dobles-y-mitades` |
+| Fracciones: leerlas, escribirlas y pintarlas<br>«las fracciones»<br>`fracciones-hasta-doceavos` | principal | 4.º T2 | 2 | comedor | T | Partes iguales | A.2.4 | 6.1 | `medios-y-cuartos` |
+| ¿Qué fracción es mayor?<br>«las comparaciones de fracciones»<br>`comparar-fracciones` | principal | 4.º T2 | 2 | carniceria, comedor | T | Elegir entre opciones | A.4.2, A.2.4 | 6.1 | `fracciones-hasta-doceavos` |
+| La mitad, un tercio y un cuarto de una cantidad<br>«las fracciones de una cantidad»<br>`fraccion-de-una-cantidad` | práctica | 4.º T2 | 2 | fruteria, carniceria | T | Teclear un número | A.3.1, A.2.4 | 5.2 | `medios-y-cuartos`, `tablas-del-3-4-y-6` |
 
 **Dinero**
 
 | Destreza | Tipo | Plan | Cap. | Lugares | Entra | Responde | Saberes | Criterios | Antes hace falta |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ★ Pagar y dar la vuelta con euros enteros<br>`euros-enteros` | 1.er ciclo | 1.er ciclo | 1 | panaderia, papeleria | T | Poner monedas | A.5.1, A.3.2 | — | `sumas-y-restas-sin-llevadas` |
-| ★ Juntar una cantidad con monedas<br>`juntar-una-cantidad-con-monedas` | práctica | 3.º T1 | 1 | panaderia, papeleria | T | Poner monedas | A.5.1 | 5.2 | `euros-enteros` |
-| ★◆ Dar la vuelta<br>`dar-la-vuelta` | principal | 3.º T1 (y 4.º T1) | 1 | panaderia, papeleria | T | Poner monedas | A.5.1, A.3.1 | 5.2 | `juntar-una-cantidad-con-monedas`, `completar-a-100-y-a-1000` |
-| Hacer la cuenta de un tique<br>`el-tique` | práctica | 3.º T3 | 2 | fruteria, carniceria, ultramarinos | T | Teclear un número | A.5.1 | 5.2 | `juntar-una-cantidad-con-monedas`, `suma-con-llevadas-hasta-999` |
-| Ingresos, gastos y ahorro: la hucha del cole<br>`ingresos-gastos-y-ahorro` | principal | 4.º T1 | 2 | caja-de-ahorros | T | Teclear un número | A.5.1 | 5.2 | `el-tique`, `resta-con-llevadas-hasta-999` |
-| ¿Qué oferta conviene?<br>`comparar-ofertas` | práctica | 4.º T3 | 4 | ultramarinos | T | Elegir entre opciones | A.5.1, A.2.2 | 5.2 | `el-tique`, `multiplicar-por-una-cifra` |
+| ★ Pagar y dar la vuelta con euros enteros<br>«las cuentas con euros enteros»<br>`euros-enteros` | 1.er ciclo | 1.er ciclo | 1 | panaderia, papeleria | T | Poner monedas | A.5.1, A.3.2 | — | `sumas-y-restas-sin-llevadas` |
+| ★ Juntar una cantidad con monedas<br>«los pagos con monedas»<br>`juntar-una-cantidad-con-monedas` | práctica | 3.º T1 | 1 | panaderia, papeleria | T | Poner monedas | A.5.1 | 5.2 | `euros-enteros` |
+| ★◆ Dar la vuelta<br>«las vueltas»<br>`dar-la-vuelta` | principal | 3.º T1 (y 4.º T1) | 1 | panaderia, papeleria | T | Poner monedas | A.5.1, A.3.1 | 5.2 | `juntar-una-cantidad-con-monedas`, `completar-a-100-y-a-1000` |
+| Hacer la cuenta de un tique<br>«las cuentas del tique»<br>`el-tique` | práctica | 3.º T3 | 2 | fruteria, carniceria, ultramarinos | T | Teclear un número | A.5.1 | 5.2 | `juntar-una-cantidad-con-monedas`, `suma-con-llevadas-hasta-999` |
+| Ingresos, gastos y ahorro: la hucha del cole<br>«las cuentas de la hucha»<br>`ingresos-gastos-y-ahorro` | principal | 4.º T1 | 2 | caja-de-ahorros | T | Teclear un número | A.5.1 | 5.2 | `el-tique`, `resta-con-llevadas-hasta-999` |
+| ¿Qué oferta conviene?<br>«las cuentas de las ofertas»<br>`comparar-ofertas` | práctica | 4.º T3 | 4 | ultramarinos | T | Elegir entre opciones | A.5.1, A.2.2 | 5.2 | `el-tique`, `multiplicar-por-una-cifra` |
 
 **Problemas y comprobaciones**
 
 | Destreza | Tipo | Plan | Cap. | Lugares | Entra | Responde | Saberes | Criterios | Antes hace falta |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Problemas de juntar y de quitar con números pequeños<br>`problemas-de-juntar-y-quitar-faciles` | 1.er ciclo | 1.er ciclo | 2 | tablon | P | Teclear un número | A.3.3, D.2.3, A.4.3 | — | `sumas-y-restas-sin-llevadas` |
-| ★◆ ¿Qué operación es?<br>`que-operacion-es` | principal | 3.º T1 (y 4.º T2) | 1 | tablon | P | Elegir entre opciones | A.3.2, A.3.5 | 1.1 | `problemas-de-juntar-y-quitar-faciles` |
-| ★◆ Problema de un paso<br>`problema-de-un-paso` | principal | 3.º T1 | 1 | tablon, seno-de-apoyo | P | Teclear un número | A.3.2, A.3.5, A.3.7, C.4.2 | 2.2, 1.2 | `que-operacion-es`, `sumar-y-restar-de-cabeza-hasta-100` |
-| ◆ Problema de repartir y de hacer grupos<br>`problema-de-repartir-y-agrupar` | principal | 3.º T2 | 1 | tablon | P | Teclear un número | A.3.2, A.4.3, A.3.5, C.4.2 | 2.2, 1.2 | `problema-de-un-paso`, `repartir-en-cajas-con-resto` |
-| El dato que sobra y el dato que falta<br>`dato-que-sobra-o-falta` | práctica | 3.º T2 | 2 | tablon | P | Elegir entre opciones | A.3.7, A.3.5 | 1.1 | `problema-de-un-paso` |
-| ◆ Problema de dos pasos, con pregunta intermedia<br>`problema-de-dos-pasos-guiado` | práctica | 3.º T3 | 1 | tablon | P | Ordenar con clics | A.3.5, A.3.2 | 2.1, 2.2 | `problema-de-un-paso`, `tablas-del-3-4-y-6` |
-| ◆ Problema de dos pasos, sin ayuda<br>`problema-de-dos-pasos` | principal | 4.º T1 | 1 | tablon | P | Teclear un número | A.3.5, A.3.2, A.4.3, C.4.2 | 2.1, 2.2 | `problema-de-dos-pasos-guiado`, `problema-de-repartir-y-agrupar` |
-| ◆ Problema con el dato escondido<br>`problema-con-el-dato-escondido` | principal | 4.º T2 | 1 | tablon, seno-de-apoyo | P | Teclear un número | A.3.2, A.4.3, C.4.2, A.3.5 | 2.2, 1.2 | `problema-de-un-paso`, `resta-con-llevadas-hasta-999` |
-| Problemas de el doble, el triple y la mitad<br>`problemas-de-doble-triple-y-mitad` | práctica | 4.º T2 | 3 | tablon | P | Teclear un número | A.3.2, A.3.4 | 2.2 | `doble-triple-y-mitad`, `problema-de-repartir-y-agrupar` |
-| ¿Cuántas combinaciones salen?<br>`combinaciones` | práctica | 4.º T2 | 4 | tablon, churreria | P T | Teclear un número | A.3.2, A.1.1 | 2.2 | `tablas-del-3-4-y-6` |
-| Pedido abierto: vale más de una solución<br>`pedido-abierto` | práctica | 3.º T2 | 1 | tablon, biblioteca, ultramarinos, recinto-ferial | P | Llenar o marcar en un dibujo | A.3.6, A.5.1 | 2.2 | `me-llega`, `problema-de-un-paso` |
-| Redactar un pedido para el tablón<br>`redactar-un-pedido` | práctica | 3.º T3 (y 4.º T3) | 3 | biblioteca, tablon, capa-de-aula | P A | Redactar un pedido | D.2.2 | 3.2 | `problema-de-un-paso`, `que-operacion-es` |
-| ★◆ ¿Cuela? Revisar una cuenta<br>`cuela-cuentas` | práctica | 3.º T2 (y 4.º T1) | 1 | papeles-con-trampa, ultramarinos | G T | Elegir entre opciones | A.2.5, D.3.1, D.4.2 | 2.3 (4.º), 4.2 | `sumar-y-restar-de-cabeza-hasta-100` |
-| La calculadora: para comprobar y para explorar<br>`la-calculadora` | práctica | 4.º T1 | 4 | taller-del-robot, papeles-con-trampa | T G | Teclear un número | D.4.2, A.2.5 | 4.2, 2.3 | `cuela-cuentas`, `multiplicar-por-una-cifra` |
+| Problemas de juntar y de quitar con números pequeños<br>«los problemas fáciles»<br>`problemas-de-juntar-y-quitar-faciles` | 1.er ciclo | 1.er ciclo | 2 | tablon | P | Teclear un número | A.3.3, D.2.3, A.4.3 | — | `sumas-y-restas-sin-llevadas` |
+| ★◆ ¿Qué operación es?<br>«las operaciones de los problemas»<br>`que-operacion-es` | principal | 3.º T1 (y 4.º T2) | 1 | tablon | P | Elegir entre opciones | A.3.2, A.3.5 | 1.1 | `problemas-de-juntar-y-quitar-faciles` |
+| ★◆ Problema de un paso<br>«los problemas de un paso»<br>`problema-de-un-paso` | principal | 3.º T1 | 1 | tablon, seno-de-apoyo | P | Teclear un número | A.3.2, A.3.5, A.3.7, C.4.2 | 2.2, 1.2 | `que-operacion-es`, `sumar-y-restar-de-cabeza-hasta-100` |
+| ◆ Problema de repartir y de hacer grupos<br>«los problemas de repartir»<br>`problema-de-repartir-y-agrupar` | principal | 3.º T2 | 1 | tablon | P | Teclear un número | A.3.2, A.4.3, A.3.5, C.4.2 | 2.2, 1.2 | `problema-de-un-paso`, `repartir-en-cajas-con-resto` |
+| El dato que sobra y el dato que falta<br>«los datos que sobran o faltan»<br>`dato-que-sobra-o-falta` | práctica | 3.º T2 | 2 | tablon | P | Elegir entre opciones | A.3.7, A.3.5 | 1.1 | `problema-de-un-paso` |
+| ◆ Problema de dos pasos, con pregunta intermedia<br>«los dos pasos con ayuda»<br>`problema-de-dos-pasos-guiado` | práctica | 3.º T3 | 1 | tablon | P | Ordenar con clics | A.3.5, A.3.2 | 2.1, 2.2 | `problema-de-un-paso`, `tablas-del-3-4-y-6` |
+| ◆ Problema de dos pasos, sin ayuda<br>«los problemas de dos pasos»<br>`problema-de-dos-pasos` | principal | 4.º T1 | 1 | tablon | P | Teclear un número | A.3.5, A.3.2, A.4.3, C.4.2 | 2.1, 2.2 | `problema-de-dos-pasos-guiado`, `problema-de-repartir-y-agrupar` |
+| ◆ Problema con el dato escondido<br>«los problemas del dato escondido»<br>`problema-con-el-dato-escondido` | principal | 4.º T2 | 1 | tablon, seno-de-apoyo | P | Teclear un número | A.3.2, A.4.3, C.4.2, A.3.5 | 2.2, 1.2 | `problema-de-un-paso`, `resta-con-llevadas-hasta-999` |
+| Problemas de el doble, el triple y la mitad<br>«los problemas de doble y mitad»<br>`problemas-de-doble-triple-y-mitad` | práctica | 4.º T2 | 3 | tablon | P | Teclear un número | A.3.2, A.3.4 | 2.2 | `doble-triple-y-mitad`, `problema-de-repartir-y-agrupar` |
+| ¿Cuántas combinaciones salen?<br>«las combinaciones»<br>`combinaciones` | práctica | 4.º T2 | 4 | tablon, churreria | P T | Teclear un número | A.3.2, A.1.1 | 2.2 | `tablas-del-3-4-y-6` |
+| Pedido abierto: vale más de una solución<br>«los pedidos abiertos»<br>`pedido-abierto` | práctica | 3.º T2 | 1 | tablon, biblioteca, ultramarinos, recinto-ferial | P | Llenar o marcar en un dibujo | A.3.6, A.5.1 | 2.2 | `me-llega`, `problema-de-un-paso` |
+| Redactar un pedido para el tablón<br>«los pedidos para el tablón»<br>`redactar-un-pedido` | práctica | 3.º T3 (y 4.º T3) | 3 | biblioteca, tablon, capa-de-aula | P A | Redactar un pedido | D.2.2 | 3.2 | `problema-de-un-paso`, `que-operacion-es` |
+| ★◆ ¿Cuela? Revisar una cuenta<br>«los papeles con trampa»<br>`cuela-cuentas` | práctica | 3.º T2 (y 4.º T1) | 1 | papeles-con-trampa, ultramarinos | G T | Elegir entre opciones | A.2.5, D.3.1, D.4.2 | 2.3 (4.º), 4.2 | `sumar-y-restar-de-cabeza-hasta-100` |
+| La calculadora: para comprobar y para explorar<br>«las cuentas con calculadora»<br>`la-calculadora` | práctica | 4.º T1 | 4 | taller-del-robot, papeles-con-trampa | T G | Teclear un número | D.4.2, A.2.5 | 4.2, 2.3 | `cuela-cuentas`, `multiplicar-por-una-cifra` |
 | Contar cómo lo has hecho<br>`contar-como-lo-has-hecho` | maestro | 3.º T1 (y 4.º T1) | 1 | capa-de-aula | A | Fuera de la pantalla | A.2.6 | 6.2 | — |
 | Siempre, a veces o nunca<br>`siempre-a-veces-o-nunca` | maestro | 3.º T1 (y 4.º T3) | 1 | capa-de-aula, observatorio | A | Fuera de la pantalla | A.3.8 | 3.1 | — |
 | Investigaciones abiertas del Observatorio<br>`investigaciones-del-observatorio` | maestro | 4.º T3 | 6 | observatorio, capa-de-aula | A | Fuera de la pantalla | A.3.6, A.3.8, E.3.1 | 3.1, 3.2 | — |
@@ -629,65 +642,65 @@ La ★ marca las 24 de la lista de 3.º de la primera calle y el ◆, las 30 de 
 
 | Destreza | Tipo | Plan | Cap. | Lugares | Entra | Responde | Saberes | Criterios | Antes hace falta |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ¿Qué se mide y con qué?<br>`que-se-mide-y-con-que` | práctica | 3.º T3 | 3 | pista, ferreteria | T | Elegir entre opciones | B.1.1, B.1.2 | 5.2 | — |
-| ¿Esa medida puede ser?<br>`cuela-medidas` | práctica | 3.º T3 | 3 | ferreteria, punto-limpio, papeles-con-trampa | T G | Elegir entre opciones | B.3.3 | 5.1 | `que-se-mide-y-con-que` |
-| Medir con la regla y con la cinta<br>`medir-con-regla-y-cinta` | principal | 3.º T3 | 3 | ferreteria, pista | T | La regla y la cinta | B.2.2, B.1.2 | 5.2 | `que-se-mide-y-con-que` |
-| Medir a pasos y con cuadrícula<br>`medir-a-pasos-y-con-cuadricula` | práctica | 3.º T3 | 3 | huerto, pista | T | Llenar o marcar en un dibujo | B.2.1 | 5.1 | — |
-| Pesar en la balanza: kilos y gramos<br>`pesar-en-la-balanza` | principal | 3.º T3 | 2 | fruteria | T | La balanza | B.2.2, B.1.2 | 5.2 | `leer-y-descomponer-hasta-9999`, `medios-y-cuartos` |
-| El precio por kilo<br>`precio-por-kilo` | práctica | 3.º T3 | 2 | fruteria, carniceria | T | Teclear un número | A.5.1, B.1.2 | 5.1 | `medios-y-cuartos`, `dobles-y-mitades`, `juntar-una-cantidad-con-monedas` |
-| Litros y mililitros: la jarra<br>`leer-la-jarra` | práctica | 3.º T3 | 2 | comedor, churreria | T | La jarra | B.1.2, B.2.2 | 5.2 | — |
-| Estimar largos, pesos y capacidades<br>`estimar-medidas` | práctica | 3.º T3 | 2 | fruteria, pista, churreria | T | Elegir entre opciones | B.3.2 | 5.1 | — |
-| De kilómetros a metros y de metros a centímetros<br>`cambiar-de-unidad-longitud` | principal | 4.º T3 | 3 | pista, ferreteria | T | Teclear un número | B.3.1, B.1.2 | 5.1 | `medir-con-regla-y-cinta`, `multiplicar-por-10-100-y-1000` |
-| De kilos a gramos y de litros a mililitros<br>`cambiar-de-unidad-masa-y-capacidad` | práctica | 4.º T3 | 2 | fruteria, comedor, churreria, almazara | T | Teclear un número | B.3.1, B.1.2 | 5.1 | `pesar-en-la-balanza`, `leer-la-jarra`, `multiplicar-por-10-100-y-1000` |
-| Comparar y ordenar medidas<br>`comparar-y-ordenar-medidas` | práctica | 4.º T3 | 3 | ferreteria, almazara | T | Ordenar con clics | B.3.1 | 5.1 | `cambiar-de-unidad-longitud`, `cambiar-de-unidad-masa-y-capacidad` |
-| Cortar listones a medida<br>`cortar-a-medida` | práctica | 4.º T3 | 3 | ferreteria | T | Teclear un número | B.3.1, B.1.2, A.3.4 | 5.1 | `cambiar-de-unidad-longitud`, `repartir-en-cajas-con-resto` |
-| El ángulo recto: más abierto o más cerrado<br>`el-angulo-recto` | práctica | 4.º T3 | 3 | pista | T | Elegir entre opciones | B.1.1, C.1.3 | 6.1 | `lineas-paralelas-y-perpendiculares` |
+| ¿Qué se mide y con qué?<br>«los instrumentos de medir»<br>`que-se-mide-y-con-que` | práctica | 3.º T3 | 3 | pista, ferreteria | T | Elegir entre opciones | B.1.1, B.1.2 | 5.2 | — |
+| ¿Esa medida puede ser?<br>«las medidas que no cuelan»<br>`cuela-medidas` | práctica | 3.º T3 | 3 | ferreteria, punto-limpio, papeles-con-trampa | T G | Elegir entre opciones | B.3.3 | 5.1 | `que-se-mide-y-con-que` |
+| Medir con la regla y con la cinta<br>«las medidas con regla y cinta»<br>`medir-con-regla-y-cinta` | principal | 3.º T3 | 3 | ferreteria, pista | T | La regla y la cinta | B.2.2, B.1.2 | 5.2 | `que-se-mide-y-con-que` |
+| Medir a pasos y con cuadrícula<br>«las medidas a pasos y cuadros»<br>`medir-a-pasos-y-con-cuadricula` | práctica | 3.º T3 | 3 | huerto, pista | T | Llenar o marcar en un dibujo | B.2.1 | 5.1 | — |
+| Pesar en la balanza: kilos y gramos<br>«los pesos en la balanza»<br>`pesar-en-la-balanza` | principal | 3.º T3 | 2 | fruteria | T | La balanza | B.2.2, B.1.2 | 5.2 | `leer-y-descomponer-hasta-9999`, `medios-y-cuartos` |
+| El precio por kilo<br>«los precios por kilo»<br>`precio-por-kilo` | práctica | 3.º T3 | 2 | fruteria, carniceria | T | Teclear un número | A.5.1, B.1.2 | 5.1 | `medios-y-cuartos`, `dobles-y-mitades`, `juntar-una-cantidad-con-monedas` |
+| Litros y mililitros: la jarra<br>«los litros de la jarra»<br>`leer-la-jarra` | práctica | 3.º T3 | 2 | comedor, churreria | T | La jarra | B.1.2, B.2.2 | 5.2 | — |
+| Estimar largos, pesos y capacidades<br>«las medidas a ojo»<br>`estimar-medidas` | práctica | 3.º T3 | 2 | fruteria, pista, churreria | T | Elegir entre opciones | B.3.2 | 5.1 | — |
+| De kilómetros a metros y de metros a centímetros<br>«los metros y los centímetros»<br>`cambiar-de-unidad-longitud` | principal | 4.º T3 | 3 | pista, ferreteria | T | Teclear un número | B.3.1, B.1.2 | 5.1 | `medir-con-regla-y-cinta`, `multiplicar-por-10-100-y-1000` |
+| De kilos a gramos y de litros a mililitros<br>«los kilos, gramos y mililitros»<br>`cambiar-de-unidad-masa-y-capacidad` | práctica | 4.º T3 | 2 | fruteria, comedor, churreria, almazara | T | Teclear un número | B.3.1, B.1.2 | 5.1 | `pesar-en-la-balanza`, `leer-la-jarra`, `multiplicar-por-10-100-y-1000` |
+| Comparar y ordenar medidas<br>«las medidas en orden»<br>`comparar-y-ordenar-medidas` | práctica | 4.º T3 | 3 | ferreteria, almazara | T | Ordenar con clics | B.3.1 | 5.1 | `cambiar-de-unidad-longitud`, `cambiar-de-unidad-masa-y-capacidad` |
+| Cortar listones a medida<br>«los listones a medida»<br>`cortar-a-medida` | práctica | 4.º T3 | 3 | ferreteria | T | Teclear un número | B.3.1, B.1.2, A.3.4 | 5.1 | `cambiar-de-unidad-longitud`, `repartir-en-cajas-con-resto` |
+| El ángulo recto: más abierto o más cerrado<br>«los ángulos rectos»<br>`el-angulo-recto` | práctica | 4.º T3 | 3 | pista | T | Elegir entre opciones | B.1.1, C.1.3 | 6.1 | `lineas-paralelas-y-perpendiculares` |
 
 **Tiempo**
 
 | Destreza | Tipo | Plan | Cap. | Lugares | Entra | Responde | Saberes | Criterios | Antes hace falta |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ★ El reloj: las horas en punto y las horas y media<br>`reloj-en-punto-y-media` | 1.er ciclo | 1.er ciclo | 1 | conserjeria | T G | Poner la hora | B.1.5, B.1.4 | — | — |
-| ★◆ Leer el reloj y duraciones sencillas<br>`leer-el-reloj-y-duraciones` | práctica | 3.º T1 (y 4.º T1) | 1 | conserjeria, mapa | T G | Poner la hora | B.1.3, B.2.2 | 5.2 | `reloj-en-punto-y-media` |
-| El calendario: días, semanas y meses<br>`calendario` | práctica | 3.º T3 | 2 | conserjeria | T G | Teclear un número | B.1.3 | 5.2 | `tablas-del-7-8-y-9` |
-| Horarios: cuánto dura y a qué hora llega<br>`horarios-y-duraciones` | principal | 4.º T3 | 4 | parada-del-autobus, conserjeria | T | Teclear un número | B.1.3, D.1.1 | 5.2 | `leer-el-reloj-y-duraciones`, `resta-con-llevadas-hasta-999` |
+| ★ El reloj: las horas en punto y las horas y media<br>«las horas en punto y las medias»<br>`reloj-en-punto-y-media` | 1.er ciclo | 1.er ciclo | 1 | conserjeria | T G | Poner la hora | B.1.5, B.1.4 | — | — |
+| ★◆ Leer el reloj y duraciones sencillas<br>«las horas del reloj»<br>`leer-el-reloj-y-duraciones` | práctica | 3.º T1 (y 4.º T1) | 1 | conserjeria, mapa | T G | Poner la hora | B.1.3, B.2.2 | 5.2 | `reloj-en-punto-y-media` |
+| El calendario: días, semanas y meses<br>«las cuentas del calendario»<br>`calendario` | práctica | 3.º T3 | 2 | conserjeria | T G | Teclear un número | B.1.3 | 5.2 | `tablas-del-7-8-y-9` |
+| Horarios: cuánto dura y a qué hora llega<br>«los horarios del autobús»<br>`horarios-y-duraciones` | principal | 4.º T3 | 4 | parada-del-autobus, conserjeria | T | Teclear un número | B.1.3, D.1.1 | 5.2 | `leer-el-reloj-y-duraciones`, `resta-con-llevadas-hasta-999` |
 
 **Geometría y espacio**
 
 | Destreza | Tipo | Plan | Cap. | Lugares | Entra | Responde | Saberes | Criterios | Antes hace falta |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ★◆ Vallar el huerto: el borde en la cuadrícula<br>`perimetro-en-cuadricula` | práctica | 3.º T2 | 1 | huerto | G | Llenar o marcar en un dibujo | C.4.1, B.2.1, A.3.4 | 5.1 | `sumar-y-restar-de-cabeza-hasta-100` |
-| El perímetro: el borde de una figura<br>`perimetro-de-figuras` | práctica | 3.º T3 (y 4.º T3) | 3 | ferreteria | T | Teclear un número | C.4.1 | 5.1 | `perimetro-en-cuadricula`, `suma-con-llevadas-hasta-999` |
-| Figuras planas: lados y vértices<br>`figuras-planas` | principal | 3.º T3 | 3 | pista | T | Elegir entre opciones | C.1.1, C.1.3 | 6.1 | — |
-| Líneas paralelas, perpendiculares y oblicuas<br>`lineas-paralelas-y-perpendiculares` | práctica | 3.º T3 | 3 | pista | T | Llenar o marcar en un dibujo | C.2.1, C.1.3 | 6.1 | — |
-| Cajas y botes: caras, aristas y vértices<br>`cuerpos-geometricos` | práctica | 3.º T3 | 3 | ferreteria, taller-del-robot | T | Cajas y botes | C.1.1, C.1.4, C.1.3 | 6.1 | `figuras-planas` |
-| Armar figuras con piezas<br>`armar-figuras` | práctica | 4.º T3 | 3 | ferreteria | T | Llenar o marcar en un dibujo | C.1.2, C.1.4 | 5.1 | `figuras-planas` |
-| Simetría: la otra mitad del azulejo<br>`simetria` | principal | 3.º T3 | 3 | taller-de-azulejos, recinto-ferial | T | El azulejo | C.3.1, C.3.2, C.4.3 | 5.1 | — |
-| Cenefas: repetir y trasladar<br>`cenefas-y-traslaciones` | práctica | 3.º T3 | 3 | taller-de-azulejos | T | El azulejo | C.3.1, C.3.2, C.4.3, D.1.1 | 5.1 | `simetria`, `series-y-patrones` |
-| Órdenes con flechas: el circuito<br>`ordenes-con-flechas` | principal | 3.º T3 | 3 | pista | T | Las flechas | C.2.2, D.4.1 | 4.1 | — |
-| Seguir un itinerario en el plano<br>`itinerarios-en-el-plano` | principal | 4.º T3 | 4 | parada-del-autobus | T | El plano | C.2.3, C.2.2 | 5.2 | `ordenes-con-flechas`, `lineas-paralelas-y-perpendiculares` |
-| Programar y corregir programas<br>`programar-y-corregir` | principal | 4.º T3 | 4 | taller-del-robot | T | El programa | D.4.1, C.2.2 | 4.1 | `ordenes-con-flechas` |
+| ★◆ Vallar el huerto: el borde en la cuadrícula<br>«las vallas del huerto»<br>`perimetro-en-cuadricula` | práctica | 3.º T2 | 1 | huerto | G | Llenar o marcar en un dibujo | C.4.1, B.2.1, A.3.4 | 5.1 | `sumar-y-restar-de-cabeza-hasta-100` |
+| El perímetro: el borde de una figura<br>«los bordes de las figuras»<br>`perimetro-de-figuras` | práctica | 3.º T3 (y 4.º T3) | 3 | ferreteria | T | Teclear un número | C.4.1 | 5.1 | `perimetro-en-cuadricula`, `suma-con-llevadas-hasta-999` |
+| Figuras planas: lados y vértices<br>«las figuras planas»<br>`figuras-planas` | principal | 3.º T3 | 3 | pista | T | Elegir entre opciones | C.1.1, C.1.3 | 6.1 | — |
+| Líneas paralelas, perpendiculares y oblicuas<br>«las paralelas y perpendiculares»<br>`lineas-paralelas-y-perpendiculares` | práctica | 3.º T3 | 3 | pista | T | Llenar o marcar en un dibujo | C.2.1, C.1.3 | 6.1 | — |
+| Cajas y botes: caras, aristas y vértices<br>«las cajas y los botes»<br>`cuerpos-geometricos` | práctica | 3.º T3 | 3 | ferreteria, taller-del-robot | T | Cajas y botes | C.1.1, C.1.4, C.1.3 | 6.1 | `figuras-planas` |
+| Armar figuras con piezas<br>«las figuras con piezas»<br>`armar-figuras` | práctica | 4.º T3 | 3 | ferreteria | T | Llenar o marcar en un dibujo | C.1.2, C.1.4 | 5.1 | `figuras-planas` |
+| Simetría: la otra mitad del azulejo<br>«las simetrías»<br>`simetria` | principal | 3.º T3 | 3 | taller-de-azulejos, recinto-ferial | T | El azulejo | C.3.1, C.3.2, C.4.3 | 5.1 | — |
+| Cenefas: repetir y trasladar<br>«las cenefas»<br>`cenefas-y-traslaciones` | práctica | 3.º T3 | 3 | taller-de-azulejos | T | El azulejo | C.3.1, C.3.2, C.4.3, D.1.1 | 5.1 | `simetria`, `series-y-patrones` |
+| Órdenes con flechas: el circuito<br>«las órdenes con flechas»<br>`ordenes-con-flechas` | principal | 3.º T3 | 3 | pista | T | Las flechas | C.2.2, D.4.1 | 4.1 | — |
+| Seguir un itinerario en el plano<br>«los caminos en el plano»<br>`itinerarios-en-el-plano` | principal | 4.º T3 | 4 | parada-del-autobus | T | El plano | C.2.3, C.2.2 | 5.2 | `ordenes-con-flechas`, `lineas-paralelas-y-perpendiculares` |
+| Programar y corregir programas<br>«los programas del robot»<br>`programar-y-corregir` | principal | 4.º T3 | 4 | taller-del-robot | T | El programa | D.4.1, C.2.2 | 4.1 | `ordenes-con-flechas` |
 | Dibujar figuras con regla y escuadra, en papel<br>`dibujar-con-regla-y-escuadra` | maestro | 4.º T3 | 3 | capa-de-aula, ferreteria | A | Fuera de la pantalla | C.1.2 | 5.1 | — |
 
 **Series, igualdades y programas**
 
 | Destreza | Tipo | Plan | Cap. | Lugares | Entra | Responde | Saberes | Criterios | Antes hace falta |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Series: ¿qué viene después?<br>`series-y-patrones` | práctica | 3.º T2 | 2 | conserjeria, mapa, taller-de-azulejos | T G | Teclear un número | D.1.1 | 6.1, 3.1 | `contar-a-saltos` |
-| ★◆ Igualdad con hueco<br>`igualdad-con-hueco` | práctica | 3.º T2 (y 4.º T2) | 1 | aula, obra, caja-de-ahorros | R T | Teclear un número | D.3.2, A.4.3 | 6.1 | `sumar-y-restar-de-cabeza-hasta-100`, `tablas-del-3-4-y-6` |
-| ¿Es igual o no es igual?<br>`igual-o-no-es-igual` | práctica | 4.º T2 | 2 | caja-de-ahorros | T | Elegir entre opciones | D.3.1, D.3.3 | 6.1 | `igualdad-con-hueco`, `comparar-y-ordenar-hasta-9999` |
+| Series: ¿qué viene después?<br>«las series»<br>`series-y-patrones` | práctica | 3.º T2 | 2 | conserjeria, mapa, taller-de-azulejos | T G | Teclear un número | D.1.1 | 6.1, 3.1 | `contar-a-saltos` |
+| ★◆ Igualdad con hueco<br>«las igualdades con hueco»<br>`igualdad-con-hueco` | práctica | 3.º T2 (y 4.º T2) | 1 | aula, obra, caja-de-ahorros | R T | Teclear un número | D.3.2, A.4.3 | 6.1 | `sumar-y-restar-de-cabeza-hasta-100`, `tablas-del-3-4-y-6` |
+| ¿Es igual o no es igual?<br>«los signos igual y distinto»<br>`igual-o-no-es-igual` | práctica | 4.º T2 | 2 | caja-de-ahorros | T | Elegir entre opciones | D.3.1, D.3.3 | 6.1 | `igualdad-con-hueco`, `comparar-y-ordenar-hasta-9999` |
 
 **Datos y azar**
 
 | Destreza | Tipo | Plan | Cap. | Lugares | Entra | Responde | Saberes | Criterios | Antes hace falta |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ★ Leer un gráfico de barras<br>`leer-un-grafico-de-barras` | práctica | 3.º T2 (y 4.º T3) | 1 | panaderia, mapa, ayuntamiento | G | Teclear un número | E.1.1, E.3.1, D.2.1 | 5.2 (+ 6.2 practicado) | `sumar-y-restar-de-cabeza-hasta-100`, `tablas-del-3-4-y-6` |
-| Leer tablas y pictogramas<br>`leer-tablas-y-pictogramas` | práctica | 3.º T3 | 2 | mapa, papeleria | G T | Teclear un número | E.1.1, D.2.1 | 5.2 (+ 6.2 practicado) | `tablas-del-2-5-y-10` |
-| Recontar y hacer el gráfico<br>`recontar-y-hacer-el-grafico` | principal | 3.º T3 (y 4.º T3) | 3 | biblioteca, ayuntamiento, mapa | T G | Construir un gráfico | E.1.2, E.1.3 | 1.2 (+ 6.2 practicado) | `leer-un-grafico-de-barras` |
-| La moda: lo que más se repite<br>`la-moda` | práctica | 4.º T3 | 3 | biblioteca, mapa, ayuntamiento | T G | Elegir entre opciones | E.1.4 | 5.2 (+ 6.2 practicado) | `leer-un-grafico-de-barras` |
-| Comparar dos gráficos y sacar conclusiones<br>`comparar-dos-graficos` | principal | 4.º T3 | 5 | radio, punto-limpio | T | Dos gráficos | E.1.5, E.3.1, E.1.1 | 3.1, 5.2 (+ 6.2 practicado) | `leer-un-grafico-de-barras`, `resta-con-llevadas-hasta-999` |
-| Seguro, posible o imposible: la tómbola<br>`seguro-posible-imposible` | principal | 3.º T3 | 2 | mercadillo, recinto-ferial | T | El bombo de la tómbola | E.2.2, E.2.1 | 3.1 | — |
-| ¿Qué es más probable?<br>`mas-probable-o-menos-probable` | práctica | 4.º T3 | 2 | mercadillo, recinto-ferial | T | El bombo de la tómbola | E.2.3, E.2.1 | 3.1 | `seguro-posible-imposible` |
+| ★ Leer un gráfico de barras<br>«los gráficos de barras»<br>`leer-un-grafico-de-barras` | práctica | 3.º T2 (y 4.º T3) | 1 | panaderia, mapa, ayuntamiento | G | Teclear un número | E.1.1, E.3.1, D.2.1 | 5.2 (+ 6.2 practicado) | `sumar-y-restar-de-cabeza-hasta-100`, `tablas-del-3-4-y-6` |
+| Leer tablas y pictogramas<br>«las tablas y los pictogramas»<br>`leer-tablas-y-pictogramas` | práctica | 3.º T3 | 2 | mapa, papeleria | G T | Teclear un número | E.1.1, D.2.1 | 5.2 (+ 6.2 practicado) | `tablas-del-2-5-y-10` |
+| Recontar y hacer el gráfico<br>«los recuentos y los gráficos»<br>`recontar-y-hacer-el-grafico` | principal | 3.º T3 (y 4.º T3) | 3 | biblioteca, ayuntamiento, mapa | T G | Construir un gráfico | E.1.2, E.1.3 | 1.2 (+ 6.2 practicado) | `leer-un-grafico-de-barras` |
+| La moda: lo que más se repite<br>«los datos que más se repiten»<br>`la-moda` | práctica | 4.º T3 | 3 | biblioteca, mapa, ayuntamiento | T G | Elegir entre opciones | E.1.4 | 5.2 (+ 6.2 practicado) | `leer-un-grafico-de-barras` |
+| Comparar dos gráficos y sacar conclusiones<br>«las comparaciones de gráficos»<br>`comparar-dos-graficos` | principal | 4.º T3 | 5 | radio, punto-limpio | T | Dos gráficos | E.1.5, E.3.1, E.1.1 | 3.1, 5.2 (+ 6.2 practicado) | `leer-un-grafico-de-barras`, `resta-con-llevadas-hasta-999` |
+| Seguro, posible o imposible: la tómbola<br>«las bolas de la tómbola»<br>`seguro-posible-imposible` | principal | 3.º T3 | 2 | mercadillo, recinto-ferial | T | El bombo de la tómbola | E.2.2, E.2.1 | 3.1 | — |
+| ¿Qué es más probable?<br>«las probabilidades del bombo»<br>`mas-probable-o-menos-probable` | práctica | 4.º T3 | 2 | mercadillo, recinto-ferial | T | El bombo de la tómbola | E.2.3, E.2.1 | 3.1 | `seguro-posible-imposible` |
 
 **Equipo y actitud (capa de aula)**
 
@@ -719,6 +732,10 @@ La ★ marca las 24 de la lista de 3.º de la primera calle y el ◆, las 30 de 
 12. **«Cuarto y mitad» son 750 g** (decisión 15 de Pablo, lectura provisional: tres cuartos de kilo, un cuarto más medio). Está en los límites del mapa (`limites.cuarto_y_mitad`), solo para la calle 2, siempre en gramos y sin confirmar. En el mapa no salía en ningún texto, ni con ese valor ni con otro, así que no había nada que corregir; la herramienta impide escribirlo hasta que Pablo lo confirme.
 13. **La lista de 4.º tiene 30 destrezas, como fija el apartado 12.2 del concepto** (10 principales, 10 de práctica y 10 previas de 3.º), aunque el encargo de esta tarea hablaba de «unas 24».
 14. **Algunas destrezas que vuelven en 4.º traen los números de 4.º de su escalón alto** (dar la vuelta con 20 € y 50 €, el «¿cuela?» con una multiplicación por dos cifras, la igualdad con hueco con números de cuatro cifras), en el campo `cuarto` del escalón 3. Las demás no cambian de números en 4.º.
+15. **Un solo nombre corto por destreza, en plural y con artículo,** que sirve a la vez para el timbre («Ya te salen las vueltas»), el hueso («Tu hueso de hoy: las vueltas») y el resguardo («Mi hueso de hoy: las vueltas»). Va en el campo `nombre_corto`, que es el que ya lee el motor de dominio para el resguardo y el informe. Se cuenta con los espacios y el tope son 32 letras (documento 06, apartado 4.2); el documento 05 pedía «seis palabras como mucho», y las 95 cumplen las dos cosas. Las destrezas del maestro no lo llevan, porque no salen en el timbre. Los nombres son un supuesto, para que los revise Pablo.
+16. **Las variantes del oro solo van en las 22 destrezas con medalla de la primera calle.** Son las que el motor necesita ya; las demás se añadirán con la ficha de su capítulo, y mientras tanto el motor no les exige variantes (su valor por defecto). Donde hay generador mandan las variantes de su escalón alto: en las tablas son «al revés» de cada tabla, que es el sentido inverso que pide el concepto («¿56 entre 7?»); en sumar y restar de cabeza, las dos que el generador marca para el oro (la suma y la resta pasando de decena). La respuesta ágil va dicha en las 40; las de 4.º que piden soltura (las tablas del 7, 8 y 9 y el cálculo con 9, 11, 19 y 99) son un supuesto.
+17. **Ningún escalón «equivale» a otra destreza** (apartado 10.2, punto 13). El campo está descrito en el mapa y la herramienta lo vigila, pero repasados los 129 enlaces de prerrequisitos, en ninguno el escalón bajo de una destreza es la misma tarea que el escalón alto de su paso previo.
+18. **Los vecinos con manía se apuntan en su destreza** (`vecinos_con_mania`), con los mostradores en que la traen, y la herramienta los coteja con el guion. Las dos destrezas de cálculo que llegan con vecino (sumar y restar de cabeza, con Nora; la resta con llevadas, con don Fermín) entran también por turno.
 
 ### 10.2 Puntos del concepto que no encajan entre sí
 
@@ -736,6 +753,8 @@ En cada uno se ha tomado la salida más conservadora y se ha seguido. Ninguno se
 9. **El concepto pide que las cuatro destrezas de los mostradores «vuelvan en 4.º» y el mapa no las marcaba;** a la vez, el mapa marcaba como «vuelve en 4.º» las tablas del 2 al 6, sumar y restar de cabeza hasta 100 y el problema de un paso, que la lista de 4.º pone como previas. Con «vuelve en 4.º», la nota de 4.º contaría las tablas del 2 al 6, que el concepto dice que no cuentan. *Salida tomada:* se sigue la lista del concepto en los dos sentidos.
 10. **En 4.º, el Huerto no tiene ninguna destreza propia** y casi todos los botones de gestión traen destrezas de 3.º. *Salida tomada:* se deja así, porque cambiarlo es cambiar la lista del concepto (documento 03, apartado 11).
 11. **El ejemplo de la acción 29 del concepto** («47 alumnos y 3 maestras; microbuses de 20 plazas») no pasa las reglas de los problemas del tablón: la respuesta, 3, es uno de los datos, y quien se olvida de las maestras también acierta. *Salida tomada:* el ejemplo del mapa usa 56 alumnos y 5 maestras.
+12. **Tres vecinos con manía atienden en mostradores donde su destreza no sale.** El concepto dice que los repasos de cálculo entran con un vecino cuya manía los explica, y el guion (`datos/textos-calle-1.json`) manda a Nora (sumar y restar de cabeza hasta 100) y a don Fermín (resta con llevadas) a la Panadería y la Papelería, y a las mellizas Vega (tablas del 2, 5 y 10) también a la Papelería. En el mapa esas destrezas no tienen esos mostradores entre sus lugares, y los generadores que ya existen (sumar y restar de cabeza solo en la obra; las tablas del 2, 5 y 10 en la Panadería y la obra) tampoco los aceptan; sus pruebas exigen que los lugares del mapa sean los suyos. *Salida tomada:* los lugares no se tocan y cada destreza apunta su vecino y sus mostradores en `vecinos_con_mania`, que la herramienta coteja con el guion. Para que esos vecinos lleguen de verdad al mostrador, el generador de cada una tendrá que aceptar esos lugares en su turno (sección de actividades), o el guion tendrá que llevarlos a otro sitio.
+13. **El escalón equivalente del documento 04 no coincide con el mapa.** El motor de dominio pone de ejemplo que el escalón 1 de «sumar y restar de cabeza» (56 + 3) es el escalón alto de «sumar y restar sin llevadas». En el mapa, el escalón alto de esta última son números de tres cifras (342 + 156); 56 + 3 es su escalón 1. Si se marcara «equivale», el motor apuntaría 56 + 3 como si fuera 342 + 156. *Salida tomada:* no se marca ninguna equivalencia. La salida buena es que el motor admita «equivale a tal escalón de tal destreza», no solo a su escalón alto (sección del motor).
 
 Tres detalles menores, que no son contradicciones: «organizar el reparto del pan» (acción 28) pide flechas, plano y programa, piezas de los capítulos 3 y 4, así que no puede estrenarse en la Panadería; las tablas del 7, del 8 y del 9 no están en la lista de 3.º de la primera calle aunque el plan pone «todas las tablas» en el segundo trimestre (sí están en la de 4.º); y el «problema de un paso» de la primera calle incluye ya grupos iguales (el pedido de Vera, «6 mesas de 8 niños»), que el plan sitúa un trimestre después: aquí es su tercer escalón, «cuando ya se han dado las tablas».
 
@@ -760,7 +779,7 @@ Por orden de importancia. La opción recomendada va en negrita; si no hay respue
 | 7 | El tercer trimestre de 3.º lleva 22 destrezas. ¿Cuáles sobran si solo hay una jornada semanal? | **Marcar tú las que tu programación deja para 4.º;** por defecto se quedan todas abiertas y el motor reparte |
 | 8 | ¿Revisas la lista de principales? En 4.º hay 8, 5 y 6 por trimestre contando las de 3.º que vuelven | **Sí, con el libro delante.** Candidatas a subir a principal: la prueba de la división, el tique y el perímetro |
 | 9 | ¿Programamos con la primera calle los cinco escalones de 1.er ciclo que faltan? | A) Sí: cinco destrezas más de teclear y ordenar. **B) No: se ve en el piloto cuántos los necesitan** |
-| 10 | ¿Te valen los nombres de las destrezas tal como los verá el niño? | **Revisar la lista del apartado 9;** se cambian sin coste (el identificador interno no cambia) |
+| 10 | ¿Te valen los nombres de las destrezas tal como los verá el niño, y los nombres cortos del timbre y del resguardo («Ya te salen las vueltas»)? | **Revisar la lista del apartado 9;** se cambian sin coste (el identificador interno no cambia) |
 | 11 | ¿Te vale la lista de 4.º de la primera calle (apartado 2.4)? | **Sí, como está en el concepto.** Si sobran, se quitan antes las de práctica |
 | 12 | En 4.º, las tablas del 2 al 6 y el problema de un paso son escalón previo y no suben la nota de 4.º. ¿De acuerdo? | **A) Sí, como dice el concepto.** B) Que cuenten en el primer trimestre de 4.º, como repaso de lo de 3.º |
 

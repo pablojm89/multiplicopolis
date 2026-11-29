@@ -1,0 +1,505 @@
+/* ══ El adaptador de Google ═══════════════════════════════════════════════════════════════════════
+   Capa fina entre Google y el núcleo del cuaderno (el objeto «Cuaderno», que va más arriba en este archivo).
+   Aquí solo hay: la puerta (doGet y doPost), el almacén hecho con las pestañas de este libro, los cerrojos,
+   la memoria rápida, la caja de secretos y el menú «Cuaderno». Toda la lógica está en el núcleo.
+
+   Reglas de esta capa (diseño, apartado 3.11): la puerta solo devuelve texto; no se apunta nunca el envío
+   recibido; el programa solo toca el libro en el que vive (anotación OnlyCurrentDoc, arriba del archivo) y no
+   llama a ningún otro sitio de internet.
+   ══════════════════════════════════════════════════════════════════════════════════════════════════ */
+
+/* ── La puerta ────────────────────────────────────────────────── */
+function doPost(e) {
+  return textoDeRespuesta_(Cuaderno.atender(entorno_(), (e && e.postData && e.postData.contents) || ""));
+}
+function doGet() {
+  return textoDeRespuesta_(Cuaderno.saludar(entorno_()));
+}
+function textoDeRespuesta_(objeto) {
+  return ContentService.createTextOutput(JSON.stringify(objeto)).setMimeType(ContentService.MimeType.JSON);
+}
+
+/* ── El entorno que se le pasa al núcleo ──────────────────────── */
+function entorno_() {
+  return {
+    almacen: almacenDeHojas_(),
+    caja: cajaDeSecretos_(),
+    memoria: memoriaRapida_(),
+    cerrojo: cerrojos_(),
+    reloj: function () { return Date.now(); },
+    azar: bytesAlAzar_,
+  };
+}
+
+// Todo lo que es al azar sale del generador de identificadores de Google, no del generador corriente de números.
+// De cada identificador se aprovechan 15 bytes (se saltan las dos cifras fijas que dicen la versión y la variante).
+function bytesAlAzar_(n) {
+  var out = [];
+  while (out.length < n) {
+    var hex = Utilities.getUuid().replace(/-/g, "");
+    hex = hex.slice(0, 12) + hex.slice(13, 16) + hex.slice(17);
+    for (var i = 0; i + 1 < hex.length && out.length < n; i += 2) out.push(parseInt(hex.substr(i, 2), 16));
+  }
+  return out;
+}
+
+/* ── El almacén: las pestañas de este libro ───────────────────── */
+function almacenDeHojas_() {
+  var libro = SpreadsheetApp.getActiveSpreadsheet();
+  var zona = libro.getSpreadsheetTimeZone();
+  function hoja(nombre) {
+    var h = libro.getSheetByName(nombre);
+    if (!h) throw new Error("Falta la pestaña " + nombre);
+    return h;
+  }
+  // Una celda que el maestro ha escrito a mano como fecha llega como fecha: se pasa a «2027-01-12» (o con hora).
+  function valorLeido(v) {
+    if (v instanceof Date || Object.prototype.toString.call(v) === "[object Date]") {
+      var conHora = Utilities.formatDate(v, zona, "yyyy-MM-dd HH:mm");
+      return conHora.slice(11) === "00:00" ? conHora.slice(0, 10) : conHora;
+    }
+    return v;
+  }
+  // Ningún texto puede volverse fórmula ni número: va a una celda de «texto sin formato» y, si empieza por
+  // =, +, - o @, con un apóstrofo delante (que Hojas no enseña).
+  function valorEscrito(v) {
+    if (typeof v !== "string") return v;
+    return /^[=+\-@'\t\r]/.test(v) ? "'" + v : v;
+  }
+  function asegurarTamano(h, filas, columnas) {
+    if (filas > h.getMaxRows()) h.insertRowsAfter(h.getMaxRows(), filas - h.getMaxRows());
+    if (columnas > h.getMaxColumns()) h.insertColumnsAfter(h.getMaxColumns(), columnas - h.getMaxColumns());
+  }
+  return {
+    existe: function (nombre) { return !!libro.getSheetByName(nombre); },
+    crear: function (nombre, cabecera, opciones) {
+      var h = libro.insertSheet(nombre);
+      asegurarTamano(h, 2, cabecera.length);
+      h.getRange(1, 1, 1, cabecera.length).setNumberFormat("@").setValues([cabecera]);
+      h.setFrozenRows(1);
+      if (opciones && opciones.gris) h.setTabColor("#9e9e9e");   // pestañas del programa: no se tocan a mano
+    },
+    tamano: function (nombre) {
+      var h = hoja(nombre);
+      return { filas: h.getLastRow(), columnas: h.getLastColumn() };
+    },
+    leer: function (nombre, fila, columna, filas, columnas) {
+      var h = hoja(nombre), out = [];
+      // Lo que cae fuera de la hoja se lee vacío.
+      var hayFilas = Math.max(0, Math.min(filas, h.getMaxRows() - fila + 1));
+      var hayColumnas = Math.max(0, Math.min(columnas, h.getMaxColumns() - columna + 1));
+      var valores = hayFilas && hayColumnas ? h.getRange(fila, columna, hayFilas, hayColumnas).getValues() : [];
+      for (var r = 0; r < filas; r++) {
+        var linea = [];
+        for (var c = 0; c < columnas; c++) linea.push(r < hayFilas && c < hayColumnas ? valorLeido(valores[r][c]) : "");
+        out.push(linea);
+      }
+      return out;
+    },
+    escribir: function (nombre, fila, columna, matriz) {
+      if (!matriz.length || !matriz[0].length) return;
+      var h = hoja(nombre), filas = matriz.length, columnas = matriz[0].length;
+      asegurarTamano(h, fila + filas - 1, columna + columnas - 1);
+      var rango = h.getRange(fila, columna, filas, columnas);
+      var soloCasillas = matriz.every(function (f) { return f.every(function (v) { return typeof v === "boolean"; }); });
+      // Los textos, a «texto sin formato»; los números, como números, para que las tablas dinámicas hagan medias.
+      if (!soloCasillas) rango.setNumberFormats(matriz.map(function (f) { return f.map(function (v) { return typeof v === "string" ? "@" : "General"; }); }));
+      rango.setValues(matriz.map(function (f) { return f.map(valorEscrito); }));
+    },
+    insertarColumna: function (nombre, columna) {
+      var h = hoja(nombre);
+      if (columna > h.getMaxColumns()) h.insertColumnsAfter(h.getMaxColumns(), columna - h.getMaxColumns());
+      else h.insertColumnBefore(columna);
+    },
+    borrarFilas: function (nombre, filas) {
+      var h = hoja(nombre);
+      // De abajo arriba, para que borrar una fila no cambie el número de las que faltan.
+      filas.slice().sort(function (a, b) { return b - a; }).forEach(function (f) { h.deleteRow(f); });
+    },
+    asentar: function () { SpreadsheetApp.flush(); },
+  };
+}
+
+/* ── Cerrojos ─────────────────────────────────────────────────── */
+// «escribir» es el cerrojo del programa: solo una petición escribe en la hoja cada vez.
+// «contador» es otro distinto y muy corto, para contar los intentos de contraseña sin hacer cola con los guardados.
+function cerrojos_() {
+  var cogidos = {};
+  function cerrojoDe(nombre) {
+    if (nombre === "contador") {
+      try { var c = LockService.getUserLock(); if (c) return c; } catch (x) { /* si no lo hay, vale el del programa */ }
+    }
+    return LockService.getScriptLock();
+  }
+  return {
+    coger: function (nombre, milisegundos) {
+      var c = cerrojoDe(nombre);
+      if (!c.tryLock(milisegundos)) return false;
+      cogidos[nombre] = c;
+      return true;
+    },
+    soltar: function (nombre) {
+      if (cogidos[nombre]) { cogidos[nombre].releaseLock(); delete cogidos[nombre]; }
+    },
+  };
+}
+
+/* ── Memoria rápida y caja de secretos ────────────────────────── */
+function memoriaRapida_() {
+  var cache = CacheService.getScriptCache();
+  return {
+    leer: function (clave) { return cache.get(clave); },
+    escribir: function (clave, valor, segundos) { cache.put(clave, String(valor), Math.max(1, Math.min(21600, Math.round(segundos)))); },
+    borrar: function (clave) { cache.remove(clave); },
+  };
+}
+// Las «propiedades del programa»: no están en ninguna celda ni en ningún repositorio.
+function cajaDeSecretos_() {
+  var propiedades = PropertiesService.getScriptProperties(), leidas = null;
+  return {
+    leer: function (nombre) {
+      if (!leidas) leidas = propiedades.getProperties();
+      return Object.prototype.hasOwnProperty.call(leidas, nombre) ? leidas[nombre] : null;
+    },
+    escribir: function (nombre, valor) {
+      propiedades.setProperty(nombre, String(valor));
+      if (leidas) leidas[nombre] = String(valor);
+    },
+  };
+}
+
+/* ══ El menú «Cuaderno» (solo aparece en un ordenador) ═══════════════════════════════════════════ */
+function onOpen() {
+  var ui = SpreadsheetApp.getUi();
+  ui.createMenu("Cuaderno")
+    .addItem("Preparar", "menuPreparar")
+    .addSeparator()
+    .addItem("Nueva clase", "menuNuevaClase")
+    .addItem("Añadir alumnos a esta clase", "menuAnadirAlumnos")
+    .addItem("Enlaces de esta clase", "menuEnlaces")
+    .addItem("Volver a generar las tarjetas de esta clase", "menuRegenerarTarjetas")
+    .addSeparator()
+    .addItem("Nueva contraseña", "menuNuevaClave")
+    .addItem("Desbloquear toda la clase", "menuDesbloquearClase")
+    .addItem("Copia de lo de este alumno", "menuCopiaDeAlumno")
+    .addItem("Borrar a este alumno", "menuBorrarAlumno")
+    .addSeparator()
+    .addItem("Actualizar resumen", "menuActualizarResumen")
+    .addItem("Cambiar el ritmo de los envíos", "menuRitmo")
+    .addItem("Credencial de aula nueva", "menuCredencialNueva")
+    .addItem("Cerrar todas las sesiones", "menuCerrarSesiones")
+    .addSeparator()
+    .addItem("Llenar de prueba", "menuLlenarDePrueba")
+    .addItem("Cerrar el curso", "menuCerrarCurso")
+    .addToUi();
+  try {
+    var estado = Cuaderno.estadoDelLibro(entorno_());
+    if (estado.pasadoDeFecha) {
+      ui.alert("Cuaderno", "La fecha de fin de este curso (" + estado.fin + ") ya ha pasado y el libro sigue existiendo. " +
+        "Cuando las notas estén en Séneca, hay que cerrar el curso y borrar el libro entero.", ui.ButtonSet.OK);
+    }
+  } catch (x) { /* al abrir no se molesta con errores */ }
+}
+
+// La casilla «desbloquear» de la pestaña Alumnos, pensada para marcarla desde el móvil.
+function onEdit(e) {
+  try {
+    if (e && e.range && e.range.getSheet().getName() !== "Alumnos") return;
+    Cuaderno.atenderCasillas(entorno_());
+  } catch (x) { /* si no se puede ahora, la casilla se atiende cuando ese alumno intente entrar */ }
+}
+
+// Lo que se ejecuta solo cada noche.
+function resumenDeNoche() {
+  Cuaderno.actualizarResumen(entorno_());
+}
+function programarResumenDeNoche_() {
+  var hay = ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === "resumenDeNoche"; });
+  if (!hay) ScriptApp.newTrigger("resumenDeNoche").timeBased().everyDays(1).atHour(3).create();
+}
+
+/* ── Piezas del menú ──────────────────────────────────────────── */
+function decir_(texto) {
+  var ui = SpreadsheetApp.getUi();
+  ui.alert("Cuaderno", texto, ui.ButtonSet.OK);
+}
+// Pregunta un dato. Devuelve null si el maestro cancela.
+function preguntar_(pregunta, porDefecto) {
+  var ui = SpreadsheetApp.getUi();
+  var r = ui.prompt("Cuaderno", pregunta + (porDefecto ? "\n(Si lo dejas vacío: " + porDefecto + ")" : ""), ui.ButtonSet.OK_CANCEL);
+  if (r.getSelectedButton() !== ui.Button.OK) return null;
+  var t = String(r.getResponseText() || "").trim();
+  return t || porDefecto || "";
+}
+function confirmar_(pregunta) {
+  var ui = SpreadsheetApp.getUi();
+  return ui.alert("Cuaderno", pregunta, ui.ButtonSet.YES_NO) === ui.Button.YES;
+}
+// Ejecuta una orden del menú y, si falla, lo dice con una frase (nunca con datos de un envío).
+function conAviso_(tarea) {
+  try { tarea(); } catch (err) {
+    var codigo = err && err.codigoCuaderno;
+    if (codigo === "ocupado") decir_("La hoja está ocupada guardando lo de la clase. Prueba otra vez dentro de un momento.");
+    else if (codigo === "columnas") decir_("No reconozco las cabeceras de la pestaña «" + ((err.extra || {}).pestana || "") + "». No he tocado nada. ¿Se ha cambiado el nombre de alguna columna del programa?");
+    else decir_(String((err && err.message) || "No se ha podido hacer."));
+  }
+}
+// El valor de una columna en la fila donde está el cursor, si la pestaña activa es la que se espera.
+function deLaFilaActiva_(pestanas, columna) {
+  var h = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  if (pestanas.indexOf(h.getName()) < 0) return "";
+  var fila = h.getActiveRange().getRow(), ancho = h.getLastColumn();
+  if (fila < 2 || !ancho) return "";
+  var cabecera = h.getRange(1, 1, 1, ancho).getValues()[0].map(function (c) { return String(c).trim(); });
+  var col = cabecera.indexOf(columna);
+  return col < 0 ? "" : String(h.getRange(fila, col + 1).getValue()).trim();
+}
+function aulaActiva_() {
+  var aula = deLaFilaActiva_(["Clases", "Alumnos", "Notas", "Destrezas", "Sesiones", "Evidencias", "Resumen"], "aula");
+  return aula || preguntar_("¿De qué clase? Escribe su código, tal como está en la pestaña Clases (por ejemplo, 5B-k7m2).");
+}
+function usuarioActivo_() {
+  var usuario = deLaFilaActiva_(["Alumnos", "Accesos", "Notas", "Destrezas", "Sesiones", "Evidencias", "Resumen"], "usuario");
+  return usuario || preguntar_("¿De qué usuario? Escríbelo tal como está en la pestaña Alumnos (por ejemplo, lince-27).");
+}
+function direccionDeLaPuerta_() {
+  try { return ScriptApp.getService().getUrl() || ""; } catch (x) { return ""; }
+}
+// Pone casillas de verdad en la columna «desbloquear» de las filas que tengan usuario.
+// Es un adorno: si no se puede (la hoja está ocupada), la casilla sigue funcionando escribiendo «sí» en la celda.
+function ponerCasillas_() {
+  var cerrojo = LockService.getScriptLock();
+  if (!cerrojo.tryLock(5000)) return;
+  try {
+    var h = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("Alumnos");
+    if (!h || h.getLastRow() < 2) return;
+    var cabecera = h.getRange(1, 1, 1, h.getLastColumn()).getValues()[0].map(function (c) { return String(c).trim(); });
+    var col = cabecera.indexOf("desbloquear");
+    if (col >= 0) h.getRange(2, col + 1, h.getLastRow() - 1, 1).insertCheckboxes();
+    SpreadsheetApp.flush();
+  } catch (x) { /* un adorno que falla no estropea el alta de la clase */ } finally { cerrojo.releaseLock(); }
+}
+
+/* ── Órdenes del menú ─────────────────────────────────────────── */
+function menuPreparar() {
+  conAviso_(function () {
+    var antes = Cuaderno.estadoDelLibro(entorno_()), opciones = {};
+    if (!antes.preparado) {
+      var fin = preguntar_("¿Qué día se borra este curso? Escríbelo como 2027-09-30.", "el 30 de septiembre que cierra este curso");
+      if (fin === null) return;
+      if (/^\d{4}-\d{2}-\d{2}$/.test(fin)) opciones.fin = fin;
+    }
+    var r = Cuaderno.preparar(entorno_(), opciones);
+    if (r.copia) {
+      if (!confirmar_("Este libro es una copia de otro: tiene usuarios, pero no sus secretos, así que ninguna contraseña vale.\n\n" +
+        "¿Genero secretos nuevos? Después tendrás que usar «Volver a generar las tarjetas» en cada clase.")) return;
+      r = Cuaderno.preparar(entorno_(), { aceptarCopia: true });
+    }
+    try { programarResumenDeNoche_(); } catch (x) { /* sin permiso para programar: el resumen se actualiza desde el menú */ }
+    decir_((r.creadas.length ? "Pestañas creadas: " + r.creadas.join(", ") + ".\n" : "Las pestañas ya estaban.\n") +
+      (r.secretos ? "Secretos del libro generados.\n" : "") + "Fin de curso: " + r.fin + ".\n\n" +
+      "Siguiente paso: Implementar → Nueva implementación → Aplicación web, y después Cuaderno → Nueva clase.");
+  });
+}
+
+function menuNuevaClase() {
+  conAviso_(function () {
+    var grupo = preguntar_("Grupo de la clase, como 5B. Sin nombres de alumnos ni del colegio. Tiene que ser un grupo-clase entero.");
+    if (!grupo) return;
+    var curso = preguntar_("Curso: un número del 1 al 6.");
+    if (!curso) return;
+    var alumnos = preguntar_("¿Cuántos alumnos? Se crean dos tarjetas más, de reserva.");
+    if (!alumnos) return;
+    var r = Cuaderno.nuevaClase(entorno_(), { grupo: grupo, curso: curso, alumnos: Number(alumnos) });
+    ensenarTarjetas_(r);   // lo primero: las contraseñas solo se pueden enseñar ahora
+    ponerCasillas_();
+  });
+}
+
+function menuAnadirAlumnos() {
+  conAviso_(function () {
+    var aula = aulaActiva_();
+    if (!aula) return;
+    var cuantos = preguntar_("¿Cuántos alumnos añado a la clase " + aula + "?");
+    if (!cuantos) return;
+    var r = Cuaderno.anadirAlumnos(entorno_(), { aula: aula, cuantos: Number(cuantos) });
+    ensenarTarjetas_(r);   // lo primero: las contraseñas solo se pueden enseñar ahora
+    ponerCasillas_();
+  });
+}
+
+function menuRegenerarTarjetas() {
+  conAviso_(function () {
+    var aula = aulaActiva_();
+    if (!aula) return;
+    if (!confirmar_("Voy a dar contraseñas nuevas a toda la clase " + aula + ". Las tarjetas anteriores dejarán de valer. ¿Sigo?")) return;
+    ensenarTarjetas_(Cuaderno.regenerarTarjetas(entorno_(), { aula: aula }));
+  });
+}
+
+function menuNuevaClave() {
+  conAviso_(function () {
+    var usuario = usuarioActivo_();
+    if (!usuario) return;
+    if (!confirmar_("Voy a dar una contraseña nueva a " + usuario + ". La antigua dejará de valer ahora mismo. " +
+      "No lo hagas con la pizarra digital encendida. ¿Sigo?")) return;
+    var r = Cuaderno.nuevaClave(entorno_(), { usuario: usuario });
+    decir_("Contraseña nueva de " + r.usuario + ":\n\n" + r.clave + "\n\nSolo se enseña esta vez. Apúntala en tu copia.");
+  });
+}
+
+function menuDesbloquearClase() {
+  conAviso_(function () {
+    var aula = aulaActiva_();
+    if (!aula) return;
+    var n = Cuaderno.desbloquearClase(entorno_(), { aula: aula });
+    decir_("Desbloqueados los " + n + " usuarios de la clase " + aula + ".");
+  });
+}
+
+function menuEnlaces() {
+  conAviso_(function () {
+    var aula = aulaActiva_();
+    if (!aula) return;
+    var puerta = direccionDeLaPuerta_() || preguntar_("Pega la dirección de la puerta (la que termina en /exec).");
+    if (!puerta) return;
+    var juego = preguntar_("Pega la dirección del juego (la página que abren los alumnos).");
+    if (!juego) return;
+    var r = Cuaderno.enlacesDeClase(entorno_(), { aula: aula, puerta: puerta, juego: juego });
+    decir_("ENLACE DEL AULA (no se le da a nadie: lo abres tú una vez en cada dispositivo del aula):\n" + r.delAula +
+      "\n\nENLACE PARA FAMILIAS (solo por el canal oficial del centro):\n" + r.paraFamilias +
+      "\n\nLa puerta termina en …" + r.finalDeLaPuerta);
+  });
+}
+
+function menuCopiaDeAlumno() {
+  conAviso_(function () {
+    var usuario = usuarioActivo_();
+    if (!usuario) return;
+    var r = Cuaderno.copiaDeAlumno(entorno_(), { usuario: usuario });
+    decir_("He creado la pestaña «" + r.pestana + "» con " + r.filas + " filas. Bórrala cuando la hayas entregado.");
+  });
+}
+
+function menuBorrarAlumno() {
+  conAviso_(function () {
+    var usuario = usuarioActivo_();
+    if (!usuario) return;
+    if (!confirmar_("Voy a borrar todas las filas de " + usuario + " en todas las pestañas. No se puede deshacer. " +
+      "¿Has pasado ya a Séneca lo que cuente?")) return;
+    var r = Cuaderno.borrarAlumno(entorno_(), { usuario: usuario });
+    var total = 0;
+    Object.keys(r.borradas).forEach(function (k) { total += r.borradas[k]; });
+    decir_("Borradas " + total + " filas de " + usuario + ".\n\nQueda por hacer a mano:\n" +
+      r.pasos.map(function (p, i) { return (i + 1) + ". " + p; }).join("\n"));
+  });
+}
+
+function menuActualizarResumen() {
+  conAviso_(function () {
+    var r = Cuaderno.actualizarResumen(entorno_());
+    decir_("Resumen actualizado: " + r.filas + " filas (" + r.nuevas + " nuevas, " + r.cambiadas + " cambiadas)." +
+      (r.sinFechas.length ? "\n\nNo he podido calcular estas clases porque faltan las fechas de los trimestres en la pestaña Clases: " + r.sinFechas.join(", ") + "." : ""));
+  });
+}
+
+function menuRitmo() {
+  conAviso_(function () {
+    var estado = Cuaderno.estadoDelLibro(entorno_());
+    var ritmo = preguntar_("Segundos entre dos envíos de cada dispositivo. Ahora: " + estado.ritmo + ". Si la hoja va lenta, súbelo.");
+    if (!ritmo) return;
+    decir_("Ritmo: un envío cada " + Cuaderno.ponerRitmo(entorno_(), { ritmo: Number(ritmo) }) + " segundos. Los juegos lo sabrán en su próximo envío.");
+  });
+}
+
+function menuCredencialNueva() {
+  conAviso_(function () {
+    if (!confirmar_("Voy a generar otra credencial de aula. Los dispositivos del aula pasarán a contar como «casa» hasta que " +
+      "vuelvas a abrir en cada uno el enlace del aula nuevo. ¿Sigo?")) return;
+    Cuaderno.credencialNueva(entorno_());
+    decir_("Hecho. Saca los enlaces nuevos con Cuaderno → Enlaces de esta clase.");
+  });
+}
+
+function menuCerrarSesiones() {
+  conAviso_(function () {
+    if (!confirmar_("Todos los alumnos que estén dentro tendrán que volver a entrar, y lo que tuvieran pendiente esperará a que lo hagan. ¿Sigo?")) return;
+    Cuaderno.cerrarSesiones(entorno_());
+    decir_("Hecho. Todos los pases y resguardos han dejado de valer.");
+  });
+}
+
+function menuLlenarDePrueba() {
+  conAviso_(function () {
+    if (!confirmar_("Voy a meter un curso entero inventado en este libro, para medir cómo va cuando está lleno. " +
+      "Solo funciona en un libro de prueba. ¿Sigo?")) return;
+    var r = Cuaderno.llenarDePrueba(entorno_(), {});
+    decir_("Libro lleno de prueba: " + r.Notas + " notas, " + r.Destrezas + " destrezas, " + r.Sesiones + " sesiones, " +
+      r.Evidencias + " evidencias y " + r.Partidas + " partidas inventadas.");
+  });
+}
+
+function menuCerrarCurso() {
+  conAviso_(function () {
+    if (!confirmar_("Voy a cerrar el curso: la puerta dejará de admitir nada y los dispositivos borrarán lo que tengan del cuaderno. " +
+      "¿Están ya las notas en Séneca?")) return;
+    Cuaderno.cerrarCurso(entorno_(), {});
+    decir_("Curso cerrado. Quedan los pasos a mano: archivar la implementación en Apps Script, borrar este libro entero y vaciar " +
+      "la papelera, borrar «Mi vista» y las copias, y destruir tu hoja de contraseñas.");
+  });
+}
+
+/* ── La página de tarjetas ──────────────────────────────────────
+   Se abre en un cuadro dentro de la hoja, una sola vez: el programa no guarda las contraseñas y no puede volver
+   a enseñarlas. No lleva ningún nombre. */
+function sinMarcas_(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function paginaDeTarjetas_(datos, finalDeLaPuerta) {
+  var todas = datos.tarjetas.map(function (t) { return { titulo: "Tarjeta " + t.tarjeta, usuario: t.usuario, clave: t.clave }; });
+  if (datos.pantalla) todas.push({ titulo: "Pantalla de la clase", usuario: datos.pantalla.usuario, clave: datos.pantalla.clave });
+  var puerta = finalDeLaPuerta ? "<p class='puerta'>Puerta: …" + sinMarcas_(finalDeLaPuerta) + "</p>" : "";
+  var tarjetas = todas.map(function (t) {
+    return "<div class='tarjeta'><p class='num'>" + sinMarcas_(t.titulo) + "</p><p>Usuario: <b>" + sinMarcas_(t.usuario) +
+      "</b></p><p>Contraseña: <b>" + sinMarcas_(t.clave) + "</b></p>" + puerta + "</div>";
+  }).join("");
+  var filas = todas.map(function (t) {
+    return "<tr><td>" + sinMarcas_(t.titulo) + "</td><td>" + sinMarcas_(t.usuario) + "</td><td>" + sinMarcas_(t.clave) + "</td></tr>";
+  }).join("");
+  var paraLaLlave = datos.tarjetas.map(function (t) { return t.tarjeta + "\t" + t.usuario + "\t" + datos.aula; }).join("\n");
+  var conClaves = datos.tarjetas.map(function (t) { return t.tarjeta + "\t" + t.usuario + "\t" + datos.aula + "\t" + t.clave; }).join("\n");
+  return "<!doctype html><html lang='es'><head><meta charset='utf-8'><style>" +
+    "body{font-family:sans-serif;font-size:14px}button{margin:4px 4px 12px 0;padding:6px 10px}" +
+    ".tarjeta{display:inline-block;width:44%;margin:4px;padding:8px;border:1px dashed #555;page-break-inside:avoid}" +
+    ".tarjeta p{margin:3px 0}.num{color:#555}.puerta{font-size:11px;color:#555}" +
+    "table{border-collapse:collapse}td,th{border:1px solid #888;padding:3px 8px}" +
+    "@media print{.no-imprimir{display:none}body.maestro #tarjetas{display:none}body.alumnos #copia{display:none}}" +
+    "</style></head><body>" +
+    "<div class='no-imprimir'><p><b>Clase " + sinMarcas_(datos.aula) + ".</b> Esta página se enseña una sola vez. " +
+    "Imprime las tarjetas y tu copia ahora, en el centro, y no la guardes como archivo.</p>" +
+    "<button onclick=\"document.body.className='alumnos';window.print()\">Imprimir tarjetas</button>" +
+    "<button onclick=\"document.body.className='maestro';window.print()\">Imprimir hoja del maestro</button>" +
+    "<button onclick=\"copiar()\">Copiar para la llave</button>" +
+    "<label><input type='checkbox' id='conClaves'> con la contraseña (queda escrita en «Mi vista»)</label>" +
+    "<p id='dicho'></p></div>" +
+    "<div id='tarjetas'>" + tarjetas + "</div>" +
+    "<div id='copia'><h3>Hoja del maestro · clase " + sinMarcas_(datos.aula) + "</h3><table><tr><th>Tarjeta</th><th>Usuario</th><th>Contraseña</th></tr>" + filas + "</table>" +
+    "<p>La tarjeta 1 es para el número 1 de lista. Guarda esta hoja bajo llave.</p></div>" +
+    "<textarea id='sin' hidden>" + sinMarcas_(paraLaLlave) + "</textarea><textarea id='con' hidden>" + sinMarcas_(conClaves) + "</textarea>" +
+    "<script>function copiar(){var t=document.getElementById(document.getElementById('conClaves').checked?'con':'sin').value;" +
+    "navigator.clipboard.writeText(t).then(function(){document.getElementById('dicho').textContent='Copiado. Pégalo en la pestaña Llave de «Mi vista»: tarjeta, usuario y aula.';}," +
+    "function(){document.getElementById('dicho').textContent='No he podido copiar. Usa la hoja del maestro.';});}</script>" +
+    "</body></html>";
+}
+function ensenarTarjetas_(datos) {
+  try {
+    var puerta = direccionDeLaPuerta_().replace(/\/(exec|dev)$/, "");
+    var pagina = HtmlService.createHtmlOutput(paginaDeTarjetas_(datos, puerta.slice(-3))).setWidth(720).setHeight(560);
+    SpreadsheetApp.getUi().showModalDialog(pagina, "Tarjetas de la clase " + datos.aula);
+  } catch (x) {
+    // Si el cuadro no se puede abrir, las contraseñas no se pierden: se enseñan en un aviso sencillo.
+    var lineas = datos.tarjetas.map(function (t) { return "Tarjeta " + t.tarjeta + ": " + t.usuario + " / " + t.clave; });
+    if (datos.pantalla) lineas.push("Pantalla de la clase: " + datos.pantalla.usuario + " / " + datos.pantalla.clave);
+    decir_("Clase " + datos.aula + ". Apunta ahora las tarjetas: no se pueden volver a enseñar.\n\n" + lineas.join("\n"));
+  }
+}

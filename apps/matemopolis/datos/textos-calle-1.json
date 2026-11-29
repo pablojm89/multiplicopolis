@@ -7,9 +7,11 @@
     "Las cuentas llevan una «expresion» que solo usa números enteros, +, -, * y paréntesis, para poder recalcularla con un programa.",
     "Documento que lo explica: diseno/05-mundo-y-guion.md. Ningún dato personal: todos los nombres son inventados.",
     "Los campos destreza_id, destrezas_id y formas_id usan los identificadores de datos/mapa-destrezas.json tal como estaba al escribir este archivo.",
-    "Versión 2 (29-11-2026): títulos de calle, cartel del taller recomendado y reto con tiempo (decisiones 11, 12 y 13 de Pablo), y el dire como avatar del maestro (decisión 8). Están en los bloques «titulos_por_calle» y «talleres_de_tarde»."
+    "Versión 2 (29-11-2026): títulos de calle, cartel del taller recomendado y reto con tiempo (decisiones 11, 12 y 13 de Pablo), y el dire como avatar del maestro (decisión 8). Están en los bloques «titulos_por_calle» y «talleres_de_tarde».",
+    "Versión 3 (29-11-2026, tras la revisión): la calle sirve para 3.º y para 4.º (decisión 2): cada vecino con manía, los cinco primeros minutos, la primera ronda, los papeles de Tachón, el contrato, el solar y las tazas de la chocolatada llevan su versión de 4.º («_4» en la clave, bloque «en_cuarto» o «cuarto»). Se añaden el modo de parejas (decisión 1, bloque «parejas»), la línea del resguardo sin cuentas, la regla del plan para los papeles («repuesto_tercero») y la lista de estrenos del timbre. El timbre ya no enseña aciertos ni corregidas.",
+    "Los campos «curso» (3 o 4) marcan los textos que solo salen en un curso. Sin «curso», el texto vale para los dos."
   ],
-  "version": 2,
+  "version": 3,
   "capitulo": 1,
   "calle": "La calle del Colegio",
   "tono_base": "Vecindario amable (muestra A). La muestra B, más actual y con más tensión, está en los grupos «tono_a» y «tono_b» para comparar la misma escena.",
@@ -32,7 +34,10 @@
     "excepcion_de_la_ronda": "La ronda de obra enseña la cuenta desnuda, con su signo, porque el concepto dice que no finge ser otra cosa. Por eso va en «primera_ronda_de_obra» y no en «textos».",
     "genero": "Ningún texto le pone género al jugador: se le habla de tú y por su alias.",
     "dinero": "Siempre en dos unidades y sin decimales: «3 € 50 cts».",
-    "numero_mayor_permitido": 9999
+    "numero_mayor_permitido": 9999,
+    "tope_propio": "Un texto con el campo «tope» se mide con ese número y no con el de su tipo. Solo lo llevan las dos líneas del hueso que vienen del concepto («Tu hueso de hoy: …» y «Mi hueso de hoy: …»): con el nombre corto más largo del mapa (9 palabras y 32 letras, como «las tablas del 3, del 4 y del 6») llegan a 13.",
+    "segunda_pregunta_de_los_papeles": "La pregunta del número de un papel de Tachón sale después de que el niño elija «Sí, cuela» o «No cuela», y se escribe igual sea el papel verdadero o falso: nunca dice «faltan», «de verdad» ni nada que delate el veredicto.",
+    "curso": "Los números de cada texto caben en el curso que lo usa: en 3.º, lo que pide la lista de 3.º del concepto (apartado 12.2); en 4.º, la lista de 4.º. Ningún número pasa de 9 999 en ninguno de los dos."
   },
   "marcadores": {
     "alias": {
@@ -96,19 +101,19 @@
       "que_es": "Cuentas corregidas."
     },
     "destreza": {
-      "palabras_max": null,
-      "ejemplo": "las bandejas de 6",
-      "que_es": "Nombre de una destreza dicho para el niño. Sale del archivo de destrezas, no de este."
+      "palabras_max": 9,
+      "ejemplo": "las tablas del 3, del 4 y del 6",
+      "que_es": "El «nombre_corto» de la destreza en datos/mapa-destrezas.json: en plural, con «los» o «las», 32 letras como mucho. El más largo del mapa tiene 9 palabras."
     },
     "hueso": {
-      "palabras_max": null,
-      "ejemplo": "la vuelta cuando hay que pasar de un euro",
-      "que_es": "Nombre del hueso del día dicho para el niño. Sale del archivo de destrezas."
+      "palabras_max": 9,
+      "ejemplo": "las vueltas",
+      "que_es": "El «nombre_corto» de la destreza que ha sido el hueso del día (datos/mapa-destrezas.json), con los mismos topes que {destreza}."
     },
     "estreno": {
-      "palabras_max": null,
-      "ejemplo": "el horno nuevo de Rafa",
-      "que_es": "Lo que se estrenará la próxima vez."
+      "palabras_max": 7,
+      "ejemplo": "un vecino nuevo",
+      "que_es": "Lo que llega seguro en la siguiente semana del calendario de la clase, de la lista cerrada «estrenos_del_timbre»."
     },
     "titulo": {
       "palabras_max": 6,
@@ -116,14 +121,19 @@
       "que_es": "El último título de calle que ha ganado el niño (bloque «titulos_por_calle»)."
     },
     "taller": {
-      "palabras_max": null,
-      "ejemplo": "dar la vuelta",
-      "que_es": "El taller que recomienda el maestro, dicho para el niño: el nombre de una destreza. Sale del archivo de destrezas, no de este."
+      "palabras_max": 14,
+      "ejemplo": "Dar la vuelta",
+      "que_es": "El «nombre» de la destreza en datos/mapa-destrezas.json, el mismo de la lista de los talleres. Va solo en el cartel, sin ninguna frase alrededor; el más largo del mapa tiene 14 palabras."
     },
     "marca": {
       "palabras_max": 4,
       "ejemplo": "1 min 12 s",
       "que_es": "Un tiempo del reto con tiempo, en minutos y segundos enteros («1 min 12 s»; por debajo del minuto, «58 s»)."
+    },
+    "pareja": {
+      "palabras_max": 2,
+      "ejemplo": "Búho 12",
+      "que_es": "En el modo de parejas, el alias del otro niño: el que comprueba en el cuaderno mientras {alias} responde."
     }
   },
   "quienes": {
@@ -311,19 +321,34 @@
         "Su monedero de clic solo tiene billetes; lo abre con mucha ceremonia."
       ],
       "habla": "Preocupada por todo menos por las cuentas, que le encantan vistas despacio.",
-      "limites": "Billetes de 5, 10, 20 y 50 €; importes en euros y céntimos, sin decimales.",
+      "limites": "En 3.º, billetes de 5, 10 y 20 € (dar la vuelta, escalones 2 y 3); en 4.º, también el de 50 €. Importes en euros y céntimos, sin decimales.",
       "muestras": [
         "c1.vecino.angustias.llega",
         "c1.vecino.angustias.2",
         "c1.vecino.angustias.3"
       ],
-      "placa": "c1.vecino.angustias.placa"
+      "placa": "c1.vecino.angustias.placa",
+      "en_cuarto": {
+        "destreza": "Dar la vuelta, con billetes grandes",
+        "destreza_id": "dar-la-vuelta",
+        "lugares": [
+          "Panadería",
+          "Papelería"
+        ],
+        "limites": "Paga con billetes de 20 € y de 50 € una cantidad con céntimos.",
+        "muestras": [
+          "c1.vecino.angustias.llega",
+          "c1.vecino.angustias.2",
+          "c1.vecino.angustias.3"
+        ],
+        "con_medalla": true
+      }
     },
     {
       "id": "mellizas",
       "nombre": "Las mellizas Vega",
       "del_concepto": true,
-      "mania": "Se pican entre ellas: lo que pide una, la otra lo pide doble, o en cinco o diez bolsas iguales.",
+      "mania": "Se pican entre ellas: lo que pide una, la otra lo pide doble o en más bolsas iguales.",
       "destreza": "Tablas del 2, 5 y 10",
       "destreza_id": "tablas-del-2-5-y-10",
       "lugares": [
@@ -342,7 +367,22 @@
         "c1.vecino.mellizas.2",
         "c1.vecino.mellizas.3"
       ],
-      "placa": "c1.vecino.mellizas.placa"
+      "placa": "c1.vecino.mellizas.placa",
+      "en_cuarto": {
+        "destreza": "Las tablas del 7, del 8 y del 9",
+        "destreza_id": "tablas-del-7-8-y-9",
+        "lugares": [
+          "Panadería"
+        ],
+        "limites": "Productos de las tablas del 7, del 8 y del 9; el mayor, 9 × 9 = 81.",
+        "muestras": [
+          "c1.vecino.mellizas.llega",
+          "c1.vecino.mellizas.2_4",
+          "c1.vecino.mellizas.3_4"
+        ],
+        "con_medalla": true,
+        "nota": "La placa es la misma: «Aquí nadie se lía con el doble.»"
+      }
     },
     {
       "id": "evaristo",
@@ -367,7 +407,21 @@
         "c1.vecino.evaristo.2",
         "c1.vecino.evaristo.3"
       ],
-      "placa": "c1.vecino.evaristo.placa"
+      "placa": "c1.vecino.evaristo.placa",
+      "en_cuarto": {
+        "destreza": "Multiplicar por una cifra",
+        "destreza_id": "multiplicar-por-una-cifra",
+        "lugares": [
+          "Papelería"
+        ],
+        "limites": "Docenas en cajas iguales: un número de dos o tres cifras por una cifra, sin pasar de 9 999. Se responde cargando el camión (documento 03, apartado 14.2).",
+        "muestras": [
+          "c1.vecino.evaristo.llega",
+          "c1.vecino.evaristo.2",
+          "c1.vecino.evaristo.3_4"
+        ],
+        "con_medalla": true
+      }
     },
     {
       "id": "quique",
@@ -392,7 +446,21 @@
         "c1.vecino.quique.2",
         "c1.vecino.quique.3"
       ],
-      "placa": "c1.vecino.quique.placa"
+      "placa": "c1.vecino.quique.placa",
+      "en_cuarto": {
+        "destreza": "Dividir entre una cifra",
+        "destreza_id": "dividir-entre-una-cifra",
+        "lugares": [
+          "Panadería"
+        ],
+        "limites": "Dividendo de hasta tres cifras y divisor de una cifra, con la pregunta completa y sin doble lectura («¿cuántas bolsas llenas?»).",
+        "muestras": [
+          "c1.vecino.quique.llega",
+          "c1.vecino.quique.2_4",
+          "c1.vecino.quique.once_4"
+        ],
+        "con_medalla": true
+      }
     },
     {
       "id": "nora",
@@ -405,7 +473,7 @@
         "Panadería",
         "Papelería"
       ],
-      "llega": "Con la primera mejora de una tienda (jornada 6 en adelante)",
+      "llega": "Jornada 5",
       "aspecto": [
         "Mujer de unos cuarenta años, con auriculares al cuello, el móvil en una mano y una bolsa de tela llena de listas tachadas.",
         "Un dedo siempre en alto, pidiendo un momento."
@@ -417,7 +485,23 @@
         "c1.vecino.nora.2",
         "c1.vecino.nora.3"
       ],
-      "placa": "c1.vecino.nora.placa"
+      "placa": "c1.vecino.nora.placa",
+      "en_cuarto": {
+        "destreza": "Sumar y restar 9, 11, 19 y 99 de cabeza",
+        "destreza_id": "calculo-mental-por-compensacion",
+        "lugares": [
+          "Panadería",
+          "Papelería"
+        ],
+        "limites": "Sumar o restar 9, 11, 19 o 99 a un número de hasta tres cifras, de cabeza.",
+        "muestras": [
+          "c1.vecino.nora.llega",
+          "c1.vecino.nora.2_4",
+          "c1.vecino.nora.3_4"
+        ],
+        "con_medalla": false,
+        "nota": "En 4.º su destreza es de práctica, sin medalla: Nora no llega a amiga ni deja placa. Es la única de los seis (en 4.º hay cinco principales que se atienden en un mostrador y seis vecinos)."
+      }
     },
     {
       "id": "fermin",
@@ -430,7 +514,7 @@
         "Papelería",
         "Panadería"
       ],
-      "llega": "Con la mejora de la otra tienda (jornada 6 en adelante)",
+      "llega": "Jornada 6",
       "aspecto": [
         "Hombre de unos setenta años, bajito, con rebeca de coderas y las gafas en la punta de la nariz.",
         "Libreta de tapas negras con goma y un bolígrafo colgado del cuello con un cordón."
@@ -442,7 +526,21 @@
         "c1.vecino.fermin.2",
         "c1.vecino.fermin.3"
       ],
-      "placa": "c1.vecino.fermin.placa"
+      "placa": "c1.vecino.fermin.placa",
+      "en_cuarto": {
+        "destreza": "Leer y descomponer números hasta 9 999, en su escalón alto",
+        "destreza_id": "leer-y-descomponer-hasta-9999",
+        "lugares": [
+          "Papelería"
+        ],
+        "limites": "Números de cuatro cifras con ceros en medio, que se cargan en el camión.",
+        "muestras": [
+          "c1.vecino.fermin.llega",
+          "c1.vecino.fermin.2_4",
+          "c1.vecino.fermin.3"
+        ],
+        "con_medalla": true
+      }
     }
   ],
   "textos": [
@@ -746,7 +844,7 @@
     {
       "clave": "c1.min5.rotulo.figurita",
       "quien": "juego",
-      "texto": "Elige tu figurita",
+      "texto": "Elige tu personaje",
       "tipo": "rotulo",
       "grupo": "min5",
       "minuto": "0:30"
@@ -819,7 +917,8 @@
       "variante": "panaderia",
       "formas_id": [
         "teclear-numero"
-      ]
+      ],
+      "curso": 3
     },
     {
       "clave": "c1.min5.yoli.cuenta",
@@ -833,7 +932,38 @@
       "variante": "papeleria",
       "formas_id": [
         "teclear-numero"
-      ]
+      ],
+      "curso": 3
+    },
+    {
+      "clave": "c1.min5.rafa.cuenta_4",
+      "quien": "rafa",
+      "texto": "4 bandejas de 10 molletes: ¿cuántos?",
+      "tipo": "tarea",
+      "grupo": "min5",
+      "minuto": "0:55",
+      "respuesta": "40",
+      "forma": "teclear un número",
+      "variante": "panaderia",
+      "formas_id": [
+        "teclear-numero"
+      ],
+      "curso": 4
+    },
+    {
+      "clave": "c1.min5.yoli.cuenta_4",
+      "quien": "yoli",
+      "texto": "3 cajas de 100 lápices: ¿cuántos lápices?",
+      "tipo": "tarea",
+      "grupo": "min5",
+      "minuto": "0:55",
+      "respuesta": "300",
+      "forma": "teclear un número",
+      "variante": "papeleria",
+      "formas_id": [
+        "teclear-numero"
+      ],
+      "curso": 4
     },
     {
       "clave": "c1.min5.rafa.acierto",
@@ -842,7 +972,8 @@
       "tipo": "bocadillo",
       "grupo": "min5",
       "minuto": "1:10",
-      "variante": "panaderia"
+      "variante": "panaderia",
+      "curso": 3
     },
     {
       "clave": "c1.min5.yoli.acierto",
@@ -851,7 +982,28 @@
       "tipo": "bocadillo",
       "grupo": "min5",
       "minuto": "1:10",
-      "variante": "papeleria"
+      "variante": "papeleria",
+      "curso": 3
+    },
+    {
+      "clave": "c1.min5.rafa.acierto_4",
+      "quien": "rafa",
+      "texto": "¡Cuarenta! Mira la grúa: obra terminada.",
+      "tipo": "bocadillo",
+      "grupo": "min5",
+      "minuto": "1:10",
+      "variante": "panaderia",
+      "curso": 4
+    },
+    {
+      "clave": "c1.min5.yoli.acierto_4",
+      "quien": "yoli",
+      "texto": "¡Trescientos! Mira la grúa: obra terminada.",
+      "tipo": "bocadillo",
+      "grupo": "min5",
+      "minuto": "1:10",
+      "variante": "papeleria",
+      "curso": 4
     },
     {
       "clave": "c1.min5.rafa.abierto",
@@ -898,60 +1050,64 @@
     {
       "clave": "c1.min5.rafa.cliente1",
       "quien": "rafa",
-      "texto": "3 bandejas de 2 molletes: ¿cuántos van?",
+      "texto": "4 bandejas de 5 molletes: ¿cuántos van?",
       "tipo": "tarea",
       "grupo": "min5",
       "minuto": "1:55",
-      "respuesta": "6",
+      "respuesta": "20",
       "forma": "llenar en un dibujo y teclear un número",
       "variante": "panaderia",
       "formas_id": [
         "marcar-dibujo",
         "teclear-numero"
-      ]
+      ],
+      "curso": 3
     },
     {
       "clave": "c1.min5.rafa.cliente2",
       "quien": "rafa",
-      "texto": "Debe 3 € y paga con 5 €.",
+      "texto": "Debe 6 € y paga con 10 €.",
       "tipo": "tarea",
       "grupo": "min5",
       "minuto": "2:10",
-      "respuesta": "2 €",
+      "respuesta": "4 €",
       "forma": "poner monedas",
       "variante": "panaderia",
       "formas_id": [
         "poner-monedas"
-      ]
+      ],
+      "curso": 3
     },
     {
       "clave": "c1.min5.rafa.cliente3",
       "quien": "rafa",
-      "texto": "10 molletes en bolsas de 5. ¿Cuántas bolsas llenas salen?",
+      "texto": "20 molletes en bolsas de 5. ¿Cuántas bolsas llenas salen?",
       "tipo": "tarea",
       "grupo": "min5",
       "minuto": "2:25",
-      "respuesta": "2",
+      "respuesta": "4",
       "forma": "llenar en un dibujo",
       "variante": "panaderia",
       "formas_id": [
         "marcar-dibujo"
-      ]
+      ],
+      "curso": 3
     },
     {
       "clave": "c1.min5.yoli.cliente1",
       "quien": "yoli",
-      "texto": "Llegan 2 paquetes de 10 folios y 3 sueltos. ¿Cuántos folios?",
+      "texto": "2 cajas de 100 folios y 3 paquetes de 10. ¿Cuántos folios?",
       "tipo": "tarea",
       "grupo": "min5",
       "minuto": "1:55",
-      "respuesta": "23",
+      "respuesta": "230",
       "forma": "llenar en un dibujo y teclear un número",
       "variante": "papeleria",
       "formas_id": [
         "marcar-dibujo",
         "teclear-numero"
-      ]
+      ],
+      "curso": 3
     },
     {
       "clave": "c1.min5.yoli.cliente2",
@@ -960,13 +1116,14 @@
       "tipo": "tarea",
       "grupo": "min5",
       "minuto": "2:10",
-      "respuesta": "18, 80, 81",
-      "datos": "Tarjetas: 81, 18 y 80",
+      "respuesta": "203, 230, 320",
+      "datos": "Tarjetas: 230, 203 y 320",
       "forma": "ordenar con clics",
       "variante": "papeleria",
       "formas_id": [
         "ordenar-clics"
-      ]
+      ],
+      "curso": 3
     },
     {
       "clave": "c1.min5.yoli.cliente3",
@@ -980,7 +1137,101 @@
       "variante": "papeleria",
       "formas_id": [
         "poner-monedas"
-      ]
+      ],
+      "curso": 3
+    },
+    {
+      "clave": "c1.min5.rafa.cliente1_4",
+      "quien": "rafa",
+      "texto": "5 bandejas de 6 molletes: ¿cuántos van?",
+      "tipo": "tarea",
+      "grupo": "min5",
+      "minuto": "1:55",
+      "respuesta": "30",
+      "forma": "llenar en un dibujo y teclear un número",
+      "variante": "panaderia",
+      "formas_id": [
+        "marcar-dibujo",
+        "teclear-numero"
+      ],
+      "curso": 4
+    },
+    {
+      "clave": "c1.min5.rafa.cliente2_4",
+      "quien": "rafa",
+      "texto": "Debe 3 € 50 cts y paga con 5 €.",
+      "tipo": "tarea",
+      "grupo": "min5",
+      "minuto": "2:10",
+      "respuesta": "1 € 50 cts",
+      "forma": "poner monedas",
+      "variante": "panaderia",
+      "formas_id": [
+        "poner-monedas"
+      ],
+      "curso": 4
+    },
+    {
+      "clave": "c1.min5.rafa.cliente3_4",
+      "quien": "rafa",
+      "texto": "30 molletes en bolsas de 4. ¿Cuántas bolsas llenas salen?",
+      "tipo": "tarea",
+      "grupo": "min5",
+      "minuto": "2:25",
+      "respuesta": "7",
+      "forma": "llenar en un dibujo",
+      "variante": "panaderia",
+      "formas_id": [
+        "marcar-dibujo"
+      ],
+      "curso": 4
+    },
+    {
+      "clave": "c1.min5.yoli.cliente1_4",
+      "quien": "yoli",
+      "texto": "2 cajas de 1 000 folios y 3 de 100. ¿Cuántos folios?",
+      "tipo": "tarea",
+      "grupo": "min5",
+      "minuto": "1:55",
+      "respuesta": "2 300",
+      "forma": "llenar en un dibujo y teclear un número",
+      "variante": "papeleria",
+      "formas_id": [
+        "marcar-dibujo",
+        "teclear-numero"
+      ],
+      "curso": 4
+    },
+    {
+      "clave": "c1.min5.yoli.cliente2_4",
+      "quien": "yoli",
+      "texto": "Ordena estos tres pedidos de menor a mayor.",
+      "tipo": "tarea",
+      "grupo": "min5",
+      "minuto": "2:10",
+      "respuesta": "2 030, 2 300, 3 200",
+      "datos": "Tarjetas: 2 300, 2 030 y 3 200",
+      "forma": "ordenar con clics",
+      "variante": "papeleria",
+      "formas_id": [
+        "ordenar-clics"
+      ],
+      "curso": 4
+    },
+    {
+      "clave": "c1.min5.yoli.cliente3_4",
+      "quien": "yoli",
+      "texto": "Debe 7 € 20 cts y paga con 10 €.",
+      "tipo": "tarea",
+      "grupo": "min5",
+      "minuto": "2:25",
+      "respuesta": "2 € 80 cts",
+      "forma": "poner monedas",
+      "variante": "papeleria",
+      "formas_id": [
+        "poner-monedas"
+      ],
+      "curso": 4
     },
     {
       "clave": "c1.min5.tendero.cobro",
@@ -1036,7 +1287,8 @@
       "texto": "Una chispa. Un minuto menos de obra.",
       "tipo": "bocadillo",
       "grupo": "min5",
-      "minuto": "3:10"
+      "minuto": "3:10",
+      "cuando": "Solo en el primer acierto a la primera de la partida. Después, el efecto lo enseña la franja, sin bocadillo."
     },
     {
       "clave": "c1.min5.reme.fin_ronda",
@@ -1103,6 +1355,15 @@
       "minuto": "4:40"
     },
     {
+      "clave": "c1.min5.reme.otra_ronda",
+      "quien": "reme",
+      "texto": "A la cancela le quedan {n} minutos. ¿Otra ronda?",
+      "tipo": "bocadillo",
+      "grupo": "min5",
+      "minuto": "4:45",
+      "cuando": "Al cerrar el carné, si la cancela no ha terminado. Si no la pulsa, la cancela se abre sola hacia el minuto 5:50."
+    },
+    {
       "clave": "c1.min5.rotulo.cancela",
       "quien": "juego",
       "texto": "Abre la cancela (barra espaciadora)",
@@ -1161,9 +1422,10 @@
     {
       "clave": "c1.vecino.angustias.llega",
       "quien": "angustias",
-      "texto": "Buenos días. Solo llevo un billete de 20.",
+      "texto": "Buenos días. Solo llevo un billete de {n} €.",
       "tipo": "bocadillo",
-      "grupo": "vecino"
+      "grupo": "vecino",
+      "cuando": "{n} es el billete con el que paga en esa misma cuenta: 5, 10 o 20 en 3.º; también 50 en 4.º."
     },
     {
       "clave": "c1.vecino.angustias.2",
@@ -1196,10 +1458,11 @@
     {
       "clave": "c1.vecino.mellizas.2",
       "quien": "mellizas",
-      "texto": "Ella lleva 6. Yo, cinco bolsas como la suya.",
+      "texto": "Mi hermana lleva 6 picos. Yo quiero 5 bolsas de 6. ¿Cuántos?",
       "tipo": "tarea",
       "grupo": "vecino",
-      "respuesta": "30"
+      "respuesta": "30",
+      "curso": 3
     },
     {
       "clave": "c1.vecino.mellizas.3",
@@ -1207,7 +1470,26 @@
       "texto": "¿Diez picos? Pues yo, diez bolsas de diez.",
       "tipo": "tarea",
       "grupo": "vecino",
-      "respuesta": "100"
+      "respuesta": "100",
+      "curso": 3
+    },
+    {
+      "clave": "c1.vecino.mellizas.2_4",
+      "quien": "mellizas",
+      "texto": "Mi hermana lleva 7 picos. Yo quiero 8 bolsas de 7. ¿Cuántos?",
+      "tipo": "tarea",
+      "grupo": "vecino",
+      "respuesta": "56",
+      "curso": 4
+    },
+    {
+      "clave": "c1.vecino.mellizas.3_4",
+      "quien": "mellizas",
+      "texto": "¿Nueve picos? Pues yo, nueve bolsas de nueve.",
+      "tipo": "tarea",
+      "grupo": "vecino",
+      "respuesta": "81",
+      "curso": 4
     },
     {
       "clave": "c1.vecino.mellizas.placa",
@@ -1236,7 +1518,17 @@
       "texto": "Dos docenas de magdalenas. Bien contadas, por favor.",
       "tipo": "tarea",
       "grupo": "vecino",
-      "respuesta": "24"
+      "respuesta": "24",
+      "curso": 3
+    },
+    {
+      "clave": "c1.vecino.evaristo.3_4",
+      "quien": "evaristo",
+      "texto": "7 cajas de una docena de lápices. Bien contadas, por favor.",
+      "tipo": "tarea",
+      "grupo": "vecino",
+      "respuesta": "84",
+      "curso": 4
     },
     {
       "clave": "c1.vecino.evaristo.placa",
@@ -1255,10 +1547,11 @@
     {
       "clave": "c1.vecino.quique.2",
       "quien": "quique",
-      "texto": "Botellas en paquetes de 4. ¿Cuántos paquetes para que beban los once?",
+      "texto": "Somos once, una botella cada uno. ¿Cuántos paquetes de 4 hacen falta?",
       "tipo": "tarea",
       "grupo": "vecino",
-      "respuesta": "3"
+      "respuesta": "3",
+      "curso": 3
     },
     {
       "clave": "c1.vecino.quique.3",
@@ -1266,6 +1559,24 @@
       "texto": "El que sobra, al banquillo. Y el banquillo también merienda.",
       "tipo": "bocadillo",
       "grupo": "vecino"
+    },
+    {
+      "clave": "c1.vecino.quique.2_4",
+      "quien": "quique",
+      "texto": "99 petos para el torneo, en bolsas de 9. ¿Cuántas bolsas llenas?",
+      "tipo": "tarea",
+      "grupo": "vecino",
+      "respuesta": "11",
+      "curso": 4
+    },
+    {
+      "clave": "c1.vecino.quique.once_4",
+      "quien": "quique",
+      "texto": "Once bolsas: una por jugador. Siempre once.",
+      "tipo": "bocadillo",
+      "grupo": "vecino",
+      "curso": 4,
+      "cuando": "Después de acertar los petos."
     },
     {
       "clave": "c1.vecino.quique.placa",
@@ -1287,7 +1598,8 @@
       "texto": "Ponme 35 sobres. Espera, espera: 8 menos. ¿Cuántos llevo?",
       "tipo": "tarea",
       "grupo": "vecino",
-      "respuesta": "27"
+      "respuesta": "27",
+      "curso": 3
     },
     {
       "clave": "c1.vecino.nora.3",
@@ -1295,7 +1607,26 @@
       "texto": "Eran 40 picos. Espera: 15 más. ¿Cuántos llevo?",
       "tipo": "tarea",
       "grupo": "vecino",
-      "respuesta": "55"
+      "respuesta": "55",
+      "curso": 3
+    },
+    {
+      "clave": "c1.vecino.nora.2_4",
+      "quien": "nora",
+      "texto": "Ponme 340 sobres. Espera, espera: 99 más. ¿Cuántos llevo?",
+      "tipo": "tarea",
+      "grupo": "vecino",
+      "respuesta": "439",
+      "curso": 4
+    },
+    {
+      "clave": "c1.vecino.nora.3_4",
+      "quien": "nora",
+      "texto": "Eran 520 folios. Espera: 19 menos. ¿Cuántos llevo?",
+      "tipo": "tarea",
+      "grupo": "vecino",
+      "respuesta": "501",
+      "curso": 4
     },
     {
       "clave": "c1.vecino.nora.placa",
@@ -1317,7 +1648,8 @@
       "texto": "Me llevé 304 sobres y devuelvo 128. ¿Cuántos gasté?",
       "tipo": "tarea",
       "grupo": "vecino",
-      "respuesta": "176"
+      "respuesta": "176",
+      "curso": 3
     },
     {
       "clave": "c1.vecino.fermin.3",
@@ -1325,6 +1657,15 @@
       "texto": "En mi libreta no sobra ni una chincheta.",
       "tipo": "bocadillo",
       "grupo": "vecino"
+    },
+    {
+      "clave": "c1.vecino.fermin.2_4",
+      "quien": "fermin",
+      "texto": "Devuelvo 3 cajas de 1 000 y 7 sueltos. Apunta: ¿cuántos?",
+      "tipo": "tarea",
+      "grupo": "vecino",
+      "respuesta": "3 007",
+      "curso": 4
     },
     {
       "clave": "c1.vecino.fermin.placa",
@@ -1362,7 +1703,15 @@
       "texto": "Esto ya te sale. Mi mostrador estrena placa.",
       "tipo": "bocadillo",
       "grupo": "vecino",
-      "cuando": "Llega a oro una destreza que no tiene vecino con manía."
+      "cuando": "Llega a oro una destreza sin vecino que sale en un mostrador (el camión de Yoli o las bandejas de Rafa)."
+    },
+    {
+      "clave": "c1.vecino.dire.sin_vecino",
+      "quien": "dire",
+      "texto": "Esto ya te sale. El cole estrena placa.",
+      "tipo": "bocadillo",
+      "grupo": "vecino",
+      "cuando": "Llega a oro una destreza sin vecino que no sale en ningún mostrador (las del tablón y, en 4.º, las del Aula)."
     },
     {
       "clave": "c1.j01.reme.primer_timbre",
@@ -1374,9 +1723,10 @@
     {
       "clave": "c1.j02.reme.otra_tienda",
       "quien": "reme",
-      "texto": "Hoy toca la tienda que dejaste para luego.",
+      "texto": "La otra tienda sigue esperando. Con 50 ladrillos es tuya.",
       "tipo": "bocadillo",
-      "grupo": "j02"
+      "grupo": "j02",
+      "cuando": "Al entrar en la jornada 2, solo si la otra tienda sigue sin comprar. Si su obra terminó por la noche, Reme dice el recordatorio de siempre («Dejaste en obras {lugar}. Ya está.») y la inauguración va a continuación. Si ya se inauguró en la jornada 1, no se dice nada."
     },
     {
       "clave": "c1.j02.dire.dos_tiendas",
@@ -1480,7 +1830,7 @@
     {
       "clave": "c1.j06.rafa.horno",
       "quien": "rafa",
-      "texto": "Horno nuevo: pedidos más grandes y un cliente más.",
+      "texto": "Horno nuevo: pedidos más grandes y olor hasta la plaza.",
       "tipo": "bocadillo",
       "grupo": "j06"
     },
@@ -1501,21 +1851,14 @@
     {
       "clave": "c1.j07.reme.votacion",
       "quien": "reme",
-      "texto": "La plaza no tiene nombre. Hay 20 papeletas en la urna.",
+      "texto": "La plaza no tiene nombre. Los vecinos ya han votado.",
       "tipo": "bocadillo",
       "grupo": "j07"
     },
     {
-      "clave": "c1.j07.boton.recuento",
-      "quien": "juego",
-      "texto": "Lo calculo yo: el recuento",
-      "tipo": "boton",
-      "grupo": "j07"
-    },
-    {
-      "clave": "c1.j07.reme.cuento_yo",
+      "clave": "c1.j07.reme.recuento",
       "quien": "reme",
-      "texto": "Si no las cuentas tú, las cuento yo.",
+      "texto": "Recuento hecho. El gráfico queda en el cartel de la plaza.",
       "tipo": "bocadillo",
       "grupo": "j07"
     },
@@ -1715,41 +2058,69 @@
       "quien": "tachon",
       "texto": "¡Te doy 9 cajas de 100 ladrillos por el solar de la plaza! Es más de lo que vale.",
       "tipo": "carta",
-      "grupo": "papel1"
+      "grupo": "papel1",
+      "curso": 3
     },
     {
       "clave": "c1.papel1.reme.tasacion",
       "quien": "reme",
       "texto": "Yo tengo la tasación del solar: 1 000 ladrillos.",
       "tipo": "bocadillo",
-      "grupo": "papel1"
+      "grupo": "papel1",
+      "curso": 3
     },
     {
       "clave": "c1.papel1.pregunta",
       "quien": "reme",
-      "texto": "¿Cuántos ladrillos faltan?",
+      "texto": "¿Cuántos ladrillos ofrece?",
       "tipo": "pregunta",
       "grupo": "papel1",
-      "respuesta": "100"
+      "respuesta": "900"
     },
     {
       "clave": "c1.papel1.pista",
       "quien": "reme",
       "texto": "Apila sus cajas: 100, 200, 300… ¿Llegan a 1 000?",
       "tipo": "bocadillo",
-      "grupo": "papel1"
+      "grupo": "papel1",
+      "curso": 3
+    },
+    {
+      "clave": "c1.papel1.cuerpo_4",
+      "quien": "tachon",
+      "texto": "¡Te doy 12 cajas de 250 ladrillos por el solar de la plaza! Es más de lo que vale.",
+      "tipo": "carta",
+      "grupo": "papel1",
+      "curso": 4
+    },
+    {
+      "clave": "c1.papel1.reme.tasacion_4",
+      "quien": "reme",
+      "texto": "Yo tengo la tasación del solar: 3 500 ladrillos.",
+      "tipo": "bocadillo",
+      "grupo": "papel1",
+      "curso": 4
+    },
+    {
+      "clave": "c1.papel1.pista_4",
+      "quien": "reme",
+      "texto": "Cuatro cajas de 250 hacen 1 000. ¿Y doce?",
+      "tipo": "bocadillo",
+      "grupo": "papel1",
+      "curso": 4
     },
     {
       "clave": "c1.papel2.cuerpo",
       "quien": "tachon",
       "texto": "Segunda oferta: 900 ladrillos. Me quedo 265 por el papeleo. Tú recibes 735.",
       "tipo": "carta",
-      "grupo": "papel2"
+      "grupo": "papel2",
+      "curso": 3
     },
     {
       "clave": "c1.papel2.pregunta",
       "quien": "reme",
-      "texto": "¿Cuántos ladrillos recibirías de verdad?",
+      "texto": "¿Cuántos ladrillos recibes?",
       "tipo": "pregunta",
       "grupo": "papel2",
       "respuesta": "635"
@@ -1759,7 +2130,24 @@
       "quien": "reme",
       "texto": "Junta lo que recibes y el papeleo. ¿Sale 900?",
       "tipo": "bocadillo",
-      "grupo": "papel2"
+      "grupo": "papel2",
+      "curso": 3
+    },
+    {
+      "clave": "c1.papel2.cuerpo_4",
+      "quien": "tachon",
+      "texto": "Segunda oferta: 3 000 ladrillos. Me quedo 1 265 por el papeleo. Tú recibes 1 835.",
+      "tipo": "carta",
+      "grupo": "papel2",
+      "curso": 4
+    },
+    {
+      "clave": "c1.papel2.pista_4",
+      "quien": "reme",
+      "texto": "Junta lo que recibes y el papeleo. ¿Sale 3 000?",
+      "tipo": "bocadillo",
+      "grupo": "papel2",
+      "curso": 4
     },
     {
       "clave": "c1.papel3.cuerpo",
@@ -1798,11 +2186,35 @@
       "grupo": "papel3"
     },
     {
+      "clave": "c1.papel3.reme.km",
+      "quien": "reme",
+      "texto": "Un kilómetro son 1 000 m. El solar pide 40 m.",
+      "tipo": "bocadillo",
+      "grupo": "papel3",
+      "cuando": "En 4.º, y en 3.º cuando el perímetro aún no está abierto por el plan."
+    },
+    {
+      "clave": "c1.papel3.pregunta_km",
+      "quien": "reme",
+      "texto": "¿Cuántos ladrillos cobraría?",
+      "tipo": "pregunta",
+      "grupo": "papel3",
+      "respuesta": "3 000"
+    },
+    {
+      "clave": "c1.papel3.pista_km",
+      "quien": "reme",
+      "texto": "Un ladrillo por metro. ¿Cuántos metros son 3 km?",
+      "tipo": "bocadillo",
+      "grupo": "papel3"
+    },
+    {
       "clave": "c1.papel4.cuerpo",
       "quien": "tachon",
       "texto": "Mollete: 1 € 20 cts. Zumo: 1 € 50 cts. Magdalena: 80 cts. Total: 3 €. Redondeo yo. De nada.",
       "tipo": "carta",
-      "grupo": "papel4"
+      "grupo": "papel4",
+      "curso": 3
     },
     {
       "clave": "c1.papel4.rafa.tique",
@@ -1814,7 +2226,7 @@
     {
       "clave": "c1.papel4.pregunta",
       "quien": "reme",
-      "texto": "¿Cuánto es el total de verdad?",
+      "texto": "¿Cuánto es el total?",
       "tipo": "pregunta",
       "grupo": "papel4",
       "respuesta": "3 € 50 cts"
@@ -1824,21 +2236,48 @@
       "quien": "reme",
       "texto": "Primero los euros. Luego los céntimos.",
       "tipo": "bocadillo",
-      "grupo": "papel4"
+      "grupo": "papel4",
+      "curso": 3
     },
     {
       "clave": "c1.papel4.rafa.gracias",
       "quien": "rafa",
       "texto": "¿Me faltaban 50 cts? Gracias. Con harina no veo.",
       "tipo": "bocadillo",
-      "grupo": "papel4"
+      "grupo": "papel4",
+      "curso": 3
+    },
+    {
+      "clave": "c1.papel4.cuerpo_4",
+      "quien": "tachon",
+      "texto": "Bocadillo: 4 de 2 € 50 cts. Zumo: 4 de 1 € 25 cts. Total: 14 €. Redondeo yo. De nada.",
+      "tipo": "carta",
+      "grupo": "papel4",
+      "curso": 4
+    },
+    {
+      "clave": "c1.papel4.pista_4",
+      "quien": "reme",
+      "texto": "Primero los bocadillos. Luego los zumos.",
+      "tipo": "bocadillo",
+      "grupo": "papel4",
+      "curso": 4
+    },
+    {
+      "clave": "c1.papel4.rafa.gracias_4",
+      "quien": "rafa",
+      "texto": "¿Me faltaba 1 €? Gracias. Con harina no veo.",
+      "tipo": "bocadillo",
+      "grupo": "papel4",
+      "curso": 4
     },
     {
       "clave": "c1.papel5.cuerpo",
       "quien": "tachon",
       "texto": "Pago mi deuda con la panadería: 5 monedas de 10 cts. Son 50 cts justos.",
       "tipo": "carta",
-      "grupo": "papel5"
+      "grupo": "papel5",
+      "curso": 3
     },
     {
       "clave": "c1.papel5.pregunta",
@@ -1847,6 +2286,14 @@
       "tipo": "pregunta",
       "grupo": "papel5",
       "respuesta": "50 cts"
+    },
+    {
+      "clave": "c1.papel5.cuerpo_4",
+      "quien": "tachon",
+      "texto": "Pago mi deuda con la panadería: 8 monedas de 2 € y 9 de 50 cts. Son 20 € 50 cts justos.",
+      "tipo": "carta",
+      "grupo": "papel5",
+      "curso": 4
     },
     {
       "clave": "c1.papel6.titulo",
@@ -1893,16 +2340,55 @@
       "grupo": "papel6"
     },
     {
+      "clave": "c1.papel6.cuerpo_hojas",
+      "quien": "tachon",
+      "texto": "Sombra: 4 hojas de 5 firmas. Bancos: 3 hojas de 5. Aparcamiento: 6 hojas de 2. ¡Gana el aparcamiento!",
+      "tipo": "carta",
+      "grupo": "papel6",
+      "curso": 3,
+      "cuando": "En 3.º, cuando leer un gráfico aún no está abierto por el plan."
+    },
+    {
+      "clave": "c1.papel6.cuerpo_4",
+      "quien": "tachon",
+      "texto": "Sombra: 8 hojas de 25 firmas. Bancos: 6 hojas de 25. Aparcamiento: 9 hojas de 12. ¡Gana el aparcamiento!",
+      "tipo": "carta",
+      "grupo": "papel6",
+      "curso": 4
+    },
+    {
+      "clave": "c1.papel6.pregunta_hojas_a",
+      "quien": "reme",
+      "texto": "¿Cuántas firmas tiene la sombra?",
+      "tipo": "pregunta",
+      "grupo": "papel6"
+    },
+    {
+      "clave": "c1.papel6.pregunta_hojas_b",
+      "quien": "reme",
+      "texto": "¿Cuántas firmas tiene el aparcamiento?",
+      "tipo": "pregunta",
+      "grupo": "papel6"
+    },
+    {
+      "clave": "c1.papel6.pista_hojas",
+      "quien": "reme",
+      "texto": "Mira cuántas firmas lleva cada hoja.",
+      "tipo": "bocadillo",
+      "grupo": "papel6"
+    },
+    {
       "clave": "c1.papel7.cuerpo",
       "quien": "tachon",
       "texto": "Aviso: el día de la fiesta mido el solar con mis máquinas. De 10:00 a 12:30. Ni dos horas.",
       "tipo": "carta",
-      "grupo": "papel7"
+      "grupo": "papel7",
+      "curso": 3
     },
     {
       "clave": "c1.papel7.pregunta",
       "quien": "reme",
-      "texto": "¿Cuánto tiempo es de verdad?",
+      "texto": "¿Cuánto tiempo dura?",
       "tipo": "pregunta",
       "grupo": "papel7",
       "respuesta": "2 horas y 30 minutos"
@@ -1912,14 +2398,32 @@
       "quien": "reme",
       "texto": "De 10:00 a 12:00, ¿cuántas horas? ¿Y hasta las 12:30?",
       "tipo": "bocadillo",
-      "grupo": "papel7"
+      "grupo": "papel7",
+      "curso": 3
+    },
+    {
+      "clave": "c1.papel7.cuerpo_4",
+      "quien": "tachon",
+      "texto": "Aviso: el día de la fiesta mido el solar con mis máquinas. De 9:45 a 12:30. Ni dos horas.",
+      "tipo": "carta",
+      "grupo": "papel7",
+      "curso": 4
+    },
+    {
+      "clave": "c1.papel7.pista_4",
+      "quien": "reme",
+      "texto": "De 9:45 a 10:00, ¿cuántos minutos? ¿Y hasta las 12:30?",
+      "tipo": "bocadillo",
+      "grupo": "papel7",
+      "curso": 4
     },
     {
       "clave": "c1.papel8.cuerpo",
       "quien": "tachon",
-      "texto": "Megagrís invita a la fiesta: 6 bandejas de 8 pasteles. ¡84 pasteles! A cambio, mi cartel en la plaza.",
+      "texto": "Megagrís invita a la fiesta: 6 bandejas de 4 pasteles. ¡42 pasteles! A cambio, mi cartel en la plaza.",
       "tipo": "carta",
-      "grupo": "papel8"
+      "grupo": "papel8",
+      "curso": 3
     },
     {
       "clave": "c1.papel8.pregunta",
@@ -1927,7 +2431,7 @@
       "texto": "¿Cuántos pasteles son?",
       "tipo": "pregunta",
       "grupo": "papel8",
-      "respuesta": "48"
+      "respuesta": "24"
     },
     {
       "clave": "c1.papel8.reme.remate",
@@ -1935,6 +2439,23 @@
       "texto": "Les ha dado la vuelta a las cifras. Qué casualidad.",
       "tipo": "bocadillo",
       "grupo": "papel8"
+    },
+    {
+      "clave": "c1.papel8.cuerpo_4",
+      "quien": "tachon",
+      "texto": "Megagrís invita a la fiesta: 6 bandejas de 8 pasteles. ¡84 pasteles! A cambio, mi cartel en la plaza.",
+      "tipo": "carta",
+      "grupo": "papel8",
+      "curso": 4
+    },
+    {
+      "clave": "c1.papel8.cuerpo_repuesto",
+      "quien": "tachon",
+      "texto": "Megagrís invita a la fiesta: 5 bandejas de 5 pasteles. ¡52 pasteles! A cambio, mi cartel en la plaza.",
+      "tipo": "carta",
+      "grupo": "papel8",
+      "curso": 3,
+      "cuando": "En 3.º, cuando las tablas del 3, del 4 y del 6 aún no están abiertas por el plan."
     },
     {
       "clave": "c1.contrato.titulo",
@@ -1948,7 +2469,8 @@
       "quien": "tachon",
       "texto": "El solar mide 12 m por 8 m. Se rodea con 40 m.",
       "tipo": "carta",
-      "grupo": "contrato"
+      "grupo": "contrato",
+      "curso": 3
     },
     {
       "clave": "c1.contrato.l1.pregunta",
@@ -1959,11 +2481,47 @@
       "respuesta": "40 m"
     },
     {
+      "clave": "c1.contrato.l1_4",
+      "quien": "tachon",
+      "texto": "La valla: 40 m a 25 ladrillos el metro. Son 1 000.",
+      "tipo": "carta",
+      "grupo": "contrato",
+      "curso": 4
+    },
+    {
+      "clave": "c1.contrato.l1_4.pregunta",
+      "quien": "reme",
+      "texto": "¿Cuántos ladrillos cuesta la valla?",
+      "tipo": "pregunta",
+      "grupo": "contrato",
+      "respuesta": "1 000",
+      "curso": 4
+    },
+    {
+      "clave": "c1.contrato.l1_repuesto",
+      "quien": "tachon",
+      "texto": "La valla: 4 rollos de 10 m. Son 40 m.",
+      "tipo": "carta",
+      "grupo": "contrato",
+      "curso": 3,
+      "cuando": "En 3.º, cuando el perímetro aún no está abierto por el plan."
+    },
+    {
+      "clave": "c1.contrato.l1_repuesto.pregunta",
+      "quien": "reme",
+      "texto": "¿Cuántos metros son los 4 rollos?",
+      "tipo": "pregunta",
+      "grupo": "contrato",
+      "respuesta": "40 m",
+      "curso": 3
+    },
+    {
       "clave": "c1.contrato.l2",
       "quien": "tachon",
       "texto": "Megagrís paga 3 plazos de 250 ladrillos. Total: 1 000.",
       "tipo": "carta",
-      "grupo": "contrato"
+      "grupo": "contrato",
+      "curso": 3
     },
     {
       "clave": "c1.contrato.l2.pregunta",
@@ -1974,19 +2532,45 @@
       "respuesta": "750"
     },
     {
+      "clave": "c1.contrato.l2_4",
+      "quien": "tachon",
+      "texto": "Megagrís paga 4 plazos de 750 ladrillos. Total: 3 500.",
+      "tipo": "carta",
+      "grupo": "contrato",
+      "curso": 4
+    },
+    {
+      "clave": "c1.contrato.l2_4.pregunta",
+      "quien": "reme",
+      "texto": "¿Cuántos ladrillos son los 4 plazos?",
+      "tipo": "pregunta",
+      "grupo": "contrato",
+      "respuesta": "3 000",
+      "curso": 4
+    },
+    {
       "clave": "c1.contrato.l3",
       "quien": "tachon",
       "texto": "Plazas: 205. Coches del barrio: 250. Como 205 > 250, sobran plazas.",
       "tipo": "carta",
-      "grupo": "contrato"
+      "grupo": "contrato",
+      "curso": 3
     },
     {
       "clave": "c1.contrato.l3.pregunta",
       "quien": "reme",
-      "texto": "¿Cuántas plazas faltan?",
+      "texto": "¿Cuál es la diferencia entre plazas y coches?",
       "tipo": "pregunta",
       "grupo": "contrato",
       "respuesta": "45"
+    },
+    {
+      "clave": "c1.contrato.l3_4",
+      "quien": "tachon",
+      "texto": "Plazas: 2 015. Coches del barrio: 2 150. Como 2 015 > 2 150, sobran plazas.",
+      "tipo": "carta",
+      "grupo": "contrato",
+      "curso": 4
     },
     {
       "clave": "c1.contrato.l4",
@@ -2053,14 +2637,32 @@
       "quien": "reme",
       "texto": "Esa cuela. Medir, sabe medir.",
       "tipo": "bocadillo",
-      "grupo": "j11"
+      "grupo": "j11",
+      "curso": 3
+    },
+    {
+      "clave": "c1.j11.reme.l1_4",
+      "quien": "reme",
+      "texto": "Esa cuela. Contar, sabe contar.",
+      "tipo": "bocadillo",
+      "grupo": "j11",
+      "curso": 4
     },
     {
       "clave": "c1.j11.reme.l2",
       "quien": "reme",
       "texto": "Tres plazos de 250 no llegan a 1 000.",
       "tipo": "bocadillo",
-      "grupo": "j11"
+      "grupo": "j11",
+      "curso": 3
+    },
+    {
+      "clave": "c1.j11.reme.l2_4",
+      "quien": "reme",
+      "texto": "Cuatro plazos de 750 no llegan a 3 500.",
+      "tipo": "bocadillo",
+      "grupo": "j11",
+      "curso": 4
     },
     {
       "clave": "c1.j11.yoli.l3",
@@ -2142,7 +2744,21 @@
       "forma": "poner monedas",
       "formas_id": [
         "poner-monedas"
-      ]
+      ],
+      "curso": 3
+    },
+    {
+      "clave": "c1.solar.quiosco.tarea_4",
+      "quien": "reme",
+      "texto": "10 periódicos a 1 € 30 cts. Ponlo justo.",
+      "tipo": "tarea",
+      "grupo": "solar",
+      "respuesta": "13 €",
+      "forma": "poner monedas",
+      "formas_id": [
+        "poner-monedas"
+      ],
+      "curso": 4
     },
     {
       "clave": "c1.solar.quiosco.fiesta",
@@ -2176,7 +2792,21 @@
       "formas_id": [
         "marcar-dibujo",
         "teclear-numero"
-      ]
+      ],
+      "curso": 3
+    },
+    {
+      "clave": "c1.solar.petanca.tarea_4",
+      "quien": "reme",
+      "texto": "26 m de bordillo, a 15 ladrillos el metro. ¿Cuántos ladrillos?",
+      "tipo": "tarea",
+      "grupo": "solar",
+      "respuesta": "390",
+      "forma": "teclear un número",
+      "formas_id": [
+        "teclear-numero"
+      ],
+      "curso": 4
     },
     {
       "clave": "c1.solar.petanca.fiesta",
@@ -2209,7 +2839,21 @@
       "forma": "poner la hora",
       "formas_id": [
         "poner-hora"
-      ]
+      ],
+      "curso": 3
+    },
+    {
+      "clave": "c1.solar.templete.tarea_4",
+      "quien": "reme",
+      "texto": "Ensayo a las 10:50. Dura 85 minutos. Pon el final.",
+      "tipo": "tarea",
+      "grupo": "solar",
+      "respuesta": "12:15",
+      "forma": "poner la hora",
+      "formas_id": [
+        "poner-hora"
+      ],
+      "curso": 4
     },
     {
       "clave": "c1.solar.templete.fiesta",
@@ -2231,26 +2875,50 @@
       "texto": "A la hucha le faltan {n}. La fiesta espera.",
       "tipo": "bocadillo",
       "grupo": "j12",
-      "cuando": "Llega la jornada 12 y la hucha de la fiesta aún no está llena."
+      "cuando": "Llega la jornada 12, el cole ya está en nivel 3 y la hucha de la fiesta aún no está llena."
     },
     {
-      "clave": "c1.j12.boton.farolillos",
+      "clave": "c1.j12.reme.falta_nivel",
+      "quien": "reme",
+      "texto": "La fiesta espera al nivel 3. Faltan {n} estrellas.",
+      "tipo": "bocadillo",
+      "grupo": "j12",
+      "cuando": "Llega la jornada 12 y el cole aún no está en nivel 3, esté como esté la hucha."
+    },
+    {
+      "clave": "c1.j12.boton.tazas",
       "quien": "juego",
-      "texto": "Lo calculo yo: los farolillos",
+      "texto": "Lo calculo yo: las tazas",
       "tipo": "boton",
       "grupo": "j12"
     },
     {
-      "clave": "c1.j12.farolillos.tarea",
+      "clave": "c1.j12.tazas.tarea",
       "quien": "reme",
-      "texto": "Redondo, estrella, estrella… ¿Cómo es el farolillo 14.º?",
+      "texto": "Caben 5 tazas en cada bandeja. ¿Cuántas bandejas para 40 tazas?",
       "tipo": "tarea",
       "grupo": "j12",
-      "respuesta": "estrella",
-      "forma": "elegir entre opciones",
+      "respuesta": "8",
+      "forma": "teclear un número",
       "formas_id": [
-        "elegir-opcion"
-      ]
+        "teclear-numero"
+      ],
+      "destreza_id": "tablas-del-2-5-y-10",
+      "curso": 3
+    },
+    {
+      "clave": "c1.j12.tazas.tarea_4",
+      "quien": "reme",
+      "texto": "Caben 8 tazas en cada bandeja. ¿Cuántas bandejas para 72 tazas?",
+      "tipo": "tarea",
+      "grupo": "j12",
+      "respuesta": "9",
+      "forma": "teclear un número",
+      "formas_id": [
+        "teclear-numero"
+      ],
+      "destreza_id": "tablas-del-7-8-y-9",
+      "curso": 4
     },
     {
       "clave": "c1.j12.rafa",
@@ -2505,31 +3173,15 @@
     {
       "clave": "c1.timbre.cuentas",
       "quien": "juego",
-      "texto": "Hoy has hecho {n} cuentas: {a} a la primera y {c} corregidas.",
+      "texto": "Hoy has echado una mano en {n} cuentas.",
       "tipo": "resumen",
       "grupo": "timbre",
-      "cuando": "Dos cuentas o más y al menos dos corregidas."
-    },
-    {
-      "clave": "c1.timbre.cuentas_una_corregida",
-      "quien": "juego",
-      "texto": "Hoy has hecho {n} cuentas: {a} a la primera y 1 corregida.",
-      "tipo": "resumen",
-      "grupo": "timbre",
-      "cuando": "Una sola corregida."
-    },
-    {
-      "clave": "c1.timbre.cuentas_todas",
-      "quien": "juego",
-      "texto": "Hoy has hecho {n} cuentas, todas a la primera.",
-      "tipo": "resumen",
-      "grupo": "timbre",
-      "cuando": "Ninguna corregida."
+      "cuando": "Dos cuentas o más."
     },
     {
       "clave": "c1.timbre.cuentas_una",
       "quien": "juego",
-      "texto": "Hoy has hecho 1 cuenta.",
+      "texto": "Hoy has echado una mano en 1 cuenta.",
       "tipo": "resumen",
       "grupo": "timbre",
       "cuando": "Una sola cuenta."
@@ -2588,12 +3240,13 @@
       "texto": "Tu hueso de hoy: {hueso}.",
       "tipo": "resumen",
       "grupo": "timbre",
-      "cuando": "Hay hueso (uno solo)."
+      "cuando": "Hay hueso (uno solo).",
+      "tope": 13
     },
     {
       "clave": "c1.timbre.sin_hueso",
       "quien": "juego",
-      "texto": "Hoy no hay hueso: todo salió a la primera.",
+      "texto": "Hoy no hay hueso.",
       "tipo": "resumen",
       "grupo": "timbre",
       "cuando": "No hay hueso."
@@ -2601,7 +3254,7 @@
     {
       "clave": "c1.timbre.hueso_superado",
       "quien": "juego",
-      "texto": "El hueso del otro día ya te sale: {destreza}.",
+      "texto": "Hueso superado: {destreza}.",
       "tipo": "resumen",
       "grupo": "timbre",
       "cuando": "Estrella de mejora: acertó a la primera el hueso anterior."
@@ -2612,7 +3265,7 @@
       "texto": "La próxima vez: {estreno}.",
       "tipo": "resumen",
       "grupo": "timbre",
-      "cuando": "Siempre."
+      "cuando": "Siempre. {estreno} sale de «estrenos_del_timbre»."
     },
     {
       "clave": "c1.timbre.talleres",
@@ -2635,7 +3288,8 @@
       "texto": "Mi hueso de hoy: {hueso}.",
       "tipo": "resumen",
       "grupo": "timbre",
-      "cuando": "Hay hueso."
+      "cuando": "Hay hueso.",
+      "tope": 13
     },
     {
       "clave": "c1.timbre.resguardo.sin_hueso",
@@ -2644,6 +3298,14 @@
       "tipo": "resumen",
       "grupo": "timbre",
       "cuando": "No hay hueso."
+    },
+    {
+      "clave": "c1.timbre.resguardo.sin_cuentas",
+      "quien": "juego",
+      "texto": "Hoy no he hecho cuentas.",
+      "tipo": "resumen",
+      "grupo": "timbre",
+      "cuando": "La jornada no tuvo ninguna cuenta (documento 06, apartado 4.1). Va en lugar de «Mi hueso de hoy»."
     },
     {
       "clave": "c1.timbre.resguardo.ayuda",
@@ -2667,6 +3329,100 @@
       "texto": "Salir",
       "tipo": "boton",
       "grupo": "timbre"
+    },
+    {
+      "clave": "c1.parejas.boton.somos_dos",
+      "quien": "juego",
+      "texto": "Hoy somos dos",
+      "tipo": "boton",
+      "grupo": "parejas"
+    },
+    {
+      "clave": "c1.parejas.pregunta.companero",
+      "quien": "juego",
+      "texto": "¿Quién es tu compañero o compañera?",
+      "tipo": "rotulo",
+      "grupo": "parejas"
+    },
+    {
+      "clave": "c1.parejas.reme.primera_vez",
+      "quien": "reme",
+      "texto": "Hoy sois dos. Os turnáis: quien no responde, comprueba.",
+      "tipo": "bocadillo",
+      "grupo": "parejas",
+      "cuando": "La primera vez que esa pareja juega junta, al empezar la jornada."
+    },
+    {
+      "clave": "c1.parejas.franja.turno",
+      "quien": "juego",
+      "texto": "Le toca a {alias}. {pareja} comprueba en el cuaderno.",
+      "tipo": "rotulo",
+      "grupo": "parejas",
+      "cuando": "Al empezar cada actividad: turno, pedido, ronda, cuenta de gestión o tanda de los talleres."
+    },
+    {
+      "clave": "c1.parejas.boton.paso",
+      "quien": "juego",
+      "texto": "Paso",
+      "tipo": "boton",
+      "grupo": "parejas",
+      "cuando": "Lo pulsa quien tiene el turno para dejárselo al otro."
+    },
+    {
+      "clave": "c1.parejas.reme.figurita",
+      "quien": "reme",
+      "texto": "¿Y quién viene contigo?",
+      "tipo": "bocadillo",
+      "grupo": "parejas",
+      "minuto": "0:35",
+      "cuando": "Primeros cinco minutos en pareja, después de la primera figurita."
+    },
+    {
+      "clave": "c1.parejas.reme.alias",
+      "quien": "reme",
+      "texto": "¿Cómo os apunto en el llavero?",
+      "tipo": "bocadillo",
+      "grupo": "parejas",
+      "minuto": "4:00"
+    },
+    {
+      "clave": "c1.parejas.rotulo.alias",
+      "quien": "juego",
+      "texto": "Elegid vuestros alias",
+      "tipo": "rotulo",
+      "grupo": "parejas",
+      "minuto": "4:00"
+    },
+    {
+      "clave": "c1.parejas.reme.cole",
+      "quien": "reme",
+      "texto": "El nombre del cole se decide en pareja.",
+      "tipo": "bocadillo",
+      "grupo": "parejas",
+      "minuto": "hacia 5:20"
+    },
+    {
+      "clave": "c1.parejas.timbre.cuentas",
+      "quien": "juego",
+      "texto": "Hoy habéis echado una mano en {n} cuentas.",
+      "tipo": "resumen",
+      "grupo": "parejas"
+    },
+    {
+      "clave": "c1.parejas.timbre.de",
+      "quien": "juego",
+      "texto": "Lo de {alias}:",
+      "tipo": "resumen",
+      "grupo": "parejas",
+      "cuando": "Encabeza las líneas de cada uno en el resumen."
+    },
+    {
+      "clave": "c1.parejas.timbre.resguardo",
+      "quien": "juego",
+      "texto": "{alias}, copia esto en tu resguardo:",
+      "tipo": "resumen",
+      "grupo": "parejas",
+      "cuando": "Una vez para cada uno, con su alias (documento 06, apartados 4.2 y 10.4)."
     },
     {
       "clave": "tono.a.inauguracion.rafa",
@@ -2846,7 +3602,7 @@
     {
       "clave": "c1.titulos.calle5",
       "quien": "juego",
-      "texto": "Altavoz de la plaza del Ayuntamiento",
+      "texto": "Campana de la plaza del Ayuntamiento",
       "tipo": "rotulo",
       "grupo": "titulos"
     },
@@ -2860,7 +3616,7 @@
     {
       "clave": "c1.titulos.dire.calle1",
       "quien": "dire",
-      "texto": "Cinco lugares abiertos. En esta calle ya no queda persiana bajada.",
+      "texto": "Cinco lugares abiertos. La calle del Colegio ya no duerme.",
       "tipo": "bocadillo",
       "grupo": "titulos"
     },
@@ -3200,7 +3956,13 @@
         "c1.min5.rafa.acierto",
         "c1.min5.yoli.acierto"
       ],
-      "hace_el_nino": "Clic en el bocadillo, teclea el número y pulsa Intro. La grúa de la franja da un salto y la obra termina: primer acierto con efecto."
+      "hace_el_nino": "Clic en el bocadillo, teclea el número y pulsa Intro. La grúa de la franja da un salto y la obra termina: primer acierto con efecto.",
+      "en_cuarto": {
+        "c1.min5.rafa.cuenta": "c1.min5.rafa.cuenta_4",
+        "c1.min5.yoli.cuenta": "c1.min5.yoli.cuenta_4",
+        "c1.min5.rafa.acierto": "c1.min5.rafa.acierto_4",
+        "c1.min5.yoli.acierto": "c1.min5.yoli.acierto_4"
+      }
     },
     {
       "minuto": "1:20",
@@ -3228,7 +3990,15 @@
         "c1.comun.rotulo.vuelta",
         "c1.min5.tendero.cobro"
       ],
-      "hace_el_nino": "Llena bandejas o apila paquetes con clics, pone monedas y ordena tarjetas. Cobra 30 ladrillos."
+      "hace_el_nino": "Llena bandejas o apila paquetes con clics, pone monedas y ordena tarjetas. Cobra 30 ladrillos.",
+      "en_cuarto": {
+        "c1.min5.rafa.cliente1": "c1.min5.rafa.cliente1_4",
+        "c1.min5.rafa.cliente2": "c1.min5.rafa.cliente2_4",
+        "c1.min5.rafa.cliente3": "c1.min5.rafa.cliente3_4",
+        "c1.min5.yoli.cliente1": "c1.min5.yoli.cliente1_4",
+        "c1.min5.yoli.cliente2": "c1.min5.yoli.cliente2_4",
+        "c1.min5.yoli.cliente3": "c1.min5.yoli.cliente3_4"
+      }
     },
     {
       "minuto": "2:50",
@@ -3254,12 +4024,13 @@
         "c1.min5.carne.alias",
         "c1.min5.carne.ordenador",
         "c1.min5.reme.carne",
-        "c1.min5.boton.copiado"
+        "c1.min5.boton.copiado",
+        "c1.min5.reme.otra_ronda"
       ],
-      "hace_el_nino": "Elige un alias y copia el carné en su tarjeta de papel."
+      "hace_el_nino": "Elige un alias y copia el carné en su tarjeta de papel. Al cerrar el carné, puede hacer otra ronda para que la cancela acabe antes."
     },
     {
-      "minuto": "4:50",
+      "minuto": "hacia 5:20 (con la segunda ronda) o 5:50 (sin ella)",
       "se_ve": "La cancela está lista. Al abrirla, el color llega al colegio. Aparece el dire con el llavero.",
       "claves": [
         "c1.min5.rotulo.cancela",
@@ -3270,7 +4041,7 @@
       "hace_el_nino": "Barra espaciadora (segunda inauguración) y un clic en un nombre de la lista."
     },
     {
-      "minuto": "5:00",
+      "minuto": "justo después de abrir la cancela",
       "se_ve": "Juego libre. «Lo siguiente» enseña la otra tienda, en gris y con su precio.",
       "claves": [
         "c1.min5.siguiente.otra_tienda",
@@ -3282,26 +4053,78 @@
   ],
   "primera_ronda_de_obra": [
     {
-      "cuenta": "5 + 5",
-      "respuesta": 10
+      "cuenta": "20 + 30",
+      "respuesta": 50
     },
     {
-      "cuenta": "10 − 2",
-      "respuesta": 8
+      "cuenta": "50 − 10",
+      "respuesta": 40
     },
     {
-      "cuenta": "4 + 3",
-      "respuesta": 7
+      "cuenta": "40 + 40",
+      "respuesta": 80
     },
     {
-      "cuenta": "8 − 4",
-      "respuesta": 4
+      "cuenta": "100 − 50",
+      "respuesta": 50
     },
     {
-      "cuenta": "6 + 4",
-      "respuesta": 10
+      "cuenta": "25 + 25",
+      "respuesta": 50
     }
   ],
+  "primera_ronda_de_obra_cuarto": [
+    {
+      "cuenta": "300 + 400",
+      "respuesta": 700
+    },
+    {
+      "cuenta": "1 000 − 200",
+      "respuesta": 800
+    },
+    {
+      "cuenta": "5 × 6",
+      "respuesta": 30
+    },
+    {
+      "cuenta": "90 + 10",
+      "respuesta": 100
+    },
+    {
+      "cuenta": "2 × 50",
+      "respuesta": 100
+    }
+  ],
+  "primeros_cinco_minutos_por_curso": {
+    "regla": "El guion es el mismo en los dos cursos; cambian las cuentas. Todas son del curso anterior al del grupo, como pide el concepto (apartado 2.4: «empieza por cuentas del curso anterior»), y tienen que salir bien seguro: en 3.º, cuentas de 2.º; en 4.º, cuentas de 3.º.",
+    "en_tercero": {
+      "ronda": "primera_ronda_de_obra",
+      "sustituciones": {}
+    },
+    "en_cuarto": {
+      "ronda": "primera_ronda_de_obra_cuarto",
+      "sustituciones": {
+        "c1.min5.rafa.cuenta": "c1.min5.rafa.cuenta_4",
+        "c1.min5.yoli.cuenta": "c1.min5.yoli.cuenta_4",
+        "c1.min5.rafa.acierto": "c1.min5.rafa.acierto_4",
+        "c1.min5.yoli.acierto": "c1.min5.yoli.acierto_4",
+        "c1.min5.rafa.cliente1": "c1.min5.rafa.cliente1_4",
+        "c1.min5.rafa.cliente2": "c1.min5.rafa.cliente2_4",
+        "c1.min5.rafa.cliente3": "c1.min5.rafa.cliente3_4",
+        "c1.min5.yoli.cliente1": "c1.min5.yoli.cliente1_4",
+        "c1.min5.yoli.cliente2": "c1.min5.yoli.cliente2_4",
+        "c1.min5.yoli.cliente3": "c1.min5.yoli.cliente3_4"
+      }
+    },
+    "segunda_ronda": "Si el niño pulsa «¿Otra ronda?» (c1.min5.reme.otra_ronda), sus cinco cuentas salen del generador de la ronda en el escalón más bajo del curso. Es optativa: sin ella, la cancela se abre sola hacia el minuto 5:50 (documento 01, apartado 10, punto 8).",
+    "lo_que_vigila_el_robot": [
+      "Primer acierto con efecto antes del minuto 1.",
+      "Primera inauguración antes del minuto 2.",
+      "Ninguna pantalla de alias, código o explicación por delante.",
+      "Ningún texto de más de doce palabras.",
+      "Ninguna cuenta de los cinco primeros minutos por debajo del curso anterior al del grupo (en 3.º, nada de 1.º; en 4.º, nada de 1.er ciclo) ni por encima del curso del grupo."
+    ]
+  },
   "frases_que_se_repiten": [
     "c1.comun.tendero.mano",
     "c1.comun.reme.dejas",
@@ -3342,7 +4165,8 @@
     "c1.vecino.reme.visita",
     "c1.vecino.reme.visita_motivo",
     "c1.vecino.reme.amigo",
-    "c1.vecino.tendero.sin_vecino"
+    "c1.vecino.tendero.sin_vecino",
+    "c1.vecino.dire.sin_vecino"
   ],
   "calendario": [
     {
@@ -3361,14 +4185,14 @@
       "jornada": 2,
       "estreno_del_concepto": "La otra tienda, el tablón de la plaza y el primer cliente con manía",
       "seguro_por_calendario": "El tablón y doña Angustias.",
-      "depende_del_nino": "Abrir la otra tienda: hay que tener 50 ladrillos. Mientras, se despacha en su puesto provisional.",
+      "depende_del_nino": "La otra tienda casi siempre viene ya de la jornada 1: se compra al final de la primera y se inaugura al abrir esta. Si no, se compra hoy (50 ladrillos); mientras, se despacha en su puesto provisional.",
       "lineas": [
         {
-          "cuando": "Al entrar",
+          "cuando": "Al entrar, solo si la otra tienda sigue sin comprar",
           "clave": "c1.j02.reme.otra_tienda"
         },
         {
-          "cuando": "Al inaugurar la otra tienda, su tendero",
+          "cuando": "Al inaugurar la otra tienda (en la jornada 1 o en esta), su tendero",
           "clave": "c1.min5.yoli.abierto"
         },
         {
@@ -3400,7 +4224,7 @@
     {
       "jornada": 3,
       "estreno_del_concepto": "Las llaves del Aula y del Huerto; primera carta de Tachón",
-      "seguro_por_calendario": "Las dos llaves, las mellizas Vega, don Evaristo y la carta.",
+      "seguro_por_calendario": "Las dos llaves, las mellizas Vega, don Evaristo y el primer papel de Tachón.",
       "depende_del_nino": "Construir el Aula o el Huerto.",
       "lineas": [
         {
@@ -3432,7 +4256,7 @@
     {
       "jornada": 4,
       "estreno_del_concepto": "El cole sube a nivel 2: segunda cuadrilla",
-      "seguro_por_calendario": "El entrenador Quique y la segunda carta.",
+      "seguro_por_calendario": "El entrenador Quique y otro papel de Tachón.",
       "depende_del_nino": "Subir de nivel: hacen falta las estrellas y los arreglos.",
       "lineas": [
         {
@@ -3464,7 +4288,7 @@
     {
       "jornada": 5,
       "estreno_del_concepto": "El solar libre de la plaza: elegir una de tres cosas",
-      "seguro_por_calendario": "La tercera carta, con el plano del solar.",
+      "seguro_por_calendario": "Nora y otro papel de Tachón.",
       "depende_del_nino": "El solar se abre con el nivel 2 del cole.",
       "lineas": [
         {
@@ -3474,14 +4298,18 @@
         {
           "cuando": "Al pulsarlo",
           "clave": "c1.j05.reme.tres"
+        },
+        {
+          "cuando": "Entra Nora",
+          "clave": "c1.vecino.nora.llega"
         }
       ]
     },
     {
       "jornada": 6,
       "estreno_del_concepto": "Primeras mejoras (el horno nuevo); un vecino llega de visita desde los talleres",
-      "seguro_por_calendario": "Las mejoras quedan a la venta; el tique de Tachón.",
-      "depende_del_nino": "Comprar una mejora (con ella llegan Nora y don Fermín) y entrenar una destreza hasta plata (con ella llega la visita).",
+      "seguro_por_calendario": "Las mejoras quedan a la venta; don Fermín y otro papel de Tachón.",
+      "depende_del_nino": "Comprar una mejora y entrenar una destreza hasta plata (con ella llega la visita).",
       "lineas": [
         {
           "cuando": "Al entrar",
@@ -3496,11 +4324,7 @@
           "clave": "c1.j06.yoli.estanterias"
         },
         {
-          "cuando": "Con la primera mejora entra Nora",
-          "clave": "c1.vecino.nora.llega"
-        },
-        {
-          "cuando": "Con la otra mejora entra don Fermín",
+          "cuando": "Entra don Fermín",
           "clave": "c1.vecino.fermin.llega"
         },
         {
@@ -3516,20 +4340,16 @@
     {
       "jornada": 7,
       "estreno_del_concepto": "La votación del nombre de la plaza",
-      "seguro_por_calendario": "La urna con 20 papeletas y el pago de Tachón, que esta vez cuela.",
-      "depende_del_nino": "Que el niño haga el recuento: si no, lo hace Reme y el nombre sale igual.",
+      "seguro_por_calendario": "La votación, con el recuento de Reme, y otro papel de Tachón (el del pago, que cuela, si no hay retraso).",
+      "depende_del_nino": "Nada: Reme hace el recuento y el nombre sale igual.",
       "lineas": [
         {
           "cuando": "Al entrar",
           "clave": "c1.j07.reme.votacion"
         },
         {
-          "cuando": "Botón de la urna",
-          "clave": "c1.j07.boton.recuento"
-        },
-        {
-          "cuando": "Si no lo pulsa",
-          "clave": "c1.j07.reme.cuento_yo"
+          "cuando": "A continuación",
+          "clave": "c1.j07.reme.recuento"
         },
         {
           "cuando": "Con el resultado",
@@ -3540,7 +4360,7 @@
     {
       "jornada": 8,
       "estreno_del_concepto": "Toldos de color y nombre para las tiendas; Tachón planta su cartel en un solar",
-      "seguro_por_calendario": "Los toldos, los nombres y el cartel.",
+      "seguro_por_calendario": "Los toldos, los nombres y el cartel de Tachón (o el papel que toque, si va con retraso).",
       "depende_del_nino": "Nada: los toldos y el nombre son gratis.",
       "lineas": [
         {
@@ -3564,7 +4384,7 @@
     {
       "jornada": 9,
       "estreno_del_concepto": "El cole sube a nivel 3: empieza la preparación de la fiesta",
-      "seguro_por_calendario": "El aviso de obras de Tachón.",
+      "seguro_por_calendario": "Otro papel de Tachón.",
       "depende_del_nino": "Subir de nivel.",
       "lineas": [
         {
@@ -3588,7 +4408,7 @@
     {
       "jornada": 10,
       "estreno_del_concepto": "Los pedidos grandes de la chocolatada",
-      "seguro_por_calendario": "Los pedidos de la fiesta en el tablón y el regalo de Tachón.",
+      "seguro_por_calendario": "Los pedidos de la fiesta en el tablón y el último papel de Tachón que quede.",
       "depende_del_nino": "Nada.",
       "lineas": [
         {
@@ -3621,14 +4441,18 @@
       "jornada": 12,
       "estreno_del_concepto": "La chocolatada; la calle se queda con las luces encendidas",
       "seguro_por_calendario": "La postal de Tachón.",
-      "depende_del_nino": "La fiesta: la hucha tiene que estar llena.",
+      "depende_del_nino": "La fiesta: el cole tiene que estar en nivel 3 y la hucha, llena.",
       "lineas": [
         {
-          "cuando": "Con la hucha llena",
+          "cuando": "Con el cole en nivel 3 y la hucha llena",
           "clave": "c1.j12.reme.hucha_llena"
         },
         {
-          "cuando": "Si aún no lo está",
+          "cuando": "Si el cole aún no está en nivel 3",
+          "clave": "c1.j12.reme.falta_nivel"
+        },
+        {
+          "cuando": "Si está en nivel 3 y a la hucha le falta",
           "clave": "c1.j12.reme.hucha_falta"
         }
       ]
@@ -3658,7 +4482,7 @@
       ],
       "pista": "c1.papel1.pista",
       "numero_tramposo": "900 ladrillos, presentados como «más de lo que vale» un solar tasado en 1 000",
-      "respuesta": "No cuela; faltan 100 ladrillos",
+      "respuesta": "No cuela; ofrece 900 ladrillos, y el solar vale 1 000",
       "cuentas": [
         {
           "expresion": "9 * 100",
@@ -3683,7 +4507,44 @@
       "formas_id": [
         "elegir-opcion",
         "teclear-numero"
-      ]
+      ],
+      "cuarto": {
+        "destrezas_id": [
+          "multiplicar-por-dos-cifras",
+          "cuela-cuentas"
+        ],
+        "textos": [
+          "c1.papel1.cuerpo_4"
+        ],
+        "apoyo": [
+          "c1.papel1.reme.tasacion_4"
+        ],
+        "preguntas": [
+          "c1.papeles.pregunta.cuela",
+          "c1.papel1.pregunta"
+        ],
+        "pista": "c1.papel1.pista_4",
+        "numero_tramposo": "3 000 ladrillos, presentados como «más de lo que vale» un solar tasado en 3 500",
+        "respuesta": "No cuela; ofrece 3 000 ladrillos, y el solar vale 3 500",
+        "cuentas": [
+          {
+            "expresion": "12 * 250",
+            "valor": 3000,
+            "se_lee": "12 cajas de 250 son 3 000"
+          },
+          {
+            "expresion": "3500 - 3000",
+            "valor": 500,
+            "se_lee": "a 3 000 le faltan 500 para la tasación"
+          }
+        ],
+        "dentro_del_ciclo": "Multiplicar por dos cifras (12 × 250), el escalón alto de «¿cuela?» en 4.º que propone el documento 03 (apartado 14.2). Sin pasar de 9 999.",
+        "formas_id": [
+          "elegir-opcion",
+          "teclear-numero"
+        ]
+      },
+      "semana_minima": 3
     },
     {
       "id": "papel2",
@@ -3705,7 +4566,7 @@
       ],
       "pista": "c1.papel2.pista",
       "numero_tramposo": "735 ladrillos: se queda 100 de más",
-      "respuesta": "No cuela; serían 635 ladrillos",
+      "respuesta": "No cuela; recibes 635 ladrillos",
       "cuentas": [
         {
           "expresion": "900 - 265",
@@ -3730,7 +4591,42 @@
       "formas_id": [
         "elegir-opcion",
         "teclear-numero"
-      ]
+      ],
+      "cuarto": {
+        "destrezas_id": [
+          "sumar-y-restar-hasta-9999",
+          "cuela-cuentas"
+        ],
+        "textos": [
+          "c1.papel2.cuerpo_4"
+        ],
+        "apoyo": [],
+        "preguntas": [
+          "c1.papeles.pregunta.cuela",
+          "c1.papel2.pregunta"
+        ],
+        "pista": "c1.papel2.pista_4",
+        "numero_tramposo": "1 835 ladrillos: se queda 100 de más",
+        "respuesta": "No cuela; recibes 1 735 ladrillos",
+        "cuentas": [
+          {
+            "expresion": "3000 - 1265",
+            "valor": 1735,
+            "se_lee": "3 000 menos 1 265 son 1 735"
+          },
+          {
+            "expresion": "1835 + 1265",
+            "valor": 3100,
+            "se_lee": "la prueba: 1 835 y 1 265 hacen 3 100, no 3 000"
+          }
+        ],
+        "dentro_del_ciclo": "Resta con ceros de números de cuatro cifras, y su prueba.",
+        "formas_id": [
+          "elegir-opcion",
+          "teclear-numero"
+        ]
+      },
+      "semana_minima": 4
     },
     {
       "id": "papel3",
@@ -3782,7 +4678,76 @@
       "formas_id": [
         "elegir-opcion",
         "teclear-numero"
-      ]
+      ],
+      "cuarto": {
+        "destrezas_id": [
+          "multiplicar-por-10-100-y-1000",
+          "cuela-cuentas"
+        ],
+        "textos": [
+          "c1.papel3.cuerpo"
+        ],
+        "apoyo": [
+          "c1.papel3.reme.km"
+        ],
+        "preguntas": [
+          "c1.papeles.pregunta.cuela",
+          "c1.papel3.pregunta_km"
+        ],
+        "pista": "c1.papel3.pista_km",
+        "despues": [
+          "c1.papel3.reme.remate"
+        ],
+        "numero_tramposo": "3 000 ladrillos de transporte por una valla que solo necesita 40 m",
+        "respuesta": "No cuela; cobraría 3 000 ladrillos por 40 m de valla",
+        "cuentas": [
+          {
+            "expresion": "3 * 1000",
+            "valor": 3000,
+            "se_lee": "3 km son 3 000 m, a un ladrillo el metro: 3 000"
+          }
+        ],
+        "dentro_del_ciclo": "Multiplicar por 1 000. Reme dice cuánto es un kilómetro, porque los cambios de unidad son del 3.er trimestre de 4.º. El perímetro en cuadrícula es en 4.º un escalón previo y no se pregunta.",
+        "formas_id": [
+          "elegir-opcion",
+          "teclear-numero"
+        ]
+      },
+      "repuesto_tercero": {
+        "cuando": "En 3.º, si «perimetro-en-cuadricula» aún no está abierta por el plan (2.º trimestre).",
+        "destrezas_id": [
+          "leer-y-descomponer-hasta-9999",
+          "cuela-cuentas"
+        ],
+        "textos": [
+          "c1.papel3.cuerpo"
+        ],
+        "apoyo": [
+          "c1.papel3.reme.km"
+        ],
+        "preguntas": [
+          "c1.papeles.pregunta.cuela",
+          "c1.papel3.pregunta_km"
+        ],
+        "pista": "c1.papel3.pista_km",
+        "despues": [
+          "c1.papel3.reme.remate"
+        ],
+        "respuesta": "No cuela; cobraría 3 000 ladrillos por 40 m de valla",
+        "cuentas": [
+          {
+            "expresion": "3 * 1000",
+            "valor": 3000,
+            "se_lee": "3 cajas de 1 000 son 3 000"
+          }
+        ],
+        "dentro_del_ciclo": "Tres millares: leer números hasta 9 999. La equivalencia del kilómetro la dice Reme.",
+        "formas_id": [
+          "elegir-opcion",
+          "teclear-numero"
+        ]
+      },
+      "semana_minima": 5
     },
     {
       "id": "papel4",
@@ -3833,7 +4798,52 @@
       "formas_id": [
         "elegir-opcion",
         "teclear-numero"
-      ]
+      ],
+      "cuarto": {
+        "destrezas_id": [
+          "multiplicar-por-una-cifra",
+          "cuela-cuentas"
+        ],
+        "textos": [
+          "c1.papel4.cuerpo_4"
+        ],
+        "apoyo": [
+          "c1.papel4.rafa.tique"
+        ],
+        "preguntas": [
+          "c1.papeles.pregunta.cuela",
+          "c1.papel4.pregunta"
+        ],
+        "pista": "c1.papel4.pista_4",
+        "despues": [
+          "c1.papel4.rafa.gracias_4"
+        ],
+        "numero_tramposo": "Total de 14 €: le quita 1 € a Rafa",
+        "respuesta": "No cuela; el total es 15 €",
+        "cuentas": [
+          {
+            "expresion": "4 * 250",
+            "valor": 1000,
+            "se_lee": "en céntimos: 4 bocadillos de 250 son 1 000, que son 10 €"
+          },
+          {
+            "expresion": "4 * 125",
+            "valor": 500,
+            "se_lee": "4 zumos de 125 son 500, que son 5 €"
+          },
+          {
+            "expresion": "1000 + 500",
+            "valor": 1500,
+            "se_lee": "10 € y 5 € son 15 €"
+          }
+        ],
+        "dentro_del_ciclo": "Multiplicar por una cifra con dinero en dos unidades, sin decimales.",
+        "formas_id": [
+          "elegir-opcion",
+          "teclear-numero"
+        ]
+      },
+      "semana_minima": 6
     },
     {
       "id": "papel5",
@@ -3875,7 +4885,47 @@
       "formas_id": [
         "elegir-opcion",
         "teclear-numero"
-      ]
+      ],
+      "cuarto": {
+        "destrezas_id": [
+          "multiplicar-por-una-cifra",
+          "cuela-cuentas"
+        ],
+        "textos": [
+          "c1.papel5.cuerpo_4"
+        ],
+        "apoyo": [],
+        "preguntas": [
+          "c1.papeles.pregunta.cuela",
+          "c1.papel5.pregunta"
+        ],
+        "pista": null,
+        "numero_tramposo": "Ninguno: esta vez la cuenta es verdad",
+        "respuesta": "Sí cuela; son 20 € 50 cts",
+        "cuentas": [
+          {
+            "expresion": "8 * 2",
+            "valor": 16,
+            "se_lee": "8 monedas de 2 € son 16 €"
+          },
+          {
+            "expresion": "9 * 50",
+            "valor": 450,
+            "se_lee": "9 monedas de 50 cts son 450 cts, que son 4 € 50 cts"
+          },
+          {
+            "expresion": "1600 + 450",
+            "valor": 2050,
+            "se_lee": "en céntimos, 2 050: 20 € 50 cts"
+          }
+        ],
+        "dentro_del_ciclo": "Multiplicar por una cifra con dinero en dos unidades.",
+        "formas_id": [
+          "elegir-opcion",
+          "teclear-numero"
+        ]
+      },
+      "semana_minima": 7
     },
     {
       "id": "papel6",
@@ -3932,7 +4982,92 @@
       "formas_id": [
         "elegir-opcion",
         "teclear-numero"
-      ]
+      ],
+      "cuarto": {
+        "destrezas_id": [
+          "multiplicar-por-una-cifra",
+          "cuela-cuentas"
+        ],
+        "textos": [
+          "c1.papeles.cartel",
+          "c1.papel6.titulo",
+          "c1.papel6.cuerpo_4"
+        ],
+        "apoyo": [],
+        "preguntas": [
+          "c1.papeles.pregunta.cuela",
+          "c1.papel6.pregunta_hojas_a",
+          "c1.papel6.pregunta_hojas_b"
+        ],
+        "pista": "c1.papel6.pista_hojas",
+        "numero_tramposo": "«Gana el aparcamiento» porque tiene más hojas, cuando cada hoja suya lleva menos firmas",
+        "respuesta": "No cuela; sombra, 200 firmas; aparcamiento, 108",
+        "cuentas": [
+          {
+            "expresion": "8 * 25",
+            "valor": 200,
+            "se_lee": "sombra: 8 hojas de 25 son 200"
+          },
+          {
+            "expresion": "6 * 25",
+            "valor": 150,
+            "se_lee": "bancos: 6 hojas de 25 son 150"
+          },
+          {
+            "expresion": "9 * 12",
+            "valor": 108,
+            "se_lee": "aparcamiento: 9 hojas de 12 son 108"
+          }
+        ],
+        "dentro_del_ciclo": "Multiplicar por una cifra. Leer un gráfico es del 3.er trimestre en 4.º, así que aquí no hay pictograma.",
+        "formas_id": [
+          "elegir-opcion",
+          "teclear-numero"
+        ]
+      },
+      "repuesto_tercero": {
+        "cuando": "En 3.º, si «leer-un-grafico-de-barras» aún no está abierta por el plan (2.º trimestre).",
+        "destrezas_id": [
+          "tablas-del-2-5-y-10",
+          "cuela-cuentas"
+        ],
+        "textos": [
+          "c1.papeles.cartel",
+          "c1.papel6.titulo",
+          "c1.papel6.cuerpo_hojas"
+        ],
+        "apoyo": [],
+        "preguntas": [
+          "c1.papeles.pregunta.cuela",
+          "c1.papel6.pregunta_hojas_a",
+          "c1.papel6.pregunta_hojas_b"
+        ],
+        "pista": "c1.papel6.pista_hojas",
+        "respuesta": "No cuela; sombra, 20 firmas; aparcamiento, 12",
+        "cuentas": [
+          {
+            "expresion": "4 * 5",
+            "valor": 20,
+            "se_lee": "sombra: 4 hojas de 5 son 20"
+          },
+          {
+            "expresion": "3 * 5",
+            "valor": 15,
+            "se_lee": "bancos: 3 hojas de 5 son 15"
+          },
+          {
+            "expresion": "6 * 2",
+            "valor": 12,
+            "se_lee": "aparcamiento: 6 hojas de 2 son 12"
+          }
+        ],
+        "dentro_del_ciclo": "Tablas del 2 y del 5, sin gráfico.",
+        "formas_id": [
+          "elegir-opcion",
+          "teclear-numero"
+        ]
+      },
+      "semana_minima": 8
     },
     {
       "id": "papel7",
@@ -3954,7 +5089,7 @@
       ],
       "pista": "c1.papel7.pista",
       "numero_tramposo": "«Ni dos horas» para un rato que dura dos horas y media",
-      "respuesta": "No cuela; son 2 horas y 30 minutos",
+      "respuesta": "No cuela; dura 2 horas y 30 minutos",
       "cuentas": [
         {
           "expresion": "(12 * 60 + 30) - (10 * 60)",
@@ -3978,7 +5113,42 @@
       "formas_id": [
         "elegir-opcion",
         "teclear-numero"
-      ]
+      ],
+      "cuarto": {
+        "destrezas_id": [
+          "leer-el-reloj-y-duraciones",
+          "cuela-cuentas"
+        ],
+        "textos": [
+          "c1.papel7.cuerpo_4"
+        ],
+        "apoyo": [],
+        "preguntas": [
+          "c1.papeles.pregunta.cuela",
+          "c1.papel7.pregunta"
+        ],
+        "pista": "c1.papel7.pista_4",
+        "numero_tramposo": "«Ni dos horas» para un rato que dura dos horas y tres cuartos",
+        "respuesta": "No cuela; dura 2 horas y 45 minutos",
+        "cuentas": [
+          {
+            "expresion": "(12 * 60 + 30) - (9 * 60 + 45)",
+            "valor": 165,
+            "se_lee": "de las 9:45 a las 12:30 van 165 minutos"
+          },
+          {
+            "expresion": "165 - 2 * 60",
+            "valor": 45,
+            "se_lee": "dos horas son 120 minutos: sobran 45"
+          }
+        ],
+        "dentro_del_ciclo": "Duración que no empieza en una hora en punto. Horas de mañana.",
+        "formas_id": [
+          "elegir-opcion",
+          "teclear-numero"
+        ]
+      },
+      "semana_minima": 9
     },
     {
       "id": "papel8",
@@ -4003,13 +5173,13 @@
       "despues": [
         "c1.papel8.reme.remate"
       ],
-      "numero_tramposo": "84 pasteles: el resultado con las cifras cambiadas de sitio",
-      "respuesta": "No cuela; son 48 pasteles",
+      "numero_tramposo": "42 pasteles: el resultado con las cifras cambiadas de sitio",
+      "respuesta": "No cuela; son 24 pasteles",
       "cuentas": [
         {
-          "expresion": "6 * 8",
-          "valor": 48,
-          "se_lee": "6 bandejas de 8 son 48"
+          "expresion": "6 * 4",
+          "valor": 24,
+          "se_lee": "6 bandejas de 4 son 24"
         }
       ],
       "saberes": [
@@ -4018,12 +5188,77 @@
       ],
       "destreza_calle": "Tablas del 3, 4 y 6; filas por columnas en bandejas",
       "forma": "elegir entre opciones y teclear un número",
-      "dentro_del_ciclo": "Tabla del 6, con las bandejas dibujadas por filas.",
+      "dentro_del_ciclo": "Tabla del 4 y del 6, con las bandejas dibujadas por filas. La tabla del 8 no está en la lista de 3.º: va en la versión de 4.º.",
       "sin_tachon": "Un pedido de Rafa apuntado con las cifras al revés.",
       "formas_id": [
         "elegir-opcion",
         "teclear-numero"
-      ]
+      ],
+      "cuarto": {
+        "destrezas_id": [
+          "tablas-del-7-8-y-9",
+          "cuela-cuentas"
+        ],
+        "textos": [
+          "c1.papel8.cuerpo_4"
+        ],
+        "apoyo": [],
+        "preguntas": [
+          "c1.papeles.pregunta.cuela",
+          "c1.papel8.pregunta"
+        ],
+        "pista": "c1.comun.rafa.pista_filas",
+        "despues": [
+          "c1.papel8.reme.remate"
+        ],
+        "numero_tramposo": "84 pasteles: el resultado con las cifras cambiadas de sitio",
+        "respuesta": "No cuela; son 48 pasteles",
+        "cuentas": [
+          {
+            "expresion": "6 * 8",
+            "valor": 48,
+            "se_lee": "6 bandejas de 8 son 48"
+          }
+        ],
+        "dentro_del_ciclo": "Tabla del 8, con las bandejas tapadas desde la plata.",
+        "formas_id": [
+          "elegir-opcion",
+          "teclear-numero"
+        ]
+      },
+      "repuesto_tercero": {
+        "cuando": "En 3.º, si «tablas-del-3-4-y-6» aún no está abierta por el plan (2.º trimestre).",
+        "destrezas_id": [
+          "tablas-del-2-5-y-10",
+          "cuela-cuentas"
+        ],
+        "textos": [
+          "c1.papel8.cuerpo_repuesto"
+        ],
+        "apoyo": [],
+        "preguntas": [
+          "c1.papeles.pregunta.cuela",
+          "c1.papel8.pregunta"
+        ],
+        "pista": "c1.comun.rafa.pista_filas",
+        "despues": [
+          "c1.papel8.reme.remate"
+        ],
+        "respuesta": "No cuela; son 25 pasteles",
+        "cuentas": [
+          {
+            "expresion": "5 * 5",
+            "valor": 25,
+            "se_lee": "5 bandejas de 5 son 25"
+          }
+        ],
+        "dentro_del_ciclo": "Tabla del 5, con las bandejas dibujadas por filas.",
+        "formas_id": [
+          "elegir-opcion",
+          "teclear-numero"
+        ]
+      },
+      "semana_minima": 10
     }
   ],
   "contrato_de_la_jornada_11": {
@@ -4055,7 +5290,47 @@
           "MAT.2.C.4.1"
         ],
         "reaccion": "c1.j11.reme.l1",
-        "dentro_del_ciclo": "Perímetro de un rectángulo sobre cuadrícula."
+        "dentro_del_ciclo": "Perímetro de un rectángulo sobre cuadrícula.",
+        "cuarto": {
+          "texto": "c1.contrato.l1_4",
+          "pregunta": "c1.contrato.l1_4.pregunta",
+          "cuela": true,
+          "numero_tramposo": "Ninguno: la cuenta es verdad",
+          "respuesta": "Sí cuela; 1 000 ladrillos",
+          "cuentas": [
+            {
+              "expresion": "40 * 25",
+              "valor": 1000,
+              "se_lee": "40 m a 25 ladrillos son 1 000"
+            }
+          ],
+          "reaccion": "c1.j11.reme.l1_4",
+          "dentro_del_ciclo": "Multiplicar por dos cifras.",
+          "destrezas_id": [
+            "multiplicar-por-dos-cifras"
+          ]
+        },
+        "repuesto_tercero": {
+          "cuando": "En 3.º, si «perimetro-en-cuadricula» aún no está abierta por el plan.",
+          "texto": "c1.contrato.l1_repuesto",
+          "pregunta": "c1.contrato.l1_repuesto.pregunta",
+          "cuela": true,
+          "respuesta": "Sí cuela; 40 m",
+          "cuentas": [
+            {
+              "expresion": "4 * 10",
+              "valor": 40,
+              "se_lee": "4 rollos de 10 m son 40 m"
+            }
+          ],
+          "reaccion": "c1.j11.reme.l1",
+          "destrezas_id": [
+            "tablas-del-2-5-y-10"
+          ]
+        },
+        "destrezas_id": [
+          "perimetro-en-cuadricula"
+        ]
       },
       {
         "id": "linea2",
@@ -4081,7 +5356,34 @@
           "MAT.2.A.3.4"
         ],
         "reaccion": "c1.j11.reme.l2",
-        "dentro_del_ciclo": "Suma con llevadas de números de tres cifras."
+        "dentro_del_ciclo": "Suma con llevadas de números de tres cifras.",
+        "cuarto": {
+          "texto": "c1.contrato.l2_4",
+          "pregunta": "c1.contrato.l2_4.pregunta",
+          "cuela": false,
+          "numero_tramposo": "Total de 3 500 con cuatro plazos que solo hacen 3 000",
+          "respuesta": "No cuela; son 3 000 ladrillos",
+          "cuentas": [
+            {
+              "expresion": "4 * 750",
+              "valor": 3000,
+              "se_lee": "4 plazos de 750 son 3 000"
+            },
+            {
+              "expresion": "3500 - 3000",
+              "valor": 500,
+              "se_lee": "faltan 500"
+            }
+          ],
+          "reaccion": "c1.j11.reme.l2_4",
+          "dentro_del_ciclo": "Multiplicar por una cifra.",
+          "destrezas_id": [
+            "multiplicar-por-una-cifra"
+          ]
+        },
+        "destrezas_id": [
+          "suma-con-llevadas-hasta-999"
+        ]
       },
       {
         "id": "linea3",
@@ -4089,7 +5391,7 @@
         "pregunta": "c1.contrato.l3.pregunta",
         "cuela": false,
         "numero_tramposo": "El signo «>» puesto al revés: 205 no es mayor que 250",
-        "respuesta": "No cuela; faltan 45 plazas",
+        "respuesta": "No cuela; la diferencia es de 45, y faltan plazas",
         "cuentas": [
           {
             "expresion": "250 - 205",
@@ -4102,7 +5404,29 @@
           "MAT.2.A.4.2"
         ],
         "reaccion": "c1.j11.yoli.l3",
-        "dentro_del_ciclo": "Comparar dos números de tres cifras con los signos < y >, que el currículo pide. Las cifras son las mismas cambiadas de sitio."
+        "dentro_del_ciclo": "Comparar dos números de tres cifras con los signos < y >, que el currículo pide. Las cifras son las mismas cambiadas de sitio.",
+        "cuarto": {
+          "texto": "c1.contrato.l3_4",
+          "pregunta": "c1.contrato.l3.pregunta",
+          "cuela": false,
+          "numero_tramposo": "El signo «>» puesto al revés: 2 015 no es mayor que 2 150",
+          "respuesta": "No cuela; la diferencia es de 135, y faltan plazas",
+          "cuentas": [
+            {
+              "expresion": "2150 - 2015",
+              "valor": 135,
+              "se_lee": "2 150 menos 2 015 son 135"
+            }
+          ],
+          "reaccion": "c1.j11.yoli.l3",
+          "dentro_del_ciclo": "Comparar números de cuatro cifras con < y >; las cifras son las mismas cambiadas de sitio.",
+          "destrezas_id": [
+            "comparar-y-ordenar-hasta-9999"
+          ]
+        },
+        "destrezas_id": [
+          "comparar-y-ordenar-hasta-9999"
+        ]
       },
       {
         "id": "linea4",
@@ -4122,7 +5446,11 @@
           "MAT.2.B.1.3"
         ],
         "reaccion": "c1.j11.reme.l4",
-        "dentro_del_ciclo": "Medida del tiempo: meses y días del calendario, que es lo que se trabaja en la Conserjería."
+        "dentro_del_ciclo": "Medida del tiempo: meses y días del calendario, que es lo que se trabaja en la Conserjería.",
+        "cuarto": "La misma línea en los dos cursos.",
+        "destrezas_id": [
+          "leer-el-reloj-y-duraciones"
+        ]
       }
     ],
     "cierre": [
@@ -4171,6 +5499,15 @@
           "expresion": "100 + 30",
           "valor": 130,
           "se_lee": "1 € 30 cts son 130 cts"
+        },
+        "en_cuarto": {
+          "tarea": "c1.solar.quiosco.tarea_4",
+          "destreza_id": "multiplicar-por-10-100-y-1000",
+          "cuenta": {
+            "expresion": "10 * 130",
+            "valor": 1300,
+            "se_lee": "10 periódicos de 130 cts son 1 300 cts: 13 €"
+          }
         }
       },
       {
@@ -4188,6 +5525,15 @@
           "expresion": "10 + 3 + 10 + 3",
           "valor": 26,
           "se_lee": "10 + 3 + 10 + 3 = 26 m"
+        },
+        "en_cuarto": {
+          "tarea": "c1.solar.petanca.tarea_4",
+          "destreza_id": "multiplicar-por-dos-cifras",
+          "cuenta": {
+            "expresion": "26 * 15",
+            "valor": 390,
+            "se_lee": "26 m a 15 ladrillos son 390"
+          }
         }
       },
       {
@@ -4205,16 +5551,26 @@
           "expresion": "(11 * 60 + 30) + 45",
           "valor": 735,
           "se_lee": "de las 11:30 a las 12:00 van 30 minutos, y 15 más: las 12:15"
+        },
+        "en_cuarto": {
+          "tarea": "c1.solar.templete.tarea_4",
+          "destreza_id": "leer-el-reloj-y-duraciones",
+          "cuenta": {
+            "expresion": "(10 * 60 + 50) + 85",
+            "valor": 735,
+            "se_lee": "de las 10:50 a las 11:00 van 10 minutos, una hora más son las 12:00 y 15 más, las 12:15"
+          }
         }
       }
-    ]
+    ],
+    "regla_del_curso": "En 4.º, el panel de cada pieza usa su tarea «en_cuarto». En 3.º, la petanca sale solo cuando el perímetro está abierto por el plan; si no, la pieza se construye igual y sin botón (documento 03, apartado 6: el botón solo sale con una destreza abierta)."
   },
   "chocolatada": {
     "jornada": 12,
     "orden": [
       "c1.j12.reme.hucha_llena",
-      "c1.j12.boton.farolillos",
-      "c1.j12.farolillos.tarea",
+      "c1.j12.boton.tazas",
+      "c1.j12.tazas.tarea",
       "c1.j12.rafa",
       "c1.j12.yoli",
       "c1.j12.angustias",
@@ -4236,7 +5592,13 @@
       "c1.pedido.farolillos",
       "c1.pedido.sillas"
     ],
-    "lo_que_queda": "Las luces de la calle se quedan encendidas."
+    "lo_que_queda": "Las luces de la calle se quedan encendidas.",
+    "en_cuarto": {
+      "c1.j12.tazas.tarea": "c1.j12.tazas.tarea_4"
+    },
+    "si_no_esta_en_nivel_3": "c1.j12.reme.falta_nivel",
+    "tazas": "Botón optativo. Si pide de menos, unos vecinos se quedan sin taza, a la vista, hasta que lo corrige. Solo sale si su destreza está abierta (tablas del 2, 5 y 10 en 3.º; del 7, 8 y 9 en 4.º).",
+    "pedidos_grandes_de_muestra_curso": "Los tres de muestra son de 3.º. Los de 4.º salen de datos/problemas-tablon.json, que es de otra sección."
   },
   "volver": {
     "recordatorio": [
@@ -4286,8 +5648,6 @@
     ],
     "cuentas": [
       "c1.timbre.cuentas",
-      "c1.timbre.cuentas_una_corregida",
-      "c1.timbre.cuentas_todas",
       "c1.timbre.cuentas_una",
       "c1.timbre.cuentas_cero",
       "c1.timbre.cuentas_cero_2"
@@ -4311,13 +5671,14 @@
       "c1.timbre.resguardo.titulo",
       "c1.timbre.resguardo.hueso",
       "c1.timbre.resguardo.sin_hueso",
+      "c1.timbre.resguardo.sin_cuentas",
       "c1.timbre.resguardo.ayuda",
       "c1.timbre.resguardo.apartado"
     ],
     "boton": [
       "c1.timbre.boton.salir"
     ],
-    "nunca": "Ni ladrillos, ni chispas, ni estrellas, ni un «¿una más?»."
+    "nunca": "Ni ladrillos, ni chispas, ni estrellas, ni aciertos ni corregidas, ni un «¿una más?». El desglose de aciertos solo está en el informe del maestro."
   },
   "muestras_de_tono": {
     "escena": "La primera inauguración y la primera carta de Tachón",
@@ -4392,23 +5753,23 @@
     },
     {
       "de": "c1.min5.rafa.cliente1",
-      "expresion": "3 * 2",
-      "valor": 6
+      "expresion": "4 * 5",
+      "valor": 20
     },
     {
       "de": "c1.min5.rafa.cliente2",
-      "expresion": "5 - 3",
-      "valor": 2
+      "expresion": "10 - 6",
+      "valor": 4
     },
     {
-      "de": "c1.min5.rafa.cliente3",
-      "expresion": "2 * 5",
-      "valor": 10
+      "de": "c1.min5.rafa.cliente3 (4 bolsas de 5 son los 20 molletes)",
+      "expresion": "4 * 5",
+      "valor": 20
     },
     {
       "de": "c1.min5.yoli.cliente1",
-      "expresion": "2 * 10 + 3",
-      "valor": 23
+      "expresion": "2 * 100 + 3 * 10",
+      "valor": 230
     },
     {
       "de": "c1.min5.yoli.cliente3",
@@ -4417,28 +5778,28 @@
     },
     {
       "de": "primera ronda 1",
-      "expresion": "5 + 5",
-      "valor": 10
+      "expresion": "20 + 30",
+      "valor": 50
     },
     {
       "de": "primera ronda 2",
-      "expresion": "10 - 2",
-      "valor": 8
+      "expresion": "50 - 10",
+      "valor": 40
     },
     {
       "de": "primera ronda 3",
-      "expresion": "4 + 3",
-      "valor": 7
+      "expresion": "40 + 40",
+      "valor": 80
     },
     {
       "de": "primera ronda 4",
-      "expresion": "8 - 4",
-      "valor": 4
+      "expresion": "100 - 50",
+      "valor": 50
     },
     {
       "de": "primera ronda 5",
-      "expresion": "6 + 4",
-      "valor": 10
+      "expresion": "25 + 25",
+      "valor": 50
     },
     {
       "de": "ladrillos tras abrir la tienda",
@@ -4456,7 +5817,7 @@
       "valor": 0
     },
     {
-      "de": "respuestas en cinco minutos",
+      "de": "respuestas en cinco minutos (sin la segunda ronda, que es optativa y añade 5)",
       "expresion": "1 + 3 + 5",
       "valor": 9
     },
@@ -4526,9 +5887,109 @@
       "valor": 735
     },
     {
-      "de": "farolillo 14.º de la serie de tres (posición dentro del grupo)",
-      "expresion": "14 - 4 * 3",
+      "de": "c1.min5.rafa.cuenta_4",
+      "expresion": "4 * 10",
+      "valor": 40
+    },
+    {
+      "de": "c1.min5.yoli.cuenta_4",
+      "expresion": "3 * 100",
+      "valor": 300
+    },
+    {
+      "de": "c1.min5.rafa.cliente1_4",
+      "expresion": "5 * 6",
+      "valor": 30
+    },
+    {
+      "de": "c1.min5.rafa.cliente2_4 (en céntimos)",
+      "expresion": "500 - 350",
+      "valor": 150
+    },
+    {
+      "de": "c1.min5.rafa.cliente3_4 (7 bolsas llenas y sobran 2)",
+      "expresion": "30 - 7 * 4",
       "valor": 2
+    },
+    {
+      "de": "c1.min5.yoli.cliente1_4",
+      "expresion": "2 * 1000 + 3 * 100",
+      "valor": 2300
+    },
+    {
+      "de": "c1.min5.yoli.cliente3_4 (en céntimos)",
+      "expresion": "1000 - 720",
+      "valor": 280
+    },
+    {
+      "de": "primera ronda de 4.º 1",
+      "expresion": "300 + 400",
+      "valor": 700
+    },
+    {
+      "de": "primera ronda de 4.º 2",
+      "expresion": "1000 - 200",
+      "valor": 800
+    },
+    {
+      "de": "primera ronda de 4.º 3",
+      "expresion": "5 * 6",
+      "valor": 30
+    },
+    {
+      "de": "primera ronda de 4.º 4",
+      "expresion": "90 + 10",
+      "valor": 100
+    },
+    {
+      "de": "primera ronda de 4.º 5",
+      "expresion": "2 * 50",
+      "valor": 100
+    },
+    {
+      "de": "c1.vecino.mellizas.2_4",
+      "expresion": "8 * 7",
+      "valor": 56
+    },
+    {
+      "de": "c1.vecino.mellizas.3_4",
+      "expresion": "9 * 9",
+      "valor": 81
+    },
+    {
+      "de": "c1.vecino.evaristo.3_4",
+      "expresion": "7 * 12",
+      "valor": 84
+    },
+    {
+      "de": "c1.vecino.quique.2_4",
+      "expresion": "11 * 9",
+      "valor": 99
+    },
+    {
+      "de": "c1.vecino.nora.2_4",
+      "expresion": "340 + 99",
+      "valor": 439
+    },
+    {
+      "de": "c1.vecino.nora.3_4",
+      "expresion": "520 - 19",
+      "valor": 501
+    },
+    {
+      "de": "c1.vecino.fermin.2_4",
+      "expresion": "3 * 1000 + 7",
+      "valor": 3007
+    },
+    {
+      "de": "c1.j12.tazas.tarea (8 bandejas de 5 son las 40 tazas)",
+      "expresion": "8 * 5",
+      "valor": 40
+    },
+    {
+      "de": "c1.j12.tazas.tarea_4 (9 bandejas de 8 son las 72 tazas)",
+      "expresion": "9 * 8",
+      "valor": 72
     }
   ],
   "listas": {
@@ -4658,12 +6119,6 @@
         "por_defecto": false
       },
       {
-        "id": "la-seno",
-        "con_articulo": "la seño",
-        "a_principio_de_frase": "La seño",
-        "por_defecto": false
-      },
-      {
         "id": "el-director",
         "con_articulo": "el director",
         "a_principio_de_frase": "El director",
@@ -4695,7 +6150,7 @@
     ],
     "donde_no_se_ve": "Ni en el informe del maestro, ni en la nota, ni en el resumen del timbre, ni en el resguardo.",
     "que_no_cambia": "No cambia la paga, ni el motor, ni la nota, y no dice nada de lo que el niño sabe: sale de lo construido, igual que la población.",
-    "genero": "Cada título es el nombre de una cosa (un despertador, una balanza, una escuadra, un reloj, un altavoz, una luz), que no cambia con quien lo lleva. Así no le pone género al jugador.",
+    "genero": "Cada título es el nombre de una cosa (un despertador, una balanza, una escuadra, un reloj, una campana, una luz), que no cambia con quien lo lleva. Así no le pone género al jugador.",
     "calles": [
       {
         "capitulo": 1,
@@ -4730,7 +6185,7 @@
         "zona": "La plaza del Ayuntamiento",
         "titulo": "c1.titulos.calle5",
         "frase_del_dire": "c1.titulos.dire.calle5",
-        "por_que": "La radio, las votaciones y el tiempo que se mide y se cuenta."
+        "por_que": "La campana del Ayuntamiento, que llama a votar, y la radio y el tiempo que se mide y se cuenta."
       },
       {
         "capitulo": 6,
@@ -4802,5 +6257,118 @@
       "cuando_se_ve_la_puerta": "Solo si el niño tiene alguna destreza en plata o más (sin contar las de problemas del tablón), no tiene marcado el modo tranquilo, no juega en pareja y el montaje no lo ha apagado. Si no, la puerta no existe: no sale apagada ni con «todavía no».",
       "nunca": "El juego no lo ofrece por su cuenta (ni tras un fallo, ni en el timbre, ni en «Lo siguiente»). Ningún personaje habla del reto. La marca no sale en el álbum, en la libreta, en el carné, en el timbre ni en el informe. No enciende ventana, no da medalla, ni ladrillos, ni chispas, ni estrellas, ni vecinos."
     }
+  },
+  "regla_de_los_papeles": {
+    "cuando_llegan": "Como mucho uno por jornada, en su orden. En cada jornada llega el primer papel que aún no ha llegado y cuya «semana_minima» ya ha pasado en el calendario de la clase. Ninguno llega en la semana 11 ni después: los que no han llegado antes del contrato se quedan sin llegar, y nadie los menciona.",
+    "el_plan": "Antes de mandar un papel, se mira que sus «destrezas_id» (sin contar «cuela-cuentas», ver la nota) estén abiertas por el plan para ese niño. Si no lo están, va su «repuesto_tercero» (en 3.º). Si tampoco hay repuesto o el del repuesto tampoco está abierto, el papel espera y llega el siguiente.",
+    "curso": "En 4.º se usa siempre la versión «cuarto». Todas sus destrezas abren en el 1.er trimestre de 4.º.",
+    "nota_cuela": "En el plan de 3.º, «cuela-cuentas» abre en el 2.º trimestre (datos/mapa-destrezas.json) y el calendario trae a Tachón desde la semana 3. Para que el hilo de la calle no espere, el papel llega igual y su número cuenta para la destreza de la cuenta. Qué anota el motor de «¿cuela?» antes de que abra lo decide la sección del motor (documento 04).",
+    "la_segunda_pregunta": "Sale después de elegir «Sí, cuela» o «No cuela» y está escrita igual sea el papel verdadero o falso."
+  },
+  "estrenos_del_timbre": {
+    "regla": "En «La próxima vez: {estreno}.», el estreno es lo que llega seguro en la siguiente semana del calendario de la clase. Si la próxima jornada cae en la misma semana (montaje con más de una por semana), es lo de esta semana que el niño aún no ha visto; si ya lo ha visto todo, el de «despues_de_la_12».",
+    "por_semana": [
+      {
+        "semana": 2,
+        "estreno": "el tablón de la plaza"
+      },
+      {
+        "semana": 3,
+        "estreno": "dos llaves nuevas"
+      },
+      {
+        "semana": 4,
+        "estreno": "un vecino nuevo"
+      },
+      {
+        "semana": 5,
+        "estreno": "un vecino nuevo"
+      },
+      {
+        "semana": 6,
+        "estreno": "las mejoras de las tiendas"
+      },
+      {
+        "semana": 7,
+        "estreno": "la votación de la plaza"
+      },
+      {
+        "semana": 8,
+        "estreno": "los toldos de las tiendas"
+      },
+      {
+        "semana": 9,
+        "estreno": "un papel con trampa"
+      },
+      {
+        "semana": 10,
+        "estreno": "los pedidos de la fiesta"
+      },
+      {
+        "semana": 11,
+        "estreno": "una visita en la plaza"
+      },
+      {
+        "semana": 12,
+        "estreno": "la chocolatada, si la hucha está llena"
+      }
+    ],
+    "despues_de_la_12": "más pedidos en el tablón"
+  },
+  "parejas": {
+    "de_donde_sale": "Documento 06, apartado 10. Decisión 1 de Pablo: el modo de parejas es un caso normal desde la primera calle.",
+    "entrada": [
+      "c1.parejas.boton.somos_dos",
+      "c1.parejas.pregunta.companero"
+    ],
+    "al_empezar": "c1.parejas.reme.primera_vez",
+    "cada_actividad": [
+      "c1.parejas.franja.turno",
+      "c1.parejas.boton.paso"
+    ],
+    "timbre": [
+      "c1.timbre.titulo",
+      "c1.parejas.timbre.cuentas",
+      "c1.parejas.timbre.de",
+      "c1.parejas.timbre.resguardo",
+      "c1.timbre.boton.salir"
+    ],
+    "primeros_cinco_minutos": {
+      "regla": "El mismo guion, con estos cambios. Las actividades se alternan solas (documento 06, apartado 10.3): la primera cuenta es de quien entra con su usuario; los tres clientes, del otro; la primera ronda, del primero; la segunda ronda, si la piden, del otro. Las cuentas son las del curso del grupo.",
+      "cambios": [
+        {
+          "minuto": "0:30",
+          "claves": [
+            "c1.min5.reme.quien",
+            "c1.min5.rotulo.figurita",
+            "c1.parejas.reme.figurita"
+          ],
+          "que_pasa": "Cada uno elige su personaje: primero quien ha entrado con su usuario, después el otro."
+        },
+        {
+          "minuto": "0:55",
+          "claves": [
+            "c1.parejas.franja.turno"
+          ],
+          "que_pasa": "La franja dice de quién es la primera cuenta antes de abrirla."
+        },
+        {
+          "minuto": "4:00",
+          "claves": [
+            "c1.parejas.reme.alias",
+            "c1.parejas.rotulo.alias"
+          ],
+          "que_pasa": "Cada uno elige su alias y copia su carné."
+        },
+        {
+          "minuto": "hacia 5:20",
+          "claves": [
+            "c1.parejas.reme.cole"
+          ],
+          "que_pasa": "El nombre del cole se elige una vez, para el barrio de la pareja."
+        }
+      ]
+    },
+    "lo_que_no_sale_en_pareja": "Mi libreta, el cartel del taller recomendado a uno de los dos y la puerta del reto con tiempo (documento 06, apartado 10.3)."
   }
 }
