@@ -85,7 +85,7 @@ El prototipo contesta siete preguntas antes de encargar un solo dibujo. Cada una
 |---|---|---|
 | Ya | **Comprobar los ordenadores:** dos visitas de cinco minutos con una semana entre ellas, entrando con un usuario de alumno, y probar ese mismo usuario en otro ordenador | <https://pablojm89.github.io/Matem-polis/prueba-ordenadores/> (publicada y comprobada el 29-11). Con el cuaderno común ya no decide si hay juego: se hace si pilla a mano |
 | Hecho | Lote 0 de arte: entregado por GPT e integrado. **Estilo elegido: cartulina. Tono: B** (provisional, lo puso Claude) | `arte/lote-0/` en `Matem-polis` |
-| Cuando Claude avise | **Decirle a GPT que tiene tarea:** el lote 1 (31 imágenes de la primera jornada) | issue en `pablojm89/Matem-polis` |
+| Ya | **Decidir sobre el lote 1 de arte** (24 imágenes entregadas): los tres retoques propuestos (ojos de la figurita 6, cuarto bancal del Huerto, chimenea de la Frutería), si el colegio se queda, el gato del icono, los colores de los toldos y el resto de la lista | `arte/lote-1/REVISION.md` en `Matem-polis`, apartado «Lo que decide Pablo», con cinco hojas para el móvil |
 | Con el prototipo | Una sesión de sala con diez alumnos | `diseno/09-entrega-0-prototipo.md`, apartado 9 |
 | Cuando pueda | Repasar los errores típicos de las 24 destrezas (media hora) y la tabla de criterios | `diseno/03-…` y `diseno/06-…` |
 
@@ -144,6 +144,29 @@ Cada corrector solo podía tocar los archivos de su sección, así que quedan ar
 - Igualar la Vera del concepto y la de la simulación (llegan a la semana 3 con distintos arreglos).
 - **Portátiles compartidos:** «Cambio de jugador» a la vista, jornada que quepa en media sesión (15-20 minutos) y que el juego no se rompa en una tableta.
 - **El cuaderno común** (usuario y contraseña): rehacer sobre él el guardado, el alias, el carné, la ficha de visita, el montaje por usuario y la copia en archivo. Hace innecesaria buena parte del 06 y del 08.
+
+## 6 ter. El prototipo tras la segunda ronda de pruebas (29-11)
+
+Cuatro probadores (jugar como un niño, las reglas del concepto, las matemáticas de los generadores y lo que mide el piloto) encontraron 50 problemas, 3 de ellos bloqueantes. Cada uno se reprodujo antes de tocarlo. Lo decidido al arreglarlos (lo puede cambiar Pablo):
+
+- **La fila 6 («aburre») ya no se decide con los segundos quietos a secas.** Sin cuentas casi todo el rato no hay nada que pulsar, y ese número salía el triple hicieran lo que hicieran los niños. Ahora cada rato quieto dice si había algo que hacer delante, y se compara solo eso. Lo demás, con la hoja y la pregunta a mano alzada.
+- **Las cajas del rato sin cuentas llegan de una en una** (a los 2:15 y a los 5:15), no tres de golpe a los cuatro minutos. Con eso los dos grupos ganan los mismos ladrillos, una caja arriba o abajo, y la prueba que estaba pendiente ya pasa.
+- **La tecla de un lugar (1, 2, 3) cuenta como tarea empezada por su cuenta.** Antes se apuntaba como propuesta de «Lo siguiente» y la fila 3 no la contaba: con seis niños de teclado la tabla habría dicho «se rehace el bucle». Se apunta además con qué se pulsa (teclado o ratón).
+- **«Lo siguiente» dice también que se puede comprar** («Elige una obra nueva»), para no proponer solo cuentas en el rato sin consigna. No elige la obra: lleva el foco al mapa.
+- **El reloj de cada fase arranca con el «Seguir» de su lámina** (la parte B, las puertas y el rato final): leer despacio ya no le quita tiempo a nadie.
+- **Dos marcas del maestro por ordenador,** en la pantalla de datos: «hace el cajón de monedas» y «"Terminar" no descarga el archivo» (para la sesión sin visto bueno de la dirección). El pie de la entrada las enseña y «Borrar del todo» no las quita.
+- **La pantalla de datos solo se abre con `#datos` en la dirección.** Tras «Terminar» el niño ve «Guardado», sin botón ni tecla. «Borrar del todo» y «Empezar otra» piden teclear una palabra.
+- **Reparto, escalón 2: con el saco cerrado,** como dice la ficha 3.15. Con el montón a la vista se acertaba llenando hasta vaciarlo, sin dividir.
+- **Filas por columnas, escalón 3: ningún factor pasa de 6,** y **reparto, escalón 3: sin cajas de 12 y con 7 alumnos o más.** Son recortes solo del piloto (`datos/prototipo.json`, «ajustes_del_piloto»), porque el prototipo no trabaja las tablas del 7, el 8 y el 9. Los generadores siguen fabricando lo de sus fichas (3.12 y 3.15) si no se les pide otra cosa.
+- **«Enséñame uno» enseña un ejemplo de la misma pregunta:** una resta a una resta, «sale justo» a «sale justo», «¿cuántas filas hay?» a «¿cuántas filas hay?». Los ejemplos que faltaban están escritos en cada generador.
+
+**Antes del piloto, añadir a la lista «Antes» del apartado 9.1 del plan** (el documento es de solo lectura para quien programa):
+
+- [ ] En los tres o cuatro ordenadores elegidos: abrir el juego, añadir `#datos` a la dirección tras elegir un puesto de prueba y pulsar «Cajón de monedas» hasta que diga SÍ. El pie de la entrada lo confirma.
+- [ ] Sin visto bueno de la dirección: en los diez, «Descarga al terminar: NO». Al acabar, `#datos` en cada ordenador y copiar los números a mano.
+- [ ] Tras cualquier ensayo: `#datos`, «Borrar del todo» (pide teclear BORRAR). Si no, el niño de ese puesto se encuentra «Seguimos donde lo dejaste».
+
+**Lo que sigue pendiente y es de Pablo:** los 64 píxeles a 1024 × 600 (pregunta 9); el tope de la parte A y si la sesión cabe en la hora (preguntas 2 y 18); el signo de la división en los ejemplos (÷ o :); la hoja de observación, que no tiene sitio para los números de la pantalla de datos ni fila de «teclado o ratón»; y las chispas de la ronda de obra para quien va despacio. Están en «Problemas conocidos» del `CLAUDE.md` del juego.
 
 ## 7. Preguntas abiertas para Pablo
 
