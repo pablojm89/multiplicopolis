@@ -85,7 +85,7 @@ El prototipo contesta siete preguntas antes de encargar un solo dibujo. Cada una
 |---|---|---|
 | Ya | **Comprobar los ordenadores:** dos visitas de cinco minutos con una semana entre ellas, entrando con un usuario de alumno, y probar ese mismo usuario en otro ordenador | <https://pablojm89.github.io/Matem-polis/prueba-ordenadores/> (publicada y comprobada el 29-11). Con el cuaderno común ya no decide si hay juego: se hace si pilla a mano |
 | Hecho | Lote 0 de arte: entregado por GPT e integrado. **Estilo elegido: cartulina. Tono: B** (provisional, lo puso Claude) | `arte/lote-0/` en `Matem-polis` |
-| Ya | **Decidir sobre el lote 1 de arte** (24 imágenes entregadas): los tres retoques propuestos (ojos de la figurita 6, cuarto bancal del Huerto, chimenea de la Frutería), si el colegio se queda, el gato del icono, los colores de los toldos y el resto de la lista | `arte/lote-1/REVISION.md` en `Matem-polis`, apartado «Lo que decide Pablo», con cinco hojas para el móvil |
+| Ya | **Decirle a GPT que tiene tarea:** tres retoques del lote 1 (ojos de la figurita 6, cuarto bancal del Huerto, chimenea de la Frutería) | Comentario en el issue n.º 2 de `pablojm89/Matem-polis`. Las otras 21 imágenes están aprobadas (decidido el 29-11: `arte/lote-1/REVISION.md`) |
 | Con el prototipo | Una sesión de sala con diez alumnos | `diseno/09-entrega-0-prototipo.md`, apartado 9 |
 | Cuando pueda | Repasar los errores típicos de las 24 destrezas (media hora) y la tabla de criterios | `diseno/03-…` y `diseno/06-…` |
 
