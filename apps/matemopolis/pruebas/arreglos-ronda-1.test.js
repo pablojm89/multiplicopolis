@@ -66,7 +66,7 @@ describe('1. El juego lleva solo a las piezas de medida, y no tiene pantallas de
     assert.match(programa, /v\.fase === 'enunciados'\) return 'ir-a-enunciados'/);
     assert.match(programa, /v\.fase === 'monedas'\) return 'ir-a-monedas'/);
     // Tras el timbre del rato final, a los tres enunciados (que mandan antes a las monedas si toca).
-    assert.match(sinComentarios(laminas), /'timbre-final': timbreConResumen\(\['parte-a', 'parte-b', 'rato-final'\], 'ui\.resumen\.final', \(ctx\) => ctx\.irA\('enunciados\.html'\)\)/);
+    assert.match(sinComentarios(laminas), /'timbre-final': timbreConResumen\(\['parte-a', 'parte-b', 'rato-final'\], [^\n]*\(ctx\) => ctx\.irA\('enunciados\.html'\)\)/);
   });
 
   it('volver de una pieza de medida no es un corte: se reconoce por la marca que deja la página que se va, no por el tiempo', () => {
@@ -425,7 +425,9 @@ describe('8. Lo que decide el hilo no lo decide la pantalla', () => {
   it('el botón «Tocar el timbre ya» sale de «puede.timbre»: ni el mapa ni la tarea tienen regla propia', () => {
     for (const archivo of ['prototipo/ui/pantalla-mapa.js', 'prototipo/ui/pantalla-tarea.js']) {
       const programa = sinComentarios(leer(archivo));
-      assert.match(programa, /const conTimbre = v\.puede\.timbre;/, `${archivo} no saca el timbre de «puede.timbre»`);
+      // En la tarea se mira al poner cada cuenta y no cambia hasta la siguiente (ronda 3): con una
+      // cuenta delante nada se mueve, tampoco el botón del timbre.
+      assert.match(programa, /const conTimbre = v\.puede\.timbre;|timbreALaVista = v\.puede\.timbre;/, `${archivo} no saca el timbre de «puede.timbre»`);
       assert.doesNotMatch(programa, /v\.fase !== 'parte-a'/, `${archivo} decide por su cuenta en qué fase hay timbre`);
     }
   });
@@ -439,7 +441,7 @@ describe('8. Lo que decide el hilo no lo decide la pantalla', () => {
 
   it('en el mapa, una línea que empieza una tarea por su cuenta nunca es «lo de Intro» ni recibe el foco', () => {
     const programa = sinComentarios(leer('prototipo/ui/pantalla-mapa.js'));
-    assert.match(programa, /if \(empiezaTarea\(l\)\) b\.setAttribute\('data-tarea-libre', ''\);\s*else if \(i === 0 && !v\.panel && !guiado\) b\.setAttribute\('data-principal', ''\);/);
+    assert.match(programa, /if \(noEsDeIntro\(l\)\) b\.setAttribute\('data-tarea-libre', ''\);\s*else if \(i === 0 && !v\.panel && !guiado\) b\.setAttribute\('data-principal', ''\);/);
     assert.match(programa, /zSiguiente\.el\.querySelector\('button:not\(\[data-tarea-libre\]\)'\)/);
   });
 

@@ -131,7 +131,7 @@ function montar(m) {
       pintarPlatillo();
       if (lleno) decir('med.mon.lleno');
       else if (aviso && aviso !== 'lleno') decir(aviso);
-      else if (dicho === 'med.mon.aun_no' || dicho === 'med.mon.lleno') decir(conClic ? 'med.mon.como_clic' : 'med.mon.como_arrastre');
+      else if (dicho === 'med.mon.aun_no' || dicho === 'med.mon.lleno' || dicho === 'med.mon.pulsala') decir(conClic ? 'med.mon.como_clic' : 'med.mon.como_arrastre');
     }
     const poner = (id) => {
       // Con la cantidad ya acertada no se hace caso al cajón: el «Eso es» se queda como está
@@ -165,12 +165,32 @@ function montar(m) {
           el.append(dibujarTecla(String(i + 1)));
           // El foco pasa a «Listo»: así el Intro de después no vuelve a pulsar la moneda.
           el.addEventListener('click', () => { poner(moneda.id); zonaBotones.querySelector('[data-boton="listo"]')?.focus(); });
+          // Y el ratón nunca deja el foco en una moneda: quien intenta arrastrarla (viene de dos
+          // cantidades arrastrando) y la suelta fuera no la añade después con el Intro de «Listo».
+          el.addEventListener('mousedown', (ev) => ev.preventDefault());
+          // Un gesto de arrastrar aquí, donde se pulsa, no hace nada: se dice.
+          el.addEventListener('pointerdown', (ev) => { intento = { el, x0: ev.clientX, y0: ev.clientY }; });
         } else {
           hacerArrastrable(el, { desdeElPlatillo: false, id: moneda.id });
         }
         return el;
       }));
     }
+
+    // --- Pulsando: si el niño intenta arrastrar una moneda, se le dice que aquí se pulsa ---
+    let intento = null;
+    const alSoltarPulsando = (ev) => {
+      const era = intento;
+      intento = null;
+      if (!era || platillo.hecha) return;
+      const movido = Math.hypot(ev.clientX - era.x0, ev.clientY - era.y0);
+      const fuera = !era.el.contains(ev.target);
+      if (fuera && movido >= ARRASTRE_MINIMO_PX) {
+        decir('med.mon.pulsala');
+        zonaBotones.querySelector('[data-boton="listo"]')?.focus();
+      }
+    };
+    if (conClic) document.addEventListener('pointerup', alSoltarPulsando);
 
     // --- Arrastrar: la moneda sigue al ratón y se suelta dentro o fuera del platillo ---
     const sobreElPlatillo = (x, y) => {
@@ -222,6 +242,7 @@ function montar(m) {
       document.addEventListener('pointercancel', alSoltar);
     }
     const dejarDeEscuchar = () => {
+      document.removeEventListener('pointerup', alSoltarPulsando);
       document.removeEventListener('pointermove', alMover);
       document.removeEventListener('pointerup', alSoltar);
       document.removeEventListener('pointercancel', alSoltar);

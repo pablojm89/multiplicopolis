@@ -41,11 +41,12 @@ describe('Tablas del 3, 4 y 6: los casos de la ficha 3.14', () => {
     const cuenta = buscarCuenta(modulo, { escalon: 2, lugar: 'papeleria', situacion: 'Yoli llena 4 estantes con 8 cuadernos cada uno.', pregunta: '¿Cuántos cuadernos coloca?' });
     assert.equal(cuenta.quien, 'yoli');
     assert.deepEqual(cuenta.solucion, { total: 32 });
-    assert.equal(cuenta.comprobacion, '8 + 8 + 8 + 8 = 32');
+    // La tabla (4) hace de grupos y lo que cabe es 8: se cuenta por la tabla, no de 8 en 8 (4.º).
+    assert.equal(cuenta.comprobacion, '4 + 4 + 4 + 4 + 4 + 4 + 4 + 4 = 32');
     assert.deepEqual(cuenta.dibujo, { tipo: 'bandejas', nombre: 'estantes', cosas: 'cuadernos', cabe: 8, grupos: 4, contables: false });
-    assert.equal(cuenta.pista, 'Cuenta de 8 en 8, un estante cada vez.');
+    assert.equal(cuenta.pista, 'Es como 8 estantes de 4: cuenta de 4 en 4.');
     assert.deepEqual(modulo.reconocerError(cuenta, { total: 12 }), { codigo: 'junta-los-dos-numeros', pista: 'No son 4 cuadernos y 8 más. Son 4 estantes de 8.' });
-    assert.deepEqual(modulo.reconocerError(cuenta, { total: 40 }), { codigo: 'el-de-al-lado', pista: 'Casi. Cuenta de 8 en 8, un estante cada vez.' });
+    assert.deepEqual(modulo.reconocerError(cuenta, { total: 40 }), { codigo: 'el-de-al-lado', pista: 'Casi. Es como 8 estantes de 4: cuenta de 4 en 4.' });
     assert.deepEqual(cuenta.masPequeno, { texto: 'Un estante tiene 8 cuadernos. ¿Cuántos hay en dos estantes?', solucion: { hay: 16 }, unidad: 'cuadernos' });
   });
 

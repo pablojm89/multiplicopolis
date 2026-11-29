@@ -52,6 +52,10 @@ export function pantallaDeLaTarea(raiz, ctx) {
   let apoyo = null;
   let preguntaTimbre = false;
   let timbrePedido = false;
+  // Si «Tocar el timbre ya» se ve en la franja. Se decide al poner cada cuenta y no cambia hasta
+  // la siguiente: con una cuenta delante nada se mueve (ni aparece el botón con el aviso de los
+  // dos últimos minutos, ni desaparece cuando suena el timbre: eso delataba la campana).
+  let timbreALaVista = false;
 
   const rem = () => parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
   const enUnidades = (px) => Math.floor((px / rem()) * UNIDADES_POR_REM);
@@ -72,8 +76,8 @@ export function pantallaDeLaTarea(raiz, ctx) {
   function pintarFranja(v) {
     const tr = v.tarea;
     const fr = tr.franja;
-    // El botón del timbre lo decide el hilo («puede.timbre»): aquí no hay regla propia.
-    const conTimbre = v.puede.timbre;
+    // El botón del timbre lo decide el hilo («puede.timbre»), mirado al poner la cuenta.
+    const conTimbre = timbreALaVista;
     zFranja.poner([fr, salto, terminada, farolEncendido, tr.numero, tr.de, tr.resultados, tr.etapa, tr.clase, conTimbre, timbrePedido, tr.da_chispas], () => {
       const obra = crear('div', 'obra');
       const acabada = terminada ?? (salto && salto.a_seg <= 0 ? salto.id : null);
@@ -120,7 +124,8 @@ export function pantallaDeLaTarea(raiz, ctx) {
   }
 
   function preguntarPorElTimbre(siONo) {
-    preguntaTimbre = siONo;
+    // Si entre tanto el timbre ya ha sonado (el botón sigue pintado hasta la cuenta siguiente), no se pregunta.
+    preguntaTimbre = siONo && ctx.vista.puede.timbre;
     pintarDialogo();
     quietaLaForma();
     if (siONo) zDialogo.el.querySelector('[data-boton="timbre-no"]')?.focus();
@@ -206,9 +211,9 @@ export function pantallaDeLaTarea(raiz, ctx) {
   // El centro: el dibujo, el aviso y la forma de responder
   // -------------------------------------------------------------------------------------------
 
+  // «4 filas y 20 molletes»: cada número con lo que es (lo escribe la forma de responder).
   function textoDeRespuesta(cuenta, respuesta) {
-    if (!respuesta) return '';
-    return (cuenta.responder.casillas ?? []).map((c) => respuesta[c.id]).filter((x) => x !== null && x !== undefined).join(' y ');
+    return ctx.hilo.formas['teclear-numero'].textoDeRespuesta(cuenta.responder.casillas ?? [], respuesta);
   }
 
   function avisoDe(tr) {
@@ -382,6 +387,7 @@ export function pantallaDeLaTarea(raiz, ctx) {
     const tr = v?.tarea;
     if (!tr) return;
     const clave = `${tr.numero}|${tr.etapa}|${tr.cuenta.id}`;
+    if (clave !== montada) timbreALaVista = v.puede.timbre;
     pintarFranja(v);
     pintarIzquierda(v);
     pintarAyudas(v);
@@ -389,19 +395,21 @@ export function pantallaDeLaTarea(raiz, ctx) {
       montada = clave;
       montarCuenta(tr);
     } else if (esperaDeLaCalma !== null) {
-      // Tras «Léelo con calma» la casilla se queda quieta segundo y medio: no se puede seguir
-      // tanteando deprisa. Después se suelta sola y VACÍA: si la cifra precipitada se quedara
-      // dentro, las de la respuesta buena se pegarían a ella («1» y «24» darían «124») y quien
-      // hizo caso y lo pensó se llevaría un fallo de verdad.
+      // Tras «Léelo con calma» la casilla se VACÍA EN EL ACTO (si la cifra precipitada se
+      // quedara dentro, las de la respuesta buena se pegarían a ella: «1» y «24» darían «124»)
+      // y durante segundo y medio «Comprobar» no confirma: no se puede seguir tanteando deprisa.
+      // Se ve: el botón en gris y «Léelo con calma» junto a la casilla. Lo que el niño teclee en
+      // ese rato NO se pierde: se queda escrito y lo confirma cuando el botón vuelve.
       const esta = forma;
-      esta?.bloquear(true);
+      esta?.calma(true);
+      if (!ejemplo && !preguntaTimbre) esta?.darFoco();
       if (relojDeLaCalma) window.clearTimeout(relojDeLaCalma);
       relojDeLaCalma = window.setTimeout(() => {
         relojDeLaCalma = null;
+        calma = false;
         if (forma !== esta || !esta) return;
-        esta.vaciar();
-        esta.bloquear(Boolean(ejemplo) || preguntaTimbre);
-        if (!ejemplo && !preguntaTimbre) esta.darFoco();
+        esta.calma(false);
+        if (ctx.vista?.tarea) pintarIzquierda(ctx.vista);
       }, esperaDeLaCalma);
     }
     pintarEjemplo();

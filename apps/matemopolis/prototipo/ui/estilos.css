@@ -521,11 +521,13 @@ kbd {
 /* ---------- La pantalla de datos (para el maestro) ---------- */
 
 .pantalla-datos { background: var(--gris-1); }
-.datos-hoja { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 0.6rem; padding: 0.8rem 1rem; min-height: 0; }
+/* La hoja entera se desplaza en vertical si no cabe (con monedas hay más filas): con la altura
+   fija, las columnas que no cabían se iban por la derecha, fuera de la pantalla. */
+.datos-hoja { display: block; padding: 0.8rem 1rem; min-height: 0; max-height: 48rem; overflow-y: auto; }
 .datos-cabecera { align-items: flex-start; gap: 1rem; }
 .datos-botones { flex-wrap: wrap; justify-content: flex-end; }
 /* Los bloques van en tres columnas que se reparten solas (unos son largos y otros cortos): así caben todos sin barra. */
-.datos-rejilla { columns: 3; column-gap: 0.6rem; overflow-y: auto; min-height: 0; }
+.datos-rejilla { columns: 3; column-gap: 0.6rem; margin-top: 0.6rem; }
 .datos-bloque { padding: 0.4rem 0.7rem; display: grid; gap: 0.1rem; align-content: start; break-inside: avoid; margin: 0 0 0.6rem; }
 .datos-fila { display: flex; justify-content: space-between; gap: 0.8rem; font-size: var(--t-min); border-bottom: 0.06rem solid var(--gris-3); }
 .datos-fila b { text-align: right; }

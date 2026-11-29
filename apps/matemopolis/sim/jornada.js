@@ -515,7 +515,20 @@ export function crearHilo({ economia, prototipo, textos, regla, generadores = GE
   // Fabricar cuentas
   // -------------------------------------------------------------------------------------------
 
-  const claveDe = (cuenta) => `${(cuenta.texto.situacion ?? []).join(' ')}|${cuenta.texto.pregunta}`;
+  // La clave de una cuenta, para no repetir un HECHO en una tarea: la destreza y sus números
+  // («3 cajas de 6 lápices» y «3 estantes con 6 cuadernos» son el mismo hecho con otro dueño).
+  // No entran ni la escena ni el sentido de la pregunta. Una cuenta sin números propios (las
+  // fijas del guion) se reconoce por su texto.
+  const FUERA_DE_LA_CLAVE = ['escena', 'sentido'];
+  const claveDe = (cuenta) => {
+    const numeros = Object.entries(cuenta.datos ?? {})
+      .filter(([nombre, valor]) => !FUERA_DE_LA_CLAVE.includes(nombre) && (typeof valor === 'number' || typeof valor === 'string'))
+      .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+    if (cuenta.destreza && numeros.length > 0) return `${cuenta.destreza}|${numeros.map(([nombre, valor]) => `${nombre}=${valor}`).join('|')}`;
+    return `${(cuenta.texto.situacion ?? []).join(' ')}|${cuenta.texto.pregunta}`;
+  };
+
+  const esPorCeroOPorUno = (clave) => /\|numero=[01](\||$)/.test(clave);
 
   function generadorDe(destreza) {
     const g = generadores[destreza];
@@ -530,7 +543,10 @@ export function crearHilo({ economia, prototipo, textos, regla, generadores = GE
     for (let intento = 0; intento < 12; intento += 1) {
       s.n_cuentas += 1;
       cuenta = g.generar({ semilla: semillaDe(s.semilla, 'cuenta', s.n_cuentas), escalon, lugar, ...ajustesDe(destreza, escalon, lugar) });
-      if (!evitar.includes(claveDe(cuenta))) break;
+      const clave = claveDe(cuenta);
+      // Por 0 y por 1 (en la ronda: lo pide la ficha), una como mucho por tarea: dos en una ronda
+      // de cinco eran dos chispas regaladas.
+      if (!evitar.includes(clave) && !(esPorCeroOPorUno(clave) && evitar.some(esPorCeroOPorUno))) break;
     }
     return cuenta;
   }
@@ -615,6 +631,9 @@ export function crearHilo({ economia, prototipo, textos, regla, generadores = GE
     cl.etapa = etapa;
     cl.delante = delante;
     cl.etapa_ms = ahoraMs;
+    // Cada pregunta nueva tiene su «Léelo con calma»: el problema pequeño acaba de aparecer, y
+    // una errónea en menos de segundo y medio tampoco cuenta ahí (apartado 4.3 del plan).
+    cl.calma_dada = false;
     avisos.push({ tipo: 'cuenta', etapa, numero: s.tarea.i + 1, id: delante.id });
   }
 
@@ -854,8 +873,9 @@ export function crearHilo({ economia, prototipo, textos, regla, generadores = GE
     }
     const base = cl.base;
     // Una respuesta errónea dada en menos de segundo y medio no cuenta ni paga. El segundo y
-    // medio se cuenta una sola vez, desde que aparece la cuenta, y solo hay un aviso por cliente:
-    // la siguiente errónea ya es un fallo como cualquier otro. Así no se puede tantear deprisa.
+    // medio se cuenta una sola vez, desde que aparece la pregunta, y solo hay un aviso por
+    // pregunta (la cuenta, su problema pequeño, la vuelta a la cuenta, el gemelo): la siguiente
+    // errónea ya es un fallo como cualquier otro. Así no se puede tantear deprisa.
     if (!veredicto.bien && !cl.calma_dada && msEntre(cl.etapa_ms, ahoraMs) < P.medida.respuesta_precipitada_ms) {
       if (cl.etapa === 'cuenta' || cl.etapa === 'revancha') {
         const campos = {
@@ -1008,7 +1028,8 @@ export function crearHilo({ economia, prototipo, textos, regla, generadores = GE
   }
 
   function recogerCajaDeTienda(s, accion, ahoraMs, avisos) {
-    if (!sinCuentas(s) || !jornadaAbierta(s)) return no('no-es-momento');
+    // Con el timbre ya sonado y una cinta pendiente no se ofrece («puede»): tampoco se admite.
+    if (!sinCuentas(s) || !jornadaAbierta(s) || soloQuedaLaCinta(s)) return no('no-es-momento');
     const caja = s.sin.cajas[accion.lugar];
     if (!caja || !caja.lista) return no('sin-caja');
     // La caja de un turno medio, cobrada con la regla de siempre (y con su tope de paga).
@@ -1037,8 +1058,10 @@ export function crearHilo({ economia, prototipo, textos, regla, generadores = GE
     s.panel = null;
     if (!eco.catalogo(datos).porId[id] || !enJuego(s)) return;
     // Abrió el panel y lo cerró sin comprar: si era cosa de ladrillos, cuántos le faltaban.
-    const permiso = eco.puedeComprar(s.partida, datos, id, s.semana);
-    apuntar(s, 'panel', { id, faltaban: permiso.motivo === 'faltan-ladrillos' ? permiso.faltan : null }, ahoraMs);
+    // Los ladrillos que faltaban se apuntan siempre que faltaran, también si además la cuadrilla
+    // estaba ocupada (el panel decía «Te faltan 10 ladrillos» y el suceso traía null).
+    const caja = estadoDeCaja(s, id);
+    apuntar(s, 'panel', { id, faltaban: caja.estado === 'con-llave' && caja.faltan > 0 ? caja.faltan : null }, ahoraMs);
   }
 
   // -------------------------------------------------------------------------------------------
@@ -1105,7 +1128,14 @@ export function crearHilo({ economia, prototipo, textos, regla, generadores = GE
         s.timbre_pendiente = 'boton'; // si hay una tarea abierta, se termina y se paga antes
         return SI;
       case 'pasar-de-fase': {
-        if (s.fase === 'puertas') { s.espera_lamina = null; abrirElRatoFinal(s, ahoraMs, avisos); return SI; }
+        if (s.fase === 'puertas') {
+          // De las puertas solo se sale al rato final, y nunca con la lámina del timbre delante
+          // (antes de su «Seguir» las puertas no han empezado: saltárselas no se ofrece).
+          if (s.espera_lamina) return no('no-toca');
+          if (accion.a !== undefined && accion.a !== null && accion.a !== 'rato-final') return no('no-toca');
+          abrirElRatoFinal(s, ahoraMs, avisos);
+          return SI;
+        }
         if (!puedePasarDeFase(s)) return no('no-toca');
         const i = DESPUES_DEL_JUEGO.indexOf(s.fase);
         const destino = accion.a ?? DESPUES_DEL_JUEGO.find((f, n) => n > i && !FASES_OPTATIVAS.includes(f));
@@ -1151,7 +1181,7 @@ export function crearHilo({ economia, prototipo, textos, regla, generadores = GE
 
   // De las puertas se pasa siempre; del rato final, cuando ha sonado su timbre; de «terminar», nunca.
   function puedePasarDeFase(s) {
-    if (s.fase === 'puertas') return true;
+    if (s.fase === 'puertas') return !s.espera_lamina;
     const i = DESPUES_DEL_JUEGO.indexOf(s.fase);
     if (i < 0 || i === DESPUES_DEL_JUEGO.length - 1) return false;
     return s.fase !== 'rato-final' || !jornadaAbierta(s);

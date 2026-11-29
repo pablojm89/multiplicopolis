@@ -40,12 +40,15 @@ function inauguracion(raiz, ctx) {
   const rotulo = partirTecla(ctx.texto(guiada ? v.paso.instruccion : 'c1.comun.rotulo.cinta')).texto;
   const cortar = () => ctx.hacer({ tipo: 'inaugurar', obra: id });
   const corta = boton({ texto: rotulo, tecla: 'Espacio', clase: 'principal', id: 'cortar', alPulsar: cortar });
+  // La cinta de la fachada también se corta con un clic sobre ella (es lo que un niño prueba primero).
+  const cinta = crear('div', 'cinta', ctx.texto('ui.cinta.cinta'));
+  cinta.addEventListener('click', cortar);
   lamina(raiz, 'inauguracion',
     [crear('h1', 'grande', ctx.texto('ui.cinta.titulo')),
       bocadillo(ctx.nombreDelTendero('conserjeria'), ctx.texto('ui.cinta.lista', { lugar: ctx.mayuscula(ctx.conArticulo(id)) })),
       bocadillo(ctx.quienDice('c1.comun.dire.abrimos'), ctx.texto('c1.comun.dire.abrimos'))],
     [con(crear('div', 'fachada solar dormido', crear('span', 'nombre', rotuloDe(ctx, id)), hueco(ctx.texto(esLugar(ctx, id) ? 'ui.cinta.hueco_tienda' : 'ui.cinta.hueco_arreglo')), chip(estados['por-inaugurar'], 'acento'),
-      crear('div', 'cinta', ctx.texto('ui.cinta.cinta'))), { 'data-caja': id, 'data-estado': 'por-inaugurar' }),
+      cinta), { 'data-caja': id, 'data-estado': 'por-inaugurar' }),
     corta]);
   return {
     // La cinta se corta con la barra espaciadora o con un clic, y el botón NO se queda con el
@@ -151,7 +154,7 @@ function timbreConResumen(fases, loQueViene, alSeguir) {
         con(crear('div', 'caja blanca resumen pila',
           crear('p', 'enunciado', lineaDeCuentas(ctx, n)),
           crear('p', 'enunciado', lineaDeLoAbierto),
-          crear('p', 'enunciado', ctx.texto(loQueViene))), { 'data-resumen': `${n}/${abiertas.length}` })],
+          crear('p', 'enunciado', ctx.texto(typeof loQueViene === 'function' ? loQueViene(ctx) : loQueViene))), { 'data-resumen': `${n}/${abiertas.length}` })],
       [hueco('el barrio, quieto'), espera.nota, espera.b]);
     return {
       actualizar: espera.repasar,
@@ -248,8 +251,9 @@ function entrada(marca, tituloPorDefecto) {
 // ---------------------------------------------------------------------------------------------
 
 // Hay una partida de hoy a medias en este ordenador (se cerró el navegador o se reinició). Antes
-// de seguir se dice de qué puesto es: quien se sienta sabe si es la suya. El maestro tiene al
-// lado su puerta a los datos, donde puede descargarla, apartarla o borrarla.
+// de seguir se dice de qué puesto es: quien se sienta sabe si es la suya. Aquí NO hay puerta a
+// la pantalla del maestro (ni botón ni tecla): si no es su puesto, el niño avisa, y el maestro
+// entra con «#datos» al final de la dirección, donde puede descargarla, apartarla o borrarla.
 function retomar(raiz, ctx) {
   const guardada = ctx.porRetomar;
   const puesto = guardada.sesion.puesto;
@@ -257,16 +261,14 @@ function retomar(raiz, ctx) {
   // «Seguir» va con la tecla S y no con Intro: un Intro de quien acaba de sentarse no se cuela
   // en la partida de otro.
   const sigue = boton({ texto: ctx.texto('ui.retomar.seguir'), tecla: 'S', clase: 'principal', id: 'seguir', alPulsar: seguir });
-  const noEs = boton({ texto: ctx.texto('ui.retomar.no_es'), tecla: 'D', id: 'no-es-este-puesto', alPulsar: () => ctx.verDatos(guardada) });
   lamina(raiz, 'retomar',
     [crear('h1', 'grande', ctx.texto('ui.entrada.puesto', { n: puesto })), bocadillo(ctx.quienDice('ui.retomar.seguimos'), ctx.texto('ui.retomar.seguimos'))],
-    [sigue, crear('p', 'texto suave centrado', ctx.texto('ui.retomar.maestro')), noEs]);
+    [sigue, crear('p', 'titulo centrado', ctx.texto('ui.retomar.maestro'))]);
   return {
     // Sin foco en ningún botón, por lo mismo.
     foco: () => { if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); },
     tecla(ev) {
       if (ev.key === 's' || ev.key === 'S') { seguir(); return true; }
-      if (ev.key === 'd' || ev.key === 'D') { ctx.verDatos(guardada); return true; }
       return false;
     },
   };
@@ -317,7 +319,8 @@ export const LAMINAS = {
   // de fase (y quien manda antes al cajón de monedas en los ordenadores que haya dicho el maestro).
   // Su resumen es el de TODO el día, como dice su «Hoy»: si contara solo el rato final, el niño
   // leería que ha bajado de 118 cuentas a 39.
-  'timbre-final': timbreConResumen(['parte-a', 'parte-b', 'rato-final'], 'ui.resumen.final', (ctx) => ctx.irA('enunciados.html')),
+  // Lo que viene depende del ordenador: en los que hacen el cajón de monedas, va antes de las preguntas.
+  'timbre-final': timbreConResumen(['parte-a', 'parte-b', 'rato-final'], (ctx) => (ctx.marcas.monedas ? 'ui.resumen.final_monedas' : 'ui.resumen.final'), (ctx) => ctx.irA('enunciados.html')),
   retomar,
   terminar,
   terminado,

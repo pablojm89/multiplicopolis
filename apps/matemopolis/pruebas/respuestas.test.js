@@ -568,7 +568,7 @@ describe('Teclear un número, con pantalla (de mentira)', () => {
     assert.equal(p.doc.activeElement, casillasDe(p)[1]);
     p.forma.ensenar({ llenas: 3, sobran: 0 });
     assert.equal(p.doc.activeElement, casillasDe(p)[0]);
-    assert.match(p.sitio.textContent, /Antes has puesto3 y 0/);
+    assert.match(p.sitio.textContent, /Antes has puesto3 bolsas y 0 molletes/, 'cada número con lo que es');
     p.teclear('2');
     // En un navegador, el tabulador lleva el foco de la primera casilla a la segunda.
     casillasDe(p)[1].focus();
@@ -594,23 +594,34 @@ describe('Teclear un número, con pantalla (de mentira)', () => {
     assert.equal(p.teclear('a', { target: p.doc.body }).defaultPrevented, false, 'las letras quedan libres para los atajos');
   });
 
-  test('precipitada, y luego la buena sin borrar: la casilla se vacía al soltarla y la buena sale bien', () => {
+  test('precipitada («Léelo con calma»): la casilla se vacía en el acto, lo tecleado no se pierde y «Comprobar» espera', () => {
     // Lo que hace la pantalla de la tarea tras «Léelo con calma»: la respuesta precipitada no
-    // cuenta, la forma se queda quieta segundo y medio y se suelta VACÍA («vaciar»). Si la cifra
-    // se quedara dentro, las de la buena se pegarían a ella: «4» y luego «47» darían «447».
+    // cuenta, la casilla se vacía EN EL ACTO («calma(true)») y durante segundo y medio no se
+    // confirma; después («calma(false)») sí. Si la cifra se quedara dentro, las de la buena se
+    // pegarían a ella: «4» y luego «47» darían «447». Y lo que el niño teclea en ese segundo y
+    // medio no se pierde: se queda escrito.
     const p = montar(restaDeCabeza);
     const buena = restaDeCabeza.solucion.resultado;
     p.teclear('4');
     p.teclear('Enter');
     assert.deepEqual(p.avisos.confirmadas, [{ resultado: 4 }]);
     assert.equal(teclear.corregir(restaDeCabeza, p.avisos.confirmadas[0]).bien, false);
-    // Quieta: lo que se teclee mientras tanto no entra.
-    p.teclear('9');
-    assert.equal(casillasDe(p)[0].textContent, '4');
-    p.forma.vaciar();
-    assert.equal(casillasDe(p)[0].textContent, '', 'la cifra precipitada sigue en la casilla');
+    p.forma.calma(true);
+    assert.equal(casillasDe(p)[0].textContent, '', 'la cifra precipitada sigue a la vista');
+    assert.match(p.sitio.textContent, /Léelo con calma/, 'se dice junto a la casilla');
+    assert.equal(p.forma.raiz.classList.contains('resp-en-calma'), true, 'el botón de comprobar se ve apagado');
     assert.doesNotMatch(p.sitio.textContent, /Antes has puesto/, 'una precipitada no cuenta: no se enseña como «antes has puesto»');
+    // Lo que se teclea durante la calma entra en la casilla…
     for (const cifra of String(buena)) p.teclear(cifra);
+    assert.equal(casillasDe(p)[0].textContent, String(buena), 'lo tecleado durante la calma se pierde');
+    // …pero todavía no se confirma, ni con Intro ni con el botón.
+    p.teclear('Enter');
+    p.pulsar(p.boton('Comprobar'));
+    assert.equal(p.avisos.confirmadas.length, 1, 'se ha confirmado durante la calma');
+    assert.match(p.sitio.textContent, /Léelo con calma/);
+    p.forma.calma(false);
+    assert.equal(p.forma.raiz.classList.contains('resp-en-calma'), false);
+    assert.doesNotMatch(p.sitio.textContent, /Léelo con calma/);
     assert.equal(casillasDe(p)[0].textContent, String(buena));
     p.teclear('Enter');
     assert.deepEqual(p.avisos.confirmadas[1], { resultado: buena });
@@ -764,7 +775,7 @@ describe('Marcar en un dibujo, con pantalla (de mentira)', () => {
     assert.equal(p.doc.activeElement.getAttribute('data-bandeja'), '1');
   });
 
-  test('precipitada con dibujo: «vaciar» quita lo tecleado y deja lo llenado, y la buena sale bien sin borrar', () => {
+  test('precipitada con dibujo: «calma» quita lo tecleado en el acto, deja lo llenado, y la buena sale bien sin borrar', () => {
     const p = montar(repartoConResto);
     const { llenas, sobran } = repartoConResto.solucion;
     for (let i = 0; i < llenas; i += 1) p.teclear(' ');
@@ -772,10 +783,14 @@ describe('Marcar en un dibujo, con pantalla (de mentira)', () => {
     p.teclear(String((sobran + 1) % 10));
     p.teclear('Enter');
     assert.equal(p.avisos.confirmadas.length, 1);
-    p.forma.vaciar();
+    p.forma.calma(true);
     assert.equal(p.forma.estado().orden.length, llenas, 'lo llenado en el dibujo se queda');
     assert.equal(p.sitio.querySelectorAll('[data-casilla]')[0].textContent, '', 'lo tecleado no se ha vaciado');
+    assert.match(p.sitio.textContent, /Léelo con calma/);
     for (const cifra of String(sobran)) p.teclear(cifra);
+    p.teclear('Enter');
+    assert.equal(p.avisos.confirmadas.length, 1, 'durante la calma no se confirma');
+    p.forma.calma(false);
     p.teclear('Enter');
     assert.deepEqual(p.avisos.confirmadas[1], { llenas, sobran });
   });
@@ -824,22 +839,60 @@ describe('Marcar en un dibujo, con pantalla (de mentira)', () => {
     assert.deepEqual(p.avisos.confirmadas, [{ filas: 3, total: 12 }]);
   });
 
-  test('enseñar una respuesta: el error se ve en el dibujo, destapado, y lo tecleado queda en gris', () => {
+  test('volver a la cuenta de antes: lo llenado queda PUESTO de verdad, y lo tecleado, en gris', () => {
     const p = montar(repartoConRestoSinContar);
     for (const tecla of [' ', ' ', ' ', 'Enter', '0', 'Enter']) p.teclear(tecla);
     assert.deepEqual(p.avisos.confirmadas, [{ llenas: 3, sobran: 0 }]);
-    assert.match(p.lienzo.innerHTML, /class="bj-saco"/, 'mientras responde, el saco está cerrado');
     p.forma.ensenar({ llenas: 3, sobran: 0 });
-    assert.doesNotMatch(p.lienzo.innerHTML, /class="bj-saco"/, 'al enseñar el error se abre el saco');
-    assert.match(p.lienzo.innerHTML, /class="bj-bandeja bj-a-medias"/, 'la bolsa contada de más se ve a medio llenar');
+    // Lo que se ve es lo que hay: tres bolsas llenas de verdad, con el saco cerrado como siempre.
+    assert.deepEqual(p.forma.estado().orden, [0, 1, 2], 'lo de antes no queda puesto de verdad');
+    assert.match(p.lienzo.innerHTML, /class="bj-saco"/);
     assert.match(p.sitio.textContent, /Antes has puesto0/);
     assert.doesNotMatch(p.sitio.textContent, /mal|Mal|incorrect|✗|✘/);
-    assert.deepEqual(p.forma.estado().orden, [], 'y la respuesta nueva empieza de cero');
-    // El primer gesto empieza un intento nuevo, otra vez con el saco cerrado.
+    // La casilla y el teclado de números no se ven hasta «Listo» (antes se veían y no escribían).
+    const ocultas = () => p.sitio.querySelectorAll('div').filter((el) => el.classList.contains('resp-casillas') || el.classList.contains('resp-teclado')).map((el) => el.classList.contains('resp-oculta'));
+    assert.deepEqual(ocultas(), [true, true]);
+    p.teclear('7');
+    assert.equal(p.sitio.querySelectorAll('[data-casilla]')[0].textContent, '', 'una cifra con el recuadro en el dibujo no escribe');
+    // «Vaciar la última» quita UNA, no todas (antes las borraba de golpe).
+    p.pulsar(p.boton('Vaciar la última'));
+    assert.deepEqual(p.forma.estado().orden, [0, 1]);
+    // Y quien sigue la pista y llena dos más parte de las que tenía: 2 + 2 = 4, no 2.
     p.teclear(' ');
-    assert.match(p.lienzo.innerHTML, /class="bj-saco"/);
-    for (const tecla of [' ', 'Enter', '3', 'Enter']) p.teclear(tecla);
+    p.teclear(' ');
+    assert.deepEqual([...p.forma.estado().orden].sort(), [0, 1, 2, 3]);
+    p.pulsar(p.boton('Vaciar la última'));
+    p.pulsar(p.boton('Vaciar la última'));
+    for (const tecla of ['Enter', '3', 'Enter']) p.teclear(tecla);
+    assert.deepEqual(ocultas(), [false, false]);
     assert.deepEqual(p.avisos.confirmadas, [{ llenas: 3, sobran: 0 }, { llenas: 2, sobran: 3 }]);
+  });
+
+  test('la respuesta de antes, tal cual, no se confirma otra vez: un Intro de más no es un segundo fallo', () => {
+    const p = montar(filasParaLlenar);
+    for (const tecla of [' ', ' ', 'Enter', '9', 'Enter']) p.teclear(tecla);
+    assert.equal(p.avisos.confirmadas.length, 1);
+    const antes = p.avisos.confirmadas[0];
+    p.forma.ensenar(antes);
+    assert.equal(p.forma.estado().orden.length, antes.filas);
+    for (const tecla of ['Enter', '9', 'Enter', 'Enter']) p.teclear(tecla);
+    assert.equal(p.avisos.confirmadas.length, 1, 'se ha confirmado lo mismo de antes');
+    assert.match(p.sitio.textContent, /Es lo mismo de antes/);
+    // Al cambiar algo, sí.
+    p.teclear('Backspace');
+    p.teclear('8');
+    p.teclear('Enter');
+    assert.equal(p.avisos.confirmadas.length, 2);
+    assert.notDeepEqual(p.avisos.confirmadas[1], antes);
+  });
+
+  test('«Retroceso» se pinta solo en el botón que actúa: «Vaciar» en el dibujo y «Borrar» en la casilla', () => {
+    const p = montar(repartoConResto);
+    const teclaDe = (texto) => p.boton(texto).querySelector('kbd');
+    assert.deepEqual([teclaDe('Vaciar la última').hidden, teclaDe('Borrar').hidden], [false, true]);
+    p.teclear(' ');
+    p.teclear('Enter'); // «Listo»: el recuadro pasa a la casilla
+    assert.deepEqual([teclaDe('Vaciar la última').hidden, teclaDe('Borrar').hidden], [true, false]);
   });
 
   test('después de confirmar se queda quieta, y al quitarla deja de escuchar', () => {

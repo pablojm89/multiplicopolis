@@ -194,8 +194,14 @@ function exigirCuenta(cuenta, pedido) {
 
   // El problema más pequeño, por el segundo camino: lo que hay en dos filas (en tres, al revés).
   // Con una cuenta de dos filas, «lo que hay en dos» sería la misma cuenta: se mira una sola.
-  const filasDelPequeno = leido.como === 'al-reves' ? 3 : filas === 2 ? 1 : 2;
-  assert.deepEqual(cuenta.masPequeno.solucion, { hay: contarDeUnaEnUna(filasDelPequeno, porFila) }, `${etiqueta}: el problema más pequeño no da lo que dice`);
+  // Al revés, con tres filas no se pregunta por tres (sería el total, que está en el enunciado):
+  // se ponen dos y se dice lo que se lleva; con dos, se pone una y se dice lo que falta.
+  const filasDelPequeno = leido.como === 'al-reves' ? (filas <= 3 ? filas - 1 : 3) : filas === 2 ? 1 : 2;
+  const esperado = leido.como === 'al-reves' && filas === 3 ? { llevas: contarDeUnaEnUna(2, porFila) }
+    : leido.como === 'al-reves' && filas <= 2 ? { faltan: total - contarDeUnaEnUna(1, porFila) }
+      : { hay: contarDeUnaEnUna(filasDelPequeno, porFila) };
+  assert.deepEqual(cuenta.masPequeno.solucion, esperado, `${etiqueta}: el problema más pequeño no da lo que dice`);
+  if (leido.como === 'al-reves') assert.ok(!Object.values(cuenta.masPequeno.solucion).includes(total), `${etiqueta}: el problema más pequeño pide el total, que está escrito en el enunciado`);
   assert.equal(cuenta.masPequeno.unidad, p.cosas);
   if (filasDelPequeno === 1) assert.match(cuenta.masPequeno.texto, /^Mira una? \p{L}+ sol[oa]\. ¿Cuánt[oa]s \p{L}+ hay en (ella|él)\?$/u, etiqueta);
   else assert.ok(numerosDe(cuenta.masPequeno.texto).includes(porFila), `${etiqueta}: el problema más pequeño no usa los datos de la cuenta`);
@@ -205,7 +211,7 @@ function exigirCuenta(cuenta, pedido) {
   // Cuando se pregunta el total, dice cómo se pinta el dibujo mientras se responde: así «Ayuda»,
   // pedida sin haber llenado nada, no enseña una bandeja vacía.
   if (leido.como !== 'al-reves') assert.deepEqual(cuenta.masPequeno.dibujo, { llenas: filasDelPequeno }, `${etiqueta}: el problema pequeño no dice cuántas filas se enseñan llenas`);
-  if (leido.como === 'al-reves') assert.deepEqual(numerosDe(cuenta.masPequeno.texto), [porFila, contarDeUnaEnUna(2, porFila)]);
+  if (leido.como === 'al-reves') assert.deepEqual(numerosDe(cuenta.masPequeno.texto), filas <= 3 ? [porFila] : [porFila, contarDeUnaEnUna(2, porFila)]);
 
   // La comprobación escrita es la suma repetida de esta cuenta.
   assert.ok(cuenta.comprobacion.startsWith(`${Array(filas).fill(porFila).join(' + ')} = ${total}`), `${etiqueta}: la comprobación no es la suma de sus filas`);
@@ -376,10 +382,18 @@ describe('Filas por columnas: los errores típicos', () => {
           assert.deepEqual(leida, error.respuesta);
           assert.equal(g.reconocerError(cuenta, leida).codigo, error.codigo);
         }
-        // Llenar una fila de más y teclear el total bueno no es un error típico, pero tampoco está bien.
-        const deMas = { filas: cuenta.solucion.filas + 1, total: cuenta.solucion.total };
-        assert.equal(marcar.corregir(cuenta, deMas).bien, false);
-        assert.equal(g.reconocerError(cuenta, deMas), null);
+        // Llenar filas de más (una o dos) o de menos, se teclee el total que se teclee (también
+        // el bien contado de lo que se ha llenado), se reconoce como «filas de más o de menos», y
+        // la pista dice cuántas son y qué hacer con las que sobran o faltan.
+        const f = cuenta.solucion.filas;
+        const c = cuenta.datos.porFila;
+        for (const [llenadas, total] of [[f + 1, cuenta.solucion.total], [f + 2, (f + 2) * c], [f - 1, (f - 1) * c]]) {
+          const dicha = { filas: llenadas, total };
+          assert.equal(marcar.corregir(cuenta, dicha).bien, false);
+          const reconocido = g.reconocerError(cuenta, dicha);
+          assert.equal(reconocido.codigo, 'una-fila-de-mas-o-de-menos', `${cuenta.id}: ${llenadas} filas y ${total}`);
+          assert.match(reconocido.pista, new RegExp(`^Son ${f} \\p{L}+, no ${llenadas}\\. ${llenadas > f ? 'Vacía l[ao]s que sobran' : 'Llena l[ao]s que faltan'}\\.$`, 'u'), `${cuenta.id}: «${reconocido.pista}»`);
+        }
       }
     }
   });

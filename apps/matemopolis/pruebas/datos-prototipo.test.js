@@ -186,7 +186,7 @@ describe('1. Los datos del prototipo no inventan nada', () => {
       // Los ajustes del piloto: el escalón al que se aplican y lo que se le pide al generador
       // (el factor más grande, lo más grande que cabe y el total más pequeño). No son precios.
       /^destrezas\.ajustes_del_piloto\.lista\.#\.escalon$/,
-      /^destrezas\.ajustes_del_piloto\.lista\.#\.opciones\.(maximo|cabeMaximo|totalMinimo)$/,
+      /^destrezas\.ajustes_del_piloto\.lista\.#\.opciones\.(maximo|cabeMaximo|totalMinimo|llenasMaximo)$/,
     ];
     const numeros = [];
     recorrer(proto, (ruta, valor) => {

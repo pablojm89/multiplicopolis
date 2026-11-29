@@ -491,7 +491,7 @@ describe('4. Los números del apartado 5, de la sesión fabricada a mano', () =>
     // Los 40 segundos quieto fueron sin nada que hacer delante: no son «aburrirse» (van aparte).
     assert.deepEqual(R.rato_final, {
       variante: 'sin-cuentas', min: 8, acciones: 5, acciones_por_min: 0.63, seg_sin_tocar: 40,
-      seg_sin_tocar_fuera_de_tarea: 40, seg_quieto_con_algo_que_hacer: 0, seg_quieto_sin_nada_que_hacer: 40,
+      seg_sin_tocar_fuera_de_tarea: 40, seg_quieto_con_algo_que_hacer: 0, seg_quieto_sin_nada_que_hacer: 40, seg_quieto_recien_ofrecido: 0,
       seg_sin_tocar_con_cuenta: 0, inauguraciones: 1,
     });
   });
@@ -504,10 +504,15 @@ describe('4. Los números del apartado 5, de la sesión fabricada a mano', () =>
     r = apuntar(r, 'quieto', { seg: 25, pantalla: 'inaugurada', con_algo_que_hacer: true }, 240_000);
     const f = resumir(r).rato_final;
     assert.deepEqual([f.seg_sin_tocar, f.seg_sin_tocar_fuera_de_tarea, f.seg_quieto_con_algo_que_hacer, f.seg_quieto_sin_nada_que_hacer], [150, 80, 30, 50]);
+    // Lo recién ofrecido (salió una luz tras la espera y se pulsó a los dos segundos) va aparte:
+    // ni es «con algo que hacer» ni es «sin nada que hacer», y los tres trozos suman lo quieto.
+    r = apuntar(r, 'quieto', { seg: 2, pantalla: 'mapa', con_algo_que_hacer: false, recien_ofrecido: true }, 250_000);
+    const g = resumir(r).rato_final;
+    assert.deepEqual([g.seg_sin_tocar_fuera_de_tarea, g.seg_quieto_con_algo_que_hacer, g.seg_quieto_sin_nada_que_hacer, g.seg_quieto_recien_ofrecido], [82, 30, 50, 2]);
     // Un archivo de antes de apuntarlo (algún trozo sin el campo): no se sabe, y se dice con null.
     r = apuntar(r, 'quieto', { seg: 22, pantalla: 'mapa' }, 300_000);
     const viejo = resumir(r).rato_final;
-    assert.deepEqual([viejo.seg_sin_tocar_fuera_de_tarea, viejo.seg_quieto_con_algo_que_hacer, viejo.seg_quieto_sin_nada_que_hacer], [102, null, null]);
+    assert.deepEqual([viejo.seg_sin_tocar_fuera_de_tarea, viejo.seg_quieto_con_algo_que_hacer, viejo.seg_quieto_sin_nada_que_hacer], [104, null, null]);
   });
 
   it('el reloj de una fase arranca con el «Seguir» de su lámina: sus minutos se cuentan desde ahí', () => {

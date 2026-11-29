@@ -173,10 +173,15 @@ const CAMPOS = {
   quieto: {
     seg: tipos.numero, // más de veinte segundos sin tocar nada
     pantalla: tipos.identificador,
-    // Si en ese rato el juego ofrecía algo que hacer (comprar, recoger, gastar el farol, cortar
-    // una cinta, empezar una tarea). Sin cuentas casi nunca hay nada: estar quieto entonces es
-    // esperar, no aburrirse. Los archivos de antes de este campo no lo traen.
+    // Si en ese trozo el juego ofrecía algo que hacer (comprar, recoger, gastar el farol, cortar
+    // una cinta, empezar una tarea) DESDE HACÍA VEINTE SEGUNDOS O MÁS: la misma vara para quien
+    // juega con cuentas (casi siempre hay algo ofrecido) y para quien juega sin ellas. Sin cuentas
+    // casi nunca hay nada: estar quieto entonces es esperar, no aburrirse. Los archivos de antes
+    // de este campo no lo traen.
     con_algo_que_hacer: opcional(tipos.siNo),
+    // Había algo que hacer, pero llevaba ofrecido menos de veinte segundos: es el rato de
+    // reaccionar de quien esperaba una luz del farol y la pulsa enseguida. No es «con algo que hacer».
+    recien_ofrecido: opcional(tipos.siNo),
   },
   pestana: {
     oculta: tipos.siNo,
@@ -739,12 +744,16 @@ export function resumir(registro) {
     // aburrirse: para comparar los dos grupos vale lo quieto FUERA de una tarea, y sin las
     // láminas en las que solo se puede esperar o leer (la entrada al rato y su timbre).
     seg_sin_tocar_fuera_de_tarea: decima(suma(quietosMirando.map((s) => s.seg))),
-    // De eso, lo que pasó con algo que hacer delante (una compra posible, una caja, una luz del
-    // farol, una cinta, una tarea): es lo único que se puede comparar entre los dos grupos. Sin
+    // De eso, lo que pasó con algo que hacer delante desde hacía veinte segundos o más (una
+    // compra posible, una caja, una luz del farol, una cinta, una tarea): es lo único que se
+    // puede comparar entre los dos grupos. Sin
     // cuentas casi nunca hay nada que hacer, y estar quieto entonces es esperar. null si el
     // archivo es de antes de apuntarlo.
     seg_quieto_con_algo_que_hacer: seSabeSiHabiaAlgo ? decima(suma(quietosMirando.filter((s) => s.con_algo_que_hacer === true).map((s) => s.seg))) : null,
-    seg_quieto_sin_nada_que_hacer: seSabeSiHabiaAlgo ? decima(suma(quietosMirando.filter((s) => s.con_algo_que_hacer === false).map((s) => s.seg))) : null,
+    seg_quieto_sin_nada_que_hacer: seSabeSiHabiaAlgo ? decima(suma(quietosMirando.filter((s) => s.con_algo_que_hacer === false && s.recien_ofrecido !== true).map((s) => s.seg))) : null,
+    // Lo que tardó en tocar algo que acababa de salir tras una espera (menos de veinte segundos
+    // ofrecido): es reaccionar, no aburrirse. Va aparte para que los tres trozos sumen lo quieto.
+    seg_quieto_recien_ofrecido: seSabeSiHabiaAlgo ? decima(suma(quietosMirando.filter((s) => s.recien_ofrecido === true).map((s) => s.seg))) : null,
     seg_sin_tocar_con_cuenta: decima(suma(quietos.filter((s) => s.pantalla === 'tarea').map((s) => s.seg))),
     inauguraciones: delFinalDeJuego.filter((s) => s.tipo === 'inauguracion').length,
   };

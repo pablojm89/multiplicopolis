@@ -162,8 +162,12 @@ export function cuantosRepartos(escalon, variante) {
  *              cabe en un grupo y el total más pequeño). La ficha 3.15 lleva el escalón 3 hasta
  *              cajas de 12 y deja repartos de 3 o 4 alumnos; el prototipo, que no trabaja la
  *              docena, pide «cabeMaximo: 10» y «totalMinimo: 7». Sin ellos, los de la ficha.
+ *   llenasMaximo   optativo: cuántos grupos llenos salen como mucho. La ficha lleva el escalón 2
+ *              hasta 9 bolsas llenas; con el saco cerrado eso es «59 molletes en bolsas de 6»
+ *              nada más dejar de llenar con clics. El prototipo pide «llenasMaximo: 5» en el
+ *              escalón 2, para que haya un paso intermedio. Sin él, los de la ficha.
  */
-export function generar({ semilla, escalon, variante = null, lugar = 'panaderia', sinContar = false, cabeMaximo = null, totalMinimo = null }) {
+export function generar({ semilla, escalon, variante = null, lugar = 'panaderia', sinContar = false, cabeMaximo = null, totalMinimo = null, llenasMaximo = null }) {
   // El escalón tiene que ser el número 1, 2 o 3: con el texto «1» saldría una cuenta de otro escalón.
   if (!Number.isInteger(escalon) || !variantes[escalon]) throw new RangeError(`Escalón desconocido: ${escalon}`);
   if (!lugares.includes(lugar)) throw new RangeError(`Esta destreza no sale en «${lugar}»`);
@@ -177,6 +181,7 @@ export function generar({ semilla, escalon, variante = null, lugar = 'panaderia'
   const recorte = {};
   if (cabeMaximo !== null) { repartos = repartos.filter(([c]) => c <= cabeMaximo); recorte.cabeMaximo = cabeMaximo; }
   if (totalMinimo !== null) { repartos = repartos.filter(([c, ll, s]) => ll * c + s >= totalMinimo); recorte.totalMinimo = totalMinimo; }
+  if (llenasMaximo !== null) { repartos = repartos.filter(([, ll]) => ll <= llenasMaximo); recorte.llenasMaximo = llenasMaximo; }
   if (repartos.length < 2) throw new RangeError(`Con ese recorte no quedan repartos en el escalón ${escalon} («${v}»)`);
   const [cabe, llenas, sobran] = azar.elegir(repartos);
   const cuenta = fabricar({ semilla, escalon, variante: v, lugar, sinContar: Boolean(sinContar), cabe, llenas, sobran });
@@ -271,12 +276,18 @@ function llenasYSobran(base) {
       errorDe(base, 'cuenta-la-que-no-se-llena', { llenas: llenas + 1, sobran: 0 }),
       errorDe(base, 'aun-cabe-otra', { llenas: llenas - 1, sobran: sobran + cabe }),
     ],
-    // Sin dibujo no hay bolsas que llenar: la pista habla de contar a saltos.
-    pista: tecleada ? `Cuenta de ${cabe} en ${cabe} sin pasarte de ${total}.` : `Llena ${e.grupos} de ${cabe} hasta que no llegue para ${e.otra}.`,
+    // Sin dibujo, o con el saco cerrado, no se ve cuándo deja de llegar para otra bolsa: la
+    // pista habla de contar a saltos. Con el montón a la vista, de llenar.
+    pista: tecleada || base.sinContar ? `Cuenta de ${cabe} en ${cabe} sin pasarte de ${total}.` : `Llena ${e.grupos} de ${cabe} hasta que no llegue para ${e.otra}.`,
     // El problema más pequeño NO dice las bolsas llenas (era una de las dos casillas que se
     // piden): manda llenar unas pocas, menos de las que salen, y contar lo que va dentro. Desde
     // ahí el niño sigue solo hasta el total.
-    masPequeno: pequenoDeLlenar(e, cabe, Math.min(5, llenas - 1), !tecleada),
+    // Con 2 bolsas llenas, «llena una y di cuántos van dentro» sería repetir lo que cabe en una
+    // bolsa, que está en el enunciado: entonces se pregunta por lo que queda fuera, que sí es un
+    // paso de la cuenta.
+    masPequeno: llenas <= 2
+      ? { texto: `Llena ${unGrupo(e)} de ${cabe}. ¿${e.cuantasCosas} ${e.cosas} quedan fuera?`, solucion: { quedan: total - cabe }, unidad: e.cosas, ...(tecleada ? {} : { dibujo: { llenas: 1 } }) }
+      : pequenoDeLlenar(e, cabe, Math.min(5, llenas - 1), !tecleada),
   };
 }
 
@@ -407,8 +418,9 @@ export function gemela(cuenta, semilla = cuenta.semilla) {
 // Los tres ejemplos del mapa de destrezas: dónde pasan, sus números y sus pasos.
 const EJEMPLOS = Object.freeze({
   1: {
+    // En el escalón 1 se responde llenando bolsas: el ejemplo las llena, no escribe una división.
     variante: 'exacto', lugar: 'panaderia', cabe: 6, llenas: 4, sobran: 0,
-    pasos: ['Busco en la tabla del 6 el que da 24.', '4 × 6 = 24, así que 24 ÷ 6 = 4.', 'No sobra ninguno: 4 bolsas llenas.'],
+    pasos: ['Lleno una bolsa con 6 molletes. Y otra, y otra.', 'Voy contando lo que meto: 6, 12, 18, 24.', 'Ya no queda ninguno: son 4 bolsas llenas.', 'La prueba: 4 × 6 = 24.'],
     respuesta: '4 bolsas',
   },
   2: {
@@ -428,7 +440,7 @@ const EJEMPLOS = Object.freeze({
 const OTROS_EJEMPLOS = Object.freeze({
   1: {
     variante: 'exacto', lugar: 'panaderia', cabe: 5, llenas: 3, sobran: 0,
-    pasos: ['Busco en la tabla del 5 el que da 15.', '3 × 5 = 15, así que 15 ÷ 5 = 3.', 'No sobra ninguno: 3 bolsas llenas.'],
+    pasos: ['Lleno una bolsa con 5 molletes. Y otra, y otra.', 'Voy contando lo que meto: 5, 10, 15.', 'Ya no queda ninguno: son 3 bolsas llenas.', 'La prueba: 3 × 5 = 15.'],
     respuesta: '3 bolsas',
   },
   2: {
@@ -477,6 +489,16 @@ const EJEMPLOS_DE_VARIANTE = Object.freeze({
   },
 });
 
+// Terceros ejemplos, con cajas pequeñas: para cuando la cuenta de delante se pidió con recorte
+// (sin cajas de 12) y los otros dos no valen (se pasan del recorte o son la cuenta de delante).
+const EJEMPLOS_DE_SOBRA = Object.freeze({
+  'hace-falta-una-mas': {
+    variante: 'hace-falta-una-mas', lugar: 'papeleria', cabe: 5, llenas: 4, sobran: 2,
+    pasos: ['Con 4 cajas hay 4 × 5 = 20 lápices.', '20 no llega para 22: faltan 2.', 'Con 5 cajas hay 5 × 5 = 25, y llega.', 'Hacen falta 5 cajas.'],
+    respuesta: '5 cajas',
+  },
+});
+
 /** Dice si un ejemplo enseñaría resuelta la cuenta de delante: los mismos números o la misma respuesta. */
 function coincideCon(elegido, cuenta) {
   if (!cuenta || !cuenta.datos) return false;
@@ -497,8 +519,16 @@ export function ejemplo(escalon, cuenta = null) {
   const delMapa = Number.isInteger(escalon) ? EJEMPLOS[escalon] : null;
   if (!delMapa) throw new RangeError(`Escalón desconocido: ${escalon}`);
   // Si la cuenta de delante es de una variante con ejemplo propio, sale el de SU pregunta.
-  const lista = (cuenta && EJEMPLOS_DE_VARIANTE[escalon]?.[cuenta.variante]) || [delMapa, OTROS_EJEMPLOS[escalon]];
-  const elegido = coincideCon(lista[0], cuenta) ? lista[1] : lista[0];
+  let lista = (cuenta && EJEMPLOS_DE_VARIANTE[escalon]?.[cuenta.variante]) || [delMapa, OTROS_EJEMPLOS[escalon]];
+  // Si la cuenta de delante se pidió con recorte (sin cajas de 12, pocas bolsas llenas), el
+  // ejemplo tampoco se sale de él: a «7 alumnos y bolsas de 2» no se le enseña «cajas de 12».
+  const recorte = cuenta?.recorte ?? {};
+  const cabeEnElRecorte = (ej) => (recorte.cabeMaximo == null || ej.cabe <= recorte.cabeMaximo) && (recorte.llenasMaximo == null || ej.llenas <= recorte.llenasMaximo);
+  if (lista.some((ej) => !cabeEnElRecorte(ej))) {
+    const sinSalirse = [...lista, EJEMPLOS_DE_SOBRA[lista[0].variante]].filter((ej) => ej && cabeEnElRecorte(ej));
+    if (sinSalirse.length > 0) lista = sinSalirse;
+  }
+  const elegido = lista.find((ej) => !coincideCon(ej, cuenta)) ?? lista[lista.length - 1];
   const { variante, lugar, cabe, llenas, sobran, pasos, respuesta } = elegido;
   const hecha = fabricar({ semilla: 0, escalon, variante, lugar, sinContar: false, cabe, llenas, sobran });
   return { estilo: 'tradicional', texto: hecha.texto, dibujo: hecha.dibujo, pasos: [...pasos], solucion: hecha.solucion, respuesta };

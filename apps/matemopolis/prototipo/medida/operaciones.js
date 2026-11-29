@@ -8,7 +8,11 @@
 
 import { crear, con, boton } from '../ui/piezas.js';
 import { OPERACIONES } from './enunciados-del-piloto.js';
-import { INERCIA_MS } from './sesion.js';
+
+// Nadie lee un enunciado en menos de dos segundos: hasta entonces los cuatro botones están
+// apagados y ninguna pulsación elige, ni con el ratón ni con el teclado (quien viene de teclear
+// cifras dejaba «lecturas» de ocho décimas, que bajaban las medianas de la fila 5).
+export const LECTURA_MINIMA_MS = 2000;
 
 /** El papel de un enunciado: sus frases y, aparte, la pregunta. */
 export function papelDe(enunciado) {
@@ -49,6 +53,7 @@ export function botonesDeOperacion({ alPulsar = null, apagados = false, marcada 
 export function pintarEnunciado(zona, m, { enunciado, numero, de, alElegir, seguir }) {
   const desde = m.ahoraMs();
   let elegida = null;
+  let abierto = false; // pasados los dos primeros segundos, los botones ya eligen
   const despues = crear('div', 'pila despues-de-elegir');
   const botones = crear('div', 'pila zona-de-botones');
   m.cambio();
@@ -56,13 +61,15 @@ export function pintarEnunciado(zona, m, { enunciado, numero, de, alElegir, segu
   const pintarBotones = () => {
     botones.replaceChildren(
       crear('p', 'rotulo', m.texto('med.op.botones')),
-      botonesDeOperacion({ alPulsar: elegir, apagados: elegida !== null, marcada: elegida }));
+      botonesDeOperacion({ alPulsar: elegir, apagados: elegida !== null || !abierto, marcada: elegida }));
   };
+  window.setTimeout(() => { abierto = true; if (elegida === null && botones.isConnected) pintarBotones(); }, LECTURA_MINIMA_MS);
 
   function elegir(operacion) {
     const ahora = m.ahoraMs();
-    // Un clic de inercia (el del botón de antes, que estaba en este sitio) no elige nada.
-    if (elegida !== null || ahora - desde < INERCIA_MS) return;
+    // En los dos primeros segundos nada elige: ni un clic de inercia (el del botón de antes, que
+    // estaba en este sitio) ni una cifra de quien venía tecleando.
+    if (elegida !== null || ahora - desde < LECTURA_MINIMA_MS) return;
     elegida = operacion;
     const bien = alElegir(operacion, ahora - desde) === true;
     pintarBotones();

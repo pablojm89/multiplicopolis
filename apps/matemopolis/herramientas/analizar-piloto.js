@@ -53,8 +53,9 @@ export const RAYAS = Object.freeze({
   // Fila 5: el cuarto más lento (con diez, el tercero) pasa de unos 40 segundos.
   lectura_seg: 40,
   // Fila 6: la mediana de decisiones es menor de tres; (supuesto) quieto el doble sin cuentas.
-  // «Quieto» es aquí quieto TENIENDO ALGO QUE HACER: sin cuentas casi nunca hay nada que pulsar, y
-  // los segundos quietos a secas salen el triple por construcción, hagan lo que hagan los niños.
+  // «Quieto» es aquí quieto TENIENDO ALGO QUE HACER desde hacía veinte segundos o más (la misma
+  // vara para los dos grupos: prototipo/ui/quieto.js). Sin cuentas casi nunca hay nada que pulsar,
+  // y los segundos quietos a secas salen el triple por construcción, hagan lo que hagan los niños.
   // Con menos de «quieto_como_poco_seg» de media no se dice nada: el doble de casi nada no es aburrirse.
   decisiones: 3,
   quieto_el_doble: 2,
@@ -258,6 +259,8 @@ export function medidasDe(leido, nombre = '') {
     // Lo único que se puede comparar entre los dos grupos: quieto teniendo algo que hacer.
     seg_quieto_con_algo: r.rato_final.min > 0 ? r.rato_final.seg_quieto_con_algo_que_hacer ?? null : null,
     seg_quieto_sin_nada: r.rato_final.min > 0 ? r.rato_final.seg_quieto_sin_nada_que_hacer ?? null : null,
+    seg_quieto_recien_ofrecido: r.rato_final.min > 0 ? r.rato_final.seg_quieto_recien_ofrecido ?? null : null,
+    min_del_rato_final: r.rato_final.min > 0 ? r.rato_final.min : null,
     inauguraciones_del_final: r.rato_final.inauguraciones,
     // Fila 7
     monedas: Object.fromEntries(['clic', 'arrastre'].map((manera) => {
@@ -454,16 +457,16 @@ export function juzgar(puestos) {
     if (medDecisiones < RAYAS.decisiones) motivos.push(`la mediana de decisiones es ${num(medDecisiones)}`);
     if (aburre) motivos.push(`el grupo sin cuentas pasa quieto, teniendo algo que hacer, ${num(quietoSin, 0)} s y el otro ${num(quietoCon, 0)} s (supuesto del plan: el doble)`);
     const unGrupo = (nombre, g) => `${nombre} (${g.length}): ${num(media(g.map((p) => p.acciones_por_min)))} acciones por minuto, `
-      + (seSabe ? `${num(media(g.map((p) => p.seg_quieto_con_algo)), 0)} s quietos teniendo algo que hacer y ${num(media(g.map((p) => p.seg_quieto_sin_nada)), 0)} s sin nada que hacer` : `${num(media(g.map((p) => p.seg_sin_tocar)), 0)} s quietos fuera de una tarea (estos archivos no dicen si había algo que hacer)`)
+      + (seSabe ? `${num(media(g.map((p) => p.seg_quieto_con_algo)), 0)} s quietos teniendo algo que hacer y ${num(media(g.map((p) => p.seg_quieto_sin_nada)), 0)} s sin nada que hacer${g.some((p) => (p.seg_quieto_recien_ofrecido ?? 0) > 0) ? ` (más ${num(media(g.map((p) => p.seg_quieto_recien_ofrecido ?? 0)), 0)} s de reaccionar a algo recién salido)` : ''}${g.some((p) => hay(p.min_del_rato_final)) ? `, en ${num(media(g.filter((p) => hay(p.min_del_rato_final)).map((p) => p.min_del_rato_final)))} min de rato` : ''}` : `${num(media(g.map((p) => p.seg_sin_tocar)), 0)} s quietos fuera de una tarea (estos archivos no dicen si había algo que hacer)`)
       + `${g.some((p) => (p.seg_quieto_con_cuenta ?? 0) > 0) ? ` (y ${num(media(g.map((p) => p.seg_quieto_con_cuenta ?? 0)), 0)} s pensando una cuenta, que no se comparan)` : ''}, ${num(media(g.map((p) => p.inauguraciones_del_final)))} inauguraciones`;
     f6 = fila(6, 'Cuántas decisiones con dos opciones toman, y si la variante sin cuentas aburre', motivos.length ? 'mal' : 'bien',
       `Compras de la parte B con dos o más obras posibles, entre los ${enteraB.length} que la jugaron entera: mediana ${num(medDecisiones)} (${rango(enteraB.map((p) => p.decisiones), 0)}); llegan a tres ${deTantos(enteraB.filter((p) => p.decisiones >= RAYAS.decisiones).length, enteraB.length)}. `
       + `El robot medio (${ROBOT_MEDIO.fecha}): mediana ${ROBOT_MEDIO.decisiones_mediana}, y llega a tres en ${ROBOT_MEDIO.llega_a_tres} de ${ROBOT_MEDIO.de} partidas: si los niños dan dos, puede ser el prototipo con una sola cuadrilla; si dan menos que el robot, son ellos. `
       + `Rato final, medias por grupo: ${unGrupo('con cuentas', con)}; ${unGrupo('sin cuentas', sin)}. `
-      + 'Sin cuentas casi todo el rato no hay nada que pulsar (una luz del farol cada 45 segundos y dos cajas), y sus acciones por minuto salen más bajas por construcción: lo que se compara es lo quieto teniendo algo que hacer'
+      + 'Sin cuentas casi todo el rato no hay nada que pulsar (una luz del farol cada 45 segundos y dos cajas), y sus acciones por minuto salen más bajas por construcción: lo que se compara es lo quieto teniendo algo que hacer desde hacía veinte segundos o más (la misma vara para los dos grupos; lo que sale tras una espera y se pulsa enseguida no cuenta)'
       + (seSabe ? '.' : ', y estos archivos no lo traen: «aburre» se decide solo con la hoja y con la pregunta a mano alzada.')
       + noEntran('en las decisiones'),
-      `La mediana es menor de ${RAYAS.decisiones}. Para «aburre» no hay cifra en el concepto: (supuesto) el grupo sin cuentas pasa quieto, teniendo algo que hacer, el doble que el otro (y al menos ${RAYAS.quieto_como_poco_seg} s de media), o tres de sus cinco tienen rayas en la hoja`,
+      `La mediana es menor de ${RAYAS.decisiones}. Para «aburre» no hay cifra en el concepto: (supuesto) el grupo sin cuentas pasa quieto, teniendo algo que hacer desde hacía veinte segundos o más, el doble que el otro (y al menos ${RAYAS.quieto_como_poco_seg} s de media), o tres de sus cinco tienen rayas en la hoja`,
       motivos.join('; ') || 'nadie cruza la raya (falta mirar las rayas de la hoja y la pregunta a mano alzada)');
   }
 

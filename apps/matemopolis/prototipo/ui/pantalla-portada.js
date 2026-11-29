@@ -3,7 +3,7 @@
 // No se pide alias ni nombre: solo el número del papel pegado en el ordenador, y se elige
 // pulsando, sin ninguna casilla donde se pueda escribir un texto.
 
-import { crear, boton, chip, hueco, moverConFlecha } from './piezas.js';
+import { crear, con, boton, chip, hueco, moverConFlecha } from './piezas.js';
 
 // El texto de cada estado de la copia para jugar sin internet.
 const COPIA = {
@@ -54,10 +54,10 @@ export function pantallaDelPuesto(raiz, ctx) {
   const hoja = crear('section', 'lamina entrada caja blanca', titulo, rotulo, ayuda, numeros, crear('div', 'fila centro', dicho, entrar), pie);
   // Recién borrado del todo: se dice, para que el maestro sepa que no queda nada.
   if (ctx.borrado) hoja.append(crear('p', 'texto negrita centrado borrado', ctx.texto('ui.entrada.borrado')));
+  // Si hay una partida apartada o de otro día, se dice, pero SIN botón ni tecla: la pantalla del
+  // maestro se abre solo con «#datos» al final de la dirección (esta pantalla la ve el niño).
   if (ctx.anterior) {
-    hoja.append(crear('div', 'fila centro guardada',
-      crear('p', 'texto suave', ctx.texto('ui.entrada.guardada')),
-      boton({ texto: ctx.texto('ui.entrada.datos'), tecla: 'D', id: 'ver-datos', alPulsar: () => ctx.verDatos(ctx.anterior) })));
+    hoja.append(crear('div', 'fila centro guardada', con(crear('p', 'texto suave', ctx.texto('ui.entrada.guardada')), { 'data-guardada': 'si' })));
   }
   raiz.append(hoja);
 
@@ -87,7 +87,6 @@ export function pantallaDelPuesto(raiz, ctx) {
         return true;
       }
       if (ev.key === 'Enter') { entrarYa(); return true; }
-      if ((ev.key === 'd' || ev.key === 'D') && ctx.anterior) { ctx.verDatos(ctx.anterior); return true; }
       return moverConFlecha(numeros, 'button', ev.key);
     },
   };

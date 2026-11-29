@@ -9,7 +9,7 @@
 import { crearAzar, semillaDe } from '../../../nucleo/azar.js';
 
 export const destreza = 'sumar-y-restar-de-cabeza-hasta-100'; // el mismo id que en datos/mapa-destrezas.json
-export const version = 1; // sube si cambian los números que salen de una misma semilla
+export const version = 2; // sube si cambian los números que salen de una misma semilla
 
 /** Los lugares donde sale. «obra» es la ronda de obra. El Aula, que el mapa también le da, no está en el prototipo. */
 export const lugares = Object.freeze(['obra']);
@@ -132,7 +132,19 @@ export function generar({ semilla, escalon, variante = null, lugar = 'obra', sin
   if (!variantes[escalon].includes(v)) throw new RangeError(`La variante «${v}» no es del escalón ${escalon}`);
   const esSuma = v.startsWith('suma');
   const pasando = v.endsWith('-pasando-de-decena');
-  const [a, b] = azar.elegir(cuentasPosibles(escalon, v));
+  const posibles = cuentasPosibles(escalon, v);
+  let a;
+  let b;
+  if (escalon === 1) {
+    // En el escalón 1 se sortea primero el número pequeño y después el grande. Sorteando entre
+    // todas las parejas, «sin pasar de decena» deja muchas más con un 1 (61 + 1, 75 − 1) que con
+    // un 8: casi una de cada cuatro cuentas era de sumar o quitar 1. Así cada número pequeño
+    // sale las mismas veces.
+    const pequeno = azar.elegir([...new Set(posibles.map(([, segundo]) => segundo))]);
+    [a, b] = azar.elegir(posibles.filter(([, segundo]) => segundo === pequeno));
+  } else {
+    [a, b] = azar.elegir(posibles);
+  }
 
   // La respuesta, por dos caminos que no comparten pasos, y la operación contraria.
   const resultado = esSuma ? a + b : a - b;
@@ -317,7 +329,9 @@ export function ejemplo(escalon, cuenta = null) {
     && ((cuenta.datos.primero === ej.numeros[0] && cuenta.datos.segundo === ej.numeros[1]) || cuenta.solucion.resultado === ej.resultado);
   const elegido = coincide(lista[0]) ? lista[1] : lista[0];
   return {
-    estilo: 'tradicional',
+    // Los del mapa van en columna («me llevo una»): tradicional. Los de la otra operación van
+    // de cabeza (solo sueltos, por paradas, por partes), como las pistas: no se etiquetan igual.
+    estilo: lista === delMapa ? 'tradicional' : 'de-cabeza',
     texto: { situacion: [], pregunta: elegido.pregunta },
     pasos: [...elegido.pasos],
     solucion: { resultado: elegido.resultado },

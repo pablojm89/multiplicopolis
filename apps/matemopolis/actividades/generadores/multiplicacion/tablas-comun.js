@@ -218,19 +218,28 @@ export function crearGeneradorDeTablas({ destreza, version, tablas, lugares, mas
   // En el escalón 2 la tabla puede hacer de número de grupos: «10 bandejas de 9» (tabla del 10).
   // Contar de 9 en 9 es justo lo que no se sabe todavía: la pista y el problema más pequeño le
   // dan la vuelta («es lo mismo que 9 bandejas de 10») y cuentan por el número de la tabla.
-  // Solo con las tablas del 5 y del 10, que se cuentan a saltos (ficha 3.13: «cuenta de 5 en 5»).
-  // Con la del 2, la del 3 o la del 4, doblar o sumar dos o tres veces ya es fácil; y con la del
-  // 6 manda su ficha (3.14): «6 × 8: primero 5 bandejas de 8».
+  // El PROBLEMA PEQUEÑO solo se gira con las tablas del 5 y del 10, que se cuentan a saltos
+  // (ficha 3.13: «cuenta de 5 en 5»). Con la del 2, la del 3 o la del 4, doblar o sumar dos o
+  // tres veces ya es fácil; y con la del 6 manda su ficha (3.14): «6 × 8: primero 5 bandejas de 8».
   // Y NO se le da la vuelta cuando lo que cabe ya se cuenta fácil (2, 5 o 10): «5 bandejas de 10»
   // se cuenta 10, 20, 30, 40, 50 tal como está, y girarla («10 bandejas de 5») lo pone más difícil.
   const SE_CUENTA_FACIL = Object.freeze([2, 5, 10]);
   const laTablaAgrupa = ({ escalon, datos }) => escalon === 2 && [5, 10].includes(datos.tabla) && datos.grupos === datos.tabla
     && datos.cabe >= 2 && datos.cabe !== datos.grupos && !SE_CUENTA_FACIL.includes(datos.cabe);
+  // La PISTA y la COMPROBACIÓN cuentan por la tabla también con las del 3, el 4 y el 6 cuando lo
+  // que cabe es 7, 8 o 9: a «6 estantes con 8 cuadernos» no se le dice «cuenta de 8 en 8» (ni
+  // se le resuelve «8 + 8 + 8 + 8 + 8 + 8»), que es una tabla de 4.º: «Es como 8 estantes de 6:
+  // cuenta de 6 en 6», como en la ficha 3.14 («6 × 8 → Cuenta de 6 en 6»; «4 estantes con 8
+  // cuadernos: por la tabla del 4»). Su problema pequeño sigue siendo el de la ficha.
+  const NO_SE_CUENTA_AUN = Object.freeze([7, 8, 9]);
+  const seCuentaPorLaTabla = (cuenta) => laTablaAgrupa(cuenta) || (cuenta.escalon === 2 && cuenta.datos.grupos === cuenta.datos.tabla
+    && [3, 4, 6].includes(cuenta.datos.tabla) && NO_SE_CUENTA_AUN.includes(cuenta.datos.cabe));
 
   // Escalones 1 y 2: «7 bolsas de 5 picos», o «7 × 5» en la ronda.
   function directa(base, e) {
     const { grupos: g, cabe: c, total } = base.datos;
     const dadaLaVuelta = laTablaAgrupa(base);
+    const porLaTabla = seCuentaPorLaTabla(base);
     const enLaObra = base.lugar === 'obra';
     const hayDibujo = base.escalon === 1 || !enLaObra;
     const seCuenta = base.escalon === 1 && !base.sinContar;
@@ -250,10 +259,10 @@ export function crearGeneradorDeTablas({ destreza, version, tablas, lugares, mas
       solucion: { [clave]: total },
       // Si la pista le da la vuelta a la cuenta, la comprobación va girada también: «10 + 10 + …»
       // y no «9 + 9 + …», que es justo el camino que la pista dice de evitar.
-      comprobacion: dadaLaVuelta ? comoSuma(c, g) : comoSuma(g, c),
+      comprobacion: porLaTabla ? comoSuma(c, g) : comoSuma(g, c),
       errores,
       pista: g < 2 || c < 2 ? 'Piensa en hileras de azulejos.'
-        : dadaLaVuelta ? `Es como ${c} ${e.grupos} de ${g}: cuenta de ${g} en ${g}.`
+        : porLaTabla ? `Es como ${c} ${e.grupos} de ${g}: cuenta de ${g} en ${g}.`
           : `Cuenta de ${c} en ${c}, ${e.unGrupo} cada vez.`,
       masPequeno: dadaLaVuelta ? pequenoDadoLaVuelta(e, g, c, hayDibujo) : pequenoDeDirecta(e, g, c),
     };
@@ -345,7 +354,7 @@ export function crearGeneradorDeTablas({ destreza, version, tablas, lugares, mas
       return `Compruébalo: ¿con ${dada === 1 ? e.unGrupo : `${dada} ${e.grupos}`} de ${c} salen ${total}?`;
     }
     if (g < 2 || c < 2) return 'Casi. Piensa en hileras de azulejos.';
-    if (laTablaAgrupa(cuenta)) return `Casi. Es como ${c} ${e.grupos} de ${g}: cuenta de ${g} en ${g}.`;
+    if (seCuentaPorLaTabla(cuenta)) return `Casi. Es como ${c} ${e.grupos} de ${g}: cuenta de ${g} en ${g}.`;
     return `Casi. Cuenta de ${c} en ${c}, ${e.unGrupo} cada vez.`;
   }
 

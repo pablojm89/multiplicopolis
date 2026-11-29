@@ -130,3 +130,6 @@ Qué cambia (interpretación de Claude):
 - No se ha tocado lo que es decisión de Pablo: los 64 píxeles a 1024 × 600, el tope de la parte A, el signo de la división y la hoja de observación.
 - Comprobado en un navegador de verdad (Chromium): una sesión entera con ratón a 1366 × 768 y otra con teclado a 1024 × 600 y sin descarga (`prototipo/herramientas/jugar.js`).
 
+## 29-11-2026 · Relevo
+
+- La sesión se para a mitad de dos tandas (la tercera ronda de arreglos del prototipo y la que ajusta y cataloga el arte del lote 1). Lo hecho, lo que quedó a medias y lo que toca está en `RELEVO.md`, en la raíz de este repositorio y de `Matem-polis`; el material de las tandas, en `docs/relevo/`.

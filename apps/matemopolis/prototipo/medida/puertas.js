@@ -288,7 +288,17 @@ function montar(m) {
   // sin haberlo pulsado (abriendo esta página a mano), arrancan ahora: nunca se quedan parados.
   if (m.vista().puede.empezar_fase) m.hacer({ tipo: 'empezar-fase' });
   // El hilo abre el rato final cuando se acaban los cinco minutos: entonces se vuelve al juego.
-  m.cadaSegundo(() => { if (m.sesion.fase !== 'puertas') m.volverAlJuego(); });
+  // Diez segundos antes se avisa: las puertas no se cierran de golpe, con algo a medio hacer.
+  const AVISO_DEL_FINAL_SEG = 10;
+  let avisoDelFinal = null;
+  m.cadaSegundo(() => {
+    if (m.sesion.fase !== 'puertas') { m.volverAlJuego(); return; }
+    const quedan = m.vista().puertas?.quedan_seg ?? Infinity;
+    if (quedan <= AVISO_DEL_FINAL_SEG && !avisoDelFinal) {
+      avisoDelFinal = con(crear('p', 'aviso-del-rato', t('med.puertas.se_acaba')), { role: 'status', 'data-aviso': 'se-acaba' });
+      raiz.append(avisoDelFinal);
+    }
+  });
   pintar();
 }
 

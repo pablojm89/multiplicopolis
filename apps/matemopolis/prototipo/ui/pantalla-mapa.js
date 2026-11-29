@@ -47,7 +47,7 @@ export function pantallaDelMapa(raiz, ctx) {
         crear('div', 'contador', crear('span', 'rotulo', t('ui.barra.chispas')),
           con(crear('span', 'valor', rombos, t('ui.barra.chispas_valor', { n: v.barra.farol, m: v.barra.farol_caben })), { 'data-dato': 'chispas' })),
         crear('div', 'contador campana', crear('span', 'rotulo', v.barra.aviso_timbre ? t('c1.comun.rotulo.aviso_timbre') : t('ui.barra.campana')), barra(parte)),
-        conTimbre ? boton({ texto: t('c1.comun.boton.timbre_ya'), id: 'timbre', clase: 'estrecho', alPulsar: () => preguntarPorElTimbre(true) }) : null,
+        conTimbre ? boton({ texto: t('c1.comun.boton.timbre_ya'), tecla: 'T', id: 'timbre', clase: 'estrecho', alPulsar: () => preguntarPorElTimbre(true) }) : null,
       ];
     });
   }
@@ -85,6 +85,11 @@ export function pantallaDelMapa(raiz, ctx) {
   // Las líneas que empiezan una tarea no son nunca «lo de Intro»: en el rato sin consigna, un
   // Intro de inercia no puede empezar un turno por el niño.
   const empiezaTarea = (l) => l.id.startsWith('turno-') || l.id === 'ronda';
+  // Tampoco «Elige una obra nueva»: si lo fuera, tres Intros seguidos compraban sin leer (el
+  // primero llevaba el foco a una caja, el segundo abría su panel y el tercero pulsaba
+  // «Construir»), y esa compra contaba como una decisión entre dos obras. Se llega con su
+  // número, con un clic o con las flechas.
+  const noEsDeIntro = (l) => empiezaTarea(l) || l.id === 'compra';
 
   // Con qué se pulsa: un clic con «detail» 0 nace del teclado (Intro o Espacio sobre el botón).
   // Se apunta en el registro, para saber quién juega con teclado y quién con ratón.
@@ -173,7 +178,7 @@ export function pantallaDelMapa(raiz, ctx) {
         const b = boton({ texto: l.titulo, detalle: l.detalle, tecla: l.tecla, clase: 'ancho izquierda', id: `siguiente-${l.tecla}`, alPulsar: l.accion, datos: { linea: l.id } });
         // Lo de Intro es la primera línea, salvo que empiece una tarea fuera del guion: una
         // tarea la empieza el niño queriendo (su número, un clic o el bocadillo), no un Intro.
-        if (empiezaTarea(l)) b.setAttribute('data-tarea-libre', '');
+        if (noEsDeIntro(l)) b.setAttribute('data-tarea-libre', '');
         else if (i === 0 && !v.panel && !guiado) b.setAttribute('data-principal', '');
         piezas.push(b);
       });
@@ -203,6 +208,9 @@ export function pantallaDelMapa(raiz, ctx) {
   function enfocarPanel() {
     (zPanel.el.querySelector('[data-principal]') ?? zPanel.el.querySelector('[data-boton="cerrar"]'))?.focus();
   }
+
+  // Las tiendas entre las que hay que elegir en el paso «¿Qué abrimos primero?» (si no toca, ninguna).
+  const tiendasAElegir = (v) => (v.paso && v.paso.espera.accion === 'comprar' && Array.isArray(v.paso.espera.una_de) && !v.panel ? v.paso.espera.una_de : []);
 
   function datosDeLaCaja(c) {
     const piezas = [];
@@ -263,12 +271,18 @@ export function pantallaDelMapa(raiz, ctx) {
       const rombos = crear('span', 'rombos');
       for (let i = 0; i < v.barra.farol_caben; i += 1) rombos.append(crear('span', `ico chispa${i < v.barra.farol ? '' : ' hueca'}`));
       cara.append(crear('span', 'farol', crear('span', 'dato negrita', t('ui.mapa.farol')), rombos, crear('span', 'dato', ctx.textoN('ui.mapa.farol_valor', 'ui.mapa.farol_valor_una', v.barra.farol))));
-      cara.append(chip(estados[caja.estado], caja.estado === 'abierto' ? 'lleno' : 'raya'));
+      // Antes de «Luz» la Conserjería no duerme: es la única con luz, como dice la portada.
+      cara.append(caja.estado === 'abierto' ? chip(estados.abierto, 'lleno') : chip(t('ui.portada.con_luz'), 'raya'));
     } else {
       cara.append(crear('span', 'dato suave', caja.apodo ?? ''));
       cara.append(crear('span', 'datos', datosDeLaCaja(caja)));
       if (caja.es_la_primera && caja.estado === 'abierto') cara.append(crear('span', 'dato', t('ui.mapa.la_primera')));
       if (v.variante === 'sin-cuentas' && v.fase === 'rato-final' && caja.estado === 'abierto') cara.append(crear('span', 'dato suave', t('ui.mapa.despacha')));
+      // Una tienda con llave y sin abrir que ya atiende: se dice dónde (si no, no se entiende
+      // que tenga bocadillo y turno con el cartel «te faltan 50 ladrillos»).
+      if (caja.estado === 'con-llave' && v.puede.turnos.some((x) => x.lugar === caja.id)) cara.append(crear('span', 'dato suave', t('ui.mapa.puesto')));
+      // «¿Qué abrimos primero?»: cada tienda que se puede elegir enseña su número (1 y 2).
+      if (tiendasAElegir(v).includes(caja.id)) cara.append(crear('kbd', '', teclaDelLugar(caja.id)));
     }
     cara.addEventListener('click', () => abrirPanel(caja.id));
     return crear('div', `hueco-solar ${caja.clase}`, cara, bocadilloDe(v, caja));
@@ -337,7 +351,10 @@ export function pantallaDelMapa(raiz, ctx) {
   // El panel de la caja pulsada
   // -------------------------------------------------------------------------------------------
 
-  function botonesDeObra(v, id) {
+  // «conRonda: false» en el panel de un lugar que además ofrece «Echar una mano»: con los cuatro
+  // botones (la cuenta de gestión, la ronda, el farol y la mano) el panel no cabía a 1024 × 600 y
+  // «Echar una mano» se quedaba fuera. La ronda sigue en el panel de la Conserjería y en la lista.
+  function botonesDeObra(v, id, { conRonda = true } = {}) {
     const piezas = [];
     const gestion = v.puede.gestion.find((g) => g.obra === id);
     const farol = v.puede.farol.find((f) => f.obra === id);
@@ -346,7 +363,7 @@ export function pantallaDelMapa(raiz, ctx) {
       teclasDelPanel.c = conTeclado(accion);
       piezas.push(boton({ texto: t(gestion.boton), detalle: t('ui.panel.gestion_detalle'), tecla: 'C', clase: 'ancho izquierda', id: 'gestion', alPulsar: accion }));
     }
-    if (v.puede.ronda) {
+    if (v.puede.ronda && conRonda) {
       const accion = tareaDeRonda('panel');
       teclasDelPanel.r = conTeclado(accion);
       piezas.push(boton({ texto: t('c1.min5.boton.ronda'), detalle: t('ui.panel.ronda_detalle', { n: ctx.hilo.datos.ronda_de_obra.cuentas }), tecla: 'R', clase: 'ancho izquierda', id: 'ronda', alPulsar: accion }));
@@ -403,6 +420,9 @@ export function pantallaDelMapa(raiz, ctx) {
         const motivos = [];
         if (caja.faltan > 0) motivos.push(t(ctx.prototipo.mapa.falta, { n: caja.faltan }));
         if (v.franja) motivos.push(t('ui.panel.ocupada', { lugar: ctx.conArticulo(v.franja.id) }));
+        // «¿Qué abrimos primero?» y se ha pulsado otra cosa (la cancela): se dice qué toca.
+        const unaDe = v.paso && v.paso.espera.accion === 'comprar' ? v.paso.espera.una_de : null;
+        if (motivos.length === 0 && Array.isArray(unaDe) && !unaDe.includes(id)) motivos.push(t('ui.panel.primero_tienda'));
         if (motivos.length === 0) motivos.push(t('ui.panel.no_toca'));
         piezas.push(con(crear('div', 'porque', motivos.map((m) => crear('p', 'texto negrita', m))), { 'data-porque': true }));
       }
@@ -414,7 +434,7 @@ export function pantallaDelMapa(raiz, ctx) {
       const min = minutosQueQuedan(caja.obra.restante_seg);
       piezas.push(crear('p', 'texto', chip(estados['en-obras'], 'acento'), ' ', min <= 0 ? t('ui.mapa.queda_poco') : t('ui.mapa.quedan', { n: min })));
       piezas.push(barra(1 - caja.obra.restante_seg / caja.obra.total_seg));
-      piezas.push(...botonesDeObra(v, id));
+      piezas.push(...botonesDeObra(v, id, { conRonda: !(turno || guiadaAqui) }));
       if (turno || guiadaAqui) piezas.push(echarUnaMano(false));
     } else if (caja.estado === 'por-inaugurar') {
       piezas.push(crear('p', 'texto', chip(estados['por-inaugurar'], 'acento')));
@@ -458,8 +478,12 @@ export function pantallaDelMapa(raiz, ctx) {
     // El foco va a lo de Intro si lo hay; si no, a la primera línea que no empiece una tarea por
     // su cuenta y, si tampoco, a la primera caja del mapa. Nunca a una línea que empiece una
     // tarea libre: en el rato sin consigna, un Intro de inercia no puede empezar un turno.
+    // En «¿Qué abrimos primero?» va a la primera tienda que se puede elegir (si se quedara en la
+    // Conserjería, con solo el teclado Intro abría y cerraba su panel sin fin).
+    const aElegir = ctx.vista ? tiendasAElegir(ctx.vista) : [];
     const primero = zMapa.el.classList.contains('eligiendo') ? zMapa.el.querySelector('button')
-      : (raiz.querySelector('[data-principal]') ?? zSiguiente.el.querySelector('button:not([data-tarea-libre])') ?? zMapa.el.querySelector('[data-caja]'));
+      : (raiz.querySelector('[data-principal]') ?? (aElegir.length ? zMapa.el.querySelector(`[data-caja="${aElegir[0]}"]`) : null)
+        ?? zSiguiente.el.querySelector('button:not([data-tarea-libre])') ?? zMapa.el.querySelector('[data-caja]'));
     primero?.focus();
   }
 
@@ -504,8 +528,13 @@ export function pantallaDelMapa(raiz, ctx) {
         // La tecla de un lugar empieza su tarea por la vía «tecla» (ni bocadillo ni lista).
         const linea = todas.find((l) => l.tecla === k);
         if (linea) { (linea.accionDeTecla ?? linea.accion)(); return true; }
+        // «¿Qué abrimos primero?»: 1 y 2 abren el panel de su tienda.
+        const tienda = tiendasAElegir(v).find((id) => teclaDelLugar(id) === k);
+        if (tienda) { abrirPanel(tienda); return true; }
         return false;
       }
+      // «Tocar el timbre ya» tiene su tecla (con teclado estaba a quince tabulaciones).
+      if (k === 't' && v.puede.timbre && !v.panel) { preguntarPorElTimbre(true); return true; }
       if (k === 'Enter') return principal();
       return moverConFlecha(zMapa.el, '[data-caja]', k);
     },

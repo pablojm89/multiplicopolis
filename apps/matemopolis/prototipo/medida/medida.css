@@ -77,3 +77,6 @@
 .moneda.en-el-aire { opacity: 0.3; }
 .moneda.volando { position: fixed; z-index: 50; pointer-events: none; margin: 0; box-shadow: 0.3rem 0.3rem 0 var(--gris-5); }
 .moneda.euro.volando { box-shadow: inset 0 0 0 0.35rem var(--gris-3), 0.3rem 0.3rem 0 var(--gris-5); }
+
+/* El aviso de los últimos diez segundos de las puertas: arriba, sin tapar lo que se está haciendo. */
+.aviso-del-rato { position: absolute; top: 0.5rem; left: 50%; transform: translateX(-50%); margin: 0; padding: 0.4rem 1.2rem; border-radius: 0.5rem; background: var(--tinta); color: var(--blanco); font-size: var(--t-titulo); font-weight: 700; z-index: 5; }

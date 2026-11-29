@@ -113,6 +113,7 @@ describe('2. «Quieto» dice si había algo que hacer delante', () => {
       let s = sesion;
       let ms = s.registro.estado.ultimo_ms;
       const hacer = (accion, seg = 0) => { ms += seg * 1000; const r = HILO.aplicar(s, accion, ms); s = r.sesion; return r; };
+      hacer({ tipo: 'empezar-fase' }); // el «Seguir» del timbre: las puertas empiezan, y ya se puede salir de ellas
       hacer({ tipo: 'pasar-de-fase' });
       assert.equal(hayAlgoQueHacer(HILO.vista(s)), true, 'en la lámina de entrada hay algo que hacer: «Seguir»');
       if (HILO.vista(s).puede.recoger_caja > 0) hacer({ tipo: 'recoger-caja' });
@@ -341,12 +342,27 @@ describe('6. Las tablas: «darle la vuelta» solo cuando ayuda', () => {
     for (const destreza of ['tablas-del-2-5-y-10', 'tablas-del-3-4-y-6']) {
       const g = GENERADORES[destreza];
       let giradas = 0;
+      let porLaTabla = 0;
       for (const lugar of g.lugares) {
         for (let semilla = 1; semilla <= 2000; semilla += 1) {
           const cuenta = g.generar({ semilla, escalon: 2, lugar });
           const { grupos, cabe } = cuenta.datos;
           const girada = /^Es lo mismo que/.test(cuenta.masPequeno.texto);
-          if (!girada) { assert.doesNotMatch(cuenta.pista, /^Es como/, cuenta.id); continue; }
+          // Sin girar el problema pequeño, la pista solo cuenta por la tabla («Es como…») con las
+          // del 3, el 4 y el 6 cuando lo que cabe es 7, 8 o 9 (ronda 3): nunca manda contar de 7
+          // en 7, de 8 en 8 o de 9 en 9, que son tablas de 4.º, ni se resuelve sumándolos.
+          // (Con la tabla del 2 sí: «2 bandejas de 8» es 8 y 8, doblar, que ya es fácil.)
+          if (cuenta.datos.tabla !== 2) assert.doesNotMatch(cuenta.pista, /Cuenta de [789] en/, `${cuenta.id}: «${cuenta.pista}»`);
+          const porSuTabla = [3, 4, 6].includes(cuenta.datos.tabla) && grupos === cuenta.datos.tabla && [7, 8, 9].includes(cabe);
+          if (!girada) {
+            if (porSuTabla) {
+              assert.match(cuenta.pista, new RegExp(`^Es como ${cabe} \\p{L}+ de ${grupos}: cuenta de ${grupos} en ${grupos}\\.$`, 'u'), cuenta.id);
+              assert.ok(cuenta.comprobacion.startsWith(`${grupos} + ${grupos}`), `${cuenta.id}: la comprobación suma de ${cabe} en ${cabe}: «${cuenta.comprobacion}»`);
+              assert.match(g.reconocerError(cuenta, cuenta.errores.find((x) => x.codigo === 'el-de-al-lado').respuesta).pista, new RegExp(`cuenta de ${grupos} en ${grupos}`), cuenta.id);
+              porLaTabla += 1;
+            } else assert.doesNotMatch(cuenta.pista, /^Es como/, cuenta.id);
+            continue;
+          }
           giradas += 1;
           assert.ok(![2, 5, 10].includes(cabe), `${cuenta.id}: «${enunciado(cuenta)}» se gira y contar de ${cabe} en ${cabe} ya era fácil`);
           assert.doesNotMatch(cuenta.masPequeno.texto, /en una? \p{L}+ de/u, `${cuenta.id}: pregunta por un solo grupo: «${cuenta.masPequeno.texto}»`);
@@ -356,6 +372,7 @@ describe('6. Las tablas: «darle la vuelta» solo cuando ayuda', () => {
         }
       }
       if (destreza === 'tablas-del-2-5-y-10') assert.ok(giradas > 300, 'ya no se gira ninguna: la prueba no mira nada');
+      if (destreza === 'tablas-del-3-4-y-6') assert.ok(porLaTabla > 300, `solo ${porLaTabla} cuentas del 3, el 4 y el 6 cuentan por su tabla: la prueba no mira nada`);
     }
   });
 
@@ -437,6 +454,7 @@ describe('8. El rato de la lámina de entrada no existe para la economía', () =
     let s = sesion;
     let ms = s.registro.estado.ultimo_ms;
     const hacer = (accion, seg = 0) => { ms += seg * 1000; const r = HILO.aplicar(s, accion, ms); s = r.sesion; return r; };
+    hacer({ tipo: 'empezar-fase' }); // el «Seguir» del timbre: las puertas empiezan, y ya se puede salir de ellas
     hacer({ tipo: 'pasar-de-fase' }); // de las puertas al rato final: la lámina de entrada
     assert.equal(s.fase, 'rato-final');
     const obrasAntes = JSON.stringify(s.partida.obras);

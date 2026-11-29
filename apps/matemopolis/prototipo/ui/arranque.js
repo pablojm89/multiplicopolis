@@ -29,6 +29,7 @@ import { VERSION_DEL_JUEGO } from './version.js';
 import { prepararLaCopia } from './copia.js';
 import { hayOtraPestana } from './pestana-unica.js';
 import { hayAlgoQueHacer } from './que-hacer.js';
+import { crearMedidorDeLoQuieto } from './quieto.js';
 
 const SEGUNDO = 1000;
 // Recargar la página en el acto tarda menos que CORTE_MS: no es un corte. Pasar de una página
@@ -51,6 +52,9 @@ const INERCIA_MS = 400;
 // tecleando números creyendo que viene otra cuenta no empieza un turno ni elige nada sin querer.
 const INERCIA_DE_CIFRAS_MS = 1000;
 
+// Lo que «mira» la pantalla de datos en un ordenador sin ninguna partida: solo las dos marcas.
+const SIN_SESION = Object.freeze({ sesion: null, ui: null });
+
 const raiz = document.getElementById('pantalla');
 const reloj = relojDeVerdad();
 const textosPropios = Object.fromEntries(TEXTOS_DE_LA_PANTALLA.map((t) => [t.clave, t]));
@@ -64,13 +68,12 @@ const app = {
   vista: null,
   clave: null,
   pantalla: null,
-  verDatos: null, // la partida guardada cuyos datos se están mirando, o null
+  verDatos: null, // la partida guardada cuyos datos se están mirando, SIN_SESION (ordenador limpio) o null
   guardadoBien: true,
   cambioMs: 0,
   claveAnterior: null, // la pantalla de antes de la de ahora
-  ultimoToqueMs: null,
+  quieto: null, // el medidor de lo quieto (ui/quieto.js): se monta al cargar los datos
   tics: 0,
-  enRachaQuieta: false, // lleva más de veinte segundos sin tocar nada y ya se ha apuntado un trozo
   anterior: null,
   copia: 'preparando', // cómo va la copia para jugar sin internet (ui/copia.js)
   porRetomar: null, // la partida de hoy que se cortó: espera a que alguien diga «Seguir»
@@ -250,7 +253,8 @@ function recibir(avisos) {
         decir(a.chispas === 1 ? 'ui.calle.farol_una' : 'ui.calle.farol', { n: a.chispas, lugar: conArticulo(a.id) });
         break;
       case 'rebosa-el-farol':
-        decir('ui.calle.rebosa');
+        // «Gástalo en una obra» solo si hay una obra en marcha: sin ninguna, no se puede.
+        decir(app.sesion.partida.obras.length > 0 ? 'ui.calle.rebosa' : 'ui.calle.rebosa_sin_obra');
         break;
       case 'aviso-timbre':
         decir('c1.comun.rotulo.aviso_timbre');
@@ -334,6 +338,8 @@ function pintar(avisos = []) {
   app.vista = app.sesion ? app.hilo.vista(app.sesion) : null;
   const clave = claveDeAhora();
   if (PAGINAS_DE_MEDIDA[clave]) { irA(PAGINAS_DE_MEDIDA[clave]); return; }
+  // Lo que el juego ofrece desde ahora, y en qué pantalla: de aquí sale «con algo que hacer».
+  app.quieto.poner(hayAlgoQueHacer(app.vista), clave, reloj.ahoraMs());
   if (clave !== app.clave) {
     if (app.pantalla) app.pantalla.quitar?.();
     app.claveAnterior = app.clave;
@@ -389,7 +395,7 @@ function empezarSesion(puesto) {
     navegador: navegadorDeAhora(),
   });
   app.ui = uiNueva();
-  app.ultimoToqueMs = reloj.ahoraMs();
+  app.quieto.empezar(reloj.ahoraMs());
   guardar();
   pintar();
 }
@@ -399,7 +405,7 @@ function empezarSesion(puesto) {
 function retomarSesion(guardada) {
   app.sesion = app.hilo.retomar(guardada.sesion, reloj.ahoraMs());
   app.ui = { ...uiNueva(), ...(guardada.ui ?? {}), puerta: null, cambio_de_pagina: false }; // la puerta abierta se cierra, como en el registro
-  app.ultimoToqueMs = reloj.ahoraMs();
+  app.quieto.empezar(reloj.ahoraMs());
   if (!app.sesion.tarea && FASES_CON_CAMPANA.includes(app.sesion.fase) && app.sesion.partida.jornada?.abierta) {
     const quedan = app.hilo.vista(app.sesion).barra.campana?.quedan_seg ?? 0;
     decir('c1.vuelta.cortada', { n: Math.ceil(quedan / 60) });
@@ -421,7 +427,7 @@ function vieneDeOtraPagina(guardada) {
 function seguirTrasCambiarDePagina(guardada) {
   app.sesion = guardada.sesion;
   app.ui = { ...uiNueva(), ...(guardada.ui ?? {}), cambio_de_pagina: false };
-  app.ultimoToqueMs = reloj.ahoraMs();
+  app.quieto.empezar(reloj.ahoraMs());
   aplicar({ tipo: 'pestana', oculta: false });
   guardar();
 }
@@ -606,26 +612,21 @@ function tic() {
 }
 
 // Más de veinte segundos sin tocar nada se apuntan como «quieto» (sección 08, apartado 12.2).
-// Se apunta a trozos, mientras dura: así cada trozo cae en la fase y en la pantalla en las que
-// pasó, y no en las de cuando el niño vuelve a tocar. Los trozos de un mismo rato suman el rato.
+// Se apunta a trozos, mientras dura: cada trozo lleva la pantalla en la que pasó y dice si el
+// juego ofrecía algo que hacer DESDE HACÍA VEINTE SEGUNDOS O MÁS (ui/quieto.js). Lo que sale
+// tras una espera y se pulsa en dos segundos no es «quieto teniendo algo que hacer».
 function apuntarLoQuieto(alTocar) {
-  if (!app.sesion || app.ultimoToqueMs === null || !app.clave) return;
-  const ahora = reloj.ahoraMs();
-  const quieto = (ahora - app.ultimoToqueMs) / SEGUNDO;
+  if (!app.sesion || !app.clave || !app.quieto) return;
+  const trozos = app.quieto.mirar(reloj.ahoraMs(), alTocar);
   const fase = app.sesion.fase;
-  const cuenta = fase !== 'entrada' && fase !== 'terminar';
-  const hayTrozo = quieto >= app.prototipo.medida.quieto_desde_seg || (alTocar && app.enRachaQuieta && quieto >= 0.1);
-  if (cuenta && hayTrozo) {
+  if (fase === 'entrada' || fase === 'terminar') return;
+  for (const campos of trozos) {
     try {
-      // «con_algo_que_hacer» se mira en lo último pintado: lo que el niño tenía delante mientras estaba quieto.
-      aplicar({ tipo: 'apuntar', suceso: 'quieto', campos: { seg: Math.round(quieto * 10) / 10, pantalla: app.clave, con_algo_que_hacer: hayAlgoQueHacer(app.vista) } });
+      aplicar({ tipo: 'apuntar', suceso: 'quieto', campos });
     } catch (fallo) {
       apuntarFallo(fallo);
     }
-    app.ultimoToqueMs = ahora;
-    app.enRachaQuieta = !alTocar;
   }
-  if (alTocar) { app.ultimoToqueMs = ahora; app.enRachaQuieta = false; }
 }
 
 function tocar() {
@@ -671,13 +672,14 @@ function alPulsarConTeclado(ev) {
 function alCambiarLaPestana() {
   if (!app.sesion || app.saliendo) return;
   hacer({ tipo: 'pestana', oculta: document.hidden });
-  if (!document.hidden) { app.ultimoToqueMs = reloj.ahoraMs(); app.enRachaQuieta = false; } else guardar();
+  if (!document.hidden) app.quieto.empezar(reloj.ahoraMs()); else guardar();
 }
 
 async function arrancar() {
   try {
     const [economia, prototipo, textos] = await Promise.all([pedir(DATOS.economia), pedir(DATOS.prototipo), pedir(DATOS.textos)]);
     app.prototipo = prototipo;
+    app.quieto = crearMedidorDeLoQuieto({ desdeSeg: prototipo.medida.quieto_desde_seg });
     app.textos = textos;
     app.hilo = crearHilo({ economia, prototipo, textos, regla: crearReglaFija(prototipo.escalones), conRed: true, version_juego: VERSION_DEL_JUEGO });
   } catch (fallo) {
@@ -705,8 +707,11 @@ async function arrancar() {
       app.ui = { ...uiNueva(), ...guardada.ui };
     } else if (guardada.sesion.registro.cabecera.fecha === reloj.hoy()) {
       try {
-        if (vieneDeOtraPagina(guardada)) seguirTrasCambiarDePagina(guardada); // de una pieza de medida: se sigue sin más
-        else if (guardada.sesion.fase === 'entrada') { app.sesion = guardada.sesion; app.ui = { ...uiNueva(), ...(guardada.ui ?? {}) }; } // aún en la portada: no hay nada que retomar
+        // Aún en la portada (se eligió un número y no se pulsó «Empezar»): no hay nada dentro. No
+        // se sigue, ni recargando en el acto: se quita y se vuelve a pedir el número. Así el puesto
+        // de prueba con el que alguien abrió el ordenador no se queda para el niño que se siente después.
+        if (guardada.sesion.fase === 'entrada') guardado.quitar();
+        else if (vieneDeOtraPagina(guardada)) seguirTrasCambiarDePagina(guardada); // de una pieza de medida: se sigue sin más
         else app.porRetomar = guardada; // un corte de verdad: se pregunta antes de seguir («Puesto 4. Seguimos…»)
       } catch (fallo) {
         console.error(fallo);
@@ -714,15 +719,19 @@ async function arrancar() {
         app.anterior = guardada;
       }
     } else {
-      // La de otro día no se sigue jugando (el prototipo no guarda entre semanas), pero no se pierde.
-      app.anterior = guardada;
+      // La de otro día no se sigue jugando (el prototipo no guarda entre semanas), pero no se
+      // pierde. Si no pasó de la portada no tiene nada dentro: se quita sin más.
+      if (guardada.sesion.fase === 'entrada') guardado.quitar();
+      else app.anterior = guardada;
     }
   }
-  // «#datos» al final de la dirección abre la pantalla de datos: es la puerta del maestro.
+  // «#datos» al final de la dirección abre la pantalla de datos: es la puerta del maestro, y la
+  // única. Abre SIEMPRE: en un ordenador sin ninguna partida enseña solo las dos marcas, que es
+  // lo que el maestro deja puesto antes de la sesión (apartado 9.1 del plan).
   const mirarLaDireccion = () => {
     if (window.location.hash !== '#datos') return false;
-    app.verDatos = app.sesion ? { sesion: app.sesion, ui: app.ui } : (app.porRetomar ?? app.anterior);
-    return Boolean(app.verDatos);
+    app.verDatos = app.sesion ? { sesion: app.sesion, ui: app.ui } : (app.porRetomar ?? app.anterior ?? SIN_SESION);
+    return true;
   };
   mirarLaDireccion();
   window.addEventListener('hashchange', () => { if (mirarLaDireccion()) pintar(); });

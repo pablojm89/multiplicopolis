@@ -220,11 +220,16 @@ function llenarYContar(base, e) {
     },
     solucion: { filas: f, total },
     comprobacion: comoSuma(f, c),
-    errores: erroresDelTotal(base, e, false, true),
+    // Aquí las filas se llenan en el dibujo: quien llena una de más lo que ha hecho es llenar
+    // otras filas, y la pista se lo dice con sus números («Son 2 filas, no 3»).
+    errores: erroresDelTotal(base, e, false, true).map((error) => (error.codigo === 'una-fila-de-mas-o-de-menos' ? { ...error, pista: pistaDeOtrasFilas(e, f, error.respuesta.filas) } : error)),
     pista: pistaDelTotal(base, e),
     masPequeno: pequenoDelTotal(base, e),
   };
 }
+
+/** «Son 2 filas, no 4. Vacía las que sobran.»: cuando el niño ha llenado más filas, o menos, de las que se piden. */
+const pistaDeOtrasFilas = (e, pedidas, llenadas) => `Son ${pedidas} ${e.grupos}, no ${llenadas}. ${llenadas > pedidas ? `Vacía ${e.los} que sobran` : `Llena ${e.los} que faltan`}.`;
 
 // Escalón 2: «4 bancales con 6 lechugas cada uno. ¿Cuántas lechugas pides?», y «☐ × 6 = ☐».
 function sumaYMultiplicacion(base, e) {
@@ -293,12 +298,18 @@ function alReves(base, e) {
       },
     ],
     pista: `Ve poniendo ${e.grupos} de ${c} hasta llegar a ${total}.`,
-    masPequeno: {
-      texto: `Dos ${e.grupos} de ${c} son ${sumaRepetida(2, c)}. ¿${e.cuantasCosas} hay en tres ${e.grupos}?`,
-      solucion: { hay: sumaRepetida(3, c) },
-      unidad: e.cosas,
-    },
+    masPequeno: pequenoAlReves(base, e),
   };
+}
+
+// El problema más pequeño de «al revés»: un paso del camino, nunca la cuenta entera. Con tres
+// filas, «¿cuántas hay en tres filas?» sería el total, que está escrito en el enunciado (el niño
+// lo copiaría y ya sabría que son 3): se queda en dos, y desde ahí falta una. Con dos, en una.
+function pequenoAlReves(base, e) {
+  const { filas: f, porFila: c } = base.datos;
+  if (f <= 2) return { texto: `Pon ${e.un} ${e.grupo} de ${c}. ¿${e.cuantasCosas} ${e.cosas} faltan por poner?`, solucion: { faltan: base.datos.total - c }, unidad: e.cosas };
+  if (f === 3) return { texto: `Pon dos ${e.grupos} de ${c}. ¿${e.cuantasCosas} ${e.cosas} llevas puestas?`.replace('puestas', e.cosas === 'molletes' ? 'puestos' : 'puestas'), solucion: { llevas: sumaRepetida(2, c) }, unidad: e.cosas };
+  return { texto: `Dos ${e.grupos} de ${c} son ${sumaRepetida(2, c)}. ¿${e.cuantasCosas} hay en tres ${e.grupos}?`, solucion: { hay: sumaRepetida(3, c) }, unidad: e.cosas };
 }
 
 /**
@@ -312,6 +323,14 @@ function alReves(base, e) {
 export function reconocerError(cuenta, dada) {
   if (!dada || typeof dada !== 'object') return null;
   if (Object.keys(cuenta.solucion).every((id) => dada[id] === cuenta.solucion[id])) return null;
+  // Cuando las filas se llenan en el dibujo («Llena 2 filas de 5») y el niño llena otras (4), el
+  // error es ese, diga lo que diga del total (que puede estar bien contado: 20): la pista de
+  // «cuenta de 5 en 5» no le diría nada. Es el error «filas de más o de menos» de la ficha, con
+  // una fila o con varias, y con su pista propia. Va antes que los demás.
+  const deLlenar = cuenta.responder.casillas.some((c) => c.id === 'filas' && c.origen === 'dibujo');
+  if (deLlenar && Number.isInteger(dada.filas) && dada.filas !== cuenta.solucion.filas) {
+    return { codigo: 'una-fila-de-mas-o-de-menos', pista: pistaDeOtrasFilas(ESCENAS[cuenta.lugar], cuenta.solucion.filas, dada.filas) };
+  }
   for (const error of cuenta.errores) {
     if (error.valores.includes(dada[error.casilla])) return { codigo: error.codigo, pista: error.pista ?? errores[error.codigo] };
   }
@@ -408,6 +427,21 @@ const EJEMPLOS_DE_VARIANTE = Object.freeze({
   },
 });
 
+// Ejemplos del escalón 3 sin 7, 8 ni 9, para quien pide «maximo: 6» (el prototipo): a una cuenta
+// con factores hasta 6 no se le enseña «5 filas de 7» ni «por la tabla: 4 × 8».
+const EJEMPLOS_HASTA_6 = Object.freeze({
+  'tal-cual': [
+    { variante: 'tal-cual', lugar: 'panaderia', filas: 4, porFila: 6, pasos: ['Son 4 filas con 6 molletes cada una.', 'Fila a fila: 6, 12, 18, 24.', 'Al revés sale lo mismo: 6 × 4 = 24.', 'Hay 24 molletes.'], respuesta: '24 molletes' },
+    { variante: 'tal-cual', lugar: 'panaderia', filas: 5, porFila: 3, pasos: ['Son 5 filas con 3 molletes cada una.', 'Fila a fila: 3, 6, 9, 12, 15.', 'Al revés sale lo mismo: 3 × 5 = 15.', 'Hay 15 molletes.'], respuesta: '15 molletes' },
+    { variante: 'tal-cual', lugar: 'panaderia', filas: 3, porFila: 6, pasos: ['Son 3 filas con 6 molletes cada una.', 'Fila a fila: 6, 12, 18.', 'Al revés sale lo mismo: 6 × 3 = 18.', 'Hay 18 molletes.'], respuesta: '18 molletes' },
+  ],
+  'al-reves': [
+    { variante: 'al-reves', lugar: 'panaderia', filas: 4, porFila: 6, pasos: ['Pongo filas de 6 hasta llegar a 24.', 'Cuento: 6, 12, 18, 24.', 'Han salido 4 filas. La prueba: 4 × 6 = 24.'], respuesta: '4 filas' },
+    { variante: 'al-reves', lugar: 'panaderia', filas: 5, porFila: 3, pasos: ['Pongo filas de 3 hasta llegar a 15.', 'Cuento: 3, 6, 9, 12, 15.', 'Han salido 5 filas. La prueba: 5 × 3 = 15.'], respuesta: '5 filas' },
+    { variante: 'al-reves', lugar: 'panaderia', filas: 3, porFila: 6, pasos: ['Pongo filas de 6 hasta llegar a 18.', 'Cuento: 6, 12, 18.', 'Han salido 3 filas. La prueba: 3 × 6 = 18.'], respuesta: '3 filas' },
+  ],
+});
+
 /** Dice si un ejemplo enseñaría resuelta la cuenta de delante: los mismos dos números, el mismo total o la misma respuesta. */
 function coincideCon(elegido, cuenta) {
   if (!cuenta || !cuenta.datos) return false;
@@ -427,8 +461,14 @@ export function ejemplo(escalon, cuenta = null) {
   const delMapa = Number.isInteger(escalon) ? EJEMPLOS[escalon] : null;
   if (!delMapa) throw new RangeError(`Escalón desconocido: ${escalon}`);
   // Si la cuenta de delante es de una variante con ejemplo propio (la que pregunta al revés), sale ese.
-  const lista = (cuenta && EJEMPLOS_DE_VARIANTE[escalon]?.[cuenta.variante]) || [delMapa, OTROS_EJEMPLOS[escalon]];
-  const elegido = coincideCon(lista[0], cuenta) ? lista[1] : lista[0];
+  let lista = (cuenta && EJEMPLOS_DE_VARIANTE[escalon]?.[cuenta.variante]) || [delMapa, OTROS_EJEMPLOS[escalon]];
+  // Si la cuenta de delante se pidió con tope («maximo»), el ejemplo tampoco lo pasa.
+  const tope = cuenta?.maximo ?? null;
+  if (tope !== null && lista.some((ej) => ej.filas > tope || ej.porFila > tope)) {
+    const sinPasarse = [...lista, ...(EJEMPLOS_HASTA_6[cuenta.variante === 'al-reves' ? 'al-reves' : 'tal-cual'] ?? [])].filter((ej) => ej.filas <= tope && ej.porFila <= tope);
+    if (sinPasarse.length > 0) lista = sinPasarse;
+  }
+  const elegido = lista.find((ej) => !coincideCon(ej, cuenta)) ?? lista[lista.length - 1];
   const { variante, lugar, filas, porFila, pasos, respuesta } = elegido;
   const hecha = fabricar({ semilla: 0, escalon, variante, lugar, sinContar: false, filas, porFila });
   return { estilo: 'tradicional', texto: hecha.texto, dibujo: hecha.dibujo, pasos: [...pasos], solucion: hecha.solucion, respuesta };

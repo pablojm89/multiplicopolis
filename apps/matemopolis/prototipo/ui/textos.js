@@ -12,13 +12,12 @@ export const TEXTOS_DE_LA_PANTALLA = Object.freeze([
   // La entrada
   { clave: 'ui.entrada.puesto', quien: 'juego', tipo: 'rotulo', texto: 'Puesto {n}' },
   { clave: 'ui.entrada.ayuda', quien: 'juego', tipo: 'rotulo', texto: 'Está en el papel de tu mesa. Después, pulsa «Entrar».' },
-  { clave: 'ui.entrada.guardada', quien: 'juego', tipo: 'rotulo', texto: 'En este ordenador hay una partida guardada aparte.' },
+  { clave: 'ui.entrada.guardada', quien: 'juego', tipo: 'rotulo', texto: 'Hay otra partida guardada aparte. La ve tu maestro.' },
   { clave: 'ui.entrada.borrado', quien: 'juego', tipo: 'rotulo', texto: 'Borrado: no queda nada guardado en este ordenador.' },
   { clave: 'ui.portada.no_es', quien: 'juego', tipo: 'boton', texto: 'No es mi puesto' },
   { clave: 'ui.portada.con_luz', quien: 'juego', tipo: 'rotulo', texto: 'CON LUZ' },
   { clave: 'ui.pestana.otra', quien: 'juego', tipo: 'rotulo', texto: 'El juego ya está abierto en otra pestaña.' },
   { clave: 'ui.pestana.cierra', quien: 'juego', tipo: 'rotulo', texto: 'Cierra esta pestaña y sigue en la otra.' },
-  { clave: 'ui.entrada.datos', quien: 'juego', tipo: 'boton', texto: 'Ver sus datos' },
   { clave: 'ui.portada.dormido', quien: 'juego', tipo: 'rotulo', texto: 'El barrio duerme. Solo hay luz en la Conserjería.' },
   { clave: 'ui.portada.version', quien: 'juego', tipo: 'rotulo', texto: 'Versión {n}' },
   // La copia para jugar sin internet (ui/copia.js): lo lee el maestro al abrir el juego
@@ -69,6 +68,8 @@ export const TEXTOS_DE_LA_PANTALLA = Object.freeze([
   { clave: 'ui.panel.construir_detalle', quien: 'juego', tipo: 'rotulo', texto: '{n} ladrillos · tarda {m} min' },
   { clave: 'ui.panel.ocupada', quien: 'juego', tipo: 'rotulo', texto: 'La cuadrilla está en {lugar}. Espera a que acabe.' },
   { clave: 'ui.panel.no_toca', quien: 'juego', tipo: 'rotulo', texto: 'Ahora toca otra cosa. Mira «Lo siguiente».' },
+  { clave: 'ui.panel.primero_tienda', quien: 'juego', tipo: 'rotulo', texto: 'Primero, una tienda: la Panadería o la Papelería.' },
+  { clave: 'ui.mapa.puesto', quien: 'juego', tipo: 'rotulo', texto: 'Ya despacha, en un puesto' },
   { clave: 'ui.panel.dormido', quien: 'juego', tipo: 'rotulo', texto: 'Todavía duerme. Le falta su llave.' },
   { clave: 'ui.panel.mano', quien: 'juego', tipo: 'boton', texto: 'Echar una mano' },
   { clave: 'ui.panel.mano_detalle', quien: 'juego', tipo: 'rotulo', texto: 'Turno de {n} clientes' },
@@ -130,6 +131,7 @@ export const TEXTOS_DE_LA_PANTALLA = Object.freeze([
   { clave: 'ui.calle.farol', quien: 'reme', tipo: 'bocadillo', texto: 'Farol gastado: {n} chispas para {lugar}.' },
   { clave: 'ui.calle.farol_una', quien: 'reme', tipo: 'bocadillo', texto: 'Farol gastado: 1 chispa para {lugar}.' },
   { clave: 'ui.calle.rebosa', quien: 'reme', tipo: 'bocadillo', texto: 'El farol está lleno. Gástalo en una obra.' },
+  { clave: 'ui.calle.rebosa_sin_obra', quien: 'reme', tipo: 'bocadillo', texto: 'El farol está lleno. Guárdalo para la próxima obra.' },
   { clave: 'ui.calle.abierto', quien: 'dire', tipo: 'bocadillo', texto: '{lugar}: persiana arriba. Buen trabajo.' },
   { clave: 'ui.calle.hecho', quien: 'dire', tipo: 'bocadillo', texto: '{lugar}: ya está en su sitio. Buen trabajo.' },
 
@@ -157,8 +159,7 @@ export const TEXTOS_DE_LA_PANTALLA = Object.freeze([
   { clave: 'ui.final.titulo', quien: 'juego', tipo: 'rotulo', texto: 'El último rato' },
   { clave: 'ui.retomar.seguimos', quien: 'reme', tipo: 'bocadillo', texto: 'Seguimos donde lo dejaste.' },
   { clave: 'ui.retomar.seguir', quien: 'juego', tipo: 'boton', texto: 'Seguir' },
-  { clave: 'ui.retomar.maestro', quien: 'juego', tipo: 'rotulo', texto: 'Solo para tu maestro:' },
-  { clave: 'ui.retomar.no_es', quien: 'juego', tipo: 'boton', texto: 'No es este puesto' },
+  { clave: 'ui.retomar.maestro', quien: 'juego', tipo: 'rotulo', texto: 'Si no es tu puesto, avisa a tu maestro.' },
 
   // El timbre y su resumen
   { clave: 'ui.resumen.abierto', quien: 'juego', tipo: 'resumen', texto: 'Hoy has abierto: {lista}.' },
@@ -166,6 +167,7 @@ export const TEXTOS_DE_LA_PANTALLA = Object.freeze([
   { clave: 'ui.resumen.nada_abierto', quien: 'juego', tipo: 'resumen', texto: 'Hoy no has abierto nada nuevo.' },
   { clave: 'ui.resumen.puertas', quien: 'juego', tipo: 'resumen', texto: 'Ahora, cinco minutos con tres puertas.' },
   { clave: 'ui.resumen.final', quien: 'juego', tipo: 'resumen', texto: 'Ya solo queda leer tres preguntas.' },
+  { clave: 'ui.resumen.final_monedas', quien: 'juego', tipo: 'resumen', texto: 'Quedan el cajón de monedas y tres preguntas.' },
   { clave: 'ui.resumen.espera', quien: 'juego', tipo: 'rotulo', texto: 'El botón se enciende en tres segundos.' },
 
   // El final
@@ -229,6 +231,9 @@ export const PISTA_DE = Object.freeze({
 /** Los textos de la pantalla, solo para quien los lee con ojos de maestro (la pantalla de datos). */
 export const ROTULOS_DE_DATOS = Object.freeze({
   titulo: 'Datos de este puesto',
+  titulo_sin_sesion: 'Este ordenador · todavía no hay ninguna partida',
+  sin_sesion: 'Aquí solo se deciden las dos marcas de este ordenador. Los números salen cuando hay una partida.',
+  volver_sin_sesion: 'Volver a la entrada',
   guardado_si: 'El registro está guardado en este navegador.',
   guardado_no: 'Este navegador NO deja guardar: copia estos números a mano.',
   descargar: 'Descargar el archivo',
@@ -249,6 +254,10 @@ export const ROTULOS_DE_DATOS = Object.freeze({
   marca_descarga_si: 'Descarga al terminar: SÍ',
   marca_descarga_no: 'Descarga al terminar: NO',
   cambiar: 'Pulsa para cambiar',
+  marca_seguro: '¿Cambiar esta marca del ordenador? Es cosa del maestro.',
+  marca_palabra: 'CAMBIAR',
+  descargar_seguro: 'Este ordenador está marcado para NO descargar (sin visto bueno de la dirección). ¿Descargar de todos modos?',
+  descargar_palabra: 'DESCARGAR',
   hay_aparte: 'En este navegador hay además otra partida apartada.',
   apartada: 'Esta es la partida apartada, no la de ahora.',
   anterior: 'Descargar la partida anterior',
