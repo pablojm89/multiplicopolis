@@ -22,7 +22,24 @@ Decisiones en `PLAN.md`; lo hablado con Pablo, en `BITACORA.md`.
 En `prototipo/ui/`: `arranque.js` (carga, guarda, elige pantalla y lleva a las piezas de medida),
 `pantalla-mapa.js`, `pantalla-tarea.js`, `laminas.js` (inauguración, timbres, entradas, vuelta
 tras un corte, final), `pantalla-datos.js` (la puerta del maestro: `#datos`), `guardado.js`,
-`pestana-unica.js`, `textos.js`.
+`pestana-unica.js`, `que-hacer.js` (¿ofrece el juego algo que hacer ahora?), `textos.js`.
+
+## Lo que hay que saber antes de tocar el hilo o las pantallas
+
+- **El reloj de cada fase arranca con el «Seguir» de su lámina** (acción `empezar-fase`): la
+  campana de la parte B y del rato final, y los cinco minutos de las puertas. Mientras se lee la
+  lámina solo se puede recoger la caja de la noche. Quien juegue por el hilo (pruebas, robots)
+  tiene que mandar `empezar-fase` tras entrar en `parte-b`, `puertas` y `rato-final`.
+- **Por dónde se empieza una tarea** (`llego_por`): `bocadillo`, `panel`, `tecla` (el número del
+  lugar: 1, 2, 3; la ronda, 4) y `lo-siguiente` (pulsar la línea de la lista). La fila 3 del
+  piloto cuenta las tres primeras. Se apunta además con qué se pulsó (`con`: teclado o ratón).
+- **«Quieto» dice si había algo que hacer** (`con_algo_que_hacer`). Sin cuentas casi nunca hay
+  nada que pulsar: la fila 6 compara lo quieto *teniendo algo que hacer*, no lo quieto a secas.
+- **Los ajustes del piloto** (`datos/prototipo.json`, `destrezas.ajustes_del_piloto`): lo que el
+  hilo le pide a un generador en un escalón (saco cerrado en el reparto del escalón 2; sin 7, 8,
+  9 ni docena en los escalones 3). Los generadores, sin esas opciones, fabrican lo de su ficha.
+- **Las dos marcas del maestro** (por ordenador, en la pantalla de datos): «hace el cajón de
+  monedas» y «"Terminar" no descarga». El pie de la entrada las enseña. «Borrar del todo» no las quita.
 
 ## Cómo se prueba
 
@@ -31,8 +48,10 @@ tras un corte, final), `pantalla-datos.js` (la puerta del maestro: `#datos`), `g
 - **El robot:** `node herramientas/robot-prototipo.js` (200 partidas por robot, con semilla).
 - **En un navegador de verdad** (Playwright y Chromium instalados; servidor: `node .claude/serve.js`):
   `node prototipo/herramientas/jugar.js --camino=raton --capturas=/ruta/fuera/del/repo`
-  y `--camino=teclado --ancho=1024 --alto=600 --puesto=4`. Recorre la sesión entera, pasa por
-  las tres páginas de medida y da pega si ve relleno o si el archivo no trae puertas y enunciados.
+  y `--camino=teclado --ancho=1024 --alto=600 --puesto=4 --sin-descarga`. Recorre la sesión
+  entera, pasa por las puertas y los enunciados (por el cajón de monedas NO pasa: se prueba a
+  mano en `monedas.html`) y da pega si ve relleno o si el archivo no trae puertas y enunciados.
+  Al final dice cuánto mide lo más pequeño que se pulsa, contra los 64 píxeles de la tarea 11.
 - **Después de tocar cualquier archivo del juego:** `node herramientas/lista-de-archivos.js`
   (si no, los ordenadores que ya tienen su copia sin internet siguen con la vieja).
 - Se abre en `http://localhost:4321/apps/matemopolis/prototipo/`.
@@ -48,17 +67,31 @@ tras un corte, final), `pantalla-datos.js` (la puerta del maestro: `#datos`), `g
 ## Datos
 
 - `localStorage`, prefijo `matemopolis-p0-`: `sesion` (la partida de ahora, con su registro),
-  `anterior` (la apartada con «Empezar otra») y `monedas` (la marca del maestro para el cajón).
-  «Borrar del todo» (pantalla de datos) quita las tres.
+  `anterior` (la apartada con «Empezar otra») y las dos marcas del maestro, `monedas` y
+  `sin-descarga`. «Borrar del todo» (pantalla de datos; pide teclear «BORRAR») quita las dos
+  sesiones y deja las marcas, que son ajustes del ordenador.
+- La pantalla de datos se abre SOLO con `#datos` al final de la dirección: tras «Terminar» el
+  niño ve «Guardado», sin botón ni tecla que lleve a ella.
 - El archivo del piloto: `matemopolis-piloto-P07-AAAA-MM-DD-xxxxxx.json` (puesto, fecha e
   identificador de sesión al azar). Es un dato seudonimizado: no va al repositorio.
 
 ## Problemas conocidos / pendientes
 
-- A 1024 × 600 lo que se pulsa mide 48 px (4 rem de 12 px), no los 64 del criterio de la tarea 11:
-  hay que decidirlo mirando los ordenadores del piloto.
+Para decidir con Pablo (están contados en `PLAN.md`, apartado 6 ter):
+
+- A 1024 × 600 lo que se pulsa mide 48 px (4 rem de 12 px), no los 64 del criterio de la tarea 11.
+  Subirlo pide recolocar casi todas las pantallas: se decide mirando los portátiles del piloto.
+  `jugar.js` lo mide y lo dice en su última línea.
 - La sesión no cabe en la hora del guion para el alumno lento, y la parte A no llega a la
   cancela con su tope de 7 minutos (preguntas 2 y 8 del plan).
-- Los escalones 1 y 2 de repartir se aciertan llenando hasta vaciar el montón (ficha 3.15 contra
-  apartado 4.1: el saco cerrado).
-- La campana de la parte B y la del rato final corren mientras se lee la lámina de entrada.
+- En la ronda de obra, a quien tarda un minuto por cuenta un minuto de tarea le adelanta justo
+  el doble, y menos si falla (es de `datos/economia.json`, que aquí no se toca).
+- Los ejemplos del mapa de destrezas escriben la división con «÷» y los de sumar «de cabeza»
+  van en columna («me llevo una»): son del mapa, de solo lectura.
+- El problema pequeño del reparto del escalón 2 dice las bolsas llenas (viene del anexo A de la
+  sección 08), y las cuentas del reparto y de filas del escalón 2 no tienen dueño ni motivo.
+- En la hora del piloto casi nadie pasará del escalón 1 de sumar y restar (las cinco cuentas de
+  la primera ronda son fijas y no mueven el escalón).
+- La hoja de observación (apartado 9.3 del plan) no tiene sitio para copiar los números de la
+  pantalla de datos, ni fila de «teclado o ratón», ni de qué puestos hacen el cajón de monedas.
+- El dibujo del error se ve pequeño a 1024 × 600 (el teclado de números ocupa media pantalla).

@@ -54,11 +54,11 @@ const RANGOS = Object.freeze({
 
 // Las palabras que cambian con el género del grupo: «una fila» o «un bancal».
 const DE_FILA = Object.freeze({
-  un: 'una', Un: 'Una', uno: 'una', otro: 'la otra', los: 'las', losDos: 'las dos', demas: 'las demás', tapados: 'tapadas',
+  un: 'una', Un: 'Una', uno: 'una', otro: 'la otra', los: 'las', losDos: 'las dos', demas: 'las demás', tapados: 'tapadas', solo: 'sola', enEl: 'ella',
   cuantosGrupos: 'Cuántas', senalandolos: 'señalándolas', unoDos: 'una, dos…', elQue: 'la que',
 });
 const DE_BANCAL = Object.freeze({
-  un: 'un', Un: 'Un', uno: 'uno', otro: 'el otro', los: 'los', losDos: 'los dos', demas: 'los demás', tapados: 'tapados',
+  un: 'un', Un: 'Un', uno: 'uno', otro: 'el otro', los: 'los', losDos: 'los dos', demas: 'los demás', tapados: 'tapados', solo: 'solo', enEl: 'él',
   cuantosGrupos: 'Cuántos', senalandolos: 'señalándolos', unoDos: 'uno, dos…', elQue: 'el que',
 });
 
@@ -120,8 +120,11 @@ export function cuantosDibujos(escalon, variante) {
  *   variante   una de las de «variantes[escalon]»; si no se dice, se sortea
  *   lugar      uno de «lugares»: solo cambia las palabras
  *   sinContar  true si el dibujo no debe dejar contar la respuesta de uno en uno
+ *   maximo     optativo: el factor más grande que puede salir (filas y cosas por fila). La
+ *              ficha 3.12 lleva el escalón 3 hasta 9 × 9; quien no trabaja todavía las tablas
+ *              del 7, el 8 y el 9 (el prototipo) pide «maximo: 6». Sin él, el rango de la ficha.
  */
-export function generar({ semilla, escalon, variante = null, lugar = 'panaderia', sinContar = false }) {
+export function generar({ semilla, escalon, variante = null, lugar = 'panaderia', sinContar = false, maximo = null }) {
   // El escalón tiene que ser el número 1, 2 o 3: con el texto «1» saldría una cuenta de otro escalón.
   if (!Number.isInteger(escalon) || !variantes[escalon]) throw new RangeError(`Escalón desconocido: ${escalon}`);
   if (!lugares.includes(lugar)) throw new RangeError(`Esta destreza no sale en «${lugar}»`);
@@ -131,8 +134,16 @@ export function generar({ semilla, escalon, variante = null, lugar = 'panaderia'
   const sorteada = azar.elegir(variantes[escalon]);
   const v = variante ?? sorteada;
   if (!variantes[escalon].includes(v)) throw new RangeError(`La variante «${v}» no es del escalón ${escalon}`);
-  const [filas, porFila] = azar.elegir(DIBUJOS[escalon][v]);
-  return fabricar({ semilla, escalon, variante: v, lugar, sinContar: Boolean(sinContar), filas, porFila });
+  let dibujos = DIBUJOS[escalon][v];
+  if (maximo !== null) {
+    if (!Number.isInteger(maximo)) throw new RangeError(`«maximo» es un número entero y ha llegado «${maximo}»`);
+    dibujos = dibujos.filter(([f, c]) => f <= maximo && c <= maximo);
+    if (dibujos.length < 2) throw new RangeError(`Con «maximo: ${maximo}» no quedan cuentas en el escalón ${escalon}`);
+  }
+  const [filas, porFila] = azar.elegir(dibujos);
+  const cuenta = fabricar({ semilla, escalon, variante: v, lugar, sinContar: Boolean(sinContar), filas, porFila });
+  // Lo pedido se queda en la cuenta: la gemela se fabrica con el mismo tope.
+  return maximo === null ? cuenta : { ...cuenta, maximo };
 }
 
 /** Monta la cuenta de unos números ya elegidos. Es la misma para «generar» y para «ejemplo». */
@@ -174,18 +185,23 @@ function erroresDelTotal(base, e, tapado, conFilas) {
     },
     {
       respuesta: respuesta(f + 1, (f + 1) * c), codigo: 'una-fila-de-mas-o-de-menos', casilla: 'total', valores: [(f + 1) * c, (f - 1) * c],
-      pista: `Cuenta ${e.los} ${e.grupos} ${e.senalandolos}: ${e.unoDos}${tapado ? ` El cartel cuenta también ${e.elQue} se ve.` : ''}`,
+      // Sin la frase del cartel: cuando esta pista se lee, el dibujo ya está destapado y no hay
+      // cartel a la vista. («tapado» se queda en la firma: lo dicen quienes llaman.)
+      pista: `Cuenta ${e.los} ${e.grupos} ${e.senalandolos}: ${e.unoDos}`,
     },
   ];
 }
 
-// El problema más pequeño cuando se pregunta el total: lo que hay en dos filas.
+// El problema más pequeño cuando se pregunta el total: lo que hay en dos filas. Con una cuenta
+// de dos filas eso sería la misma cuenta con otras palabras: entonces se mira una sola fila.
+// «dibujo» dice cómo se pinta mientras se responde (tantas filas llenas): así «Ayuda», pedida
+// sin haber llenado nada, no enseña una bandeja vacía.
 function pequenoDelTotal(base, e) {
   const { filas: f, porFila: c } = base.datos;
-  const texto = f === 2
-    ? `${e.Un} ${e.grupo} tiene ${c} y ${e.otro} también. ¿${e.cuantasCosas} hay entre ${e.losDos}?`
-    : `${e.Un} ${e.grupo} tiene ${c}. ¿${e.cuantasCosas} hay en dos ${e.grupos}?`;
-  return { texto, solucion: { hay: sumaRepetida(2, c) }, unidad: e.cosas };
+  if (f === 2) {
+    return { texto: `Mira ${e.un} ${e.grupo} ${e.solo}. ¿${e.cuantasCosas} ${e.cosas} hay en ${e.enEl}?`, solucion: { hay: c }, unidad: e.cosas, dibujo: { llenas: 1 } };
+  }
+  return { texto: `${e.Un} ${e.grupo} tiene ${c}. ¿${e.cuantasCosas} hay en dos ${e.grupos}?`, solucion: { hay: sumaRepetida(2, c) }, unidad: e.cosas, dibujo: { llenas: 2 } };
 }
 
 const pistaDelTotal = (base, e) => `Cuenta de ${base.datos.porFila} en ${base.datos.porFila}, ${e.un} ${e.grupo} cada vez.`;
@@ -325,6 +341,7 @@ export function gemela(cuenta, semilla = cuenta.semilla) {
   for (let intento = 0; intento < 500; intento += 1) {
     const otra = generar({
       semilla: semillaDe(semilla, 'gemela', intento), escalon: cuenta.escalon, variante: cuenta.variante, lugar: cuenta.lugar, sinContar: cuenta.sinContar,
+      maximo: cuenta.maximo ?? null,
     });
     if (esGemela(cuenta, otra)) return otra;
   }
@@ -370,12 +387,34 @@ const OTROS_EJEMPLOS = Object.freeze({
   },
 });
 
-/** Dice si un ejemplo enseñaría resuelta la cuenta de delante: los mismos dos números o el mismo total. */
+// El mapa trae un ejemplo por escalón, y el del escalón 3 pregunta por el total. Pero en ese
+// escalón hay una variante que pregunta al revés («20 lechugas en filas de 4. ¿Cuántas filas
+// hay?»): a esa cuenta se le enseña un ejemplo de SU pregunta, no el de multiplicar. Dos, por
+// si el primero es la cuenta de delante.
+const EJEMPLOS_DE_VARIANTE = Object.freeze({
+  3: {
+    'al-reves': [
+      {
+        variante: 'al-reves', lugar: 'panaderia', filas: 5, porFila: 7,
+        pasos: ['Pongo filas de 7 hasta llegar a 35.', 'Cuento: 7, 14, 21, 28, 35.', 'Han salido 5 filas. La prueba: 5 × 7 = 35.'],
+        respuesta: '5 filas',
+      },
+      {
+        variante: 'al-reves', lugar: 'panaderia', filas: 4, porFila: 8,
+        pasos: ['Pongo filas de 8 hasta llegar a 32.', 'Cuento: 8, 16, 24, 32.', 'Han salido 4 filas. La prueba: 4 × 8 = 32.'],
+        respuesta: '4 filas',
+      },
+    ],
+  },
+});
+
+/** Dice si un ejemplo enseñaría resuelta la cuenta de delante: los mismos dos números, el mismo total o la misma respuesta. */
 function coincideCon(elegido, cuenta) {
   if (!cuenta || !cuenta.datos) return false;
   const pareja = (a, b) => [a, b].sort((x, y) => x - y).join('×');
   return pareja(cuenta.datos.filas, cuenta.datos.porFila) === pareja(elegido.filas, elegido.porFila)
-    || cuenta.datos.total === elegido.filas * elegido.porFila;
+    || cuenta.datos.total === elegido.filas * elegido.porFila
+    || (elegido.variante === 'al-reves' && cuenta.datos.filas === elegido.filas);
 }
 
 /**
@@ -387,7 +426,9 @@ function coincideCon(elegido, cuenta) {
 export function ejemplo(escalon, cuenta = null) {
   const delMapa = Number.isInteger(escalon) ? EJEMPLOS[escalon] : null;
   if (!delMapa) throw new RangeError(`Escalón desconocido: ${escalon}`);
-  const elegido = coincideCon(delMapa, cuenta) ? OTROS_EJEMPLOS[escalon] : delMapa;
+  // Si la cuenta de delante es de una variante con ejemplo propio (la que pregunta al revés), sale ese.
+  const lista = (cuenta && EJEMPLOS_DE_VARIANTE[escalon]?.[cuenta.variante]) || [delMapa, OTROS_EJEMPLOS[escalon]];
+  const elegido = coincideCon(lista[0], cuenta) ? lista[1] : lista[0];
   const { variante, lugar, filas, porFila, pasos, respuesta } = elegido;
   const hecha = fabricar({ semilla: 0, escalon, variante, lugar, sinContar: false, filas, porFila });
   return { estilo: 'tradicional', texto: hecha.texto, dibujo: hecha.dibujo, pasos: [...pasos], solucion: hecha.solucion, respuesta };

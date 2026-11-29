@@ -537,7 +537,9 @@ describe('6. Todo acaba en el mismo registro', () => {
     const hasta = sucesos.findIndex((s) => s.tipo === 'fase' && s.a === 'rato-final');
     const enMedio = sucesos.slice(desde + 1, hasta);
     assert.ok(enMedio.filter((s) => s.tipo === 'enunciado').length === 5);
-    assert.deepEqual([...new Set(enMedio.map((s) => s.tipo))].sort(), ['enunciado', 'puerta'], 'en el rato de las puertas solo se apuntan puertas y enunciados');
+    // Además de puertas y enunciados, el «Seguir» del resumen del timbre: el suceso «fase» que arranca el rato.
+    assert.deepEqual(enMedio.filter((s) => s.tipo === 'fase').map((s) => [s.a, s.arranca]), [['puertas', true]]);
+    assert.deepEqual([...new Set(enMedio.map((s) => s.tipo))].sort(), ['enunciado', 'fase', 'puerta'], 'en el rato de las puertas solo se apuntan puertas y enunciados');
     assert.ok(!enMedio.some((s) => ['recoge', 'farol', 'compra', 'cuenta', 'tarea'].includes(s.tipo)));
   });
 

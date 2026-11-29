@@ -113,8 +113,9 @@ describe('2. Los dos ritmos salen del robot medio', () => {
 
   it('ya no son provisionales, y siguen dentro de lo que dice el plan', () => {
     assert.equal(RITMOS.provisional, false);
-    assert.ok(RITMOS.caja_cada_seg > 180 && RITMOS.caja_cada_seg < 240, '«cada tres minutos y pico»');
-    assert.ok(Number.isInteger(RITMOS.caja_cada_seg) && Number.isInteger(RITMOS.luz_del_farol_cada_seg));
+    assert.ok(RITMOS.caja_cada_seg >= 180 && RITMOS.caja_cada_seg < 240, '«cada tres minutos y pico»');
+    assert.ok(Number.isInteger(RITMOS.caja_cada_seg) && Number.isInteger(RITMOS.luz_del_farol_cada_seg) && Number.isInteger(RITMOS.primera_caja_seg));
+    assert.ok(RITMOS.primera_caja_seg < RITMOS.caja_cada_seg, 'la primera caja llega antes que las demás');
   });
 
   it('Reme enciende tantas luces como chispas gana el robot medio con cuentas, una arriba o una abajo', (t) => {
@@ -133,19 +134,36 @@ describe('2. Los dos ritmos salen del robot medio', () => {
     assert.ok(quedan <= 1, `le quedan ${r2(quedan)} luces de media: el robot no juega hasta el timbre`);
   });
 
-  it('cada tienda deja su caja una sola vez en el rato, como el turno que cobra el robot medio', (t) => {
+  it('las cajas llegan de una en una, cada una de una tienda distinta, y nunca hay cuatro minutos sin ninguna', (t) => {
     const cajasPorPartida = G.sin.map((x) => x.cajas.length);
     for (const x of G.sin) {
-      const porTienda = {};
-      for (const lugar of x.cajas) porTienda[lugar] = (porTienda[lugar] ?? 0) + 1;
-      assert.ok(Object.values(porTienda).every((n) => n === 1), `una tienda ha dejado dos cajas: ${JSON.stringify(porTienda)}`);
+      assert.equal(new Set(x.cajas).size, x.cajas.length, `una tienda ha dejado dos cajas en el rato: ${x.cajas.join(', ')}`);
     }
     const turnos = media(G.con.map((x) => x.tareas));
     t.diagnostic(`cajas recogidas sin cuentas: ${r2(media(cajasPorPartida))} de media por partida; tareas empezadas con cuentas: ${r2(turnos)}`);
     assert.ok(media(cajasPorPartida) >= 2, 'sin cuentas también hay cajas que recoger');
+    // Por el hilo, segundo a segundo: nunca hay dos cajas nuevas en el mismo segundo, y la primera
+    // llega antes de la mitad del rato.
+    let sesion = jugarSesion(HILO, { robot: ROBOTS_DEL_PROTOTIPO.medio, puesto: 2, semilla: semillaDe(1, 'partida', 0), hasta: 'puertas' }).sesion;
+    let ms = sesion.registro.estado.ultimo_ms;
+    const hacer = (accion) => { const r = HILO.aplicar(sesion, accion, ms); sesion = r.sesion; return r; };
+    hacer({ tipo: 'pasar-de-fase' });
+    assert.equal(hacer({ tipo: 'empezar-fase' }).ok, true);
+    const llegadas = [];
+    for (let seg = 1; seg <= SEG_DEL_RATO && sesion.partida.jornada.abierta; seg += 1) {
+      ms += 1000;
+      const nuevas = hacer({ tipo: 'tic' }).avisos.filter((a) => a.tipo === 'caja-de-tienda');
+      assert.ok(nuevas.length <= 1, `en el segundo ${seg} llegan ${nuevas.length} cajas a la vez`);
+      if (nuevas.length) llegadas.push({ seg, lugar: nuevas[0].lugar });
+    }
+    t.diagnostic(`sin recoger ninguna, las cajas llegan en los segundos ${llegadas.map((c) => `${c.seg} (${c.lugar})`).join(', ')}`);
+    assert.equal(llegadas[0].seg, RITMOS.primera_caja_seg);
+    assert.ok(llegadas[0].seg < SEG_DEL_RATO / 2, 'la primera caja llega antes de la mitad del rato');
+    assert.equal(new Set(llegadas.map((c) => c.lugar)).size, llegadas.length, 'cada caja es de una tienda distinta');
+    for (let i = 1; i < llegadas.length; i += 1) assert.equal(llegadas[i].seg - llegadas[i - 1].seg, RITMOS.caja_cada_seg);
   });
 
-  it('los ladrillos de los dos grupos son los mismos', { todo: 'No se cumple, y con estos dos números no se puede: cada tienda abierta deja su caja a la vez (son tres con el Huerto), así que el grupo sin cuentas recoge tres cajas donde el robot medio cobra un turno. Lo más cerca que se llega es una caja por tienda. Para igualarlo habría que cambiar la regla en sim/jornada.js: una caja cada vez, de la tienda que toque.' }, (t) => {
+  it('los ladrillos de los dos grupos son los mismos, una caja arriba o abajo', (t) => {
     const con = media(G.con.map((x) => x.ladrillos_ganados));
     const sin = media(G.sin.map((x) => x.ladrillos_ganados));
     t.diagnostic(`ladrillos ganados en el rato final (con la caja de la noche): ${r2(con)} con cuentas y ${r2(sin)} sin cuentas`);
@@ -188,6 +206,6 @@ describe('3. El robot sin cuentas termina con las mismas inauguraciones que el r
     t.diagnostic(`con 200 y 22 segundos: ${r2(con)} con cuentas y ${r2(sin)} sin cuentas; ${deMas} partidas de 100 con más inauguraciones sin cuentas y ${deMenos} con menos`);
     assert.ok(sin - con > 0.2, 'con el doble de chispas, el grupo sin cuentas inaugura más');
     assert.ok(deMas - deMenos > 10, 'y la diferencia tira hacia un lado');
-    assert.ok(antes.sin.some((x) => new Set(x.cajas).size < x.cajas.length), 'con 200 segundos una tienda deja dos cajas');
+    assert.ok(media(antes.sin.map((x) => x.chispas)) > media(antes.con.map((x) => x.chispas)) * 1.5, 'con una luz cada 22 segundos, sin cuentas hay casi el doble de chispas');
   });
 });

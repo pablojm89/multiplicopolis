@@ -594,6 +594,29 @@ describe('Teclear un número, con pantalla (de mentira)', () => {
     assert.equal(p.teclear('a', { target: p.doc.body }).defaultPrevented, false, 'las letras quedan libres para los atajos');
   });
 
+  test('precipitada, y luego la buena sin borrar: la casilla se vacía al soltarla y la buena sale bien', () => {
+    // Lo que hace la pantalla de la tarea tras «Léelo con calma»: la respuesta precipitada no
+    // cuenta, la forma se queda quieta segundo y medio y se suelta VACÍA («vaciar»). Si la cifra
+    // se quedara dentro, las de la buena se pegarían a ella: «4» y luego «47» darían «447».
+    const p = montar(restaDeCabeza);
+    const buena = restaDeCabeza.solucion.resultado;
+    p.teclear('4');
+    p.teclear('Enter');
+    assert.deepEqual(p.avisos.confirmadas, [{ resultado: 4 }]);
+    assert.equal(teclear.corregir(restaDeCabeza, p.avisos.confirmadas[0]).bien, false);
+    // Quieta: lo que se teclee mientras tanto no entra.
+    p.teclear('9');
+    assert.equal(casillasDe(p)[0].textContent, '4');
+    p.forma.vaciar();
+    assert.equal(casillasDe(p)[0].textContent, '', 'la cifra precipitada sigue en la casilla');
+    assert.doesNotMatch(p.sitio.textContent, /Antes has puesto/, 'una precipitada no cuenta: no se enseña como «antes has puesto»');
+    for (const cifra of String(buena)) p.teclear(cifra);
+    assert.equal(casillasDe(p)[0].textContent, String(buena));
+    p.teclear('Enter');
+    assert.deepEqual(p.avisos.confirmadas[1], { resultado: buena });
+    assert.equal(teclear.corregir(restaDeCabeza, p.avisos.confirmadas[1]).bien, true);
+  });
+
   test('bloquear la deja quieta y soltar la despierta', () => {
     const p = montar(restaDeCabeza);
     p.forma.bloquear();
@@ -741,13 +764,49 @@ describe('Marcar en un dibujo, con pantalla (de mentira)', () => {
     assert.equal(p.doc.activeElement.getAttribute('data-bandeja'), '1');
   });
 
+  test('precipitada con dibujo: «vaciar» quita lo tecleado y deja lo llenado, y la buena sale bien sin borrar', () => {
+    const p = montar(repartoConResto);
+    const { llenas, sobran } = repartoConResto.solucion;
+    for (let i = 0; i < llenas; i += 1) p.teclear(' ');
+    p.teclear('Enter'); // «Listo»: a la casilla de lo que sobra
+    p.teclear(String((sobran + 1) % 10));
+    p.teclear('Enter');
+    assert.equal(p.avisos.confirmadas.length, 1);
+    p.forma.vaciar();
+    assert.equal(p.forma.estado().orden.length, llenas, 'lo llenado en el dibujo se queda');
+    assert.equal(p.sitio.querySelectorAll('[data-casilla]')[0].textContent, '', 'lo tecleado no se ha vaciado');
+    for (const cifra of String(sobran)) p.teclear(cifra);
+    p.teclear('Enter');
+    assert.deepEqual(p.avisos.confirmadas[1], { llenas, sobran });
+  });
+
+  test('tras pulsar «Vaciar la última» con el ratón, Espacio vuelve a llenar (el foco no se queda en el botón)', () => {
+    const p = montar(filasParaLlenar);
+    p.teclear(' ');
+    p.teclear(' ');
+    assert.equal(p.forma.estado().orden.length, 2);
+    const vaciar = p.boton('Vaciar la última');
+    vaciar.focus(); // un clic de ratón deja el foco en el botón
+    p.pulsar(vaciar, { detail: 1 });
+    assert.equal(p.forma.estado().orden.length, 1);
+    assert.notEqual(p.doc.activeElement, vaciar, 'el foco se ha quedado en «Vaciar la última»');
+    p.teclear(' ');
+    assert.equal(p.forma.estado().orden.length, 2, 'Espacio no ha llenado otra');
+    // Con el teclado (Tab hasta el botón y Espacio) el botón sigue siendo del teclado: no se le quita el foco.
+    vaciar.focus();
+    p.pulsar(vaciar, { detail: 0 });
+    assert.equal(p.doc.activeElement, vaciar);
+  });
+
   test('las palabras cambian con el recipiente: «el último» bancal y «la última» bolsa', () => {
     const bancales = { ...filasParaLlenar, dibujo: { ...filasParaLlenar.dibujo, nombre: 'bancales', cosas: 'lechugas' } };
     const p = montar(bancales);
     assert.ok(p.boton('Vaciar el último'));
-    assert.match(p.sitio.textContent, /Espacio llena otro y Retroceso vacía el último\./);
+    // La frase de debajo del dibujo sirve con el ratón y con el teclado, y concuerda con el recipiente.
+    assert.match(p.sitio.textContent, /Pulsa los bancales para llenarlos\. O pulsa Espacio\./);
     const q = montar(repartoConResto);
-    assert.match(q.sitio.textContent, /Con el teclado: Espacio llena otra y Retroceso vacía la última\./);
+    assert.match(q.sitio.textContent, /Pulsa las bolsas para llenarlas\. O pulsa Espacio\./);
+    assert.ok(q.boton('Vaciar la última'));
     for (const frase of q.sitio.querySelectorAll('p').map((el) => el.textContent).filter(Boolean)) {
       for (const trozo of frase.split(/(?<=\.)\s+/)) assert.ok(trozo.split(/\s+/).length <= 12, trozo);
     }

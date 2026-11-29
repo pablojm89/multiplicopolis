@@ -176,8 +176,8 @@ function exigirCuenta(cuenta, pedido) {
       assert.equal(segundo.respuesta.filas, filas + 1);
     }
     assert.equal(primero.pista, `No son ${filas} ${p.cosas} y ${porFila} más. Son ${filas} ${p.grupos}, y en cada ${p.grupo === 'fila' ? 'una' : 'uno'} hay ${porFila}.`);
-    // El cartel solo se nombra cuando lo hay.
-    assert.equal(/cartel/.test(segundo.pista), prepararBandejas(cuenta.dibujo).tapadas, `${etiqueta}: la pista habla del cartel y no lo hay, o al revés`);
+    // La pista del error no nombra el cartel: cuando se lee, el dibujo ya está destapado y no lo hay.
+    assert.doesNotMatch(segundo.pista, /cartel/, `${etiqueta}: la pista habla de un cartel que ya no se ve`);
   }
   // «Una fila de más o de menos» se reconoce con los dos números; y la casilla que no delata no estorba.
   const buena = cuenta.solucion[laQueDelata];
@@ -193,11 +193,18 @@ function exigirCuenta(cuenta, pedido) {
   }
 
   // El problema más pequeño, por el segundo camino: lo que hay en dos filas (en tres, al revés).
-  const filasDelPequeno = leido.como === 'al-reves' ? 3 : 2;
+  // Con una cuenta de dos filas, «lo que hay en dos» sería la misma cuenta: se mira una sola.
+  const filasDelPequeno = leido.como === 'al-reves' ? 3 : filas === 2 ? 1 : 2;
   assert.deepEqual(cuenta.masPequeno.solucion, { hay: contarDeUnaEnUna(filasDelPequeno, porFila) }, `${etiqueta}: el problema más pequeño no da lo que dice`);
   assert.equal(cuenta.masPequeno.unidad, p.cosas);
-  assert.ok(numerosDe(cuenta.masPequeno.texto).includes(porFila), `${etiqueta}: el problema más pequeño no usa los datos de la cuenta`);
+  if (filasDelPequeno === 1) assert.match(cuenta.masPequeno.texto, /^Mira una? \p{L}+ sol[oa]\. ¿Cuánt[oa]s \p{L}+ hay en (ella|él)\?$/u, etiqueta);
+  else assert.ok(numerosDe(cuenta.masPequeno.texto).includes(porFila), `${etiqueta}: el problema más pequeño no usa los datos de la cuenta`);
   assert.ok(filasDelPequeno <= filas, `${etiqueta}: el problema más pequeño es mayor que el entero`);
+  // Nunca es la misma cuenta con otras palabras: su respuesta no es la de la cuenta.
+  if (leido.como !== 'al-reves') assert.notEqual(cuenta.masPequeno.solucion.hay, total, `${etiqueta}: el problema más pequeño pregunta lo mismo que la cuenta`);
+  // Cuando se pregunta el total, dice cómo se pinta el dibujo mientras se responde: así «Ayuda»,
+  // pedida sin haber llenado nada, no enseña una bandeja vacía.
+  if (leido.como !== 'al-reves') assert.deepEqual(cuenta.masPequeno.dibujo, { llenas: filasDelPequeno }, `${etiqueta}: el problema pequeño no dice cuántas filas se enseñan llenas`);
   if (leido.como === 'al-reves') assert.deepEqual(numerosDe(cuenta.masPequeno.texto), [porFila, contarDeUnaEnUna(2, porFila)]);
 
   // La comprobación escrita es la suma repetida de esta cuenta.
@@ -383,7 +390,7 @@ describe('Filas por columnas: los errores típicos', () => {
     assert.deepEqual(tapada.solucion, { total: 63 });
     assert.equal(tapada.pista, 'Cuenta de 9 en 9, una fila cada vez.');
     assert.equal(tapada.masPequeno.texto, 'Una fila tiene 9. ¿Cuántos hay en dos filas?');
-    assert.equal(tapada.errores[1].pista, 'Cuenta las filas señalándolas: una, dos… El cartel cuenta también la que se ve.');
+    assert.equal(tapada.errores[1].pista, 'Cuenta las filas señalándolas: una, dos…');
 
     const reves = g.generar({ semilla: 10, escalon: 3, variante: 'al-reves', lugar: 'mapa' });
     assert.equal(enunciadoDe(reves), '45 lechugas en bancales de 5. ¿Cuántos bancales hay?');

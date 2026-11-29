@@ -120,8 +120,8 @@ export function crearPantalla() {
   doc.body.append(sitio);
 
   /** Un clic: avisa al elemento y a todos los que lo contienen, como en un navegador. */
-  const pulsar = (el) => {
-    const suceso = { type: 'click', target: el };
+  const pulsar = (el, extra = {}) => {
+    const suceso = { type: 'click', target: el, ...extra };
     for (let actual = el; actual; actual = actual.parentNode) actual.avisar?.(suceso);
   };
   /** Una tecla. Devuelve el suceso, para mirar si la forma se la ha quedado. */

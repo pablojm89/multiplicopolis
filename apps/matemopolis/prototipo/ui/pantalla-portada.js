@@ -40,8 +40,14 @@ export function pantallaDelPuesto(raiz, ctx) {
   pie.setAttribute('aria-live', 'polite');
   const ponerElPie = () => {
     const copia = COPIA[ctx.copia] ? ctx.copia : 'sin-copia';
-    pie.textContent = `${ctx.texto('ui.portada.version', { n: ctx.version })} · ${ctx.texto(COPIA[copia])}`;
+    // Y las dos marcas del maestro de este ordenador (se ponen en la pantalla de datos): así se
+    // ve sin entrar en ningún sitio qué puestos hacen el cajón de monedas y cuáles no descargan.
+    const marcas = ctx.marcas;
+    const deLasMarcas = [marcas.monedas ? ctx.texto('ui.entrada.marca_monedas') : null, marcas.sinDescarga ? ctx.texto('ui.entrada.marca_sin_descarga') : null].filter(Boolean);
+    pie.textContent = [`${ctx.texto('ui.portada.version', { n: ctx.version })} · ${ctx.texto(COPIA[copia])}`, ...deLasMarcas].join(' · ');
     pie.setAttribute('data-copia', copia);
+    pie.setAttribute('data-monedas', marcas.monedas ? 'si' : 'no');
+    pie.setAttribute('data-descarga', marcas.sinDescarga ? 'no' : 'si');
   };
   ponerElPie();
 

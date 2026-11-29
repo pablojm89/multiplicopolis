@@ -177,9 +177,13 @@ function exigirCuenta(cuenta, pedido) {
     assert.equal(g.reconocerError(cuenta, { llenas: llenas - 1, sobran }), null);
     assert.equal(g.reconocerError(cuenta, { llenas: llenas + 2, sobran: 0 }), null);
     assert.equal(g.reconocerError(cuenta, { llenas, sobran: sobran + 1 }), null);
-    // El problema más pequeño: lo que falta desde las bolsas llenas hasta el total.
-    assert.deepEqual(numerosDe(cuenta.masPequeno.texto), [llenas, llenas * cabe, total]);
-    assert.deepEqual(cuenta.masPequeno.solucion, { faltan: total - meterDeUnaEnUna(total, cabe).llenas * cabe });
+    // El problema más pequeño: llenar unas pocas bolsas (menos de las que salen, y cinco como
+    // mucho) y decir lo que va dentro. No dice las bolsas llenas, que es una de las dos casillas.
+    const pocas = Math.min(5, llenas - 1);
+    assert.deepEqual(numerosDe(cuenta.masPequeno.texto), [pocas, cabe]);
+    assert.deepEqual(cuenta.masPequeno.solucion, { dentro: meterDeUnaEnUna(pocas * cabe, cabe).llenas * cabe });
+    assert.ok(!numerosDe(cuenta.masPequeno.texto).includes(llenas) || llenas === cabe, `${etiqueta}: el problema pequeño dice las ${a.grupos} llenas`);
+    if (cuenta.dibujo) assert.deepEqual(cuenta.masPequeno.dibujo, { llenas: pocas });
     assert.equal(cuenta.comprobacion, `${llenas} × ${cabe} + ${sobran} = ${total}`);
   } else {
     // Exigencias 2 y 5: «hacen falta», con la pregunta completa. Con una menos no llega y con esas sí.
@@ -208,9 +212,13 @@ function exigirCuenta(cuenta, pedido) {
       assert.equal(primero.pista, `Con ${llenas} ${llenas === 1 ? n.grupo : n.grupos} hay ${llenas * cabe} ${n.cosas}. ¿Llega para ${total} alumnos?`);
       assert.equal(g.reconocerError(cuenta, { hacenFalta: hacenFalta + 1 }), null);
     }
-    // El problema más pequeño: a cuántos no les llega con las que se llenan del todo.
-    assert.deepEqual(numerosDe(cuenta.masPequeno.texto), [llenas, llenas * cabe]);
-    assert.deepEqual(cuenta.masPequeno.solucion, { faltan: total - llenas * cabe });
+    // El problema más pequeño: a cuántos no les llega con las que se llenan del todo. Si sale
+    // justo, con una menos: con todas, el texto diría la respuesta y se contestaría con un cero.
+    const lasDelPequeno = justo ? hacenFalta - 1 : llenas;
+    assert.deepEqual(numerosDe(cuenta.masPequeno.texto), [lasDelPequeno, lasDelPequeno * cabe]);
+    assert.deepEqual(cuenta.masPequeno.solucion, { faltan: total - lasDelPequeno * cabe });
+    assert.ok(cuenta.masPequeno.solucion.faltan > 0, `${etiqueta}: el problema pequeño se contesta con un cero`);
+    assert.ok(lasDelPequeno !== hacenFalta, `${etiqueta}: el problema pequeño dice la respuesta`);
     assert.equal(cuenta.masPequeno.unidad, 'alumnos');
   }
   // «sinContar»: el montón es un saco cerrado.
@@ -365,7 +373,8 @@ describe('Repartir en cajas, con lo que sobra: los errores en el dibujo', () => 
       assert.deepEqual(leida, { llenas: cuenta.solucion.llenas, sobran: 0 });
       assert.equal(marcar.corregir(cuenta, leida).bien, false);
       assert.equal(g.reconocerError(cuenta, leida), null);
-      assert.deepEqual(cuenta.masPequeno.solucion, { faltan: cuenta.solucion.sobran });
+      // Lo que se lee cae en el problema más pequeño, que manda llenar unas pocas y contarlas.
+      assert.deepEqual(cuenta.masPequeno.solucion, { dentro: Math.min(5, cuenta.solucion.llenas - 1) * cuenta.datos.cabe });
       // El otro error sí se puede dar: se dejan bolsas sin llenar y se teclea todo lo que queda.
       assert.equal(marcar.sePuedeDar(cuenta, aunCabe.respuesta), true);
       // Y tecleando, que es la forma alternativa del mapa, se dan los dos.
@@ -402,7 +411,8 @@ describe('Repartir en cajas, con lo que sobra: los errores en el dibujo', () => 
     assert.equal(enunciadoDe(resto), '22 azulejos en cajas de 3. ¿Cuántas cajas llenas puedes llevar a la obra? ¿Cuántos azulejos sobran?');
     assert.deepEqual(resto.solucion, { llenas: 7, sobran: 1 });
     assert.equal(resto.pista, 'Llena cajas de 3 hasta que no llegue para otra.');
-    assert.equal(resto.masPequeno.texto, 'Con 7 cajas llenas llevas 21. ¿Cuántos faltan hasta 22?');
+    assert.equal(resto.masPequeno.texto, 'Llena 5 cajas de 3. ¿Cuántos azulejos van dentro?');
+    assert.deepEqual(resto.masPequeno.solucion, { dentro: 15 });
     assert.equal(resto.errores[0].pista, 'La última caja no está llena: esa no se lleva.');
 
     const bancos = g.generar({ semilla: 73, escalon: 3, variante: 'hace-falta-una-mas', lugar: 'mapa' });

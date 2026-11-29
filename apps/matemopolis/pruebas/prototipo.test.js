@@ -116,7 +116,9 @@ function mesa({ puesto = 1, semilla = 7, hilo = HILO } = {}) {
     parteB(opciones = {}) {
       m.guion(opciones);
       assert.equal(m.sesion.fase, 'parte-b');
+      // La lámina «Tres semanas después»: se recoge la caja de la noche y se pulsa «Seguir».
       m.si({ tipo: 'recoger-caja' });
+      m.si({ tipo: 'empezar-fase' });
       return m;
     },
   };
@@ -492,12 +494,14 @@ describe('1. El hilo de la jornada, acción por acción', () => {
       assert.equal(m.no({ tipo: 'comprar' }).motivo, 'no-existe');
       assert.equal(JSON.stringify(m.sesion.partida), antes);
       const pobre = mesa().guion(); // sin recoger la caja: 230 ladrillos
+      pobre.si({ tipo: 'empezar-fase' });
       const r = pobre.no({ tipo: 'comprar', obra: 'huerto' }, 'faltan-ladrillos');
       assert.equal(r.faltan, 10);
     });
 
     it('abrir un panel y cerrarlo sin comprar queda apuntado, con lo que faltaba', () => {
       const m = mesa().guion();
+      m.si({ tipo: 'empezar-fase' });
       m.si({ tipo: 'abrir-panel', obra: 'huerto' });
       assert.deepEqual(m.vista().panel, { id: 'huerto' });
       m.si({ tipo: 'cerrar-panel' });
@@ -804,6 +808,7 @@ describe('1. El hilo de la jornada, acción por acción', () => {
     it('tres aciertos seguidos de una destreza la suben de escalón; la regla es la que se pasó', () => {
       const m = mesa().guion({ tienda: 'papeleria' });
       m.si({ tipo: 'recoger-caja' });
+      m.si({ tipo: 'empezar-fase' });
       m.si({ tipo: 'empezar-tarea', clase: 'turno', lugar: 'papeleria' });
       // Traía dos aciertos de tablas de la parte A: con el primero de este turno, sube.
       assert.equal(m.cuenta().escalon, 1);
@@ -1096,19 +1101,66 @@ describe('1. El hilo de la jornada, acción por acción', () => {
   });
 
   describe('Las puertas, el rato final y lo de después', () => {
-    const hastaLasPuertas = (puesto) => {
+    const hastaLasPuertas = (puesto, sinSeguir = false) => {
       const m = mesa({ puesto }).parteB();
       m.si({ tipo: 'comprar', obra: 'huerto' });
       m.pasar(18 * MIN);
       assert.equal(m.sesion.fase, 'puertas');
+      // El «Seguir» del resumen del timbre: desde ahí corren los cinco minutos de las puertas.
+      if (!sinSeguir) m.si({ tipo: 'empezar-fase' });
       return m;
     };
-    const hastaElRatoFinal = (puesto) => {
+    // En el rato final, con la lámina de entrada aún delante («conLamina») o ya pasada.
+    const hastaElRatoFinal = (puesto, { conLamina = false } = {}) => {
       const m = hastaLasPuertas(puesto);
       m.pasar(fase('puertas').minutos * MIN);
       assert.equal(m.sesion.fase, 'rato-final');
+      if (!conLamina) m.si({ tipo: 'empezar-fase' });
       return m;
     };
+
+    it('el reloj de cada fase arranca con el «Seguir» de su lámina: leer despacio no le quita tiempo a nadie', () => {
+      // La parte B: tras el timbre corto, la campana está parada hasta «empezar-fase».
+      const b = mesa().guion();
+      assert.equal(b.sesion.fase, 'parte-b');
+      assert.equal(b.vista().puede.empezar_fase, true);
+      b.pasar(3 * MIN); // tres minutos leyendo «Tres semanas después»
+      assert.equal(b.vista().barra.campana.seg, 0, 'la campana ha corrido durante la lámina');
+      // Con la lámina delante solo se puede recoger la caja de la noche y seguir.
+      b.no({ tipo: 'comprar', obra: 'fuente' }, 'no-es-momento');
+      b.no({ tipo: 'empezar-tarea', clase: 'turno', lugar: 'panaderia' }, 'no-es-momento');
+      b.no({ tipo: 'abrir-panel', obra: 'huerto' }, 'no-es-momento');
+      assert.deepEqual([b.vista().puede.turnos, b.vista().puede.comprar], [[], []], 'lo que no se admite tampoco se ofrece');
+      b.si({ tipo: 'recoger-caja' });
+      b.si({ tipo: 'empezar-fase' });
+      b.no({ tipo: 'empezar-fase' }, 'no-toca');
+      assert.equal(b.vista().puede.empezar_fase, false);
+      b.pasar(60);
+      assert.equal(b.vista().barra.campana.seg, 60);
+      // El registro cuenta los minutos de la parte B desde ese «Seguir».
+      b.si({ tipo: 'comprar', obra: 'huerto' });
+      assert.equal(b.resumen().obras.find((o) => o.id === 'huerto').min_compra, 1);
+      b.pasar(17 * MIN);
+      assert.equal(b.sesion.fase, 'puertas');
+      assert.equal(b.resumen().seg_por_fase['parte-b'], 18 * MIN);
+
+      // Las puertas: los cinco minutos no empiezan con el timbre, sino con el «Seguir» de su resumen.
+      const p = hastaLasPuertas(1, true);
+      p.pasar(MIN);
+      assert.equal(p.vista().puertas.quedan_seg, fase('puertas').minutos * MIN, 'las puertas han corrido durante el resumen del timbre');
+      p.si({ tipo: 'empezar-fase' });
+      p.pasar(MIN);
+      assert.equal(p.vista().puertas.quedan_seg, (fase('puertas').minutos - 1) * MIN);
+
+      // El rato final: igual, con su caja de la noche.
+      const f = hastaElRatoFinal(2, { conLamina: true });
+      f.pasar(2 * MIN);
+      assert.equal(f.vista().barra.campana.seg, 0);
+      assert.ok(f.vista().puede.recoger_caja > 0);
+      f.si({ tipo: 'empezar-fase' });
+      f.pasar(30);
+      assert.equal(f.vista().barra.campana.seg, 30);
+    });
 
     it('las tres puertas salen en el orden de su puesto y lo que se elige queda apuntado', () => {
       for (const puesto of [1, 2, 7, 10]) {
@@ -1154,7 +1206,7 @@ describe('1. El hilo de la jornada, acción por acción', () => {
 
     it('el rato final se abre como jornada nueva: tres llaves más, caja de la noche y el adelanto de Reme; impares con cuentas y pares sin', () => {
       for (const [puesto, variante] of [[1, 'con-cuentas'], [2, 'sin-cuentas'], [9, 'con-cuentas'], [10, 'sin-cuentas']]) {
-        const m = hastaElRatoFinal(puesto);
+        const m = hastaElRatoFinal(puesto, { conLamina: true });
         assert.equal(m.sesion.variante, variante);
         assert.equal(m.sesion.registro.cabecera.variante_rato_final, variante);
         assert.equal(m.sesion.partida.jornada.duracion_seg, fase('rato-final').minutos * MIN);
@@ -1167,6 +1219,7 @@ describe('1. El hilo de la jornada, acción por acción', () => {
         const entrada = m.avisos.find((a) => a.tipo === 'entrada' && a.fase === 'rato-final');
         assert.deepEqual(entrada.textos, PROTO.rato_final.entrada[variante]);
         assert.equal(m.resumen().obras.find((o) => o.id === 'huerto').inaugurada_en, null);
+        m.si({ tipo: 'empezar-fase' });
         m.si({ tipo: 'inaugurar', obra: 'huerto' });
         assert.equal(m.resumen().obras.find((o) => o.id === 'huerto').inaugurada_en, 'rato-final');
       }
@@ -1179,27 +1232,29 @@ describe('1. El hilo de la jornada, acción por acción', () => {
       assert.deepEqual([v.puede.turnos, v.puede.ronda, v.puede.gestion, v.puede.cajas_de_tienda], [[], false, [], []]);
       m.no({ tipo: 'empezar-tarea', clase: 'turno', lugar: 'panaderia' }, 'sin-cuentas');
       m.no({ tipo: 'recoger-caja-de-tienda', lugar: 'panaderia' }, 'sin-caja');
-      m.pasar(S.caja_cada_seg - 1);
+      m.pasar(S.primera_caja_seg - 1);
       assert.deepEqual(m.vista().puede.cajas_de_tienda, []);
       m.pasar(1);
-      // La caja de un turno medio la calcula la economía: 50 × (4 + 0,5) / 5 = 45, en las dos tiendas abiertas.
-      // El Huerto está terminado pero sin inaugurar: no despacha hasta que se le corte la cinta.
+      // La caja de un turno medio la calcula la economía: 50 × (4 + 0,5) / 5 = 45.
+      // Llegan DE UNA EN UNA, de la tienda a la que le toca: la primera, de la Panadería.
+      // El Huerto está terminado pero sin inaugurar: no entra en la rueda hasta que se le corte la cinta.
       const esperada = eco.cajaDelTurno(m.sesion.partida, HILO.datos, { lugar: 'panaderia', resultados: S.turno_medio }).ladrillos;
       assert.equal(esperada, 45);
-      assert.deepEqual(m.vista().puede.cajas_de_tienda, [{ lugar: 'panaderia', ladrillos: 45 }, { lugar: 'papeleria', ladrillos: 45 }]);
+      assert.deepEqual(m.vista().puede.cajas_de_tienda, [{ lugar: 'panaderia', ladrillos: 45 }]);
       m.si({ tipo: 'inaugurar', obra: 'huerto' });
       const antes = m.sesion.partida.ladrillos;
-      m.si({ tipo: 'recoger-caja-de-tienda', lugar: 'papeleria' });
-      assert.equal(m.sesion.partida.ladrillos, antes + 45);
       m.no({ tipo: 'recoger-caja-de-tienda', lugar: 'papeleria' }, 'sin-caja');
-      assert.deepEqual(m.sucesos('recoge').pop(), { ...m.sucesos('recoge').pop(), que: 'caja-de-tienda', lugar: 'papeleria', ladrillos: 45 });
+      m.si({ tipo: 'recoger-caja-de-tienda', lugar: 'panaderia' });
+      assert.equal(m.sesion.partida.ladrillos, antes + 45);
+      m.no({ tipo: 'recoger-caja-de-tienda', lugar: 'panaderia' }, 'sin-caja');
+      assert.deepEqual(m.sucesos('recoge').pop(), { ...m.sucesos('recoge').pop(), que: 'caja-de-tienda', lugar: 'panaderia', ladrillos: 45 });
       m.pasar(S.caja_cada_seg - 1);
-      assert.deepEqual(m.vista().puede.cajas_de_tienda.map((c) => c.lugar), ['panaderia']);
+      assert.deepEqual(m.vista().puede.cajas_de_tienda.map((c) => c.lugar), []);
       m.pasar(1);
-      assert.deepEqual(m.vista().puede.cajas_de_tienda.map((c) => c.lugar), ['panaderia', 'papeleria', 'huerto'], 'la Papelería vuelve a dejar su caja y el Huerto, la primera');
+      assert.deepEqual(m.vista().puede.cajas_de_tienda.map((c) => c.lugar), ['papeleria'], 'la segunda caja es de la tienda siguiente de la rueda, y es una sola');
       // Con cuentas, nada de esto.
       const con = hastaElRatoFinal(1);
-      con.pasar(S.caja_cada_seg);
+      con.pasar(S.primera_caja_seg + S.caja_cada_seg);
       assert.deepEqual(con.vista().puede.cajas_de_tienda, []);
       con.no({ tipo: 'recoger-caja-de-tienda', lugar: 'panaderia' }, 'no-es-momento');
       assert.equal(con.sesion.partida.chispas_farol, 0);
@@ -1340,7 +1395,7 @@ describe('2. Ninguna acción deja una partida que la economía rechace', () => {
     const obras = [...Object.keys(eco.catalogo(HILO.datos).porId), 'aula', 'horno-nuevo', 'no-existe', undefined, 7];
     const lugares = ['panaderia', 'papeleria', 'huerto', 'conserjeria', 'aula', 'obra', 'mapa', undefined];
     const tipos = ['tic', 'pulsar', 'elegir', 'abrir-panel', 'cerrar-panel', 'comprar', 'inaugurar', 'recoger-caja', 'recoger-caja-de-tienda', 'usar-farol',
-      'empezar-tarea', 'gesto', 'responder', 'ayuda', 'ensename', 'tocar-timbre', 'pasar-de-fase', 'pestana', 'apuntar', 'otra-cosa'];
+      'empezar-tarea', 'gesto', 'responder', 'ayuda', 'ensename', 'tocar-timbre', 'pasar-de-fase', 'empezar-fase', 'pestana', 'apuntar', 'otra-cosa'];
     let rechazadas = 0;
     let admitidas = 0;
     const fases = new Set();
@@ -1382,6 +1437,7 @@ describe('2. Ninguna acción deja una partida que la economía rechace', () => {
         for (const g of p.gestion) posibles.push({ tipo: 'empezar-tarea', clase: 'gestion', obra: g.obra });
         for (const f of p.farol) posibles.push({ tipo: 'usar-farol', obra: f.obra });
         if (p.pasar_de_fase && azar.siguiente() < 0.3) posibles.push({ tipo: 'pasar-de-fase' });
+        if (p.empezar_fase) posibles.push({ tipo: 'empezar-fase' }, { tipo: 'empezar-fase' });
         return posibles.length ? azar.elegir(posibles) : { tipo: 'tic' };
       };
       let ultimaHora = reloj.ahoraMs();
@@ -1557,7 +1613,9 @@ describe('5. El archivo que deja una sesión entera', () => {
       assert.deepEqual(leido, JSON.parse(JSON.stringify(archivo)));
       assert.equal(reg.nombreDelArchivo(sesion.registro), `matemopolis-piloto-P0${puesto}-2027-01-28.json`);
       assert.ok(!/alias|nombre|apellido/i.test(JSON.stringify(leido)), 'el archivo nombra un alias o un nombre');
-      assert.deepEqual(leido.sucesos.filter((s) => s.tipo === 'fase').map((s) => s.a), ['entrada', 'parte-a', 'parte-b', 'puertas', 'rato-final', 'enunciados', 'terminar']);
+      assert.deepEqual(leido.sucesos.filter((s) => s.tipo === 'fase' && !s.arranca).map((s) => s.a), ['entrada', 'parte-a', 'parte-b', 'puertas', 'rato-final', 'enunciados', 'terminar']);
+      // Y el «Seguir» de cada lámina de entrada, desde el que corre el reloj de esa fase.
+      assert.deepEqual(leido.sucesos.filter((s) => s.tipo === 'fase' && s.arranca).map((s) => s.a), ['parte-b', 'puertas', 'rato-final']);
       assert.equal(leido.cabecera.variante_rato_final, puesto % 2 ? 'con-cuentas' : 'sin-cuentas');
       assert.equal(leido.cabecera.minutos_de_la_jornada, 25);
       assert.equal(resumen.fallos, 0);

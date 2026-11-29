@@ -7,9 +7,11 @@
 // «monedas»), los milisegundos, las monedas quitadas y las soltadas fuera del platillo.
 // El cajón no suma lo que se lleva puesto: la cuenta es del niño.
 //
-// Cómo se llega: el maestro abre antes «monedas.html#maestro» en los ordenadores elegidos y
-// pulsa «Que lo haga»; entonces sale solo antes de los tres enunciados del final. O se abre
-// esta página a mano después del timbre del rato final.
+// Cómo se llega: el maestro lo deja dicho antes, en cada ordenador elegido, en la pantalla de
+// datos del juego («#datos» al final de la dirección: «Cajón de monedas: SÍ lo hace») o aquí,
+// en «monedas.html#maestro»; entonces sale solo antes de los tres enunciados del final. El pie
+// de la entrada del juego dice qué ordenadores lo tienen puesto. O se abre esta página a mano
+// después del timbre del rato final.
 
 import { abrirSesion, pantallaDeAviso, pantallaDeFallo, leerMarcaDeMonedas, ponerMarcaDeMonedas } from './sesion.js';
 import { crear, con, boton, bocadillo, tecla as dibujarTecla } from '../ui/piezas.js';
@@ -132,6 +134,9 @@ function montar(m) {
       else if (dicho === 'med.mon.aun_no' || dicho === 'med.mon.lleno') decir(conClic ? 'med.mon.como_clic' : 'med.mon.como_arrastre');
     }
     const poner = (id) => {
+      // Con la cantidad ya acertada no se hace caso al cajón: el «Eso es» se queda como está
+      // (si no, un clic de más lo cambiaba por «No caben más monedas», con el platillo casi vacío).
+      if (platillo.hecha) return;
       const nuevo = cajon.poner(platillo, id);
       cambiar(nuevo, nuevo === platillo ? 'lleno' : null);
     };

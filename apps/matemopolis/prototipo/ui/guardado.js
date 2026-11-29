@@ -76,28 +76,71 @@ export function clavesGuardadas() {
 }
 
 /**
- * El borrado de verdad (tarea 14 del plan; apartado 11.5): quita de este navegador TODO lo del
- * prototipo: la sesión, la que estuviera apartada y la marca del cajón de monedas. No deja copia.
- * Devuelve true si después no queda ninguna clave con el prefijo del prototipo.
+ * Las dos marcas del maestro. No son de ninguna sesión ni dicen nada de nadie: son ajustes de
+ * este ordenador, que el maestro pone antes del piloto en la pantalla de datos.
+ *   MARCA_DE_MONEDAS     este ordenador hace el cajón de monedas (tres o cuatro puestos)
+ *   MARCA_SIN_DESCARGA   «Terminar» no descarga el archivo (sin visto bueno de la dirección:
+ *                        se copia el resumen de la pantalla de datos; apartado 9.1 del plan)
+ */
+export const MARCA_DE_MONEDAS = 'matemopolis-p0-monedas';
+export const MARCA_SIN_DESCARGA = 'matemopolis-p0-sin-descarga';
+export const MARCAS_DEL_MAESTRO = Object.freeze([MARCA_DE_MONEDAS, MARCA_SIN_DESCARGA]);
+
+/** Lee una marca del maestro. false si no está puesta o la memoria no se deja leer. */
+export function leerMarca(marca) {
+  const m = memoria();
+  if (!m) return false;
+  try {
+    return m.getItem(marca) === 'si';
+  } catch {
+    return false;
+  }
+}
+
+/** Pone o quita una marca del maestro. Devuelve false si no se ha podido. */
+export function ponerMarca(marca, siONo) {
+  const m = memoria();
+  if (!m || !MARCAS_DEL_MAESTRO.includes(marca)) return false;
+  try {
+    if (siONo) m.setItem(marca, 'si');
+    else m.removeItem(marca);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * El borrado de verdad (tarea 14 del plan; apartado 11.5): quita de este navegador la sesión
+ * y la que estuviera apartada. No deja copia. Las marcas del maestro se quedan: son ajustes
+ * del ordenador, y borrarlas con un ensayo dejaría el piloto sin cajón de monedas.
+ * Devuelve true si después no queda nada de ninguna sesión.
  */
 export function borrarTodo() {
   const m = memoria();
   if (!m) return false;
+  const deSesion = () => clavesGuardadas().filter((clave) => !MARCAS_DEL_MAESTRO.includes(clave));
   try {
-    for (const clave of clavesGuardadas()) m.removeItem(clave);
+    for (const clave of deSesion()) m.removeItem(clave);
   } catch {
     return false;
   }
-  return clavesGuardadas().length === 0;
+  return deSesion().length === 0;
 }
 
-/** Aparta la sesión guardada (para no perder su registro) y deja el sitio libre para otra. */
+/**
+ * Aparta la sesión guardada (para no perder su registro) y deja el sitio libre para otra.
+ * Una sesión que no ha pasado de la portada no tiene nada dentro: se quita sin más, y así no
+ * pisa a la que ya estuviera apartada (la sesión buena de antes).
+ */
 export function apartar() {
   const m = memoria();
   if (!m) return;
   try {
     const texto = m.getItem(CLAVE);
-    if (texto) m.setItem(CLAVE_ANTERIOR, texto);
+    const guardada = leer();
+    const vacia = Boolean(guardada) && guardada.sesion.fase === 'entrada';
+    if (texto && !vacia) m.setItem(CLAVE_ANTERIOR, texto);
     m.removeItem(CLAVE);
   } catch {
     // sin memoria no hay nada que apartar

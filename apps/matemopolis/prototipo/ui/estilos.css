@@ -388,6 +388,11 @@ kbd {
 .siguiente .boton { padding: 0.3rem 0.6rem; }
 .panel { display: flex; flex-direction: column; gap: 0.5rem; min-height: 0; overflow: hidden; }
 .panel > * { flex: none; }
+/* La cabecera del panel: el título ocupa lo que quede (y parte en dos líneas si hace falta) y
+   «Cerrar» no encoge nunca, para que su tecla no pise la palabra. */
+.panel-cabecera { align-items: flex-start; }
+.panel-cabecera .titulo { flex: 1 1 0; min-width: 0; }
+.panel-cabecera .boton { flex: 0 0 auto; max-width: none; white-space: nowrap; }
 .panel.cerrado { background: transparent; border-style: dashed; }
 
 /* Elegir de una lista (la figurita, el nombre del cole) */
@@ -525,3 +530,9 @@ kbd {
 .datos-fila { display: flex; justify-content: space-between; gap: 0.8rem; font-size: var(--t-min); border-bottom: 0.06rem solid var(--gris-3); }
 .datos-fila b { text-align: right; }
 .datos-fila span { flex: none; max-width: 72%; }
+.datos-cabecera > .pila { gap: 0.3rem; }
+.datos-marcas { gap: 0.6rem; flex-wrap: wrap; }
+.datos-marcas .boton { flex: 0 0 auto; justify-content: flex-start; text-align: left; padding: 0.3rem 0.8rem; }
+.datos-marcas .boton[data-puesta="si"] { border-width: 0.25rem; }
+.datos-pregunta { max-width: 44rem; }
+.datos-pregunta kbd { font-weight: 700; font-size: var(--t-titulo); padding: 0.1rem 0.6rem; }

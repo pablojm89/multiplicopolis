@@ -53,14 +53,18 @@ export const RAYAS = Object.freeze({
   // Fila 5: el cuarto más lento (con diez, el tercero) pasa de unos 40 segundos.
   lectura_seg: 40,
   // Fila 6: la mediana de decisiones es menor de tres; (supuesto) quieto el doble sin cuentas.
+  // «Quieto» es aquí quieto TENIENDO ALGO QUE HACER: sin cuentas casi nunca hay nada que pulsar, y
+  // los segundos quietos a secas salen el triple por construcción, hagan lo que hagan los niños.
+  // Con menos de «quieto_como_poco_seg» de media no se dice nada: el doble de casi nada no es aburrirse.
   decisiones: 3,
   quieto_el_doble: 2,
+  quieto_como_poco_seg: 30,
   // Las tres cosas de fuera de la tabla.
   primer_acierto_seg: 60,
   primera_inauguracion_seg: 120,
   con_tarea: Object.freeze({ desde: 0.55, hasta: 0.65 }),
   diferencia_de_inauguraciones: 1,
-  // Un «corte» de menos de estos segundos es un cambio de página del prototipo, no un corte.
+  // Un «corte» de menos de estos segundos es una recarga de la página, no un ordenador que falla.
   corte_de_verdad_seg: 5,
 });
 
@@ -227,10 +231,13 @@ export function medidasDe(leido, nombre = '') {
     min_de_obra_por_min_de_tarea: r.adelanto.min_de_obra_por_min_de_tarea,
     tareas_con_obra: r.adelanto.tareas_con_obra,
     huerto,
-    // Fila 3: las que fue a buscar (bocadillo o panel) y, aparte, las que le propuso «Lo siguiente».
+    // Fila 3: las que fue a buscar (bocadillo, tecla o panel) y, aparte, las que le propuso «Lo siguiente».
     por_su_cuenta: r.tareas_en_b.por_su_cuenta,
     sin_que_se_lo_propongan: r.tareas_en_b.sin_que_se_lo_propongan,
     por_lo_siguiente: r.tareas_en_b.llego_por['lo-siguiente'],
+    // Con qué empieza sus tareas (los archivos de antes de apuntarlo no lo traen).
+    con_teclado: r.tareas_en_b.con?.teclado ?? 0,
+    con_raton: r.tareas_en_b.con?.raton ?? 0,
     // Fila 4
     primera_puerta: r.puertas.primera,
     sitio_de_la_primera: r.puertas.sitio_de_la_primera,
@@ -248,6 +255,9 @@ export function medidasDe(leido, nombre = '') {
     // Lo quieto que se compara es lo de fuera de una tarea: pensar una cuenta no es aburrirse.
     seg_sin_tocar: r.rato_final.min > 0 ? r.rato_final.seg_sin_tocar_fuera_de_tarea : null,
     seg_quieto_con_cuenta: r.rato_final.min > 0 ? r.rato_final.seg_sin_tocar_con_cuenta : null,
+    // Lo único que se puede comparar entre los dos grupos: quieto teniendo algo que hacer.
+    seg_quieto_con_algo: r.rato_final.min > 0 ? r.rato_final.seg_quieto_con_algo_que_hacer ?? null : null,
+    seg_quieto_sin_nada: r.rato_final.min > 0 ? r.rato_final.seg_quieto_sin_nada_que_hacer ?? null : null,
     inauguraciones_del_final: r.rato_final.inauguraciones,
     // Fila 7
     monedas: Object.fromEntries(['clic', 'arrastre'].map((manera) => {
@@ -284,24 +294,37 @@ export function juzgar(puestos) {
   const de = (campo) => puestos.map((p) => p[campo]);
   const conDato = (campo) => puestos.filter((p) => hay(p[campo]));
 
+  // Quién jugó la parte B hasta su timbre. Una sesión cortada (un ordenador que falla) no es un
+  // niño entero: no entra en las medianas de la fila 1, ni en «no terminó el Huerto» de la fila 2,
+  // ni en las filas 3 y 6. Se nombra a los que se dejan fuera.
+  const jugaronB = puestos.filter((p) => (p.fases ? p.fases.includes('parte-b') : true));
+  const enteraB = jugaronB.filter((p) => p.parte_b_entera !== false);
+  const fueraDeB = puestos.filter((p) => !enteraB.includes(p));
+  const noEntran = (enQue) => (fueraDeB.length ? ` No entran ${enQue}, porque no llegaron al timbre de la parte B: ${nombres(fueraDeB)}.` : '');
+
   // --- 1. Segundos reales por cuenta y respuestas por jornada ---
-  const conTurno = conDato('seg_por_cliente');
-  const segClase = mediana(de('seg_por_cliente'));
-  const pocas = puestos.filter((p) => (p.respuestas ?? 0) < RAYAS.respuestas_como_poco);
+  // Las respuestas «por jornada» son las de quien jugó la jornada entera.
+  const deB = (campo) => enteraB.map((p) => p[campo]);
+  const conTurno = enteraB.filter((p) => hay(p.seg_por_cliente));
+  const segClase = mediana(deB('seg_por_cliente'));
+  const pocas = enteraB.filter((p) => (p.respuestas ?? 0) < RAYAS.respuestas_como_poco);
   let f1;
   if (conTurno.length === 0) {
-    f1 = fila(1, 'Segundos reales por cuenta y respuestas por jornada', 'faltan-datos', 'Ningún archivo trae un turno acabado.', '', 'no hay turnos');
+    f1 = fila(1, 'Segundos reales por cuenta y respuestas por jornada', 'faltan-datos', `Ningún archivo con la parte B entera trae un turno acabado.${noEntran('en esta fila')}`, '', 'no hay turnos');
   } else {
     const fuera = segClase < RAYAS.seg_por_cliente.desde || segClase > RAYAS.seg_por_cliente.hasta;
-    const mitadSinLlegar = pocas.length * 2 >= n;
+    const m = enteraB.length;
+    const mitadSinLlegar = pocas.length * 2 >= m;
     const motivos = [];
     if (fuera) motivos.push(`la mediana de la clase (${num(segClase)} s por cliente) cae fuera de los ${RAYAS.seg_por_cliente.desde} a ${RAYAS.seg_por_cliente.hasta}`);
-    if (mitadSinLlegar) motivos.push(`${deTantos(pocas.length, n)} no llegan a ${RAYAS.respuestas_como_poco} respuestas (${nombres(pocas)})`);
+    if (mitadSinLlegar) motivos.push(`${deTantos(pocas.length, m)} no llegan a ${RAYAS.respuestas_como_poco} respuestas (${nombres(pocas)})`);
     f1 = fila(1, 'Segundos reales por cuenta y respuestas por jornada', motivos.length ? 'mal' : 'bien',
-      `Por cliente, con todo: mediana de la clase ${num(segClase)} s (${rango(de('seg_por_cliente'))}; ${deTantos(conTurno.length, n)} con algún turno acabado). `
-      + `Hasta confirmar: ${num(mediana(de('mediana_turno_seg')))} s en turno y ${num(mediana(de('mediana_ronda_seg')))} s en ronda. `
-      + `Respuestas en las partes A y B: mediana ${num(mediana(de('respuestas')))} (${rango(de('respuestas'), 0)}); a la primera, ${porCiento(mediana(de('parte_a_la_primera')))}. `
-      + `No llegan a ${RAYAS.respuestas_como_poco}: ${deTantos(pocas.length, n)}. Tiempo con tarea: ${porCiento(mediana(de('con_tarea')))}.`,
+      `Por cliente, con todo: mediana de la clase ${num(segClase)} s (${rango(deB('seg_por_cliente'))}; ${deTantos(conTurno.length, m)} con algún turno acabado). `
+      + `Hasta confirmar: ${num(mediana(deB('mediana_turno_seg')))} s en turno y ${num(mediana(deB('mediana_ronda_seg')))} s en ronda. `
+      + `Respuestas en las partes A y B: mediana ${num(mediana(deB('respuestas')))} (${rango(deB('respuestas'), 0)}); a la primera, ${porCiento(mediana(deB('parte_a_la_primera')))}. `
+      + `No llegan a ${RAYAS.respuestas_como_poco}: ${deTantos(pocas.length, m)}. Tiempo con tarea: ${porCiento(mediana(deB('con_tarea')))}. `
+      + 'Ojo al leerlo: en el reparto del escalón 1 el montón se ve y se puede contar (es aprender a llenar, no dividir); y en una hora casi nadie pasa del escalón 1 de sumar y restar.'
+      + noEntran('en estas medianas'),
       `Mediana de la clase fuera de ${RAYAS.seg_por_cliente.desde} a ${RAYAS.seg_por_cliente.hasta} s por cliente, o la mitad no llega a ${RAYAS.respuestas_como_poco} respuestas (supuesto del plan)`,
       motivos.join('; ') || 'dentro de lo simulado', true);
   }
@@ -310,7 +333,9 @@ export function juzgar(puestos) {
   const aciertan = puestos.filter((p) => hay(p.parte_a_la_primera) && p.parte_a_la_primera >= RAYAS.aciertos_como_poco && hay(p.min_de_obra_por_min_de_tarea));
   const adelantanPoco = aciertan.filter((p) => p.min_de_obra_por_min_de_tarea < RAYAS.min_de_obra_por_min_de_tarea);
   const conHuerto = puestos.filter((p) => p.huerto);
-  const debian = conHuerto.filter((p) => p.huerto.min_compra <= RAYAS.huerto.comprado_antes_del_min && p.huerto.tareas_despues >= RAYAS.huerto.tareas);
+  // «No lo terminó» solo se le puede decir a quien tuvo la parte B entera para terminarlo.
+  const debian = conHuerto.filter((p) => enteraB.includes(p) && p.huerto.min_compra <= RAYAS.huerto.comprado_antes_del_min && p.huerto.tareas_despues >= RAYAS.huerto.tareas);
+  const huertoCortado = conHuerto.filter((p) => !enteraB.includes(p) && !hay(p.huerto.min_terminada) && !hay(p.huerto.min_inauguracion));
   const sinTerminar = debian.filter((p) => !hay(p.huerto.min_terminada) && !hay(p.huerto.min_inauguracion));
   const sinCinta = conHuerto.filter((p) => hay(p.huerto.min_terminada) && !hay(p.huerto.min_inauguracion));
   const inauguran = conHuerto.filter((p) => hay(p.huerto.min_inauguracion));
@@ -332,7 +357,8 @@ export function juzgar(puestos) {
       + `la obra termina en ${deTantos(terminan.length, conHuerto.length)}, en el minuto ${num(mediana(terminan.map((p) => p.huerto.min_terminada)))}, `
       + `y cortan la cinta ${deTantos(inauguran.length, conHuerto.length)}, en el minuto ${num(mediana(inauguran.map((p) => p.huerto.min_inauguracion)))} (la cinta espera a que acabe la tarea abierta: con «mirando» se compara el minuto en que termina la obra). `
       + `Mirando habría terminado en el ${num(mediana(conHuerto.map((p) => p.huerto.min_mirando)))}.`
-      + (sinCinta.length ? ` Terminado, pero con la cinta sin cortar al sonar el timbre: ${nombres(sinCinta)}.` : ''),
+      + (sinCinta.length ? ` Terminado, pero con la cinta sin cortar al sonar el timbre: ${nombres(sinCinta)}.` : '')
+      + (huertoCortado.length ? ` Con el Huerto comprado y la sesión cortada antes del timbre (no se juzga si lo habrían terminado): ${nombres(huertoCortado)}.` : ''),
       `Alguno que acierta a la primera la mitad o más adelanta menos de ${RAYAS.min_de_obra_por_min_de_tarea} minutos de obra por minuto de tarea; o alguno que compró el Huerto en los ${RAYAS.huerto.comprado_antes_del_min} primeros minutos e hizo ${RAYAS.huerto.tareas} tareas no lo inaugura`,
       motivos.join('; ') || 'nadie cruza la raya');
   }
@@ -340,11 +366,8 @@ export function juzgar(puestos) {
   // --- 3. Un segundo turno sin que nadie se lo diga ---
   // Entran los que jugaron la parte B hasta su timbre: una sesión cortada a mitad no es un niño
   // que «no hizo nada». Cuenta como «sin que nadie se lo diga» la tarea que el niño fue a buscar
-  // al mapa (un bocadillo o el panel de una caja). Las que empezó desde «Lo siguiente» se dan
-  // aparte: esa lista se las propone.
-  const jugaronB = puestos.filter((p) => p.fases?.includes('parte-b'));
-  const enteraB = jugaronB.filter((p) => p.parte_b_entera !== false);
-  const fueraDeB = puestos.filter((p) => !enteraB.includes(p));
+  // (un bocadillo, el panel de una caja o la tecla del lugar, que cada bocadillo lleva pintada).
+  // Las que empezó pulsando una línea de «Lo siguiente» se dan aparte: esa lista se las propone.
   const cuantasSolo = (p) => p.sin_que_se_lo_propongan ?? p.por_su_cuenta ?? 0;
   const solos = enteraB.filter((p) => cuantasSolo(p) >= 1);
   const dosOMas = enteraB.filter((p) => cuantasSolo(p) >= 2);
@@ -352,11 +375,12 @@ export function juzgar(puestos) {
   const f3 = enteraB.length === 0
     ? fila(3, 'Cuántos atienden un segundo turno sin que nadie se lo diga', 'faltan-datos', 'Ningún archivo llega al timbre de la parte B.', '', 'no hay parte B entera')
     : fila(3, 'Cuántos atienden un segundo turno sin que nadie se lo diga', solos.length < RAYAS.por_su_cuenta * enteraB.length ? 'mal' : 'bien',
-      `Empiezan al menos una tarea en la parte B por un bocadillo o por el panel de una caja: ${deTantos(solos.length, enteraB.length)}. Dos o más: ${deTantos(dosOMas.length, enteraB.length)}. `
-      + `Contando también las que propone «Lo siguiente»: ${deTantos(conLaLista.length, enteraB.length)} (esa lista es una propuesta del juego: no vale como «sin que nadie se lo diga»). `
-      + `Tareas por su cuenta: mediana ${num(mediana(enteraB.map(cuantasSolo)), 0)} por bocadillo o panel y ${num(mediana(enteraB.map((p) => p.por_lo_siguiente ?? 0)), 0)} por «Lo siguiente».`
-      + (solos.length < enteraB.length ? ` Ninguna por bocadillo o panel: ${nombres(enteraB.filter((p) => !solos.includes(p)))}.` : '')
-      + (fueraDeB.length ? ` No entran, porque no llegaron al timbre de la parte B: ${nombres(fueraDeB)}.` : ''),
+      `Empiezan al menos una tarea en la parte B por un bocadillo, por la tecla de un lugar o por el panel de una caja: ${deTantos(solos.length, enteraB.length)}. Dos o más: ${deTantos(dosOMas.length, enteraB.length)}. `
+      + `Contando también las que empiezan pulsando una línea de «Lo siguiente»: ${deTantos(conLaLista.length, enteraB.length)} (esa lista es una propuesta del juego: no vale como «sin que nadie se lo diga»). `
+      + `Tareas por su cuenta: mediana ${num(mediana(enteraB.map(cuantasSolo)), 0)} por bocadillo, tecla o panel y ${num(mediana(enteraB.map((p) => p.por_lo_siguiente ?? 0)), 0)} por «Lo siguiente».`
+      + (solos.length < enteraB.length ? ` Ninguna por bocadillo, tecla o panel: ${nombres(enteraB.filter((p) => !solos.includes(p)))}.` : '')
+      + ` Empiezan sus tareas sobre todo con el teclado ${deTantos(enteraB.filter((p) => (p.con_teclado ?? 0) > (p.con_raton ?? 0)).length, enteraB.length)} y con el ratón ${deTantos(enteraB.filter((p) => (p.con_raton ?? 0) > (p.con_teclado ?? 0)).length, enteraB.length)} (la tecla de un lugar, que va pintada en su bocadillo, cuenta como ir a buscarlo).`
+      + noEntran('en esta fila'),
       `Son menos de 6 de 10${enteraB.length === 10 ? '' : ` (con ${enteraB.length} que jugaron la parte B entera, menos de ${num(RAYAS.por_su_cuenta * enteraB.length)})`}`,
       `${deTantos(solos.length, enteraB.length)}`);
 
@@ -367,6 +391,11 @@ export function juzgar(puestos) {
   for (const p of eligen) cuenta[p.primera_puerta] = (cuenta[p.primera_puerta] ?? 0) + 1;
   const mates = cuenta[RAYAS.puerta_de_las_matematicas] ?? 0;
   const enElPrimerSitio = eligen.filter((p) => p.sitio_de_la_primera === 1).length;
+  // ¿Eligen las matemáticas, o eligen la primera puerta? Se mira aparte a quien NO las tenía en
+  // el primer sitio: con diez puestos, «¿Qué operación es?» sale la primera en tres.
+  const matesNoPrimera = eligen.filter((p) => p.primera_puerta === RAYAS.puerta_de_las_matematicas && p.sitio_de_la_primera !== 1).length;
+  const conSitio = eligen.filter((p) => hay(p.sitio_de_la_primera));
+  const sigueAlSitio = conSitio.length >= 4 && enElPrimerSitio >= 0.8 * conSitio.length;
   const segDe = (puerta) => mediana(puestos.map((p) => p.seg_en_puertas?.[puerta]).filter(hay));
   const f4 = eligen.length === 0
     ? fila(4, 'Qué eligen tras el timbre cuando nada paga', 'faltan-datos', 'Nadie ha abierto ninguna puerta.', '', 'no hay puertas')
@@ -374,6 +403,8 @@ export function juzgar(puestos) {
       `Primera puerta, entre los ${enPuertas.length} que llegaron a las puertas: ${Object.entries(cuenta).sort((a, b) => b[1] - a[1]).map(([puerta, veces]) => `${puerta} ${veces}`).join(', ')}`
       + `${eligen.length < enPuertas.length ? `; ninguna, ${enPuertas.length - eligen.length} (${nombres(enPuertas.filter((p) => !hay(p.primera_puerta)))})` : ''}. `
       + `Eligen la del primer sitio: ${deTantos(enElPrimerSitio, eligen.length)} (con seis órdenes y diez puestos, una puerta sale la primera en cuatro puestos y las otras dos en tres). `
+      + `Eligen «¿Qué operación es?» sin tenerla en el primer sitio: ${matesNoPrimera}. `
+      + (sigueAlSitio ? '**Ojo: casi todos eligen la puerta del primer sitio.** La elección sigue al sitio y no a la puerta: esta fila dice poco de lo que prefieren. ' : '')
       + `Segundos dentro (mediana de quien entra): ${['decorar', 'album', 'operaciones'].map((puerta) => `${puerta} ${num(segDe(puerta), 0)}`).join(', ')}.`
       + (enPuertas.length < n ? ` No entran, porque no llegaron a las puertas: ${nombres(puestos.filter((p) => !enPuertas.includes(p)))}.` : ''),
       `Menos de un tercio elige las matemáticas: 3 o menos de 10${enPuertas.length === 10 ? '' : ` (con ${enPuertas.length} que llegaron a las puertas, menos de ${num(RAYAS.matematicas * enPuertas.length)})`}`,
@@ -408,24 +439,32 @@ export function juzgar(puestos) {
   const grupo = (variante) => puestos.filter((p) => p.variante === variante && hay(p.seg_sin_tocar) && p.rato_final_entero !== false);
   const con = grupo('con-cuentas');
   const sin = grupo('sin-cuentas');
-  const quietoCon = media(con.map((p) => p.seg_sin_tocar));
-  const quietoSin = media(sin.map((p) => p.seg_sin_tocar));
-  const aburre = sin.length > 0 && con.length > 0 && quietoSin > 0 && quietoSin >= RAYAS.quieto_el_doble * quietoCon;
+  // Lo que se compara es lo quieto TENIENDO ALGO QUE HACER. Los segundos quietos a secas no
+  // valen: sin cuentas casi todo el rato no hay nada que pulsar. Si algún archivo es de antes de
+  // apuntarlo, no se juzga con los archivos: queda para la hoja y la pregunta a mano alzada.
+  const seSabe = [...con, ...sin].every((p) => hay(p.seg_quieto_con_algo));
+  const quietoCon = seSabe ? media(con.map((p) => p.seg_quieto_con_algo)) : null;
+  const quietoSin = seSabe ? media(sin.map((p) => p.seg_quieto_con_algo)) : null;
+  const aburre = seSabe && sin.length > 0 && con.length > 0 && quietoSin >= RAYAS.quieto_como_poco_seg && quietoSin >= RAYAS.quieto_el_doble * quietoCon;
   let f6;
   if (enteraB.length === 0) {
     f6 = fila(6, 'Cuántas decisiones con dos opciones toman, y si la variante sin cuentas aburre', 'faltan-datos', 'Ningún archivo llega al timbre de la parte B.', '', 'no hay parte B entera');
   } else {
     const motivos = [];
     if (medDecisiones < RAYAS.decisiones) motivos.push(`la mediana de decisiones es ${num(medDecisiones)}`);
-    if (aburre) motivos.push(`el grupo sin cuentas pasa quieto, fuera de una tarea, ${num(quietoSin, 0)} s y el otro ${num(quietoCon, 0)} s (supuesto del plan: el doble)`);
-    const unGrupo = (nombre, g) => `${nombre} (${g.length}): ${num(media(g.map((p) => p.acciones_por_min)))} acciones por minuto, ${num(media(g.map((p) => p.seg_sin_tocar)), 0)} s quietos fuera de una tarea${g.some((p) => (p.seg_quieto_con_cuenta ?? 0) > 0) ? ` (y ${num(media(g.map((p) => p.seg_quieto_con_cuenta ?? 0)), 0)} s pensando una cuenta, que no se comparan)` : ''}, ${num(media(g.map((p) => p.inauguraciones_del_final)))} inauguraciones`;
+    if (aburre) motivos.push(`el grupo sin cuentas pasa quieto, teniendo algo que hacer, ${num(quietoSin, 0)} s y el otro ${num(quietoCon, 0)} s (supuesto del plan: el doble)`);
+    const unGrupo = (nombre, g) => `${nombre} (${g.length}): ${num(media(g.map((p) => p.acciones_por_min)))} acciones por minuto, `
+      + (seSabe ? `${num(media(g.map((p) => p.seg_quieto_con_algo)), 0)} s quietos teniendo algo que hacer y ${num(media(g.map((p) => p.seg_quieto_sin_nada)), 0)} s sin nada que hacer` : `${num(media(g.map((p) => p.seg_sin_tocar)), 0)} s quietos fuera de una tarea (estos archivos no dicen si había algo que hacer)`)
+      + `${g.some((p) => (p.seg_quieto_con_cuenta ?? 0) > 0) ? ` (y ${num(media(g.map((p) => p.seg_quieto_con_cuenta ?? 0)), 0)} s pensando una cuenta, que no se comparan)` : ''}, ${num(media(g.map((p) => p.inauguraciones_del_final)))} inauguraciones`;
     f6 = fila(6, 'Cuántas decisiones con dos opciones toman, y si la variante sin cuentas aburre', motivos.length ? 'mal' : 'bien',
       `Compras de la parte B con dos o más obras posibles, entre los ${enteraB.length} que la jugaron entera: mediana ${num(medDecisiones)} (${rango(enteraB.map((p) => p.decisiones), 0)}); llegan a tres ${deTantos(enteraB.filter((p) => p.decisiones >= RAYAS.decisiones).length, enteraB.length)}. `
       + `El robot medio (${ROBOT_MEDIO.fecha}): mediana ${ROBOT_MEDIO.decisiones_mediana}, y llega a tres en ${ROBOT_MEDIO.llega_a_tres} de ${ROBOT_MEDIO.de} partidas: si los niños dan dos, puede ser el prototipo con una sola cuadrilla; si dan menos que el robot, son ellos. `
-      + `Rato final, medias por grupo: ${unGrupo('con cuentas', con)}; ${unGrupo('sin cuentas', sin)}.`
-      + (fueraDeB.length ? ` No entran en las decisiones, porque no llegaron al timbre de la parte B: ${nombres(fueraDeB)}.` : ''),
-      `La mediana es menor de ${RAYAS.decisiones}. Para «aburre» no hay cifra en el concepto: (supuesto) el grupo sin cuentas pasa quieto el doble que el otro, o tres de sus cinco tienen rayas en la hoja`,
-      motivos.join('; ') || 'nadie cruza la raya (falta mirar las rayas de la hoja)');
+      + `Rato final, medias por grupo: ${unGrupo('con cuentas', con)}; ${unGrupo('sin cuentas', sin)}. `
+      + 'Sin cuentas casi todo el rato no hay nada que pulsar (una luz del farol cada 45 segundos y dos cajas), y sus acciones por minuto salen más bajas por construcción: lo que se compara es lo quieto teniendo algo que hacer'
+      + (seSabe ? '.' : ', y estos archivos no lo traen: «aburre» se decide solo con la hoja y con la pregunta a mano alzada.')
+      + noEntran('en las decisiones'),
+      `La mediana es menor de ${RAYAS.decisiones}. Para «aburre» no hay cifra en el concepto: (supuesto) el grupo sin cuentas pasa quieto, teniendo algo que hacer, el doble que el otro (y al menos ${RAYAS.quieto_como_poco_seg} s de media), o tres de sus cinco tienen rayas en la hoja`,
+      motivos.join('; ') || 'nadie cruza la raya (falta mirar las rayas de la hoja y la pregunta a mano alzada)');
   }
 
   // --- 7. Clic frente a arrastre en el cajón de monedas ---
@@ -528,7 +567,7 @@ export function analizar(archivos) {
   if (sinTerminar.length) avisos.push(`No llegan a «Terminar»: ${nombres(sinTerminar)}.`);
   // Las sesiones incompletas no cuentan como «no hizo nada»: se dice hasta dónde llegó cada una.
   const sinB = puestos.filter((p) => !p.parte_b_entera);
-  if (sinB.length) avisos.push(`No juegan la parte B hasta su timbre (${sinB.map((p) => `${nombreDe(p)}: ${hay(p.min_de_parte_b) ? `${num(p.min_de_parte_b)} min` : 'no llega'}`).join('; ')}): no entran en las filas 3 y 6.`);
+  if (sinB.length) avisos.push(`No juegan la parte B hasta su timbre (${sinB.map((p) => `${nombreDe(p)}: ${hay(p.min_de_parte_b) ? `${num(p.min_de_parte_b)} min` : 'no llega'}`).join('; ')}): no entran en las medianas de la fila 1, ni en «no terminó el Huerto» de la fila 2, ni en las filas 3 y 6.`);
   const sinPuertas = puestos.filter((p) => p.parte_b_entera && !p.llego_a_las_puertas);
   if (sinPuertas.length) avisos.push(`No llegan a las puertas: ${nombres(sinPuertas)}. No entran en la fila 4.`);
   const sinFinal = puestos.filter((p) => p.llego_a_las_puertas && !p.rato_final_entero);
@@ -590,14 +629,14 @@ export function escribir(analisis, { porPuesto = false } = {}) {
 
   if (porPuesto) {
     L.push('## Puesto a puesto', '', 'Esta parte es tan delicada como los archivos: no se guarda ni se sube.', '');
-    L.push(linea(['Puesto', 'Sesión', 'Min de parte B', 'Seg por cliente', 'Respuestas (a la primera)', 'Con tarea en B', 'Min de obra por min de tarea', 'Huerto: compra → termina → cinta', 'Tareas por bocadillo o panel · por «Lo siguiente»', 'Primera puerta', 'Enunciado más lento', 'Decisiones', 'Rato final', 'Monedas', 'Cortes · fallos']));
+    L.push(linea(['Puesto', 'Sesión', 'Min de parte B', 'Seg por cliente', 'Respuestas (a la primera)', 'Con tarea en B', 'Min de obra por min de tarea', 'Huerto: compra → termina → cinta', 'Tareas por bocadillo, tecla o panel · por «Lo siguiente»', 'Primera puerta', 'Enunciado más lento', 'Decisiones', 'Rato final', 'Monedas', 'Cortes · fallos']));
     L.push(linea(Array(15).fill('---')));
     for (const p of puestos) {
       L.push(linea([
         nombreDe(p), p.sesion ?? '—', `${num(p.min_de_parte_b)}${(p.timbres_por_boton ?? []).some((t) => t.fase === 'parte-b') ? ' (timbre con el botón)' : p.parte_b_entera ? '' : ' (sin timbre)'}`, num(p.seg_por_cliente), `${num(p.respuestas, 0)} (${num(p.a_la_primera, 0)})`, porCiento(p.con_tarea_en_b), num(p.min_de_obra_por_min_de_tarea, 2),
         p.huerto ? `${num(p.huerto.min_compra)} → ${hay(p.huerto.min_terminada) ? num(p.huerto.min_terminada) : 'sin terminar'} → ${hay(p.huerto.min_inauguracion) ? num(p.huerto.min_inauguracion) : 'sin cinta'} (${num(p.huerto.tareas_despues, 0)} tareas después)` : 'no lo compra',
-        `${num(p.sin_que_se_lo_propongan, 0)} · ${num(p.por_lo_siguiente, 0)}`, p.primera_puerta ?? '—', `${num(p.lectura_mas_lenta_seg)} s`, num(p.decisiones, 0),
-        `${p.variante ?? '—'}: ${num(p.acciones_por_min)} por min, ${num(p.seg_sin_tocar, 0)} s quieto fuera de tarea (${num(p.seg_quieto_con_cuenta, 0)} s pensando)`,
+        `${num(p.sin_que_se_lo_propongan, 0)} · ${num(p.por_lo_siguiente, 0)}${(p.con_teclado ?? 0) + (p.con_raton ?? 0) > 0 ? ` (teclado ${p.con_teclado}, ratón ${p.con_raton})` : ''}`, p.primera_puerta ?? '—', `${num(p.lectura_mas_lenta_seg)} s`, num(p.decisiones, 0),
+        `${p.variante ?? '—'}: ${num(p.acciones_por_min)} por min, ${num(p.seg_sin_tocar, 0)} s quieto fuera de tarea (${hay(p.seg_quieto_con_algo) ? `${num(p.seg_quieto_con_algo, 0)} s con algo que hacer; ` : ''}${num(p.seg_quieto_con_cuenta, 0)} s pensando)`,
         p.monedas.clic.veces + p.monedas.arrastre.veces > 0 ? `clic ${num(p.monedas.clic.seg_por_cantidad)} s (la segunda, ${num(p.monedas.clic.seg_de_la_segunda)}); arrastre ${num(p.monedas.arrastre.seg_por_cantidad)} s (la segunda, ${num(p.monedas.arrastre.seg_de_la_segunda)})${p.monedas.clic.saltadas + p.monedas.arrastre.saltadas > 0 ? `; saltadas ${p.monedas.clic.saltadas + p.monedas.arrastre.saltadas}` : ''}` : '—',
         `${p.cortes_de_verdad} · ${p.fallos}`,
       ]));

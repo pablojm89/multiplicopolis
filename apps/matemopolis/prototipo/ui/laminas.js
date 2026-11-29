@@ -48,10 +48,13 @@ function inauguracion(raiz, ctx) {
       crear('div', 'cinta', ctx.texto('ui.cinta.cinta'))), { 'data-caja': id, 'data-estado': 'por-inaugurar' }),
     corta]);
   return {
-    foco: () => corta.focus(),
+    // La cinta se corta con la barra espaciadora o con un clic, y el botón NO se queda con el
+    // foco: un Intro de más (el de confirmar la última cuenta, que es con lo que acaban las
+    // obras) no la corta sin que el niño la haya visto. Es el premio del juego.
+    foco: () => { if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); },
     tecla(ev) {
       if (ev.key === ' ' || ev.key === 'Spacebar') { cortar(); return true; }
-      return false;
+      return ev.key === 'Enter'; // Intro aquí no hace nada (y no llega a ningún otro sitio)
     },
   };
 }
@@ -186,7 +189,12 @@ function entrada(marca, tituloPorDefecto) {
     lamina(raiz, 'entrada-de-fase', izquierda, [zonaCaja, zonaBoton]);
     let pintado = null;
 
-    const seguir = () => ctx.recordar((ui) => { ui.visto[marca] = true; });
+    // «Seguir» arranca el reloj de la fase: lo que se ha tardado en leer esta lámina no cuenta
+    // ni para la campana ni para las obras (lo lleva el hilo: acción «empezar-fase»).
+    const seguir = () => {
+      ctx.ui.visto[marca] = true;
+      ctx.hacer({ tipo: 'empezar-fase' });
+    };
     const recoger = () => {
       const tenia = ctx.vista.barra.ladrillos;
       ctx.recordar((ui) => { if (ui.entrada) ui.entrada.tenia = tenia; });
@@ -265,10 +273,9 @@ function retomar(raiz, ctx) {
 }
 
 function terminar(raiz, ctx) {
-  const acabar = () => {
-    ctx.descargar();
-    ctx.recordar((ui) => { ui.terminado = true; });
-  };
+  // «Terminar» guarda y descarga el archivo del puesto, salvo en los ordenadores donde el
+  // maestro ha dicho que no se descarga (pantalla de datos): ahí solo guarda.
+  const acabar = () => ctx.terminarLaSesion();
   const b = boton({ texto: ctx.texto('ui.fin.terminar'), clase: 'principal', id: 'terminar', alPulsar: acabar });
   lamina(raiz, 'terminar',
     [crear('h1', 'grande', ctx.texto('ui.fin.titulo')), bocadillo(ctx.quienDice('ui.fin.gracias'), ctx.texto('ui.fin.gracias'))],
@@ -282,21 +289,18 @@ function terminar(raiz, ctx) {
   };
 }
 
-// Después de «Terminar»: lo que ve el niño es solo esto. Los números de su sesión son del
-// maestro y están detrás de su puerta (el botón de abajo, o «#datos» en la dirección).
+// Después de «Terminar»: lo que ve el niño es solo esto, sin ningún botón ni ninguna tecla. Los
+// niños acaban con minutos de diferencia y esperan delante de esta pantalla: la del maestro
+// (con sus números, la descarga y el borrado) no puede estar a una tecla. El maestro llega a
+// ella escribiendo «#datos» al final de la dirección.
 function terminado(raiz, ctx) {
-  const verDatos = () => ctx.verDatos({ sesion: ctx.sesion, ui: ctx.ui });
-  const datos = boton({ texto: ctx.texto('ui.fin.datos'), tecla: 'D', id: 'ver-datos', alPulsar: verDatos });
+  const descargado = ctx.ui.descargado !== false;
   lamina(raiz, 'terminado',
-    [crear('h1', 'grande', ctx.texto('ui.fin.hecho_titulo')), con(crear('p', 'titulo', ctx.texto(ctx.guardadoBien ? 'ui.fin.hecho' : 'ui.fin.sin_guardar')), { 'data-guardado': ctx.guardadoBien ? 'si' : 'no' })],
-    [hueco(ctx.texto('ui.fin.barrio')), crear('p', 'texto suave centrado', ctx.texto('ui.retomar.maestro')), datos]);
+    [crear('h1', 'grande', ctx.texto('ui.fin.hecho_titulo')), con(crear('p', 'titulo', ctx.texto(ctx.guardadoBien ? 'ui.fin.hecho' : 'ui.fin.sin_guardar')), { 'data-guardado': ctx.guardadoBien ? 'si' : 'no', 'data-descargado': descargado ? 'si' : 'no' })],
+    [hueco(ctx.texto('ui.fin.barrio')), descargado ? null : crear('p', 'texto suave centrado', ctx.texto('ui.fin.maestro_sin_descarga'))]);
   return {
-    // Sin foco en ningún botón: cinco Intros de un niño que espera no hacen nada.
     foco: () => { if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); },
-    tecla(ev) {
-      if (ev.key === 'd' || ev.key === 'D') { verDatos(); return true; }
-      return false;
-    },
+    tecla: () => false,
   };
 }
 
@@ -306,10 +310,14 @@ export const LAMINAS = {
   'timbre-corto': timbreCorto,
   'entrada-b': entrada('entrada-b', 'p0.b.rotulo.salto'),
   'entrada-final': entrada('entrada-final', 'ui.final.titulo'),
-  'timbre-b': timbreConResumen(['parte-a', 'parte-b'], 'ui.resumen.puertas', (ctx) => ctx.recordar((ui) => { ui.visto['timbre-b'] = true; })),
+  // Su «Seguir» arranca los cinco minutos de las puertas (acción «empezar-fase»): el rato que
+  // se pasa leyendo el resumen no se le descuenta a nadie.
+  'timbre-b': timbreConResumen(['parte-a', 'parte-b'], 'ui.resumen.puertas', (ctx) => { ctx.ui.visto['timbre-b'] = true; ctx.hacer({ tipo: 'empezar-fase' }); }),
   // Tras el timbre del rato final se va a la página de los tres enunciados, que es quien pasa
   // de fase (y quien manda antes al cajón de monedas en los ordenadores que haya dicho el maestro).
-  'timbre-final': timbreConResumen(['rato-final'], 'ui.resumen.final', (ctx) => ctx.irA('enunciados.html')),
+  // Su resumen es el de TODO el día, como dice su «Hoy»: si contara solo el rato final, el niño
+  // leería que ha bajado de 118 cuentas a 39.
+  'timbre-final': timbreConResumen(['parte-a', 'parte-b', 'rato-final'], 'ui.resumen.final', (ctx) => ctx.irA('enunciados.html')),
   retomar,
   terminar,
   terminado,

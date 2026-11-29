@@ -21,9 +21,10 @@ import * as cajon from '../../prototipo/medida/monedas-del-piloto.js';
  *   fallaEnunciados  ids de los enunciados en los que elige mal
  *   monedas          null, o { clic: { seg, quitadas }, arrastre: { seg, quitadas, fuera } }
  *   quietoFinalSeg   segundos sin tocar nada que se apuntan en el rato final
+ *   quietoConAlgo    si en ese rato quieto había algo que hacer delante (por defecto, sí)
  * Devuelve { sesion, archivo, resumen }.
  */
-export function jugarConMedida(hilo, { robot = 'medio', puesto = 1, semilla = 1, puertas = [['decorar', 100]], segPorPalabra = 0.6, fallaEnunciados = [], monedas = null, quietoFinalSeg = 0 } = {}) {
+export function jugarConMedida(hilo, { robot = 'medio', puesto = 1, semilla = 1, puertas = [['decorar', 100]], segPorPalabra = 0.6, fallaEnunciados = [], monedas = null, quietoFinalSeg = 0, quietoConAlgo = true } = {}) {
   let { sesion } = jugarSesion(hilo, { robot: ROBOTS_DEL_PROTOTIPO[robot], semilla, puesto, hasta: 'puertas' });
   if (sesion.fase !== 'puertas') throw new Error(`El robot ha parado en «${sesion.fase}» y no en las puertas`);
   let ahora = sesion.registro.estado.ultimo_ms;
@@ -48,7 +49,8 @@ export function jugarConMedida(hilo, { robot = 'medio', puesto = 1, semilla = 1,
     apuntar('enunciado', sucesoDe(enunciado, elegir(enunciado), seg * 1000));
   };
 
-  // --- Las tres puertas ---
+  // --- Las tres puertas (su rato arranca con el «Seguir» del resumen del timbre) ---
+  hacer({ tipo: 'empezar-fase' });
   const orden = hilo.vista(sesion).puertas.orden;
   for (const [puerta, segundos] of puertas) {
     if (sesion.fase !== 'puertas') break;
@@ -67,8 +69,11 @@ export function jugarConMedida(hilo, { robot = 'medio', puesto = 1, semilla = 1,
   if (sesion.fase !== 'rato-final') throw new Error(`Tras las puertas se esperaba el rato final y la fase es «${sesion.fase}»`);
 
   // --- El rato final: recoge la caja, compra lo primero que puede, corta cintas y espera al timbre ---
+  // La lámina de entrada: se recoge la caja de la noche y se pulsa «Seguir».
   if (hilo.vista(sesion).puede.recoger_caja > 0) hacer({ tipo: 'recoger-caja' });
-  if (quietoFinalSeg > 0) { ahora += quietoFinalSeg * 1000; apuntar('quieto', { seg: quietoFinalSeg, pantalla: 'mapa' }); }
+  hacer({ tipo: 'empezar-fase' });
+  // Lo quieto se apunta como lo apunta la pantalla: diciendo si había algo que hacer delante.
+  if (quietoFinalSeg > 0) { ahora += quietoFinalSeg * 1000; apuntar('quieto', { seg: quietoFinalSeg, pantalla: 'mapa', con_algo_que_hacer: quietoConAlgo }); }
   for (let vueltas = 0; vueltas < 400 && hilo.vista(sesion).barra.campana?.abierta; vueltas += 1) {
     const puede = hilo.vista(sesion).puede;
     if (puede.inaugurar.length) hacer({ tipo: 'inaugurar', obra: puede.inaugurar[0] });

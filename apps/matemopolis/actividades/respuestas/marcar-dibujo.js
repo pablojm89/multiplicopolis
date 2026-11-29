@@ -266,8 +266,9 @@ export function montar(sitio, cuenta, avisos = {}, opciones = {}) {
   let hayAntes = false; // si se ve «Antes has puesto…»
   const { dibujo } = estado;
   const ultima = dibujo.masculino ? 'el último' : 'la última';
-  const otra = dibujo.masculino ? 'otro' : 'otra';
-  const NOTA_DIBUJO = `Con el teclado: Espacio llena ${otra} y Retroceso vacía ${ultima}.`;
+  // Una frase que sirve con el ratón y con el teclado. (Lo de vaciar lo dice su botón: «Vaciar
+  // la última · Retroceso».)
+  const NOTA_DIBUJO = `Pulsa ${dibujo.masculino ? 'los' : 'las'} ${dibujo.nombre} para ${dibujo.masculino ? 'llenarlos' : 'llenarlas'}. O pulsa Espacio.`;
   const NOTA_CASILLA = 'Escribe el número y pulsa Intro';
 
   const raiz = teclear.crear(doc, 'div', 'resp resp-marcar resp-pila');
@@ -414,8 +415,11 @@ export function montar(sitio, cuenta, avisos = {}, opciones = {}) {
   }
 
   lienzo.addEventListener('click', alPulsar);
-  botonVaciar.addEventListener('click', () => hacer({ tipo: 'vaciar' }));
-  botonListo.addEventListener('click', paso);
+  // Tras pulsar un botón con el ratón («detail» mayor que 0), el foco vuelve al dibujo: si se
+  // quedara en el botón, el Espacio siguiente lo pulsaría otra vez en lugar de llenar otra.
+  const alDibujoSiEsDelRaton = (ev) => { if (ev && ev.detail > 0 && !bloqueada && !enCasilla()) enfocarDibujo(); };
+  botonVaciar.addEventListener('click', (ev) => { hacer({ tipo: 'vaciar' }); alDibujoSiEsDelRaton(ev); });
+  botonListo.addEventListener('click', (ev) => { paso(); alDibujoSiEsDelRaton(ev); });
   doc.addEventListener('keydown', alTeclear);
   pintar();
 
@@ -458,6 +462,19 @@ export function montar(sitio, cuenta, avisos = {}, opciones = {}) {
     /** Deja la forma quieta (true) o la suelta (false). */
     bloquear(siONo = true) {
       bloqueada = Boolean(siONo);
+      pintar();
+    },
+    /**
+     * Vacía lo tecleado y suelta la forma (tras «Léelo con calma»). Lo llenado en el dibujo se
+     * queda: llenar otra o vaciar una no se pega a nada, pero las cifras sí se pegarían.
+     */
+    vaciar() {
+      if (estado.teclas) {
+        const limpias = teclear.nueva({ responder: { casillas: estado.teclas.casillas } });
+        estado = { ...estado, teclas: limpias, activa: enCasilla() ? limpias.activa : EN_EL_DIBUJO };
+      }
+      bloqueada = false;
+      nota.classList.remove('resp-falta');
       pintar();
     },
     /** La respuesta tal como está ahora (para guardarla y retomarla). */

@@ -62,18 +62,30 @@ describe('1. El juego lleva solo a las piezas de medida, y no tiene pantallas de
     assert.match(programa, /window\.location\.assign\(/, 'el arranque no cambia de página');
     assert.match(programa, /tipo: 'pestana', oculta: true/, 'al irse no apunta «la pestaña se oculta»: la página siguiente lo tomaría por un corte');
     // Tras el timbre de la parte B, a las puertas; con la fase en «enunciados» o «monedas», a su página.
-    assert.match(programa, /v\.fase === 'puertas'\) return ui\.visto\['timbre-b'\] \? 'ir-a-puertas' : 'timbre-b'/);
+    assert.match(programa, /v\.fase === 'puertas'\) return ui\.visto\['timbre-b'\] && !v\.puede\.empezar_fase \? 'ir-a-puertas' : 'timbre-b'/);
     assert.match(programa, /v\.fase === 'enunciados'\) return 'ir-a-enunciados'/);
     assert.match(programa, /v\.fase === 'monedas'\) return 'ir-a-monedas'/);
     // Tras el timbre del rato final, a los tres enunciados (que mandan antes a las monedas si toca).
-    assert.match(sinComentarios(laminas), /'timbre-final': timbreConResumen\(\['rato-final'\], 'ui\.resumen\.final', \(ctx\) => ctx\.irA\('enunciados\.html'\)\)/);
+    assert.match(sinComentarios(laminas), /'timbre-final': timbreConResumen\(\['parte-a', 'parte-b', 'rato-final'\], 'ui\.resumen\.final', \(ctx\) => ctx\.irA\('enunciados\.html'\)\)/);
   });
 
-  it('volver de una pieza de medida no es un corte: solo lo es un hueco de más de cinco segundos', () => {
+  it('volver de una pieza de medida no es un corte: se reconoce por la marca que deja la página que se va, no por el tiempo', () => {
+    // Antes se decidía con cinco segundos: en un ordenador lento, volver de las puertas se tomaba
+    // por un corte (salía «Seguimos donde lo dejaste», que no sigue con Intro, y se apuntaba un corte).
     const programa = sinComentarios(arranque);
-    assert.match(programa, /const CORTE_MS = 5000;/);
-    assert.match(programa, /guardada\.sesion\.oculta === true && hueco >= 0 && hueco <= CORTE_MS/);
+    assert.match(programa, /app\.ui\.cambio_de_pagina = true;\s*guardar\(\);\s*app\.saliendo = true;/, 'al irse no deja dicho que cambia de página');
+    assert.match(programa, /const margen = guardada\.ui\?\.cambio_de_pagina === true \? CAMBIO_DE_PAGINA_MS : CORTE_MS;\s*return guardada\.sesion\.oculta === true && hueco >= 0 && hueco <= margen;/);
     assert.match(programa, /if \(vieneDeOtraPagina\(guardada\)\) seguirTrasCambiarDePagina\(guardada\)/);
+    // Sin la marca, solo vale recargar en el acto (cinco segundos); con ella, el margen es largo.
+    assert.equal(Number(/const CORTE_MS = (\d+);/.exec(programa)[1]), 5000);
+    const conMarca = Number(/const CAMBIO_DE_PAGINA_MS = (\d+);/.exec(programa)[1]);
+    assert.ok(conMarca >= 30000, `con la marca, el margen puede ser largo y es de ${conMarca} ms`);
+    // Las páginas de medida hacen lo mismo al volver al juego, y la marca se quita al llegar.
+    const medida = sinComentarios(leer('prototipo/medida/sesion.js'));
+    assert.match(medida, /m\.ui\.cambio_de_pagina = true;\s*guardar\(\);\s*window\.location\.assign\(direccion\);/);
+    assert.match(medida, /m\.ui\.cambio_de_pagina === true \? CAMBIO_DE_PAGINA_MS : CORTE_MS/);
+    assert.match(medida, /m\.ui\.cambio_de_pagina = false;/);
+    assert.match(programa, /cambio_de_pagina: false/);
   });
 
   it('el guion que juega en el navegador da pega si ve relleno o si el archivo no trae las piezas de medida', () => {
@@ -99,11 +111,14 @@ describe('1. El juego lleva solo a las piezas de medida, y no tiene pantallas de
       else hacer({ tipo: 'tic' }, 10);
     }
     assert.equal(s.fase, 'parte-b');
+    assert.equal(hacer({ tipo: 'empezar-fase' }).ok, true); // el «Seguir» de «Tres semanas después»
     for (let i = 0; i < 40 && s.fase === 'parte-b'; i += 1) hacer({ tipo: 'tic' }, 60);
     assert.equal(s.fase, 'puertas');
+    assert.equal(hacer({ tipo: 'empezar-fase' }).ok, true); // el «Seguir» del resumen del timbre
     hacer({ tipo: 'apuntar', suceso: 'puerta', campos: { puerta: 'operaciones', momento: 'entra', sitio: 1 } });
     for (let i = 0; i < 10 && s.fase === 'puertas'; i += 1) hacer({ tipo: 'tic' }, 60);
     assert.equal(s.fase, 'rato-final');
+    assert.equal(hacer({ tipo: 'empezar-fase' }).ok, true); // el «Seguir» de la entrada al rato final
     for (let i = 0; i < 20 && HILO.vista(s).barra.campana?.abierta; i += 1) hacer({ tipo: 'tic' }, 60);
     assert.equal(hacer({ tipo: 'pasar-de-fase', a: 'terminar' }).ok, false, 'del rato final no se salta a «terminar»');
     assert.equal(hacer({ tipo: 'pasar-de-fase' }).ok, true);
@@ -142,7 +157,7 @@ describe('2. El borrado de verdad no deja nada del prototipo en el navegador', (
   }
   const sesion = { puesto: 7, fase: 'terminar', registro: { cabecera: { puesto: 7, fecha: '2027-01-28' }, sucesos: [{ t: 0, tipo: 'fase', fase: 'entrada', a: 'entrada' }] } };
 
-  it('«Empezar otra» aparta la partida (sigue ahí); «Borrar del todo» quita la sesión, la apartada y la marca de monedas', async () => {
+  it('«Empezar otra» aparta la partida (sigue ahí); «Borrar del todo» quita la sesión y la apartada, y deja las marcas del maestro', async () => {
     const m = memoriaDeMentira({ 'otra-cosa-del-navegador': 'no se toca', 'multiplicopolis-partida': 'tampoco' });
     await conMemoria(m, (g) => {
       assert.equal(g.guardar(sesion, { terminado: true }), true);
@@ -154,10 +169,21 @@ describe('2. El borrado de verdad no deja nada del prototipo en el navegador', (
       g.guardar({ ...sesion, puesto: 3 }, {});
       assert.equal(g.clavesGuardadas().length, 3);
       assert.equal(g.borrarTodo(), true);
-      assert.deepEqual(g.clavesGuardadas(), [], 'queda alguna clave del prototipo');
+      // No queda nada de ninguna sesión. La marca del cajón de monedas NO es de ninguna sesión: es
+      // un ajuste del ordenador que pone el maestro, y se queda (si un ensayo con «Borrar del todo»
+      // se la llevara, el día del piloto nadie haría el cajón y la pregunta 7 se quedaría sin datos).
+      assert.deepEqual(g.clavesGuardadas(), ['matemopolis-p0-monedas'], 'queda algo de una sesión, o se ha ido la marca del maestro');
       assert.equal(g.leer(), null);
       assert.equal(g.leer(g.CLAVE_ANTERIOR), null);
-      assert.equal(m.getItem('matemopolis-p0-monedas'), null, 'la marca del cajón de monedas sigue ahí');
+      assert.equal(g.leerMarca(g.MARCA_DE_MONEDAS), true);
+      // Las marcas se ponen y se quitan aparte, y solo esas dos.
+      assert.equal(g.ponerMarca(g.MARCA_SIN_DESCARGA, true), true);
+      assert.equal(g.leerMarca(g.MARCA_SIN_DESCARGA), true);
+      assert.equal(g.ponerMarca('matemopolis-p0-sesion', true), false, 'una marca no puede pisar la sesión');
+      assert.equal(g.borrarTodo(), true);
+      assert.deepEqual(g.clavesGuardadas().sort(), ['matemopolis-p0-monedas', 'matemopolis-p0-sin-descarga']);
+      assert.equal(g.ponerMarca(g.MARCA_DE_MONEDAS, false), true);
+      assert.equal(g.ponerMarca(g.MARCA_SIN_DESCARGA, false), true);
       // Lo que no es del prototipo no se toca.
       assert.deepEqual([...m.cosas.keys()].sort(), ['multiplicopolis-partida', 'otra-cosa-del-navegador']);
       for (const clave of [g.CLAVE, g.CLAVE_ANTERIOR]) assert.ok(clave.startsWith(g.PREFIJO));
@@ -283,6 +309,7 @@ describe('4. «Enséñame uno» es siempre el ejemplo de OTRA cuenta', () => {
         hacer({ tipo: 'pulsar', boton: 'empezar' });
         for (let i = 0; i < 400 && s.fase === 'parte-a'; i += 1) { if (HILO.vista(s).puede.pulsar) hacer({ tipo: 'pulsar', boton: HILO.vista(s).puede.pulsar }); else { ahora += 56000; hacer({ tipo: 'tic' }); } }
         assert.equal(s.fase, 'parte-b');
+        assert.equal(hacer({ tipo: 'empezar-fase' }).ok, true);
         assert.equal(hacer({ tipo: 'empezar-tarea', clase: 'turno', lugar, llego_por: 'bocadillo' }).ok, true);
         for (let cliente = 0; cliente < 5 && s.tarea; cliente += 1) {
           const cuenta = HILO.vista(s).tarea.cuenta;
@@ -315,7 +342,8 @@ describe('5. La revancha y el cliente gemelo nunca repiten una cuenta ya vista e
         const hacer = (accion) => { ahora += 4000; const r = HILO.aplicar(s, accion, ahora); s = r.sesion; return r; };
         hacer({ tipo: 'pulsar', boton: 'empezar' });
         for (let i = 0; i < 400 && s.fase === 'parte-a'; i += 1) { if (HILO.vista(s).puede.pulsar) hacer({ tipo: 'pulsar', boton: HILO.vista(s).puede.pulsar }); else { ahora += 56000; hacer({ tipo: 'tic' }); } }
-        hacer({ tipo: 'empezar-tarea', clase: 'turno', lugar, llego_por: 'bocadillo' });
+        hacer({ tipo: 'empezar-fase' });
+        assert.equal(hacer({ tipo: 'empezar-tarea', clase: 'turno', lugar, llego_por: 'bocadillo' }).ok, true);
         const vistas = [];
         const mal = (cuenta) => Object.fromEntries(Object.entries(cuenta.solucion).map(([id, v]) => [id, v + 7]));
         for (let pasos = 0; pasos < 40 && s.tarea; pasos += 1) {

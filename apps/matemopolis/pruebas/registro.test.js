@@ -98,10 +98,10 @@ function sesionFabricada({ hasta = Infinity, guardarYCargarEn = null } = {}) {
   ap(420, 'recoge', { que: 'caja-de-la-noche', ladrillos: 50 });
   ap(490, 'compra', { id: 'huerto', precio: 240, ladrillos: 280, minutos: 24, podia_tambien: ['fuente', 'porche', 'albero', 'naranjos'] });
   ap(490, 'obra', { id: 'huerto', momento: 'empieza', minutos: 24 });
-  ap(500, 'tarea', { momento: 'empieza', clase: 'gestion', lugar: 'mapa', llego_por: 'panel' });
+  ap(500, 'tarea', { momento: 'empieza', clase: 'gestion', lugar: 'mapa', llego_por: 'panel', con: 'raton' });
   ap(530, 'cuenta', cuenta('filas-por-columnas', 12, 28, { chispas: 2 }));
   ap(532, 'tarea', { momento: 'acaba', cuentas: 1, aciertos: 1, chispas: 2, ladrillos: 0, adelanto_seg: 152 });
-  ap(560, 'tarea', { momento: 'empieza', clase: 'turno', lugar: 'panaderia', llego_por: 'bocadillo' });
+  ap(560, 'tarea', { momento: 'empieza', clase: 'turno', lugar: 'panaderia', llego_por: 'bocadillo', con: 'teclado' }); // con Intro sobre el bocadillo
   ap(590, 'cuenta', cuenta('tablas-del-3-4-y-6', 6, 25, { chispas: 2 }));
   ap(700, 'cuenta', cuenta('repartir-en-cajas-con-resto', 100, 108, { forma: 'marcar-dibujo', a_la_primera: false, corrigio: true, pidio_ayuda: true, error: 'cuenta-la-que-no-se-llena' })); // 100 s sin tocar nada
   ap(730, 'cuenta', cuenta('filas-por-columnas', 5, 21, { forma: 'marcar-dibujo', chispas: 2 }));
@@ -147,7 +147,7 @@ function sesionFabricada({ hasta = Infinity, guardarYCargarEn = null } = {}) {
   ap(1900, 'recoge', { que: 'caja-de-tienda', lugar: 'panaderia', ladrillos: 45 });
   ap(1960, 'farol', { guardadas: 1, usadas: 0 });
   ap(1990, 'farol', { guardadas: 0, usadas: 3, obra: 'pista-pintada' });
-  ap(2050, 'quieto', { seg: 40, pantalla: 'mapa' });
+  ap(2050, 'quieto', { seg: 40, pantalla: 'mapa', con_algo_que_hacer: false }); // sin cuentas y sin nada que pulsar: esperar no es aburrirse
   ap(2150, 'panel', { id: 'reloj-de-la-fachada', faltaban: 120 });
   ap(2280, 'timbre', { por: 'campana' }); // del 1800 al 2280: ocho minutos
 
@@ -448,7 +448,10 @@ describe('4. Los números del apartado 5, de la sesión fabricada a mano', () =>
     assert.deepEqual(R.tareas_en_b, {
       empezadas: 3, por_su_cuenta: 3,
       por_clase: { turno: 1, ronda: 1, gestion: 1 },
-      llego_por: { bocadillo: 1, 'lo-siguiente': 1, panel: 1 },
+      llego_por: { bocadillo: 1, 'lo-siguiente': 1, panel: 1, tecla: 0 },
+      // Con qué las empezó: el turno con la tecla del bocadillo y la cuenta de gestión con el ratón.
+      // La ronda no lo trae apuntado (los archivos de antes tampoco): no cuenta en ninguno.
+      con: { teclado: 1, raton: 1 },
       // Las dos que fue a buscar al mapa. La ronda se la propuso «Lo siguiente»: va aparte.
       sin_que_se_lo_propongan: 2,
       primera_en_el_min: 1.5,
@@ -482,12 +485,45 @@ describe('4. Los números del apartado 5, de la sesión fabricada a mano', () =>
   });
 
   it('pregunta 6: en el rato final, acciones por minuto y segundos sin tocar nada', () => {
-    // Seis acciones en ocho minutos: inaugura el porche, recoge la caja de la noche, compra la pista,
-    // recoge la caja de la panadería, gasta el farol y abre un panel. Encenderse una luz no es acción suya.
+    // Cinco acciones en ocho minutos: inaugura el porche, recoge la caja de la noche, compra la pista,
+    // recoge la caja de la panadería y gasta el farol. Encenderse una luz no es acción suya, y abrir
+    // un panel tampoco cuenta: quien espera toqueteando cajas no está haciendo más.
+    // Los 40 segundos quieto fueron sin nada que hacer delante: no son «aburrirse» (van aparte).
     assert.deepEqual(R.rato_final, {
-      variante: 'sin-cuentas', min: 8, acciones: 6, acciones_por_min: 0.75, seg_sin_tocar: 40,
-      seg_sin_tocar_fuera_de_tarea: 40, seg_sin_tocar_con_cuenta: 0, inauguraciones: 1,
+      variante: 'sin-cuentas', min: 8, acciones: 5, acciones_por_min: 0.63, seg_sin_tocar: 40,
+      seg_sin_tocar_fuera_de_tarea: 40, seg_quieto_con_algo_que_hacer: 0, seg_quieto_sin_nada_que_hacer: 40,
+      seg_sin_tocar_con_cuenta: 0, inauguraciones: 1,
     });
+  });
+
+  it('pregunta 6: lo quieto se parte en «con algo que hacer» y «sin nada que hacer»; las láminas de la cinta no cuentan', () => {
+    let r = cambiarDeFase(crearRegistro({ ...CABECERA, variante_rato_final: 'sin-cuentas' }, 0), 'rato-final', 0);
+    r = apuntar(r, 'quieto', { seg: 50, pantalla: 'mapa', con_algo_que_hacer: false }, 50_000); // esperando una luz del farol
+    r = apuntar(r, 'quieto', { seg: 30, pantalla: 'mapa', con_algo_que_hacer: true }, 100_000); // con una caja por recoger
+    r = apuntar(r, 'quieto', { seg: 45, pantalla: 'inauguracion', con_algo_que_hacer: true }, 200_000); // mirando la cinta
+    r = apuntar(r, 'quieto', { seg: 25, pantalla: 'inaugurada', con_algo_que_hacer: true }, 240_000);
+    const f = resumir(r).rato_final;
+    assert.deepEqual([f.seg_sin_tocar, f.seg_sin_tocar_fuera_de_tarea, f.seg_quieto_con_algo_que_hacer, f.seg_quieto_sin_nada_que_hacer], [150, 80, 30, 50]);
+    // Un archivo de antes de apuntarlo (algún trozo sin el campo): no se sabe, y se dice con null.
+    r = apuntar(r, 'quieto', { seg: 22, pantalla: 'mapa' }, 300_000);
+    const viejo = resumir(r).rato_final;
+    assert.deepEqual([viejo.seg_sin_tocar_fuera_de_tarea, viejo.seg_quieto_con_algo_que_hacer, viejo.seg_quieto_sin_nada_que_hacer], [102, null, null]);
+  });
+
+  it('el reloj de una fase arranca con el «Seguir» de su lámina: sus minutos se cuentan desde ahí', () => {
+    let r = cambiarDeFase(crearRegistro(CABECERA, 0), 'parte-a', 10_000);
+    r = apuntar(r, 'timbre', { por: 'guion' }, 100_000);
+    r = cambiarDeFase(r, 'parte-b', 110_000);
+    r = apuntar(r, 'recoge', { que: 'caja-de-la-noche', ladrillos: 50 }, 150_000); // en la lámina de entrada
+    assert.throws(() => cambiarDeFase(r, 'puertas', 170_000, { arranca: true }), /estando en «parte-b»/);
+    r = cambiarDeFase(r, 'parte-b', 170_000, { arranca: true }); // un minuto leyendo «Tres semanas después»
+    r = apuntar(r, 'compra', { id: 'huerto', precio: 240, ladrillos: 280, minutos: 24, podia_tambien: [] }, 230_000);
+    r = apuntar(r, 'timbre', { por: 'campana' }, 170_000 + 18 * 60_000);
+    const resumen = resumir(r);
+    assert.equal(resumen.seg_por_fase['parte-b'], 18 * 60, 'la parte B cuenta el rato de la lámina');
+    assert.equal(resumen.obras[0].min_compra, 1, 'el minuto de la compra se cuenta desde el «Seguir»');
+    assert.deepEqual(r.sucesos.filter((s) => s.tipo === 'fase').map((s) => [s.a, s.fase, s.arranca ?? false]), [['entrada', 'entrada', false], ['parte-a', 'parte-a', false], ['parte-b', 'parte-b', false], ['parte-b', 'parte-b', true]]);
+    assert.deepEqual(comprobarArchivo(JSON.parse(textoDelArchivo(r))), []);
   });
 
   it('pregunta 6: pensar una cuenta no es estar quieto: lo quieto con una tarea delante va aparte', () => {

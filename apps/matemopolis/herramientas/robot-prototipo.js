@@ -371,16 +371,22 @@ export function jugarSesion(hilo, { robot, semilla = 1, puesto = 1, hasta = 'ter
   };
 
   // --- La sesión -------------------------------------------------------------------------------
+  // El «Seguir» de la lámina de entrada de una fase: el robot no lee, así que lo pulsa en el acto
+  // (el reloj de la fase arranca ahí).
+  const seguirTrasLaLamina = () => { if (ver().puede.empezar_fase) debe({ tipo: 'empezar-fase' }); };
   const jugar = () => {
     jugarLaParteA();
     if (hasta === 'parte-b' || sesion.fase !== 'parte-b') return;
+    seguirTrasLaLamina();
     jugarJornadaLibre('parte-b');
     if (hasta === 'puertas' || sesion.fase !== 'puertas') return;
     // Las tres puertas: entra en la primera de su orden y se queda hasta que acaba el rato.
+    seguirTrasLaLamina();
     const puertas = ver().puertas;
     debe({ tipo: 'apuntar', suceso: 'puerta', campos: { puerta: puertas.orden[0], momento: 'entra', sitio: 1 } });
     pasar(puertas.quedan_seg + 1, { paso: 20 });
     if (sesion.fase !== 'rato-final') throw new Error(`Tras las puertas el robot esperaba el rato final y está en «${sesion.fase}»`);
+    seguirTrasLaLamina();
     jugarJornadaLibre('rato-final');
     if (hasta === 'rato-final') return;
     // Los tres enunciados del final y «Terminar». Los enunciados son de la tarea 16: el robot

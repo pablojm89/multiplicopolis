@@ -274,14 +274,45 @@ const EJEMPLOS = Object.freeze({
   ],
 });
 
+// El mapa trae un ejemplo por escalón: una suma en el 1 y en el 2, y una resta en el 3. A una
+// resta no se le enseña una suma, ni al revés: aquí están los de la OTRA operación de cada
+// escalón (dos, por si el primero es la cuenta de delante). Sus pasos van con la misma
+// estrategia que las pistas del juego, que es de cabeza: solo sueltos, por paradas o por partes.
+const EJEMPLOS_DE_LA_OTRA = Object.freeze({
+  1: {
+    operacion: 'resta',
+    lista: [
+      { numeros: [57, 4], pregunta: '57 − 4', pasos: ['Quito solo sueltos: a 7 le quito 4 y quedan 3.', 'Las 5 tiras de diez no cambian.', '57 − 4 = 53.'], resultado: 53 },
+      { numeros: [68, 5], pregunta: '68 − 5', pasos: ['Quito solo sueltos: a 8 le quito 5 y quedan 3.', 'Las 6 tiras de diez no cambian.', '68 − 5 = 63.'], resultado: 63 },
+    ],
+  },
+  2: {
+    operacion: 'resta',
+    lista: [
+      { numeros: [43, 6], pregunta: '43 − 6', pasos: ['Voy por paradas: de 43 a 40 quito 3.', 'De los 6 quedan 3 por quitar: de 40 a 37.', '43 − 6 = 37.'], resultado: 37 },
+      { numeros: [72, 5], pregunta: '72 − 5', pasos: ['Voy por paradas: de 72 a 70 quito 2.', 'De los 5 quedan 3 por quitar: de 70 a 67.', '72 − 5 = 67.'], resultado: 67 },
+    ],
+  },
+  3: {
+    operacion: 'suma',
+    lista: [
+      { numeros: [47, 25], pregunta: '47 + 25', pasos: ['Primero las tiras de diez: 47 + 20 = 67.', 'Luego los sueltos: 67 + 5 = 72.', '47 + 25 = 72.'], resultado: 72 },
+      { numeros: [36, 48], pregunta: '36 + 48', pasos: ['Primero las tiras de diez: 36 + 40 = 76.', 'Luego los sueltos: 76 + 8 = 84.', '36 + 48 = 84.'], resultado: 84 },
+    ],
+  },
+});
+
 /**
  * El ejemplo resuelto de «Enséñame uno», paso a paso, en estilo tradicional y con los números
- * del mapa. «cuenta» es la que el niño tiene delante: si es la del ejemplo (los mismos dos
- * números o el mismo resultado), sale el otro. El ejemplo es siempre de OTRA cuenta.
+ * del mapa. «cuenta» es la que el niño tiene delante: si es de la otra operación, sale un
+ * ejemplo de la suya; y si es la del ejemplo (los mismos dos números o el mismo resultado), sale
+ * el otro. El ejemplo es siempre de OTRA cuenta y de la MISMA operación.
  */
 export function ejemplo(escalon, cuenta = null) {
-  const lista = Number.isInteger(escalon) ? EJEMPLOS[escalon] : null;
-  if (!lista) throw new RangeError(`Escalón desconocido: ${escalon}`);
+  const delMapa = Number.isInteger(escalon) ? EJEMPLOS[escalon] : null;
+  if (!delMapa) throw new RangeError(`Escalón desconocido: ${escalon}`);
+  const otra = EJEMPLOS_DE_LA_OTRA[escalon];
+  const lista = cuenta && cuenta.datos && cuenta.datos.operacion === otra.operacion ? otra.lista : delMapa;
   const coincide = (ej) => Boolean(cuenta && cuenta.datos && cuenta.solucion)
     && ((cuenta.datos.primero === ej.numeros[0] && cuenta.datos.segundo === ej.numeros[1]) || cuenta.solucion.resultado === ej.resultado);
   const elegido = coincide(lista[0]) ? lista[1] : lista[0];

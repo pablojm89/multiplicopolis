@@ -284,6 +284,9 @@ function montar(m) {
   }
 
   m.teclas((ev) => (dentro ? dentro.tecla(ev) : false));
+  // Los cinco minutos arrancan con el «Seguir» del resumen del timbre. Si alguien llega aquí
+  // sin haberlo pulsado (abriendo esta página a mano), arrancan ahora: nunca se quedan parados.
+  if (m.vista().puede.empezar_fase) m.hacer({ tipo: 'empezar-fase' });
   // El hilo abre el rato final cuando se acaban los cinco minutos: entonces se vuelve al juego.
   m.cadaSegundo(() => { if (m.sesion.fase !== 'puertas') m.volverAlJuego(); });
   pintar();

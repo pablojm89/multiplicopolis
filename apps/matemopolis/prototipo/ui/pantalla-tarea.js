@@ -193,7 +193,11 @@ export function pantallaDeLaTarea(raiz, ctx) {
     const valores = Object.values(ap.solucion ?? {}).join(' y ');
     const de = ap.de;
     if (de && (de.situacion ?? []).length === 0 && de.pregunta) {
-      return de.pregunta.includes('☐') ? de.pregunta.replace('☐', valores) : `${de.pregunta} = ${valores}`;
+      if (de.pregunta.includes('☐')) return de.pregunta.replace('☐', valores);
+      // Una cuenta escrita como frase («2 cajas de 10 lápices: ¿cuántos lápices?») se contesta
+      // con una frase («Son 20.»), no pegándole «= 20» a la pregunta.
+      if (/\?\s*$/.test(de.pregunta)) return `${de.pregunta} ${t('ui.tarea.son', { n: valores })}`;
+      return `${de.pregunta} = ${valores}`;
     }
     return ap.comprobacion ?? valores;
   }
@@ -241,7 +245,9 @@ export function pantallaDeLaTarea(raiz, ctx) {
       const llenas = muestra ?? puestas ?? 0;
       return { datos: dibujo, estado: { llenas, destapado: true }, rotulo: puestas !== null && puestas === llenas ? 'ui.tarea.asi_queda' : 'ui.tarea.mira', suma: null };
     }
-    const cuenta = tr.etapa === 'pequeno' ? base : tr.cuenta;
+    // El problema pequeño puede traer su propio dibujo (las tablas, cuando le dan la vuelta a la
+    // cuenta: «9 bandejas de 10» en vez de «10 bandejas de 9»); si no, se enseña el de la cuenta.
+    const cuenta = tr.etapa === 'pequeno' ? (tr.cuenta.dibujo ? tr.cuenta : base) : tr.cuenta;
     if (!cuenta.dibujo || cuenta.responder.forma === 'marcar-dibujo') return null;
     return { datos: cuenta.dibujo, estado: esError ? { destapado: true, numeradas: true } : {}, rotulo: esError ? 'ui.tarea.mira' : null, suma: cuenta.texto.suma ?? null };
   }
@@ -384,13 +390,16 @@ export function pantallaDeLaTarea(raiz, ctx) {
       montarCuenta(tr);
     } else if (esperaDeLaCalma !== null) {
       // Tras «Léelo con calma» la casilla se queda quieta segundo y medio: no se puede seguir
-      // tanteando deprisa. Después se suelta sola, con lo escrito todavía dentro.
+      // tanteando deprisa. Después se suelta sola y VACÍA: si la cifra precipitada se quedara
+      // dentro, las de la respuesta buena se pegarían a ella («1» y «24» darían «124») y quien
+      // hizo caso y lo pensó se llevaría un fallo de verdad.
       const esta = forma;
       esta?.bloquear(true);
       if (relojDeLaCalma) window.clearTimeout(relojDeLaCalma);
       relojDeLaCalma = window.setTimeout(() => {
         relojDeLaCalma = null;
         if (forma !== esta || !esta) return;
+        esta.vaciar();
         esta.bloquear(Boolean(ejemplo) || preguntaTimbre);
         if (!ejemplo && !preguntaTimbre) esta.darFoco();
       }, esperaDeLaCalma);

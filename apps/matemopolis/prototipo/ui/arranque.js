@@ -28,11 +28,15 @@ import { pantallaDeDatos } from './pantalla-datos.js';
 import { VERSION_DEL_JUEGO } from './version.js';
 import { prepararLaCopia } from './copia.js';
 import { hayOtraPestana } from './pestana-unica.js';
+import { hayAlgoQueHacer } from './que-hacer.js';
 
 const SEGUNDO = 1000;
-// Pasar de una página del prototipo a otra tarda menos que esto. Si lo guardado es más viejo,
-// o no viene de un cambio de página, es que el navegador se cerró: eso sí es un corte.
+// Recargar la página en el acto tarda menos que CORTE_MS: no es un corte. Pasar de una página
+// del prototipo a otra puede tardar más en un ordenador lento: quien se va deja dicho en lo
+// guardado que cambia de página («cambio_de_pagina»), y con esa marca la vuelta se reconoce
+// aunque tarde hasta CAMBIO_DE_PAGINA_MS. Lo demás es que el navegador se cerró: un corte.
 const CORTE_MS = 5000;
+const CAMBIO_DE_PAGINA_MS = 60000;
 // Las páginas de medida, por la fase en la que se entra en ellas (están al lado de index.html).
 const PAGINAS_DE_MEDIDA = {
   'ir-a-puertas': 'puertas.html',
@@ -43,6 +47,9 @@ const GUARDAR_CADA_TICS = 5;
 // Tras cambiar de pantalla, Intro y Espacio no hacen caso durante este rato: un Intro de
 // inercia (el de confirmar la última cuenta) no pulsa lo primero de la pantalla nueva.
 const INERCIA_MS = 400;
+// Al volver de una tarea al mapa, las cifras tampoco hacen caso durante un segundo: quien sigue
+// tecleando números creyendo que viene otra cuenta no empieza un turno ni elige nada sin querer.
+const INERCIA_DE_CIFRAS_MS = 1000;
 
 const raiz = document.getElementById('pantalla');
 const reloj = relojDeVerdad();
@@ -60,6 +67,7 @@ const app = {
   verDatos: null, // la partida guardada cuyos datos se están mirando, o null
   guardadoBien: true,
   cambioMs: 0,
+  claveAnterior: null, // la pantalla de antes de la de ahora
   ultimoToqueMs: null,
   tics: 0,
   enRachaQuieta: false, // lleva más de veinte segundos sin tocar nada y ya se ha apuntado un trozo
@@ -297,14 +305,15 @@ function claveDeAhora() {
   if (ui.inaugurada) return 'inaugurada';
   const abierta = FASES_CON_CAMPANA.includes(v.fase) && v.barra.campana && v.barra.campana.abierta;
   if (abierta) {
-    if (v.fase === 'parte-b' && !ui.visto['entrada-b']) return 'entrada-b';
-    if (v.fase === 'rato-final' && !ui.visto['entrada-final']) return 'entrada-final';
+    // La lámina de entrada de la fase: hasta su «Seguir» el reloj de la fase no corre (lo dice el hilo).
+    if (v.fase === 'parte-b' && (v.puede.empezar_fase || !ui.visto['entrada-b'])) return 'entrada-b';
+    if (v.fase === 'rato-final' && (v.puede.empezar_fase || !ui.visto['entrada-final'])) return 'entrada-final';
     if (v.puede.inaugurar.length > 0) return 'inauguracion';
     return 'mapa';
   }
   if (v.fase === 'parte-a') return 'timbre-corto';
   // Las tres puertas, el cajón de monedas y los tres enunciados son páginas aparte.
-  if (v.fase === 'puertas') return ui.visto['timbre-b'] ? 'ir-a-puertas' : 'timbre-b';
+  if (v.fase === 'puertas') return ui.visto['timbre-b'] && !v.puede.empezar_fase ? 'ir-a-puertas' : 'timbre-b';
   if (v.fase === 'rato-final') return 'timbre-final';
   if (v.fase === 'enunciados') return 'ir-a-enunciados';
   if (v.fase === 'monedas') return 'ir-a-monedas';
@@ -327,6 +336,7 @@ function pintar(avisos = []) {
   if (PAGINAS_DE_MEDIDA[clave]) { irA(PAGINAS_DE_MEDIDA[clave]); return; }
   if (clave !== app.clave) {
     if (app.pantalla) app.pantalla.quitar?.();
+    app.claveAnterior = app.clave;
     app.clave = clave;
     app.cambioMs = reloj.ahoraMs();
     raiz.replaceChildren();
@@ -388,7 +398,7 @@ function empezarSesion(puesto) {
 // la tarea que hubiera a medias sigue donde estaba, con la misma cuenta delante.
 function retomarSesion(guardada) {
   app.sesion = app.hilo.retomar(guardada.sesion, reloj.ahoraMs());
-  app.ui = { ...uiNueva(), ...(guardada.ui ?? {}), puerta: null }; // la puerta abierta se cierra, como en el registro
+  app.ui = { ...uiNueva(), ...(guardada.ui ?? {}), puerta: null, cambio_de_pagina: false }; // la puerta abierta se cierra, como en el registro
   app.ultimoToqueMs = reloj.ahoraMs();
   if (!app.sesion.tarea && FASES_CON_CAMPANA.includes(app.sesion.fase) && app.sesion.partida.jornada?.abierta) {
     const quedan = app.hilo.vista(app.sesion).barra.campana?.quedan_seg ?? 0;
@@ -402,12 +412,15 @@ function retomarSesion(guardada) {
 // más: ni se cuenta un corte ni Reme dice que la jornada se cortó.
 function vieneDeOtraPagina(guardada) {
   const hueco = reloj.ahoraMs() - guardada.sesion.registro.estado.ultimo_ms;
-  return guardada.sesion.oculta === true && hueco >= 0 && hueco <= CORTE_MS;
+  // Con la marca de «cambio de página», el margen es largo (un portátil viejo puede tardar en
+  // cargar la página siguiente). Sin ella, solo vale recargar en el acto (F5).
+  const margen = guardada.ui?.cambio_de_pagina === true ? CAMBIO_DE_PAGINA_MS : CORTE_MS;
+  return guardada.sesion.oculta === true && hueco >= 0 && hueco <= margen;
 }
 
 function seguirTrasCambiarDePagina(guardada) {
   app.sesion = guardada.sesion;
-  app.ui = { ...uiNueva(), ...(guardada.ui ?? {}) };
+  app.ui = { ...uiNueva(), ...(guardada.ui ?? {}), cambio_de_pagina: false };
   app.ultimoToqueMs = reloj.ahoraMs();
   aplicar({ tipo: 'pestana', oculta: false });
   guardar();
@@ -423,6 +436,7 @@ function irA(direccion) {
   } catch (fallo) {
     console.error(fallo);
   }
+  if (app.ui) app.ui.cambio_de_pagina = true;
   guardar();
   app.saliendo = true;
   if (app.pantalla) app.pantalla.quitar?.();
@@ -444,6 +458,19 @@ function descargar(registro = app.sesion.registro) {
   window.setTimeout(() => URL.revokeObjectURL(direccion), 10 * SEGUNDO);
 }
 
+// «Terminar»: guarda y, salvo que el maestro haya dicho que este ordenador no descarga (sin
+// el visto bueno de la dirección: apartado 9.1 del plan), descarga el archivo del puesto.
+// Devuelve true si se ha descargado.
+function terminarLaSesion() {
+  const descarga = !guardado.leerMarca(guardado.MARCA_SIN_DESCARGA);
+  if (descarga) descargar();
+  app.ui.terminado = true;
+  app.ui.descargado = descarga;
+  guardar();
+  pintar();
+  return descarga;
+}
+
 function volverALaEntrada() {
   app.sesion = null;
   app.ui = null;
@@ -462,8 +489,10 @@ function empezarOtra() {
   volverALaEntrada();
 }
 
-// «Borrar del todo»: el borrado de verdad. No queda ni la sesión, ni la apartada, ni la marca
-// del cajón de monedas. Es del maestro, después de recoger los archivos.
+// «Borrar del todo»: el borrado de verdad. No queda ni la sesión ni la apartada. Las dos marcas
+// del maestro (este ordenador hace el cajón de monedas, este ordenador no descarga) no son de
+// ninguna sesión y se quedan: se cambian en la pantalla de datos. Es del maestro, después de
+// recoger los archivos.
 function borrarDelTodo() {
   app.borrado = guardado.borrarTodo();
   volverALaEntrada();
@@ -505,6 +534,13 @@ const contexto = {
   resumen: (registro = app.sesion.registro) => reg.resumir(registro),
   empezarSesion,
   descargar,
+  terminarLaSesion,
+  /** Las dos marcas del maestro en este ordenador, y cómo cambiarlas. */
+  get marcas() { return { monedas: guardado.leerMarca(guardado.MARCA_DE_MONEDAS), sinDescarga: guardado.leerMarca(guardado.MARCA_SIN_DESCARGA) }; },
+  ponerMarca: (cual, siONo) => guardado.ponerMarca(cual === 'monedas' ? guardado.MARCA_DE_MONEDAS : guardado.MARCA_SIN_DESCARGA, siONo),
+  /** Cuánto hace que cambió la pantalla, y cuál era la de antes (para las guardas de inercia). */
+  desdeElCambioMs: () => reloj.ahoraMs() - app.cambioMs,
+  get pantallaAnterior() { return app.claveAnterior; },
   empezarOtra,
   borrarDelTodo,
   cambiarDePuesto,
@@ -581,7 +617,8 @@ function apuntarLoQuieto(alTocar) {
   const hayTrozo = quieto >= app.prototipo.medida.quieto_desde_seg || (alTocar && app.enRachaQuieta && quieto >= 0.1);
   if (cuenta && hayTrozo) {
     try {
-      aplicar({ tipo: 'apuntar', suceso: 'quieto', campos: { seg: Math.round(quieto * 10) / 10, pantalla: app.clave } });
+      // «con_algo_que_hacer» se mira en lo último pintado: lo que el niño tenía delante mientras estaba quieto.
+      aplicar({ tipo: 'apuntar', suceso: 'quieto', campos: { seg: Math.round(quieto * 10) / 10, pantalla: app.clave, con_algo_que_hacer: hayAlgoQueHacer(app.vista) } });
     } catch (fallo) {
       apuntarFallo(fallo);
     }
@@ -601,6 +638,12 @@ function alTeclear(ev) {
   const esIntroOEspacio = ev.key === 'Enter' || ev.key === ' ' || ev.key === 'Spacebar';
   // Una tecla mantenida no pulsa veinte veces, y el Intro de inercia no pulsa en la pantalla nueva.
   if (esIntroOEspacio && (ev.repeat || reloj.ahoraMs() - app.cambioMs < INERCIA_MS)) {
+    ev.preventDefault();
+    ev.stopPropagation();
+    return;
+  }
+  // Las cifras de inercia al volver de una tarea al mapa (donde 1, 2 y 3 empiezan un turno).
+  if (/^[0-9]$/.test(ev.key) && app.clave === 'mapa' && app.claveAnterior === 'tarea' && reloj.ahoraMs() - app.cambioMs < INERCIA_DE_CIFRAS_MS) {
     ev.preventDefault();
     ev.stopPropagation();
     return;

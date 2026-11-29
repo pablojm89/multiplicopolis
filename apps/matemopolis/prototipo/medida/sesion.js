@@ -23,13 +23,15 @@ import { hayOtraPestana } from '../ui/pestana-unica.js';
 import { TEXTOS_DE_MEDIDA } from './textos.js';
 
 /** La clave con la que el maestro deja dicho que este ordenador hace el cajón de monedas. */
-export const CLAVE_DE_MONEDAS = 'matemopolis-p0-monedas';
+export const CLAVE_DE_MONEDAS = guardado.MARCA_DE_MONEDAS;
 
 const SEGUNDO = 1000;
 const GUARDAR_CADA_TICS = 5;
-// Pasar de una página a otra del prototipo tarda menos que esto. Si lo guardado es más viejo,
-// es que el navegador se cerró: se retoma como un corte, y el hueco no cuenta.
+// Pasar de una página a otra del prototipo tarda menos que esto, también en un ordenador lento:
+// la página que se va deja dicho «cambio_de_pagina» en lo guardado. Sin esa marca, lo guardado
+// hace más de cinco segundos es un navegador que se cerró: se retoma como un corte, y el hueco no cuenta.
 const CORTE_MS = 5000;
+const CAMBIO_DE_PAGINA_MS = 60000;
 /** Tras cambiar de pantalla, Intro y Espacio no hacen caso durante este rato (como en el juego). */
 export const INERCIA_MS = 400;
 
@@ -176,6 +178,7 @@ export async function abrirSesion(nombreDePagina) {
       try { aplicar({ tipo: 'pestana', oculta: true }); } catch { /* se va igual */ }
     }
     saliendo = true;
+    m.ui.cambio_de_pagina = true;
     guardar();
     window.location.assign(direccion);
   };
@@ -185,8 +188,10 @@ export async function abrirSesion(nombreDePagina) {
   // La página anterior apunta «la pestaña se oculta» al irse: si eso acaba de pasar, se sigue
   // sin más (el hueco, de décimas, no cuenta). Si lo guardado es viejo, es un corte de verdad.
   const hueco = reloj.ahoraMs() - m.sesion.registro.estado.ultimo_ms;
-  if (Math.abs(hueco) > CORTE_MS) m.sesion = m.hilo.retomar(m.sesion, reloj.ahoraMs()); // también si el reloj se ha atrasado
+  const tope = m.ui.cambio_de_pagina === true ? CAMBIO_DE_PAGINA_MS : CORTE_MS;
+  if (hueco < -CORTE_MS || hueco > tope) m.sesion = m.hilo.retomar(m.sesion, reloj.ahoraMs()); // también si el reloj se ha atrasado
   else if (m.sesion.oculta) aplicar({ tipo: 'pestana', oculta: false });
+  m.ui.cambio_de_pagina = false;
   guardar();
 
   // --- Quieto: más de veinte segundos sin tocar nada, a trozos (como en el juego) ---
@@ -197,7 +202,8 @@ export async function abrirSesion(nombreDePagina) {
     const hayTrozo = quieto >= prototipo.medida.quieto_desde_seg || (alTocar && enRachaQuieta && quieto >= 0.1);
     if (cuenta && hayTrozo) {
       try {
-        aplicar({ tipo: 'apuntar', suceso: 'quieto', campos: { seg: Math.round(quieto * 10) / 10, pantalla: pantallaDeAhora } });
+        // En una pieza de medida siempre hay algo que hacer delante (una puerta, un enunciado, una moneda).
+        aplicar({ tipo: 'apuntar', suceso: 'quieto', campos: { seg: Math.round(quieto * 10) / 10, pantalla: pantallaDeAhora, con_algo_que_hacer: true } });
       } catch (fallo) {
         apuntarFallo(fallo);
       }

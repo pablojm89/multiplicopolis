@@ -221,7 +221,11 @@ export function crearGeneradorDeTablas({ destreza, version, tablas, lugares, mas
   // Solo con las tablas del 5 y del 10, que se cuentan a saltos (ficha 3.13: «cuenta de 5 en 5»).
   // Con la del 2, la del 3 o la del 4, doblar o sumar dos o tres veces ya es fácil; y con la del
   // 6 manda su ficha (3.14): «6 × 8: primero 5 bandejas de 8».
-  const laTablaAgrupa = ({ escalon, datos }) => escalon === 2 && [5, 10].includes(datos.tabla) && datos.grupos === datos.tabla && datos.cabe >= 2 && datos.cabe !== datos.grupos;
+  // Y NO se le da la vuelta cuando lo que cabe ya se cuenta fácil (2, 5 o 10): «5 bandejas de 10»
+  // se cuenta 10, 20, 30, 40, 50 tal como está, y girarla («10 bandejas de 5») lo pone más difícil.
+  const SE_CUENTA_FACIL = Object.freeze([2, 5, 10]);
+  const laTablaAgrupa = ({ escalon, datos }) => escalon === 2 && [5, 10].includes(datos.tabla) && datos.grupos === datos.tabla
+    && datos.cabe >= 2 && datos.cabe !== datos.grupos && !SE_CUENTA_FACIL.includes(datos.cabe);
 
   // Escalones 1 y 2: «7 bolsas de 5 picos», o «7 × 5» en la ronda.
   function directa(base, e) {
@@ -244,24 +248,29 @@ export function crearGeneradorDeTablas({ destreza, version, tablas, lugares, mas
       dibujo: hayDibujo ? { tipo: 'bandejas', nombre: e.grupos, cosas: e.cosas, cabe: c, grupos: g, contables: seCuenta } : null,
       responder: { forma: 'teclear-numero', casillas: [{ id: clave, unidad: enLaObra ? '' : e.cosas }] },
       solucion: { [clave]: total },
-      comprobacion: comoSuma(g, c),
+      // Si la pista le da la vuelta a la cuenta, la comprobación va girada también: «10 + 10 + …»
+      // y no «9 + 9 + …», que es justo el camino que la pista dice de evitar.
+      comprobacion: dadaLaVuelta ? comoSuma(c, g) : comoSuma(g, c),
       errores,
       pista: g < 2 || c < 2 ? 'Piensa en hileras de azulejos.'
         : dadaLaVuelta ? `Es como ${c} ${e.grupos} de ${g}: cuenta de ${g} en ${g}.`
           : `Cuenta de ${c} en ${c}, ${e.unGrupo} cada vez.`,
-      masPequeno: dadaLaVuelta ? pequenoDadoLaVuelta(e, g, c) : pequenoDeDirecta(e, g, c),
+      masPequeno: dadaLaVuelta ? pequenoDadoLaVuelta(e, g, c, hayDibujo) : pequenoDeDirecta(e, g, c),
     };
   }
 
   // El problema más pequeño de «g grupos de c» cuando «g» es la tabla: se le da la vuelta y se
-  // pide un hecho de esa tabla por 1, 2 o 5, que son los que ya se saben.
-  function pequenoDadoLaVuelta(e, g, c) {
-    const pocos = c >= 6 ? 5 : c >= 3 ? 2 : 1;
-    const esos = pocos === 1 ? e.unGrupo : `${pocos} ${e.grupos}`;
+  // pide un hecho de esa tabla por 2 o por 5, que son los que ya se saben. Nunca por 1: «¿cuántas
+  // hay en una bandeja de 5?» no es una pregunta. Trae SU dibujo, girado como su texto («9
+  // bandejas de 10»): si la pantalla enseñara el de la cuenta («10 bandejas de 9»), quien
+  // contara 5 bandejas en él pondría 45 donde se esperan 50.
+  function pequenoDadoLaVuelta(e, g, c, conDibujo) {
+    const pocos = c >= 6 ? 5 : 2;
     return {
-      texto: `Es lo mismo que ${c} ${e.grupos} de ${g}. ¿${e.cuantasCosas} ${e.cosas} hay en ${esos} de ${g}?`,
+      texto: `Es lo mismo que ${c} ${e.grupos} de ${g}. ¿${e.cuantasCosas} ${e.cosas} hay en ${pocos} ${e.grupos} de ${g}?`,
       solucion: { hay: sumaRepetida(pocos, g) },
       unidad: e.cosas,
+      ...(conDibujo ? { dibujo: { tipo: 'bandejas', nombre: e.grupos, cosas: e.cosas, cabe: g, grupos: c, contables: true } } : {}),
     };
   }
 
@@ -274,7 +283,11 @@ export function crearGeneradorDeTablas({ destreza, version, tablas, lugares, mas
     if (g === 1) return { texto: `Una sola hilera de ${c} azulejos. ¿Cuántos azulejos hay?`, solucion: { hay: c }, unidad };
     if (c === 0) return { texto: `${g} hileras vacías, sin azulejos. ¿Cuántos azulejos hay?`, solucion: { hay: 0 }, unidad };
     if (c === 1) return { texto: `${g} hileras con un solo azulejo cada una. ¿Cuántos azulejos hay?`, solucion: { hay: g }, unidad };
-    if (g === 2) return { texto: `Son ${c} ${e.cosas} y ${c} ${e.cosas} más. ${cuantos}?`, solucion: { hay: sumaRepetida(2, c) }, unidad };
+    // Con dos grupos, «c y c más» sería la misma cuenta con otras palabras: se mira uno solo.
+    if (g === 2) {
+      const femenino = e.unGrupo.startsWith('una ');
+      return { texto: `Mira ${e.unGrupo} ${femenino ? 'sola' : 'solo'}. ¿${e.cuantasCosas} ${e.cosas} hay en ${femenino ? 'ella' : 'él'}?`, solucion: { hay: c }, unidad };
+    }
     if (g <= 4) return { texto: `${enMayuscula(e.unGrupo)} tiene ${c} ${e.cosas}. ${cuantos} en dos ${e.grupos}?`, solucion: { hay: sumaRepetida(2, c) }, unidad };
     if (g === 5) return { texto: `Dos ${e.grupos} tienen ${sumaRepetida(2, c)} ${e.cosas}. ${cuantos} en cuatro ${e.grupos}?`, solucion: { hay: sumaRepetida(4, c) }, unidad };
     return { texto: `Empieza por 5 ${e.grupos} de ${c}. ¿${e.cuantasCosas} ${e.cosas} son?`, solucion: { son: sumaRepetida(5, c) }, unidad };

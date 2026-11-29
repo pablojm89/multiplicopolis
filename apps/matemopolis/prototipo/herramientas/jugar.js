@@ -21,6 +21,8 @@
 //   --direccion=…            dónde está el prototipo (por defecto, el servidor local del puerto 4321)
 //   --pensar=segundos        lo que «piensa» cada cuenta, en segundos de juego (por defecto 14)
 //   --hasta=pantalla         para al llegar a esa pantalla (por ejemplo, entrada-b)
+//   --sin-descarga           juega en un ordenador con la marca del maestro «no descarga»: «Terminar»
+//                            solo guarda, y los números se leen en la pantalla de datos
 //   --tolerante              no devuelve fallo aunque encuentre pegas
 //
 // El tiempo no es el de verdad: el reloj del navegador lo mueve el guion, así que los 40
@@ -44,7 +46,7 @@ const CLAVE = 'matemopolis-p0-sesion';
 const leerDatos = (nombre) => JSON.parse(fs.readFileSync(path.join(AQUI, '..', '..', 'datos', nombre), 'utf8'));
 
 function opciones() {
-  const o = { camino: 'raton', ancho: 1366, alto: 768, puesto: 7, capturas: null, direccion: 'http://localhost:4321/apps/matemopolis/prototipo/', pensar: 14, hasta: null, tolerante: false };
+  const o = { camino: 'raton', ancho: 1366, alto: 768, puesto: 7, capturas: null, direccion: 'http://localhost:4321/apps/matemopolis/prototipo/', pensar: 14, hasta: null, tolerante: false, 'sin-descarga': false };
   for (const trozo of process.argv.slice(2)) {
     const m = /^--([a-z-]+)(?:=(.*))?$/.exec(trozo);
     if (!m) throw new Error(`No entiendo «${trozo}»`);
@@ -68,7 +70,7 @@ export async function jugar(o) {
   const hilo = crearHilo({ economia: leerDatos('economia.json'), prototipo, textos: leerDatos('textos-calle-1.json'), regla: crearReglaFija(prototipo.escalones) });
   const azar = crearAzar(20261129 + o.puesto);
   const conRaton = o.camino === 'raton';
-  const informe = { camino: o.camino, ventana: `${o.ancho}x${o.alto}`, puesto: o.puesto, pantallas: [], capturas: [], pegas: [], consola: [], comprobado: [], archivo: null, resumen: null };
+  const informe = { camino: o.camino, ventana: `${o.ancho}x${o.alto}`, puesto: o.puesto, pantallas: [], capturas: [], pegas: [], consola: [], comprobado: [], archivo: null, resumen: null, menores_de_64: new Map() };
   const pegar = (texto) => { if (!informe.pegas.includes(texto)) informe.pegas.push(texto); };
   if (o.capturas) fs.mkdirSync(o.capturas, { recursive: true });
 
@@ -81,8 +83,17 @@ export async function jugar(o) {
   await pagina.clock.install({ time: inicio });
   await pagina.goto(o.direccion);
   await pagina.waitForSelector('[data-pantalla="puesto"]');
+  // La marca del maestro «este ordenador no descarga»: se pone como la pone él (es un ajuste
+  // del ordenador, de antes de la sesión) y la entrada lo dice en su pie. Va antes de parar el
+  // reloj del navegador: con el reloj parado, una página recién cargada no termina de arrancar.
+  if (o['sin-descarga']) {
+    await pagina.evaluate(() => window.localStorage.setItem('matemopolis-p0-sin-descarga', 'si'));
+    await pagina.reload();
+    await pagina.waitForSelector('[data-pantalla="puesto"]');
+    if ((await pagina.locator('.version').getAttribute('data-descarga')) !== 'no') pegar('Con la marca «no descarga» puesta, el pie de la entrada no lo dice');
+    else informe.comprobado.push('con la marca del maestro «no descarga», el pie de la entrada lo dice');
+  }
   await pagina.clock.pauseAt(new Date(inicio.getTime() + 5000));
-
 
   // ---------------------------------------------------------------------------------------------
   // Piezas pequeñas
@@ -194,8 +205,9 @@ export async function jugar(o) {
   const vistas = new Set();
 
   async function repasar(nombre) {
-    const pegas = await pagina.evaluate(() => {
+    const { lista: pegas, menores } = await pagina.evaluate(() => {
       const lista = [];
+      const menores = [];
       const marco = document.getElementById('pantalla').getBoundingClientRect();
       const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
       const minimo = 4 * rem - 0.6;
@@ -210,6 +222,8 @@ export async function jugar(o) {
         if (!seVe(el)) continue;
         const r = el.getBoundingClientRect();
         if (r.width < minimo || r.height < minimo) lista.push(`pequeño (${Math.round(r.width)}×${Math.round(r.height)} px, mínimo ${Math.round(minimo)}): ${dice(el)}`);
+        // Aparte, contra los 64 píxeles fijos del criterio de la tarea 11 (a 1024 × 600, 4 rem son 48).
+        if (Math.min(r.width, r.height) < 63.4) menores.push([dice(el).replace(/ «.*$/, ''), Math.round(Math.min(r.width, r.height))]);
       }
       for (const el of document.querySelectorAll('#pantalla *')) {
         if (!seVe(el) || el.closest('svg') && el.tagName.toLowerCase() !== 'svg') continue;
@@ -225,14 +239,15 @@ export async function jugar(o) {
       // Los botones enseñan su tecla (los del teclado de números y las cajas del mapa van aparte:
       // las cifras escriben solas y por las cajas se anda con las flechas).
       for (const el of document.querySelectorAll('#pantalla .boton')) {
-        if (seVe(el) && !el.querySelector('kbd') && !el.matches('[data-boton="timbre"], [data-boton="timbre-si"], [data-boton="borrar"], [data-boton="borrar-si"], [data-boton="otra"], [data-boton="otra-si"], .hueco-de-banco, [data-boton="otra-vuelta"], [data-boton="empezar"], [data-boton="seguir"]')) lista.push(`botón sin tecla a la vista: ${dice(el)}`);
+        if (seVe(el) && !el.querySelector('kbd') && !el.matches('[data-boton="timbre"], [data-boton="timbre-si"], [data-boton="borrar"], [data-boton="otra"], [data-boton^="marca-"], .hueco-de-banco, [data-boton="otra-vuelta"], [data-boton="empezar"], [data-boton="seguir"]')) lista.push(`botón sin tecla a la vista: ${dice(el)}`);
       }
       // Ninguna pantalla de relleno: lo que se ve es lo que el piloto mide.
       const texto = document.getElementById('pantalla').textContent || '';
       for (const relleno of ['a medio montar', 'Aquí irán']) if (texto.includes(relleno)) lista.push(`pantalla de relleno: se lee «${relleno}»`);
-      return lista;
+      return { lista, menores };
     });
     for (const p of pegas) pegar(`[${nombre}] ${p}`);
+    for (const [que, px] of menores) informe.menores_de_64.set(que, Math.min(px, informe.menores_de_64.get(que) ?? 999));
   }
 
   async function ver(nombre) {
@@ -285,6 +300,8 @@ export async function jugar(o) {
     await pasar(0.7);
   }
 
+  let pantallaAnterior = null;
+  let pantallaDeAhora = null;
   let cuentasDeB = 0;
   let tropiezo = null;
   let cuentaVista = null;
@@ -397,8 +414,17 @@ export async function jugar(o) {
         else if (escrito > 0) informe.comprobado.push('tras «Léelo con calma» la forma de responder se queda quieta un momento');
         await pasar(1.7);
         if (await hay('.t-forma .resp-bloqueada')) pegar('Tras «Léelo con calma» la casilla no se suelta sola');
-        // Hay que borrar lo escrito antes de volver a responder.
-        await borrarLoEscrito(cuenta);
+        // Al soltarse, la casilla está VACÍA: la respuesta buena se da SIN BORRAR nada, y sale bien
+        // (antes las cifras se pegaban a la precipitada: «1» y «24» daban «124» y contaba como fallo).
+        const escritoAhora = await pagina.locator('.t-forma .resp-casilla').evaluateAll((lista) => lista.filter((el) => !el.closest('.resp-antes, .resp-oculta')).map((el) => el.textContent).join(''));
+        if (escritoAhora !== '') pegar(`Tras «Léelo con calma» la casilla no se vacía: sigue diciendo «${escritoAhora}»`);
+        await pasar(4);
+        const esMarcar = cuenta.responder.forma === 'marcar-dibujo';
+        if (esMarcar) { await borrarLoEscrito(cuenta); await darRespuesta(cuenta, cuenta.solucion); } else await darRespuesta(cuenta, cuenta.solucion);
+        const ultima = (await leer()).sesion.registro.sucesos.filter((s) => s.tipo === 'cuenta').pop();
+        if (!ultima || ultima.precipitada === true || ultima.a_la_primera !== true) pegar('Precipitada, y luego la buena sin borrar: no ha contado como bien a la primera');
+        else informe.comprobado.push('precipitada, y luego la buena sin borrar: la casilla se suelta vacía y la respuesta cuenta bien, a la primera y con sus chispas');
+        cuentaVista = null;
         return;
       }
       await darRespuesta(cuenta, mala);
@@ -443,12 +469,23 @@ export async function jugar(o) {
   // El mapa
   // ---------------------------------------------------------------------------------------------
 
-  const hechas = { panelSinLadrillos: false, dialogoTimbre: false, corte: false, corteEnTarea: false, timbreFinal: false, franjaQuieta: false, vacia: false, turnos: 0, letras: false, sinTimbre: false, intro: false, recarga: false };
+  const hechas = { cintaConIntro: false, inerciaDeCifras: false, vias: {}, lineaDeCompra: false, panelSinLadrillos: false, dialogoTimbre: false, corte: false, corteEnTarea: false, timbreFinal: false, franjaQuieta: false, vacia: false, turnos: 0, letras: false, sinTimbre: false, intro: false, recarga: false };
 
   async function comprar(id) {
     await abrirPanel(id);
     await ver(`mapa-panel-comprar`);
     await pulsar('[data-boton="comprar"]', 'Enter');
+  }
+
+  // Por dónde y con qué se ha empezado la última tarea, según el registro: la fila 3 del piloto
+  // depende de que la tecla de un lugar no se apunte como propuesta de «Lo siguiente».
+  async function mirarLaVia(esperada) {
+    const e = await leer();
+    if (e.pantalla !== 'tarea') return; // la pulsación no ha empezado nada (inercia): no hay qué mirar
+    const ultima = e.sesion.registro.sucesos.filter((s) => s.tipo === 'tarea' && s.momento === 'empieza').pop();
+    const con = conRaton ? 'raton' : 'teclado';
+    if (ultima.llego_por !== esperada || ultima.con !== con) pegar(`Una tarea empezada por «${esperada}» con ${con} se ha apuntado como «${ultima.llego_por}» con ${ultima.con ?? 'nada'}`);
+    else if (!hechas.vias[esperada]) { hechas.vias[esperada] = true; informe.comprobado.push(`una tarea empezada por «${esperada}» con ${con === 'raton' ? 'el ratón' : 'el teclado'} queda apuntada así en el registro`); }
   }
 
   async function empezarTurno(v) {
@@ -457,14 +494,16 @@ export async function jugar(o) {
     const lugar = turnos[hechas.turnos % turnos.length].lugar;
     hechas.turnos += 1;
     const manera = hechas.turnos % 3;
-    if (manera === 0 && (await pulsarLinea(`turno-${lugar}`))) return true;
-    if (manera === 1 && conRaton) { await pagina.locator(`[data-bocadillo="${lugar}"]`).click(); await pasar(0.7); return true; }
+    // Con el ratón, la línea de la lista («lo-siguiente»); con el teclado, el número del lugar («tecla»).
+    if (manera === 0 && (await pulsarLinea(`turno-${lugar}`))) { await mirarLaVia(conRaton ? 'lo-siguiente' : 'tecla'); return true; }
+    if (manera === 1 && conRaton) { await pagina.locator(`[data-bocadillo="${lugar}"]`).click(); await pasar(0.7); await mirarLaVia('bocadillo'); return true; }
     // Por el panel de la caja: «Echar una mano».
     await abrirPanel(lugar);
     await ver('mapa-panel-de-un-lugar');
     if (conRaton) await pagina.locator('[data-boton="mano"]').click();
     else await pagina.keyboard.press((await pagina.evaluate(() => document.querySelector('[data-boton="mano"] kbd')?.textContent)) === 'M' ? 'm' : 'Enter');
     await pasar(0.7);
+    await mirarLaVia('panel');
     return true;
   }
 
@@ -518,6 +557,37 @@ export async function jugar(o) {
 
     await ver(`mapa-${v.fase}${v.variante === 'sin-cuentas' && v.fase === 'rato-final' ? '-sin-cuentas' : ''}`);
     const seg = v.barra.campana?.seg ?? 0;
+
+    // Una vez, con el teclado: una cifra de más justo al volver de una tarea (la inercia de quien
+    // cree que viene otra cuenta) no empieza un turno. En el mapa, 1, 2 y 3 empiezan turnos.
+    if (!conRaton && !hechas.inerciaDeCifras && pantallaAnterior === 'tarea' && v.fase === 'parte-b' && v.puede.turnos.length > 0 && !v.panel) {
+      hechas.inerciaDeCifras = true;
+      const tecla = await teclaDeLinea(`turno-${v.puede.turnos[0].lugar}`) ?? '1';
+      const antes = e.sesion.registro.sucesos.filter((s) => s.tipo === 'tarea').length;
+      await pagina.keyboard.press(tecla);
+      await pasar(0.2);
+      const tras = await leer();
+      if (tras.pantalla === 'tarea' || tras.sesion.registro.sucesos.filter((s) => s.tipo === 'tarea').length !== antes) pegar(`Una cifra de más («${tecla}») justo al volver de una tarea ha empezado otro turno`);
+      else informe.comprobado.push(`una cifra de más («${tecla}») menos de un segundo después de acabar una tarea no empieza otro turno`);
+      await pasar(1);
+      return;
+    }
+    // Una vez: con la cuadrilla libre y ladrillos, «Lo siguiente» dice también que se puede comprar
+    // (no propone solo echar una mano), y su línea no compra nada: lleva el foco a una caja.
+    if (!hechas.lineaDeCompra && v.fase === 'parte-b' && v.puede.comprar.length > 0 && !v.panel && v.puede.recoger_caja === 0) {
+      hechas.lineaDeCompra = true;
+      if (!(await hay('[data-linea="compra"]'))) pegar('Con obras que se pueden pagar, «Lo siguiente» no dice que se puede comprar');
+      else {
+        const antes = e.sesion.registro.sucesos.length;
+        await pulsarLinea('compra');
+        const foco = await pagina.evaluate(() => document.activeElement?.getAttribute?.('data-caja') ?? null);
+        const tras = await leer();
+        if (!foco || !v.puede.comprar.some((x) => x.id === foco)) pegar(`La línea «Elige una obra nueva» no lleva el foco a una caja que se pueda pagar (va a «${foco}»)`);
+        else if (tras.sesion.registro.sucesos.filter((s) => s.tipo === 'compra').length !== e.sesion.registro.sucesos.filter((s) => s.tipo === 'compra').length || tras.pantalla !== 'mapa') pegar('La línea «Elige una obra nueva» ha comprado algo por su cuenta');
+        else informe.comprobado.push(`con ${v.puede.comprar.length} obras que se pueden pagar, «Lo siguiente» ofrece «Elige una obra nueva», que lleva el foco al mapa («${foco}») sin comprar nada (${tras.sesion.registro.sucesos.length - antes} sucesos nuevos)`);
+      }
+      return;
+    }
 
     // Cerrar el navegador en mitad de la parte B y volver a abrir: se retoma con sus minutos.
     if (v.fase === 'parte-b' && seg > 420 && !hechas.corte) {
@@ -709,6 +779,11 @@ export async function jugar(o) {
 
   async function manejarEntrada(e, nombre) {
     await ver(nombre);
+    // Leer despacio la lámina no le quita tiempo a nadie: la campana arranca con «Seguir».
+    await pasar(12);
+    const leyendo = await leer();
+    if ((leyendo.sesion.partida.jornada?.segundos ?? 0) > 0.5) pegar(`La campana corre mientras se lee «${nombre}»: va por el segundo ${Math.round(leyendo.sesion.partida.jornada.segundos)}`);
+    else informe.comprobado.push(`doce segundos leyendo «${nombre}» no mueven la campana: arranca con «Seguir»`);
     if (await hay('[data-boton="recoger"]')) {
       const antes = e.vista.barra.ladrillos;
       await pulsar('[data-boton="recoger"]', 'Enter');
@@ -727,11 +802,34 @@ export async function jugar(o) {
       if ((await leer()).pantalla !== nombre) pegar(`El timbre («${nombre}») ha hecho caso a un Intro antes de tres segundos`);
     }
     await pasar(3.6);
+    if (nombre === 'timbre-b') {
+      // Los cinco minutos de las puertas arrancan con este «Seguir», no con el timbre.
+      await pasar(20);
+      const quedan = (await leer()).vista.puertas?.quedan_seg;
+      if (quedan !== 300) pegar(`El rato de las puertas corre mientras se lee el resumen del timbre: quedan ${quedan} s de 300`);
+      else informe.comprobado.push('veinte segundos leyendo el resumen del timbre no gastan los cinco minutos de las puertas');
+    }
     await pulsar('[data-boton="seguir"]', 'Enter');
   }
 
   async function manejarTerminar() {
     await ver('terminar');
+    if (o['sin-descarga']) {
+      // Sin visto bueno de la dirección: «Terminar» solo guarda. No puede bajar ningún archivo.
+      let descargas = 0;
+      const contar = () => { descargas += 1; };
+      pagina.on('download', contar);
+      if (conRaton) await pagina.locator('[data-boton="terminar"]').click(); else await pagina.keyboard.press('Enter');
+      await pasar(1.5);
+      await new Promise((seguir) => setTimeout(seguir, 800));
+      pagina.off('download', contar);
+      const tras = await leer();
+      if (descargas > 0) pegar('Con la marca «no descarga», «Terminar» ha descargado el archivo');
+      else if (tras.pantalla !== 'terminado' || tras.ui?.terminado !== true) pegar('Con la marca «no descarga», «Terminar» no ha guardado y pasado a «Guardado»');
+      else informe.comprobado.push('con la marca «no descarga», «Terminar» guarda y enseña «Guardado» sin descargar ningún archivo');
+      informe.resumen = reg.resumir(tras.sesion.registro);
+      return;
+    }
     const [descarga] = await Promise.all([
       pagina.waitForEvent('download', { timeout: 15000 }),
       conRaton ? pagina.locator('[data-boton="terminar"]').click() : pagina.keyboard.press('Enter'),
@@ -766,6 +864,8 @@ export async function jugar(o) {
     let parado = 0;
     for (let paso = 0; paso < 4000; paso += 1) {
       const e = await leer();
+      pantallaAnterior = pantallaDeAhora;
+      pantallaDeAhora = e.pantalla;
       if (o.hasta && e.pantalla === o.hasta) break;
       // Si nada cambia vuelta tras vuelta, el guion está atascado: mejor decirlo que dar vueltas.
       const ahora = JSON.stringify([e.pantalla, e.sesion?.registro.sucesos.length ?? 0, Math.round(e.sesion?.partida.jornada?.segundos ?? 0), e.sesion?.reloj_fase?.seg ?? 0]);
@@ -791,6 +891,18 @@ export async function jugar(o) {
       else if (e.pantalla === 'tarea') await manejarTarea(e);
       else if (e.pantalla === 'inauguracion') {
         await ver(`inauguracion-${e.vista.puede.inaugurar[0] === 'cancela' ? 'cancela' : 'cinta'}`);
+        // Un Intro de más (el de confirmar la última cuenta) no corta la cinta: solo Espacio o el clic.
+        if (!hechas.cintaConIntro) {
+          hechas.cintaConIntro = true;
+          const conFoco = await pagina.evaluate(() => document.activeElement?.getAttribute?.('data-boton') ?? null);
+          await pagina.keyboard.press('Enter');
+          await pasar(0.8);
+          await pagina.keyboard.press('Enter');
+          await pasar(0.6);
+          if (conFoco === 'cortar') pegar('El botón «Corta la cinta» empieza con el foco: un Intro de más la cortaría');
+          else if ((await leer()).pantalla !== 'inauguracion') pegar('Un Intro ha cortado la cinta sin que el niño la vea');
+          else informe.comprobado.push('en la lámina de la cinta, dos Intros no la cortan: solo la barra espaciadora o el clic');
+        }
         await pulsar('[data-boton="cortar"]', ' ');
       } else if (e.pantalla === 'inaugurada') {
         await ver('inaugurada');
@@ -802,34 +914,71 @@ export async function jugar(o) {
       else if (e.pantalla === 'enunciados') await manejarEnunciados(e);
       else if (e.pantalla === 'terminar') await manejarTerminar();
       else if (e.pantalla === 'terminado') {
-        // Tras «Terminar» el niño ve solo «Guardado»: los números de su sesión son del maestro.
+        // Tras «Terminar» el niño ve solo «Guardado»: sin números, sin botones y sin ninguna tecla
+        // que lleve a la pantalla del maestro (los niños esperan delante de esta pantalla).
         await ver('terminado');
         if (await hay('#pantalla [data-valor]')) pegar('Tras «Terminar» se ven los números de la sesión');
+        if (await hay('#pantalla button')) pegar('Tras «Terminar» la pantalla del niño tiene algún botón');
+        let descargas = 0;
+        pagina.on('download', () => { descargas += 1; });
         for (let i = 0; i < 5; i += 1) await pagina.keyboard.press('Enter'); // cinco Intros de un niño que espera
+        for (const tecla of ['d', 'D', ' ', 'Escape', 's']) await pagina.keyboard.press(tecla);
         await pasar(1);
-        if ((await leer()).pantalla !== 'terminado') pegar('Un Intro tras «Terminar» saca de la pantalla «Guardado»');
-        // La puerta del maestro: los datos, y desde ellos el borrado de verdad.
-        await pulsar('[data-boton="ver-datos"]', 'd');
+        if ((await leer()).pantalla !== 'terminado') pegar('Una tecla (Intro, D, Espacio, Esc o S) tras «Terminar» saca de la pantalla «Guardado»');
+        else informe.comprobado.push('tras «Terminar» se ve «Guardado», sin números ni botones, y ni Intro ni la tecla D llevan a la pantalla del maestro');
+        // La puerta del maestro: «#datos» al final de la dirección.
+        const abrirDatos = async () => {
+          await pagina.evaluate(() => { window.location.hash = '#datos'; });
+          await esperarPantalla((p) => p === 'datos', { que: 'la pantalla de datos con «#datos»' });
+          await pasar(0.7);
+        };
+        await abrirDatos();
         await ver('datos');
         if (!(await hay('[data-boton="borrar"]')) || !(await hay('[data-boton="descargar"]'))) pegar('La pantalla de datos no ofrece descargar y borrar del todo');
+        if ((await pagina.locator('#pantalla [data-valor]').count()) < 20) pegar('La pantalla de datos no trae los números de la sesión para copiarlos a mano');
+        // La tecla D descarga UNA vez por visita: tres D seguidas no dejan tres archivos.
+        descargas = 0;
+        for (let i = 0; i < 3; i += 1) { await pagina.keyboard.press('d'); await pasar(0.5); await new Promise((seguir) => setTimeout(seguir, 250)); }
+        if (descargas !== 1) pegar(`Tres «D» seguidas en la pantalla de datos han descargado ${descargas} archivos (tenía que ser uno)`);
+        else informe.comprobado.push('en la pantalla de datos, tres «D» seguidas descargan el archivo una sola vez');
+        // Las marcas del maestro: decir aquí que este ordenador hace el cajón de monedas.
+        const marca = () => pagina.locator('[data-marca="monedas"]').first().getAttribute('data-puesta');
+        const antesDeMarcar = await marca();
+        if (conRaton) await pagina.locator('[data-boton="marca-monedas"]').click(); else { await tabularHasta('marca-monedas'); await pagina.keyboard.press('Enter'); }
+        await pasar(0.7);
+        if (antesDeMarcar !== 'no' || (await marca()) !== 'si') pegar('En la pantalla de datos no se puede decir que este ordenador hace el cajón de monedas');
+        else informe.comprobado.push('en la pantalla de datos el maestro deja dicho que este ordenador hace el cajón de monedas');
         await pulsar('[data-boton="volver"]', 'Escape');
         // Volver a abrir un prototipo ya terminado enseña «Guardado»: el registro sigue ahí.
         await pagina.reload();
         const vuelta = await esperarPantalla(yaCargada, { que: 'el juego ya terminado al volver a abrirlo' });
         if (vuelta !== 'terminado') pegar(`Al volver a abrir el prototipo ya terminado sale «${vuelta}»`);
-        else informe.comprobado.push('tras «Terminar» se ve «Guardado» (sin números); los datos están detrás de la puerta del maestro, y al volver a abrir el registro sigue ahí');
-        // El borrado de verdad: no deja ni la sesión, ni su copia, ni la marca de las monedas.
+        else informe.comprobado.push('al volver a abrir un prototipo ya terminado se ve «Guardado»: el registro sigue ahí, detrás de «#datos»');
         informe.fallos_apuntados = ((await leer()).sesion?.registro.sucesos ?? []).filter((x) => x.tipo === 'fallo').map((x) => x.mensaje);
-        await pulsar('[data-boton="ver-datos"]', 'd');
+        // El borrado de verdad pide teclear una palabra: tres pulsaciones al azar no borran nada.
+        await abrirDatos();
+        const clavesDeSesion = () => pagina.evaluate(() => Object.keys(window.localStorage).filter((clave) => clave.startsWith('matemopolis-p0-') && !['matemopolis-p0-monedas', 'matemopolis-p0-sin-descarga'].includes(clave)));
         if (conRaton) await pagina.locator('[data-boton="borrar"]').click(); else { await tabularHasta('borrar'); await pagina.keyboard.press('Enter'); }
         await pasar(0.7);
         await ver('datos-pregunta-de-borrar');
-        if (conRaton) await pagina.locator('[data-boton="borrar-si"]').click(); else { await tabularHasta('borrar-si'); await pagina.keyboard.press('Enter'); }
+        if (await hay('[data-boton="borrar-si"]')) pegar('«Borrar del todo» sigue teniendo un botón de «Sí»: se borra con dos clics');
+        for (const tecla of ['s', 'i', 'b', 'o', 'r', 'x']) await pagina.keyboard.press(tecla); // teclas al azar, y un «BOR» que se queda a medias
+        await pasar(0.5);
+        if ((await clavesDeSesion()).length === 0) pegar('Unas teclas al azar han borrado la sesión');
+        await pagina.keyboard.press('Escape'); // «No, dejarla»
+        await pasar(0.5);
+        if ((await pagina.getAttribute('#pantalla', 'data-pantalla')) !== 'datos' || (await clavesDeSesion()).length === 0) pegar('Arrepentirse del borrado (Esc) no deja las cosas como estaban');
+        if (conRaton) await pagina.locator('[data-boton="borrar"]').click(); else { await tabularHasta('borrar'); await pagina.keyboard.press('Enter'); }
         await pasar(0.7);
-        const quedan = await pagina.evaluate(() => Object.keys(window.localStorage).filter((clave) => clave.startsWith('matemopolis-p0-')));
+        const palabra = await pagina.locator('[data-pregunta="borrar"]').getAttribute('data-palabra');
+        for (const letra of palabra) await pagina.keyboard.press(letra.toLowerCase());
+        await pasar(0.7);
+        const quedan = await clavesDeSesion();
+        const marcas = await pagina.evaluate(() => window.localStorage.getItem('matemopolis-p0-monedas'));
         if (quedan.length > 0) pegar(`Tras «Borrar del todo» quedan en el navegador: ${quedan.join(', ')}`);
         else if ((await pagina.getAttribute('#pantalla', 'data-pantalla')) !== 'puesto') pegar('Tras «Borrar del todo» no se vuelve a la entrada');
-        else { await ver('puesto-tras-borrar'); informe.comprobado.push('«Borrar del todo» no deja ninguna clave del prototipo en el navegador, y la entrada lo dice'); }
+        else if (marcas !== 'si' || (await pagina.locator('.version').getAttribute('data-monedas')) !== 'si') pegar('«Borrar del todo» se ha llevado la marca del cajón de monedas, o la entrada no la enseña');
+        else { await ver('puesto-tras-borrar'); informe.comprobado.push(`«Borrar del todo» pide teclear «${palabra}», no deja nada de ninguna sesión y conserva la marca del cajón de monedas, que la entrada enseña en su pie`); }
         informe.terminado = true;
         break;
       } else if (e.pantalla === 'retomar') {
@@ -861,10 +1010,16 @@ async function principal() {
     `Pegas: ${informe.pegas.length}`,
     ...informe.pegas.map((p) => `  ${p}`),
   ];
+  // Contra los 64 píxeles fijos del criterio de la tarea 11. A 1366 × 768 no puede haber ninguno
+  // (es pega); a 1024 × 600, donde 4 rem son 48 píxeles, se cuenta y se dice: está por decidir.
+  const menores = [...informe.menores_de_64.entries()].sort((a, b) => a[1] - b[1]);
+  if (menores.length === 0) lineas.push('Lo que se pulsa: nada mide menos de 64 píxeles de lado.');
+  else lineas.push(`Lo que se pulsa y mide menos de 64 píxeles (criterio de la tarea 11): ${menores.length} clases de pieza; la más pequeña, ${menores[0][1]} px (${menores[0][0]}). ${informe.ventana === '1366x768' ? '' : 'A esta ventana está por decidir (ver CLAUDE.md del juego).'}`);
   if (informe.resumen) lineas.push(`Resumen del archivo: ${informe.resumen.respuestas.respuestas} respuestas (${informe.resumen.respuestas.a_la_primera} a la primera), ${informe.resumen.sucesos} sucesos, inauguraciones ${JSON.stringify(informe.resumen.inauguraciones)}`);
   if (informe.capturas.length) lineas.push(`Capturas: ${informe.capturas.length} en ${path.dirname(informe.capturas[0])}`);
   console.log(lineas.join('\n'));
-  const mal = informe.pegas.length > 0 || informe.consola.length > 0 || informe.fallos_apuntados.length > 0 || (!o.hasta && informe.acabo_en !== 'terminado');
+  const mal = informe.pegas.length > 0 || informe.consola.length > 0 || informe.fallos_apuntados.length > 0 || (!o.hasta && informe.acabo_en !== 'terminado')
+    || (o.ancho >= 1366 && o.alto >= 768 && informe.menores_de_64.size > 0);
   if (mal && !o.tolerante) process.exitCode = 1;
 }
 

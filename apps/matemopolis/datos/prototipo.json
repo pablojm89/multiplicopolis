@@ -242,6 +242,14 @@
         "tablas-del-3-4-y-6"
       ]
     },
+    "ajustes_del_piloto": {
+      "comentario": "Lo que el hilo de la jornada le pide a un generador en un escalón, además de la semilla, el escalón y el lugar (sim/jornada.js, «ajustesDe»). El prototipo no tiene motor de dominio ni medallas: lo que en el juego pedirá el motor («sinContar», desde la plata) o dará por sabido el curso (las tablas del 7, el 8 y el 9), aquí lo dicen estos datos. Los generadores no cambian: sin estas opciones fabrican lo que dicen sus fichas. (1) Repartir, escalón 2: con el saco cerrado, como dice la ficha 3.15 para la Panadería («clics en las bolsas con el saco cerrado»). Con el montón a la vista se acertaba llenando hasta vaciarlo, sin dividir, y a los tres aciertos se llegaba al escalón 3 sin haber repartido nada; el error típico («cuenta la que no se llena») no se podía dar. Se pide en los tres lugares, para que la medida sea la misma (supuesto). El escalón 1 sigue con el montón a la vista: ahí se aprende a llenar. (2) Filas por columnas, escalón 3: ningún factor pasa de 6. La ficha 3.12 lo lleva hasta 9 × 9, pero el prototipo no trabaja las tablas del 7, el 8 y el 9 y el Huerto solo tiene esta destreza: tres de cada cuatro cuentas llevaban un 7, un 8 o un 9 (supuesto; discrepancia con la ficha, para decidir con Pablo). (3) Repartir, escalón 3: sin cajas de 12 y con 7 alumnos o más. La docena no se enseña en el prototipo, y un reparto de 3 o 4 alumnos al lado de uno de 59 no es el mismo escalón (supuesto; discrepancia con la ficha 3.15).",
+      "lista": [
+        { "destreza": "repartir-en-cajas-con-resto", "escalon": 2, "opciones": { "sinContar": true } },
+        { "destreza": "filas-por-columnas", "escalon": 3, "opciones": { "maximo": 6 } },
+        { "destreza": "repartir-en-cajas-con-resto", "escalon": 3, "opciones": { "cabeMaximo": 10, "totalMinimo": 7 } }
+      ]
+    },
     "gestion": {
       "lugar": "mapa",
       "botones": [
@@ -658,7 +666,7 @@
     ]
   },
   "rato_final": {
-    "comentario": "El rato final (apartado 4.4 del plan): ocho minutos en los que los puestos impares siguen con cuentas y los pares juegan sin ellas. Se abre como una jornada nueva de la economía en el paso 3 (supuesto: es la única manera de seguir jugando después del timbre sin escribir otra regla). Por eso todos empiezan con la caja de la noche y con el adelanto de Reme a la obra que quedara en marcha, igual en los dos grupos. Las tres llaves nuevas son las del paso 3 de «economia.calendario». En la variante sin cuentas lo único que cambia son las cuentas: los tenderos despachan solos y cada tienda deja, cada «caja_cada_seg» segundos, la caja de un turno medio, que el niño recoge con un clic; esa caja la calcula la economía (cajaDelTurno) con los resultados de «turno_medio» y con su tope de paga, y Reme enciende una luz del farol cada «luz_del_farol_cada_seg» segundos, que el niño gasta en la obra que quiera. Esos dos ritmos los ajustó la tarea 15 con el robot del prototipo, para que el robot sin cuentas termine con las mismas inauguraciones que el robot medio. En sus ocho minutos el robot medio gana con cuentas unas 11 chispas: por eso Reme enciende una luz cada 45 segundos, que son diez en el rato. Y de sus turnos saca la caja de un solo turno: por eso cada tienda deja la suya una sola vez, a los 239 segundos, cuando falta la mitad del rato (con 200 daba tiempo a dos cajas por tienda). Con los dos ritmos de antes (200 y 22) el grupo sin cuentas ganaba el doble de chispas y, jugando hasta el timbre, inauguraba 2 de media donde el otro inaugura 1,4. Lo que estos dos números no pueden igualar son los ladrillos: con tres tiendas despachando a la vez, el grupo sin cuentas recoge tres cajas donde el otro cobra un turno. Lo vigila pruebas/rato-final.test.js.",
+    "comentario": "El rato final (apartado 4.4 del plan): ocho minutos en los que los puestos impares siguen con cuentas y los pares juegan sin ellas. Se abre como una jornada nueva de la economía en el paso 3 (supuesto: es la única manera de seguir jugando después del timbre sin escribir otra regla). Por eso todos empiezan con la caja de la noche y con el adelanto de Reme a la obra que quedara en marcha, igual en los dos grupos. Las tres llaves nuevas son las del paso 3 de «economia.calendario». En la variante sin cuentas lo único que cambia son las cuentas: los tenderos despachan solos y Reme enciende luces del farol. Las cajas llegan DE UNA EN UNA, de la tienda a la que le toca en la rueda: la primera a los «primera_caja_seg» segundos y después una cada «caja_cada_seg»; el niño la recoge con un clic. Cada caja es la de un turno medio y la calcula la economía (cajaDelTurno) con los resultados de «turno_medio» y con su tope de paga. Reme enciende una luz del farol cada «luz_del_farol_cada_seg» segundos, que el niño gasta en la obra que quiera. Los ritmos los ajustó la tarea 15 con el robot del prototipo, para que el robot sin cuentas termine con las mismas inauguraciones que el robot medio y con los mismos ladrillos. En sus ocho minutos el robot medio gana con cuentas unas 11 chispas: por eso Reme enciende una luz cada 45 segundos, que son diez en el rato. Y de sus turnos saca la caja de un turno: por eso llegan dos cajas en el rato (a los 2:15 y a los 5:15), que con la caja de la noche dejan lo mismo que gana el robot medio, una caja arriba o abajo (lo mide pruebas/rato-final.test.js). Antes (ronda 1) cada tienda dejaba la suya a la vez, a los 239 segundos: eran tres cajas de golpe y cuatro minutos sin ninguna. Con los dos ritmos del principio (200 y 22) el grupo sin cuentas ganaba el doble de chispas e inauguraba más. Lo que estos números NO pueden igualar es cuántas cosas hay que hacer: sin cuentas, casi todo el rato no hay nada que pulsar (una luz cada 45 segundos, dos cajas, una compra y una cinta). Por eso «aburre» no se juzga con los segundos quietos a secas, sino con los segundos quietos teniendo algo que hacer (nucleo/registro.js) y con la hoja del maestro. Lo vigila pruebas/rato-final.test.js.",
     "fase": "rato-final",
     "semana": 3,
     "se_abre_como": "jornada-nueva",
@@ -685,7 +693,8 @@
         "primera",
         "corregido"
       ],
-      "caja_cada_seg": 239,
+      "primera_caja_seg": 135,
+      "caja_cada_seg": 180,
       "luz_del_farol_cada_seg": 45,
       "boton_recoger": "p0.final.boton.recoger"
     }

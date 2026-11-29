@@ -69,7 +69,8 @@ export function boton({ texto, detalle = null, tecla: suTecla = null, clase = ''
   if (id) b.setAttribute('data-boton', id);
   if (datos) for (const [nombre, valor] of Object.entries(datos)) b.setAttribute(`data-${nombre}`, String(valor));
   if (apagado) b.setAttribute('aria-disabled', 'true');
-  if (alPulsar) b.addEventListener('click', () => { if (b.getAttribute('aria-disabled') !== 'true') alPulsar(); });
+  // «alPulsar» recibe el clic: con «detail» 0 el clic nació del teclado (Intro o Espacio sobre el botón).
+  if (alPulsar) b.addEventListener('click', (ev) => { if (b.getAttribute('aria-disabled') !== 'true') alPulsar(ev); });
   return b;
 }
 
@@ -152,6 +153,14 @@ export function moverConFlecha(raiz, selector, teclaPulsada) {
   return true;
 }
 
+// Lo que hay debajo del ratón mientras tiene un botón bajado (null si no lo tiene).
+let pulsandoEn = null;
+if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+  document.addEventListener('pointerdown', (ev) => { pulsandoEn = ev.target instanceof Node ? ev.target : null; }, true);
+  for (const tipo of ['pointerup', 'pointercancel', 'dragend']) document.addEventListener(tipo, () => { pulsandoEn = null; }, true);
+  if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') window.addEventListener('blur', () => { pulsandoEn = null; });
+}
+
 /** Vacía un elemento y le pone hijos nuevos. Si el foco estaba dentro, lo devuelve a la pieza con la misma marca. */
 export function repintar(zona, hijos) {
   const activo = document.activeElement;
@@ -175,6 +184,9 @@ export function zonaViva(etiqueta, clase) {
     poner(firma, pintar) {
       const texto = typeof firma === 'string' ? firma : JSON.stringify(firma);
       if (texto === ultima) return false;
+      // Con un botón del ratón bajado dentro de la zona no se repinta: si el botón se cambiara
+      // por otro igual entre bajar y soltar el dedo, el clic se perdería. Se pinta a la siguiente.
+      if (pulsandoEn && el.contains(pulsandoEn)) return false;
       ultima = texto;
       repintar(el, pintar());
       return true;

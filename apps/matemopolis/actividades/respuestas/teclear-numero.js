@@ -501,6 +501,18 @@ export function montar(sitio, cuenta, avisos = {}, opciones = {}) {
       bloqueada = Boolean(siONo);
       pintar();
     },
+    /**
+     * Vacía lo escrito y suelta la forma, sin tocar «Antes has puesto». Es lo que pasa tras
+     * «Léelo con calma» (una respuesta precipitada, que no cuenta): si la cifra se quedara en la
+     * casilla, las de la respuesta buena se pegarían a ella («1» y luego «24» darían «124»).
+     */
+    vaciar() {
+      estado = nueva(cuenta);
+      bloqueada = false;
+      nota.classList.remove('resp-falta');
+      nota.textContent = NOTA;
+      pintar();
+    },
     /** La respuesta tal como está ahora (para guardarla y retomarla). */
     estado: () => estado,
     raiz,

@@ -182,7 +182,11 @@ describe('1. Los datos del prototipo no inventan nada', () => {
       /^parte_b\.semana$/,
       /^parte_b\.barrio\.(ladrillos|jornadas_jugadas)$/,
       /^rato_final\.semana$/,
-      /^rato_final\.sin_cuentas\.(caja_cada_seg|luz_del_farol_cada_seg)$/,
+      /^rato_final\.sin_cuentas\.(primera_caja_seg|caja_cada_seg|luz_del_farol_cada_seg)$/,
+      // Los ajustes del piloto: el escalón al que se aplican y lo que se le pide al generador
+      // (el factor más grande, lo más grande que cabe y el total más pequeño). No son precios.
+      /^destrezas\.ajustes_del_piloto\.lista\.#\.escalon$/,
+      /^destrezas\.ajustes_del_piloto\.lista\.#\.opciones\.(maximo|cabeMaximo|totalMinimo)$/,
     ];
     const numeros = [];
     recorrer(proto, (ruta, valor) => {
@@ -776,7 +780,9 @@ describe('7. El rato final y las tres puertas', () => {
     const sinRedondear = (economia.turnos.caja_tienda * (aLaPrimera + corregidos * economia.turnos.parte_del_corregido)) / S.turno_medio.length;
     assert.equal(caja.ladrillos, Math.floor(sinRedondear / economia.turnos.redondeo + 0.5) * economia.turnos.redondeo);
     assert.equal(caja.ladrillos, 45, 'el plan dice 45 ladrillos (apartado 4.4)');
-    assert.ok(S.caja_cada_seg > 3 * MIN && S.caja_cada_seg < 4 * MIN, '«cada tres minutos y pico»');
+    // Las cajas llegan de una en una: la primera antes, y después una cada tres minutos (o algo más).
+    assert.ok(S.caja_cada_seg >= 3 * MIN && S.caja_cada_seg < 4 * MIN, '«cada tres minutos y pico»');
+    assert.ok(S.primera_caja_seg > MIN && S.primera_caja_seg < S.caja_cada_seg, 'la primera caja llega antes que las demás');
     assert.ok(S.luz_del_farol_cada_seg >= 10 && S.luz_del_farol_cada_seg <= 60);
     assert.equal(texto(S.boton_recoger).tipo, 'boton');
   });

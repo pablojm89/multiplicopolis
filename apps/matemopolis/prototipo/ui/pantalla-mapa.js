@@ -73,19 +73,26 @@ export function pantallaDelMapa(raiz, ctx) {
   // -------------------------------------------------------------------------------------------
 
   // Cada sitio tiene SU número, se ofrezca o no en ese momento: 1, 2 y 3 son los tres lugares
-  // (su turno o, sin cuentas, su caja), 4 la ronda de Reme, 5 el farol y 6 la caja de la noche.
+  // (su turno o, sin cuentas, su caja), 4 la ronda de Reme, 5 el farol, 6 la caja de la noche y
+  // 7 «Elige una obra nueva».
   // Así un número no cambia de dueño bajo los dedos cuando la lista cambia.
   const lugaresDelMapa = ctx.prototipo.mapa.cajas.filter((c) => c.clase === 'lugar').map((c) => c.id);
   const teclaDelLugar = (lugar) => String(lugaresDelMapa.indexOf(lugar) + 1);
   const TECLA_DE_LA_RONDA = String(lugaresDelMapa.length + 1);
   const TECLA_DEL_FAROL = String(lugaresDelMapa.length + 2);
   const TECLA_DE_LA_CAJA = String(lugaresDelMapa.length + 3);
+  const TECLA_DE_LA_COMPRA = String(lugaresDelMapa.length + 4);
   // Las líneas que empiezan una tarea no son nunca «lo de Intro»: en el rato sin consigna, un
   // Intro de inercia no puede empezar un turno por el niño.
   const empiezaTarea = (l) => l.id.startsWith('turno-') || l.id === 'ronda';
 
-  const tareaDeTurno = (lugar, via) => () => hacer({ tipo: 'empezar-tarea', clase: 'turno', lugar, llego_por: via });
-  const tareaDeRonda = (via) => () => hacer({ tipo: 'empezar-tarea', clase: 'ronda', llego_por: via });
+  // Con qué se pulsa: un clic con «detail» 0 nace del teclado (Intro o Espacio sobre el botón).
+  // Se apunta en el registro, para saber quién juega con teclado y quién con ratón.
+  const conQue = (ev) => (ev && ev.detail === 0 ? 'teclado' : 'raton');
+  const tareaDeTurno = (lugar, via) => (ev, con = conQue(ev)) => hacer({ tipo: 'empezar-tarea', clase: 'turno', lugar, llego_por: via, con });
+  const tareaDeRonda = (via) => (ev, con = conQue(ev)) => hacer({ tipo: 'empezar-tarea', clase: 'ronda', llego_por: via, con });
+  const tareaGuiada = (ev, con = conQue(ev)) => hacer({ tipo: 'empezar-tarea', con });
+  const conTeclado = (accion) => () => accion(null, 'teclado');
 
   function lineasLibres(v) {
     const p = v.puede;
@@ -100,15 +107,28 @@ export function pantallaDelMapa(raiz, ctx) {
       const caja = ctx.cajaDe(tu.lugar);
       return {
         id: `turno-${tu.lugar}`,
+        // El número (1, 2 o 3) es del LUGAR: lo llevan pintado su bocadillo y esta línea, y el
+        // registro no puede saber dónde lo leyó el niño. Por eso la tecla tiene su propia vía
+        // («tecla»), que cuenta como tarea empezada por su cuenta: con teclado no hay otra forma
+        // natural de pulsar un bocadillo. Solo va como propuesta de la lista («lo-siguiente») la
+        // tarea que se empieza pulsando esta línea.
         tecla: teclaDelLugar(tu.lugar),
         titulo: caja.quien ? t('ui.siguiente.turno', { quien: ctx.nombreDelTendero(tu.lugar) }) : t('ui.siguiente.turno_sin_dueno', { lugar: ctx.conArticulo(tu.lugar) }),
         detalle: t('ui.siguiente.turno_detalle', { lugar: caja.rotulo, n: tu.clientes }),
         accion: tareaDeTurno(tu.lugar, 'lo-siguiente'),
+        accionDeTecla: conTeclado(tareaDeTurno(tu.lugar, 'tecla')),
       };
     });
-    const ronda = p.ronda ? [{ id: 'ronda', tecla: TECLA_DE_LA_RONDA, titulo: t('c1.min5.boton.ronda'), detalle: t('ui.siguiente.ronda_detalle', { n: ctx.hilo.datos.ronda_de_obra.cuentas }), accion: tareaDeRonda('lo-siguiente') }] : [];
+    const ronda = p.ronda ? [{ id: 'ronda', tecla: TECLA_DE_LA_RONDA, titulo: t('c1.min5.boton.ronda'), detalle: t('ui.siguiente.ronda_detalle', { n: ctx.hilo.datos.ronda_de_obra.cuentas }), accion: tareaDeRonda('lo-siguiente'), accionDeTecla: conTeclado(tareaDeRonda('tecla')) }] : [];
+    // Con la cuadrilla libre y ladrillos para algo, la lista dice también que se puede comprar:
+    // en el rato sin consigna no propone solo «echar una mano». No elige la obra por el niño:
+    // lleva el foco a la primera caja que se puede pagar, y el niño mira el mapa.
+    const compra = p.comprar.length > 0 ? [{
+      id: 'compra', tecla: TECLA_DE_LA_COMPRA, titulo: t('ui.siguiente.compra'), detalle: ctx.textoN('ui.siguiente.compra_detalle', 'ui.siguiente.compra_detalle_una', p.comprar.length),
+      accion: () => { const ids = p.comprar.map((o) => o.id); [...zMapa.el.querySelectorAll('[data-caja]')].find((el) => ids.includes(el.getAttribute('data-caja')))?.focus(); },
+    }] : [];
     const farol = p.farol.map((f) => ({ id: `farol-${f.obra}`, tecla: TECLA_DEL_FAROL, titulo: t('ui.siguiente.farol', { lugar: ctx.conArticulo(f.obra) }), detalle: ctx.textoN('ui.siguiente.farol_detalle', 'ui.siguiente.farol_detalle_una', f.chispas), accion: () => hacer({ tipo: 'usar-farol', obra: f.obra }) }));
-    return [...cajas, ...turnos.slice(0, 1), ...ronda, ...farol, ...turnos.slice(1)];
+    return [...cajas, ...compra, ...turnos.slice(0, 1), ...ronda, ...farol, ...turnos.slice(1)];
   }
 
   // La línea del guion: una sola instrucción, con lo que hay que hacer al pulsarla.
@@ -116,7 +136,7 @@ export function pantallaDelMapa(raiz, ctx) {
     const p = v.paso;
     const e = p.espera;
     const titulo = partirTecla(t(p.instruccion)).texto;
-    if (e.accion === 'tarea') return { id: `guion-${p.id}`, tecla: '1', titulo, detalle: null, accion: () => hacer({ tipo: 'empezar-tarea' }) };
+    if (e.accion === 'tarea') return { id: `guion-${p.id}`, tecla: '1', titulo, detalle: null, accion: tareaGuiada, accionDeTecla: conTeclado(tareaGuiada) };
     if (e.accion === 'comprar') return { id: `guion-${p.id}`, tecla: '1', titulo, detalle: null, accion: () => abrirPanel(e.obra) };
     return null;
   }
@@ -138,7 +158,7 @@ export function pantallaDelMapa(raiz, ctx) {
       todas = lineasLibres(v);
     }
     lineas = todas.slice(0, 3);
-    const firma = [p?.id, cabecera, guiado, lineas.map((l) => [l.id, l.titulo, l.detalle]), v.panel?.id ?? null];
+    const firma = [p?.id, cabecera, guiado, lineas.map((l) => [l.id, l.titulo, l.detalle, l.tecla]), v.panel?.id ?? null];
     const teniaElFoco = zSiguiente.el.contains(document.activeElement);
     const repintada = zSiguiente.poner(firma, () => {
       const piezas = [crear('h2', 'titulo', t('ui.mapa.siguiente'))];
@@ -209,12 +229,12 @@ export function pantallaDelMapa(raiz, ctx) {
     let dicho = t('c1.comun.tendero.mano');
     let idLinea = null;
     if (esConserjeria) {
-      if (guiada === 'primera-ronda') accion = () => hacer({ tipo: 'empezar-tarea' });
+      if (guiada === 'primera-ronda') accion = tareaGuiada;
       else if (p.ronda) { accion = tareaDeRonda('bocadillo'); idLinea = 'ronda'; }
     } else if (caja.clase === 'lugar') {
       const caj = p.cajas_de_tienda.find((x) => x.lugar === caja.id);
       if (caj) { accion = () => hacer({ tipo: 'recoger-caja-de-tienda', lugar: caja.id }); dicho = t('ui.mapa.caja_lista', { n: caj.ladrillos }); idLinea = `caja-${caja.id}`; }
-      else if (guiada && guiada !== 'primera-ronda' && caja.id === v.primera_tienda) accion = () => hacer({ tipo: 'empezar-tarea' });
+      else if (guiada && guiada !== 'primera-ronda' && caja.id === v.primera_tienda) accion = tareaGuiada;
       else if (p.turnos.some((x) => x.lugar === caja.id)) { accion = tareaDeTurno(caja.id, 'bocadillo'); idLinea = `turno-${caja.id}`; }
     }
     if (!accion) return null;
@@ -322,13 +342,13 @@ export function pantallaDelMapa(raiz, ctx) {
     const gestion = v.puede.gestion.find((g) => g.obra === id);
     const farol = v.puede.farol.find((f) => f.obra === id);
     if (gestion) {
-      const accion = () => hacer({ tipo: 'empezar-tarea', clase: 'gestion', obra: id });
-      teclasDelPanel.c = accion;
+      const accion = (ev, con = conQue(ev)) => hacer({ tipo: 'empezar-tarea', clase: 'gestion', obra: id, con });
+      teclasDelPanel.c = conTeclado(accion);
       piezas.push(boton({ texto: t(gestion.boton), detalle: t('ui.panel.gestion_detalle'), tecla: 'C', clase: 'ancho izquierda', id: 'gestion', alPulsar: accion }));
     }
     if (v.puede.ronda) {
       const accion = tareaDeRonda('panel');
-      teclasDelPanel.r = accion;
+      teclasDelPanel.r = conTeclado(accion);
       piezas.push(boton({ texto: t('c1.min5.boton.ronda'), detalle: t('ui.panel.ronda_detalle', { n: ctx.hilo.datos.ronda_de_obra.cuentas }), tecla: 'R', clase: 'ancho izquierda', id: 'ronda', alPulsar: accion }));
     }
     if (farol) {
@@ -346,7 +366,7 @@ export function pantallaDelMapa(raiz, ctx) {
       piezas.push(bocadillo(ctx.nombreDelTendero('conserjeria'), t(v.franja ? 'ui.panel.reme' : 'ui.panel.sin_obra')));
       piezas.push(crear('p', 'texto', `${t('ui.mapa.farol')}: ${ctx.textoN('ui.mapa.farol_valor', 'ui.mapa.farol_valor_una', v.barra.farol)}`));
       if (v.puede.tarea_guiada === 'primera-ronda') {
-        piezas.push(principal(boton({ texto: t('c1.min5.boton.ronda'), tecla: 'Intro', clase: 'principal ancho', id: 'ronda', alPulsar: () => hacer({ tipo: 'empezar-tarea' }) })));
+        piezas.push(principal(boton({ texto: t('c1.min5.boton.ronda'), tecla: 'Intro', clase: 'principal ancho', id: 'ronda', alPulsar: tareaGuiada })));
       } else if (v.franja) {
         piezas.push(...botonesDeObra(v, v.franja.id).filter((b) => b.getAttribute('data-boton') !== 'gestion'));
       }
@@ -360,9 +380,9 @@ export function pantallaDelMapa(raiz, ctx) {
     const cajaLista = v.puede.cajas_de_tienda.find((x) => x.lugar === id);
     const guiadaAqui = v.puede.tarea_guiada && v.puede.tarea_guiada !== 'primera-ronda' && id === v.primera_tienda;
     const echarUnaMano = (comoPrincipal) => {
-      const accion = guiadaAqui ? () => hacer({ tipo: 'empezar-tarea' }) : tareaDeTurno(id, 'panel');
+      const accion = guiadaAqui ? tareaGuiada : tareaDeTurno(id, 'panel');
       const b = boton({ texto: t('ui.panel.mano'), detalle: turno ? t('ui.panel.mano_detalle', { n: turno.clientes }) : null, tecla: comoPrincipal ? 'Intro' : 'M', clase: `${comoPrincipal ? 'principal ' : ''}ancho`, id: 'mano', alPulsar: accion });
-      if (!comoPrincipal) teclasDelPanel.m = accion;
+      if (!comoPrincipal) teclasDelPanel.m = conTeclado(accion);
       return comoPrincipal ? principal(b) : b;
     };
 
@@ -424,7 +444,7 @@ export function pantallaDelMapa(raiz, ctx) {
       teclasDelPanel = {};
       const rotulo = id === 'conserjeria' ? ctx.cajaDe(id).rotulo : (caja?.rotulo ?? id);
       return [
-        crear('div', 'fila entre', crear('h2', 'titulo', rotulo), boton({ texto: t('ui.panel.cerrar'), tecla: 'Esc', id: 'cerrar', clase: 'estrecho', alPulsar: cerrarPanel })),
+        crear('div', 'fila entre panel-cabecera', crear('h2', 'titulo', rotulo), boton({ texto: t('ui.panel.cerrar'), tecla: 'Esc', id: 'cerrar', clase: 'estrecho', alPulsar: cerrarPanel })),
         ...cuerpoDelPanel(v, id),
       ];
     });
@@ -481,8 +501,9 @@ export function pantallaDelMapa(raiz, ctx) {
       if (k === 'Escape' && v.panel) { cerrarPanel(); return true; }
       if (v.panel && teclasDelPanel[k]) { teclasDelPanel[k](); return true; }
       if (/^[1-9]$/.test(k)) {
+        // La tecla de un lugar empieza su tarea por la vía «tecla» (ni bocadillo ni lista).
         const linea = todas.find((l) => l.tecla === k);
-        if (linea) { linea.accion(); return true; }
+        if (linea) { (linea.accionDeTecla ?? linea.accion)(); return true; }
         return false;
       }
       if (k === 'Enter') return principal();
