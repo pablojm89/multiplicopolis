@@ -101,7 +101,7 @@ export function pantallaDeLaPortada(raiz, ctx) {
       conLuz ? chip(ctx.texto('ui.portada.con_luz'), 'lleno') : chip(estados.dormido, 'raya')));
   }
   // Mientras no se pulse «Empezar» se puede volver a elegir número: no se ha apuntado nada.
-  const noEs = boton({ texto: ctx.texto('ui.portada.no_es'), tecla: 'Esc', clase: 'estrecho', id: 'no-es-mi-puesto', alPulsar: () => ctx.cambiarDePuesto() });
+  const noEs = boton({ texto: ctx.texto('ui.portada.no_es'), tecla: 'Esc', id: 'no-es-mi-puesto', alPulsar: () => ctx.cambiarDePuesto() });
   const empezar = boton({
     texto: ctx.texto(paso?.instruccion ?? 'c1.portada.empezar'), clase: 'principal', id: 'empezar',
     alPulsar: () => ctx.hacer({ tipo: 'pulsar', boton: 'empezar' }),

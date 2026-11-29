@@ -19,6 +19,7 @@ import { crearReglaFija } from '../escalones.js';
 import { relojDeVerdad } from '../../nucleo/reloj.js';
 import * as guardado from '../ui/guardado.js';
 import { rellenar, crear, boton, esPulsable } from '../ui/piezas.js';
+import { hayOtraPestana } from '../ui/pestana-unica.js';
 import { TEXTOS_DE_MEDIDA } from './textos.js';
 
 /** La clave con la que el maestro deja dicho que este ordenador hace el cajón de monedas. */
@@ -103,6 +104,9 @@ export async function abrirSesion(nombreDePagina) {
     return t ? rellenar(t.texto, valores) : clave;
   };
   const base = { hay: false, prototipo, hilo, texto, ahoraMs: () => reloj.ahoraMs(), volverAlJuego: () => window.location.assign('./') };
+
+  // Con el juego (o esta misma página) abierto en otra pestaña, esta avisa y no toca la sesión.
+  if (await hayOtraPestana()) return { ...base, otraPestana: true };
 
   const guardada = guardado.leer();
   if (!guardada || guardada.sesion.registro.cabecera.fecha !== reloj.hoy()) return base;
@@ -249,6 +253,13 @@ export async function abrirSesion(nombreDePagina) {
 
 /** La pantalla de «aquí no toca»: una frase, y el botón que vuelve al juego. */
 export function pantallaDeAviso(raiz, m, claves) {
+  if (m.otraPestana) {
+    // La segunda pestaña: ni juega ni ofrece volver (el juego está en la otra).
+    raiz.replaceChildren(crear('section', 'lamina aviso-de-medida',
+      crear('p', 'grande centrado', m.texto('med.otra_pestana')), crear('p', 'titulo centrado', m.texto('med.cierra_esta'))));
+    raiz.setAttribute('data-pantalla', 'otra-pestana');
+    return;
+  }
   const volver = boton({ texto: m.texto('med.volver'), clase: 'principal', id: 'volver', alPulsar: () => m.volverAlJuego() });
   raiz.replaceChildren(crear('section', 'lamina aviso-de-medida',
     claves.map((clave) => crear('p', 'grande centrado', m.texto(clave))), volver));

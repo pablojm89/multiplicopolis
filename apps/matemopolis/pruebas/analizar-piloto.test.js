@@ -34,13 +34,14 @@ function unPuesto(puesto, cambios = {}) {
     con_tarea: 0.5, con_tarea_en_b: 0.6,
     min_de_obra_por_min_de_tarea: 4, tareas_con_obra: 3,
     huerto: { min_compra: 1.3, min_mirando: 25.3, min_terminada: 8.5, min_inauguracion: 8.6, inaugurada_en: 'parte-b', tareas_despues: 3 },
-    por_su_cuenta: 4,
+    por_su_cuenta: 4, sin_que_se_lo_propongan: 3, por_lo_siguiente: 1,
+    parte_b_entera: true, llego_a_las_puertas: true, rato_final_entero: true, min_de_parte_b: 18, timbres_por_boton: [],
     primera_puerta: puesto % 2 ? 'operaciones' : 'decorar', sitio_de_la_primera: (puesto % 3) + 1, seg_en_puertas: { decorar: 100, operaciones: 150 },
     enunciados: [{ palabras: 20, seg: 12, acerto: true }, { palabras: 25, seg: 15, acerto: true }, { palabras: 30, seg: 18, acerto: true }],
     lectura_mas_lenta_seg: 18, lectura_mediana_seg: 15, enunciados_de_la_puerta: 0,
     decisiones: 3, compras_en_b: 4,
-    variante: puesto % 2 ? 'con-cuentas' : 'sin-cuentas', acciones_por_min: 2, seg_sin_tocar: 30, inauguraciones_del_final: 1,
-    monedas: { clic: { veces: 0, seg_por_cantidad: null, quitadas: 0, fuera: 0 }, arrastre: { veces: 0, seg_por_cantidad: null, quitadas: 0, fuera: 0 } },
+    variante: puesto % 2 ? 'con-cuentas' : 'sin-cuentas', acciones_por_min: 2, seg_sin_tocar: 30, seg_quieto_con_cuenta: 0, inauguraciones_del_final: 1,
+    monedas: { clic: { veces: 0, seg_por_cantidad: null, quitadas: 0, fuera: 0, saltadas: 0, seg_de_la_segunda: null }, arrastre: { veces: 0, seg_por_cantidad: null, quitadas: 0, fuera: 0, saltadas: 0, seg_de_la_segunda: null } },
     primer_acierto_seg: 50, primera_inauguracion_seg: 100, abrio_la_cancela: true, inauguraciones_en_b: 2,
     ...cambios,
   };
@@ -101,15 +102,45 @@ describe('1. Las rayas del apartado 10 del plan, en su borde', () => {
   });
 
   it('fila 3: menos de 6 de 10 empiezan una tarea por su cuenta (y a proporción con otro número de archivos)', () => {
-    const solos = (cuantos, de = 10) => clase(de, (p) => ({ por_su_cuenta: p <= cuantos ? 1 : 0 }));
+    const solos = (cuantos, de = 10) => clase(de, (p) => ({ por_su_cuenta: p <= cuantos ? 1 : 0, sin_que_se_lo_propongan: p <= cuantos ? 1 : 0, por_lo_siguiente: 0 }));
     assert.equal(estadoDe(solos(5), 3), 'mal');
     assert.equal(estadoDe(solos(6), 3), 'bien');
     assert.equal(estadoDe(solos(2, 5), 3), 'mal');
     assert.equal(estadoDe(solos(3, 5), 3), 'bien');
     assert.equal(estadoDe(solos(4, 8), 3), 'mal'); // 4 de 8 es menos del 60 %
     assert.equal(estadoDe(solos(5, 8), 3), 'bien');
-    assert.match(juzgar(solos(6)).filas[2].resultado, /al menos una tarea en la parte B: 6 de 10\. Dos o más: 0 de 10/);
-    assert.equal(estadoDe(clase(3, () => ({ fases: ['entrada', 'parte-a'] })), 3), 'faltan-datos');
+    assert.match(juzgar(solos(6)).filas[2].resultado, /por un bocadillo o por el panel de una caja: 6 de 10\. Dos o más: 0 de 10/);
+    assert.equal(estadoDe(clase(3, () => ({ fases: ['entrada', 'parte-a'], parte_b_entera: false })), 3), 'faltan-datos');
+    // Lo que propone «Lo siguiente» no es «sin que nadie se lo diga»: diez niños que solo
+    // empiezan tareas desde esa lista no pasan la raya, y la fila lo dice aparte.
+    const conLaLista = clase(10, () => ({ por_su_cuenta: 3, sin_que_se_lo_propongan: 0, por_lo_siguiente: 3 }));
+    assert.equal(estadoDe(conLaLista, 3), 'mal');
+    assert.match(juzgar(conLaLista).filas[2].resultado, /bocadillo o por el panel de una caja: 0 de 10.*propone «Lo siguiente»: 10 de 10/);
+  });
+
+  it('una sesión cortada no cuenta como un niño que no hizo nada: cada fila divide entre los que llegaron', () => {
+    // El puesto 4 se queda sin ordenador al empezar la parte B: ni tareas, ni decisiones, ni puertas.
+    const cortada = (p) => (p === 4 ? { fases: ['entrada', 'parte-a', 'parte-b'], parte_b_entera: false, llego_a_las_puertas: false, rato_final_entero: false, min_de_parte_b: 1, por_su_cuenta: 0, sin_que_se_lo_propongan: 0, por_lo_siguiente: 0, decisiones: 0, primera_puerta: null, seg_sin_tocar: null } : {});
+    // Fila 3: cinco de los nueve que la jugaron entera no pasan la raya (menos de 5,4); con el cortado dentro dirían «5 de 10».
+    const f3 = juzgar(clase(10, (p) => ({ ...(p <= 6 && p !== 4 ? {} : { sin_que_se_lo_propongan: 0, por_su_cuenta: 0, por_lo_siguiente: 0 }), ...cortada(p) }))).filas[2];
+    assert.match(f3.resultado, /: 5 de 9\./);
+    assert.match(f3.resultado, /No entran, porque no llegaron al timbre de la parte B: P04/);
+    assert.equal(f3.estado, 'mal');
+    // Fila 4: tres de nueve es justo un tercio: no sale mal. Con el cortado en el divisor, «3 de 10» saldría mal.
+    const f4 = juzgar(clase(10, (p) => ({ primera_puerta: [1, 2, 3].includes(p) ? 'operaciones' : 'decorar', ...cortada(p) }))).filas[3];
+    assert.equal(f4.estado, 'bien');
+    assert.match(f4.por_que, /3 de 9/);
+    assert.match(f4.resultado, /No entran, porque no llegaron a las puertas: P04/);
+    // Fila 6: la mediana de decisiones no baja por el cortado.
+    const f6 = juzgar(clase(10, (p) => ({ decisiones: p <= 4 ? 2 : 3, ...cortada(p) }))).filas[5];
+    assert.match(f6.resultado, /entre los 9 que la jugaron entera: mediana 3/);
+    assert.equal(f6.estado, 'bien');
+  });
+
+  it('fila 3 bis: (sigue) el borde de la raya con los que jugaron la parte B entera', () => {
+    const solos = (cuantos, de) => clase(de, (p) => ({ sin_que_se_lo_propongan: p <= cuantos ? 2 : 0 }));
+    assert.equal(estadoDe(solos(5, 9), 3), 'mal'); // 5 de 9 es menos del 60 %
+    assert.equal(estadoDe(solos(6, 9), 3), 'bien');
   });
 
   it('fila 4: menos de un tercio elige primero las matemáticas (3 o menos de 10)', () => {
@@ -156,8 +187,8 @@ describe('1. Las rayas del apartado 10 del plan, en su borde', () => {
     const f7 = juzgar(conMonedas).filas[6];
     assert.equal(f7.estado, 'sin-raya');
     assert.match(f7.resultado, /Lo hacen 3 \(P01, P02, P03\)/);
-    assert.match(f7.resultado, /clic: 10 s por cantidad, 3 quitadas y 0 soltadas fuera en 6 cantidades/);
-    assert.match(f7.resultado, /arrastre: 14 s por cantidad, 0 quitadas y 6 soltadas fuera en 6 cantidades/);
+    assert.match(f7.resultado, /clic: 10 s por cantidad \([^)]*\), 3 quitadas y 0 soltadas fuera en 6 cantidades/);
+    assert.match(f7.resultado, /arrastre: 14 s por cantidad \([^)]*\), 0 quitadas y 6 soltadas fuera en 6 cantidades/);
   });
 
   it('fuera de la tabla: los primeros minutos, el indicador del 60 % y el más lento', () => {
@@ -247,8 +278,8 @@ describe('2. De un archivo jugado por un robot salen sus medidas', () => {
     assert.equal(m.lectura_mas_lenta_seg, 18); // 30 palabras a 0,6 segundos
     assert.equal(m.lectura_mediana_seg, 15);
     assert.equal(m.enunciados_de_la_puerta, 5);
-    assert.deepEqual(m.monedas.clic, { veces: 2, seg_por_cantidad: 9, quitadas: 0, fuera: 0 });
-    assert.deepEqual(m.monedas.arrastre, { veces: 2, seg_por_cantidad: 14, quitadas: 2, fuera: 4 });
+    assert.deepEqual(m.monedas.clic, { veces: 2, seg_por_cantidad: 9, quitadas: 0, fuera: 0, saltadas: 0, seg_de_la_segunda: 9 });
+    assert.deepEqual(m.monedas.arrastre, { veces: 2, seg_por_cantidad: 14, quitadas: 2, fuera: 4, saltadas: 0, seg_de_la_segunda: 14 });
     assert.equal(m.variante, 'sin-cuentas');
     assert.equal(m.seg_sin_tocar, 30);
   });
@@ -352,8 +383,8 @@ describe('3. Con diez archivos jugados por robots escribe la tabla y marca qué 
     assert.equal(decisiones < 3, /la mediana de decisiones/.test(analisis.filas[5].por_que));
     // 7: tres puestos hacen el cajón.
     assert.match(analisis.filas[6].resultado, /Lo hacen 3 \(P02, P05, P07\)/);
-    assert.match(analisis.filas[6].resultado, /clic: 9 s por cantidad, 2 quitadas y 0 soltadas fuera en 6 cantidades/);
-    assert.match(analisis.filas[6].resultado, /arrastre: 12 s por cantidad, 2 quitadas y 6 soltadas fuera en 6 cantidades/);
+    assert.match(analisis.filas[6].resultado, /clic: 9 s por cantidad \([^)]*\), 2 quitadas y 0 soltadas fuera en 6 cantidades/);
+    assert.match(analisis.filas[6].resultado, /arrastre: 12 s por cantidad \([^)]*\), 2 quitadas y 6 soltadas fuera en 6 cantidades/);
   });
 
   it('la tabla escrita tiene sus siete filas, marca las que salen mal y deja en blanco la columna del maestro', () => {
@@ -436,7 +467,7 @@ describe('4. Lo que no cuadra se dice, y no rompe nada', () => {
   it('con menos de diez avisa de que las rayas van a proporción', () => {
     const a = analizar([1, 2, 3].map((p) => ({ nombre: `p${p}.json`, leido: bueno(p) })));
     assert.equal(a.n, 3);
-    assert.match(a.avisos.join(' '), /Hay 3 archivos, no diez \(P01, P02, P03\)/);
+    assert.match(a.avisos.join(' '), /Hay 3 sesiones, no diez \(P01, P02, P03\)/);
     assert.equal(a.filas.length, 7);
   });
 
@@ -467,7 +498,44 @@ describe('4. Lo que no cuadra se dice, y no rompe nada', () => {
     const a = analizar([{ nombre: 'corto.json', leido: corto }, { nombre: 'largo.json', leido: largo }]);
     assert.equal(a.n, 1);
     assert.equal(a.puestos[0].nombre, 'largo.json');
-    assert.match(a.avisos.join(' '), /Hay dos archivos del puesto 4: se usa largo\.json/);
+    assert.match(a.avisos.join(' '), /Hay dos archivos del puesto 4 y no llevan identificador de sesión: se usa largo\.json/);
+  });
+
+  it('la misma sesión descargada dos veces es un solo niño; dos sesiones con el mismo puesto son dos, y se dice arriba', () => {
+    const conSesion = (leido, sesion) => ({ ...leido, cabecera: { ...leido.cabecera, sesion }, resumen: { ...leido.resumen, sesion } });
+    const una = conSesion(bueno(7), 'k3x9qd');
+    // El mismo archivo dos veces (cinco Intros sobre «Descargar», o «… (1).json»): un niño, sin ruido.
+    const repetida = analizar([{ nombre: 'matemopolis-piloto-P07-2027-01-28-k3x9qd.json', leido: una }, { nombre: 'matemopolis-piloto-P07-2027-01-28-k3x9qd (1).json', leido: una }]);
+    assert.equal(repetida.n, 1);
+    assert.doesNotMatch(repetida.avisos.join(' '), /dos archivos|DOS NIÑOS/i);
+    // Dos niños que pulsaron el mismo número: sesiones distintas. Entran los dos, con su letra.
+    const otra = conSesion(jugarConMedida(hilo, { puesto: 7, robot: 'lento', semilla: 9, puertas: [['decorar', 30]] }).archivo, 'b7m2wp');
+    const dos = analizar([{ nombre: 'uno.json', leido: una }, { nombre: 'otro.json', leido: otra }, { nombre: 'tres.json', leido: conSesion(bueno(3), 'aaaaaa') }]);
+    assert.equal(dos.n, 3);
+    assert.deepEqual(dos.puestos.map((p) => p.etiqueta ?? p.puesto), [3, 'P07a', 'P07b']);
+    assert.match(dos.avisos[0], /DOS NIÑOS CON EL MISMO NÚMERO DE PUESTO/, 'va el primero de los avisos');
+    assert.match(dos.avisos[0], /P07a: sesión b7m2wp.*P07b: sesión k3x9qd/);
+    assert.match(escribir(dos, { porPuesto: true }), /\| P07a \| b7m2wp \|/);
+    assert.match(escribir(dos), /3 archivos \(P03, P07a, P07b\)/);
+  });
+
+  it('avisa de quien no llega al timbre de la parte B y de cada timbre pedido con el botón', () => {
+    const entero = bueno(2);
+    // Un ordenador que falla al poco de empezar la parte B: el archivo se queda ahí.
+    const finDeA = entero.sucesos.find((x) => x.tipo === 'fase' && x.a === 'parte-b').t;
+    const cortado = { ...bueno(4), sucesos: bueno(4).sucesos.filter((x) => x.t <= finDeA + 60) };
+    const a = analizar([{ nombre: 'p2.json', leido: entero }, { nombre: 'p4.json', leido: cortado }]);
+    const avisos = a.avisos.join('\n');
+    assert.match(avisos, /No juegan la parte B hasta su timbre \(P04: [\d,]+ min\): no entran en las filas 3 y 6/);
+    assert.equal(a.puestos.find((p) => p.puesto === 4).parte_b_entera, false);
+    assert.match(a.filas[2].resultado, /de 1\./, 'la fila 3 divide entre el único que jugó la parte B entera');
+    // Un timbre pedido con el botón queda dicho, con su minuto.
+    let r = reg.cambiarDeFase(reg.crearRegistro({ puesto: 9, fecha: '2027-01-28', version_juego: 'p0' }, 0), 'parte-b', 1000);
+    r = reg.apuntar(r, 'timbre', { por: 'boton' }, 1000 + 16.5 * 60000);
+    r = reg.cambiarDeFase(r, 'puertas', 1000 + 16.5 * 60000);
+    const conBoton = analizar([{ nombre: 'p9.json', leido: JSON.parse(reg.textoDelArchivo(r)) }]);
+    assert.match(conBoton.avisos.join('\n'), /Timbres pedidos con el botón «Tocar el timbre ya»: P09 \(parte-b, minuto 16,5\)/);
+    assert.match(escribir(conBoton, { porPuesto: true }), /16,5 \(timbre con el botón\)/);
   });
 
   it('un resumen retocado no cuela: se usa el que sale de los sucesos', () => {

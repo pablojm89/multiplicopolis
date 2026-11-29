@@ -161,7 +161,13 @@ describe('Bandejas: con «tapadas» no se puede contar la respuesta', () => {
           const total = grupos * cabe;
           assert.equal(cuantas(svg, 'cosa'), cabe, `${grupos} ${nombre} de ${cabe}: se ven ${cuantas(svg, 'cosa')} cosas`);
           assert.equal(cuantas(svg, 'pano'), 1, 'falta el paño');
-          assert.deepEqual(textos(svg), [`${grupos} ${nombre}`], 'el cartel dice cuántos grupos hay, y nada más');
+          // El cartel dice cuántos grupos hay EN TOTAL (contando el que se ve), con esas palabras: en
+          // dos renglones si el paño tiene sitio y en uno si es bajo. Y nada más.
+          const escrito = textos(svg);
+          assert.ok(
+            JSON.stringify(escrito) === JSON.stringify(['En total', `${grupos} ${nombre}`]) || JSON.stringify(escrito) === JSON.stringify([`En total: ${grupos} ${nombre}`]),
+            `el cartel dice «${escrito.join(' / ')}» y tenía que decir «En total» y «${grupos} ${nombre}»`,
+          );
           const numeros = (svg.match(/aria-label="[^"]*"/g) ?? []).join(' ').match(/\d+/g).map(Number);
           if (total !== grupos && total !== cabe) assert.ok(!numeros.includes(total), 'la descripción no puede decir el total');
         }

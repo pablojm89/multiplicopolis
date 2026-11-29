@@ -487,9 +487,17 @@ describe('6. Todo acaba en el mismo registro', () => {
     assert.deepEqual(reg.comprobarArchivo(reg.archivo(r)), []);
     const resumen = reg.resumir(r);
     assert.deepEqual(resumen.enunciados.del_final.map((e) => [e.palabras, e.seg, e.acerto]), enunciadosDelFinal(3).map((e) => [e.palabras, 12.3, true]));
-    assert.deepEqual(resumen.monedas.clic, { veces: 1, seg: 6, mediana_seg: 6, quitadas: 0, fuera: 0, correcciones: 0 });
+    assert.deepEqual(resumen.monedas.clic, { veces: 1, saltadas: 0, seg: 6, seg_por_cantidad: 6, seg_de_la_segunda: null, mediana_seg: 6, quitadas: 0, fuera: 0, correcciones: 0 });
     assert.deepEqual(Object.keys(sucesoDe(ENUNCIADOS[0], 'sumar', 5)).sort(), [...reg.camposDe('enunciado')].sort());
-    assert.deepEqual(Object.keys(cajon.sucesoDe(platillo)).sort(), [...reg.camposDe('monedas')].sort());
+    // Una cantidad juntada lleva todos los campos menos «saltada»; una que se deja sin juntar, todos.
+    assert.deepEqual(Object.keys(cajon.sucesoDe(platillo)).sort(), reg.camposDe('monedas').filter((c) => c !== 'saltada').sort());
+    const atascado = cajon.soltarFuera(cajon.platilloNuevo({ manera: 'arrastre', cantidad: 135 }, 30000));
+    const saltada = cajon.sucesoDeSaltada(atascado, 125000);
+    assert.deepEqual(saltada, { manera: 'arrastre', cantidad: 135, ms: 95000, quitadas: 0, fuera: 1, saltada: true });
+    assert.deepEqual(Object.keys(saltada).sort(), [...reg.camposDe('monedas')].sort());
+    r = reg.apuntar(r, 'monedas', saltada, 125000);
+    assert.deepEqual(reg.comprobarArchivo(reg.archivo(r)), []);
+    assert.deepEqual([reg.resumir(r).monedas.arrastre.veces, reg.resumir(r).monedas.arrastre.saltadas], [0, 1]);
   });
 
   it('una sesión entera con sus piezas de medida sale en un solo archivo, que pasa el repaso', () => {
@@ -514,8 +522,8 @@ describe('6. Todo acaba en el mismo registro', () => {
     assert.deepEqual(resumen.enunciados.del_final.map((e) => e.acerto), enunciadosDelFinal(2).map((e) => e.palabras !== 25));
     assert.equal(resumen.enunciados.mas_lento_seg, 24);
     // Las monedas: dos y dos, con lo quitado y lo soltado fuera.
-    assert.deepEqual(resumen.monedas.clic, { veces: 2, seg: 18, mediana_seg: 9, quitadas: 2, fuera: 0, correcciones: 2 });
-    assert.deepEqual(resumen.monedas.arrastre, { veces: 2, seg: 28, mediana_seg: 14, quitadas: 0, fuera: 4, correcciones: 4 });
+    assert.deepEqual(resumen.monedas.clic, { veces: 2, saltadas: 0, seg: 18, seg_por_cantidad: 9, seg_de_la_segunda: 9, mediana_seg: 9, quitadas: 2, fuera: 0, correcciones: 2 });
+    assert.deepEqual(resumen.monedas.arrastre, { veces: 2, saltadas: 0, seg: 28, seg_por_cantidad: 14, seg_de_la_segunda: 14, mediana_seg: 14, quitadas: 0, fuera: 4, correcciones: 4 });
     assert.deepEqual(archivo.sucesos.filter((s) => s.tipo === 'monedas').map((s) => [s.manera, s.cantidad, s.fase]), cajon.ordenDelPuesto(2).map((o) => [o.manera, o.cantidad, 'monedas']));
     // Y lo de antes sigue ahí: las cuentas de las partes A y B son del mismo archivo.
     assert.ok(resumen.respuestas.respuestas >= 15);

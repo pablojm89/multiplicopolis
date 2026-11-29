@@ -69,7 +69,12 @@ h2 { font-size: var(--t-titulo); }
   position: relative;
   background: var(--gris-2);
   font-size: var(--t-min);
+  /* Un doble clic no deja marcada en azul la palabra que cae debajo en la pantalla siguiente. */
+  -webkit-user-select: none;
+  user-select: none;
 }
+/* En la pantalla de datos, que es del maestro, los números sí se pueden marcar y copiar. */
+.pantalla-datos { -webkit-user-select: text; user-select: text; }
 .cargando { place-self: center; font-size: var(--t-titulo); }
 
 /* ---------- Piezas comunes ---------- */
@@ -437,6 +442,9 @@ kbd {
 .cuenta-desnuda { font-size: calc(3rem * var(--letra)); font-weight: 700; margin: 0; line-height: 1.15; }
 .papel .cuenta-desnuda { text-align: center; }
 .t-bocadillo { min-height: 4.2rem; align-items: stretch; }
+/* La cuenta de antes, resuelta: a la izquierda, lejos de la casilla de la cuenta nueva. */
+.t-de-antes { padding: 0.6rem 0.8rem; display: flex; flex-direction: column; gap: 0.2rem; border-style: dashed; }
+.t-de-antes[hidden] { display: none; }
 
 .t-centro { position: relative; display: flex; flex-direction: column; gap: 0.6rem; min-width: 0; min-height: 0; }
 .t-dibujo { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 0.3rem; align-items: center; justify-content: center; overflow: hidden; }
@@ -479,6 +487,10 @@ kbd {
 .suma .numero { text-align: right; }
 .suma .total { border-top: 0.2rem solid var(--tinta); padding-top: 0.3rem; }
 
+/* La vuelta tras un corte, el final ya guardado y el aviso de la segunda pestaña */
+.aviso-de-pestana { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.2rem; }
+.lamina.entrada .borrado { margin: 0; }
+
 /* La entrada: el número de puesto */
 .lamina.entrada { margin: 2rem auto; width: 60rem; display: flex; flex-direction: column; align-items: center; gap: 1rem; padding: 1.5rem 2rem; align-self: start; }
 .numeros-de-puesto { display: grid; grid-template-columns: repeat(5, 7rem); gap: 0.7rem; }
@@ -507,8 +519,9 @@ kbd {
 .datos-hoja { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 0.6rem; padding: 0.8rem 1rem; min-height: 0; }
 .datos-cabecera { align-items: flex-start; gap: 1rem; }
 .datos-botones { flex-wrap: wrap; justify-content: flex-end; }
-.datos-rejilla { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; align-content: start; overflow-y: auto; min-height: 0; }
-.datos-bloque { padding: 0.5rem 0.7rem; display: grid; gap: 0.15rem; align-content: start; }
+/* Los bloques van en tres columnas que se reparten solas (unos son largos y otros cortos): así caben todos sin barra. */
+.datos-rejilla { columns: 3; column-gap: 0.6rem; overflow-y: auto; min-height: 0; }
+.datos-bloque { padding: 0.4rem 0.7rem; display: grid; gap: 0.1rem; align-content: start; break-inside: avoid; margin: 0 0 0.6rem; }
 .datos-fila { display: flex; justify-content: space-between; gap: 0.8rem; font-size: var(--t-min); border-bottom: 0.06rem solid var(--gris-3); }
 .datos-fila b { text-align: right; }
 .datos-fila span { flex: none; max-width: 72%; }

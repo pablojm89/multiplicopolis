@@ -229,7 +229,9 @@ function medir(d, t, anchoMax, opciones, destapado) {
   const hueco = Math.round(t * 0.16);
   const margen = Math.round(t * 0.3);
   const tapado = d.tapadas && !destapado;
-  const pulsables = opciones.pulsables === true && d.modo === 'llenar';
+  // «sitioDePulsables» guarda el mismo sitio que si se pudieran pulsar, aunque ahora no se pueda
+  // (la forma de responder está quieta): así el dibujo no encoge ni se mueve al bloquearla.
+  const pulsables = (opciones.pulsables === true || opciones.sitioDePulsables === true) && d.modo === 'llenar';
   const m = { t, hueco, margen, tapado };
   let anchoResto = anchoMax - 2 * BORDE;
 
@@ -458,6 +460,7 @@ function dibujarFila(d, m, x, y, n, numero, extra, clase) {
  *   estado    qué ha llenado el niño y si el dibujo se enseña destapado
  *   opciones  anchoMax y altoMax: el sitio que hay, en unidades (16 por rem);
  *             pulsables: true para que cada recipiente sea un botón (lo usa «marcar-dibujo»)
+ *             sitioDePulsables: true para que ocupe lo mismo que con «pulsables», sin botones
  */
 export function dibujarBandejas(datos, estado = {}, opciones = {}) {
   const d = prepararBandejas(datos);
@@ -465,7 +468,7 @@ export function dibujarBandejas(datos, estado = {}, opciones = {}) {
   const m = elegirMedidas(d, opciones, destapado);
   const r = d.modo === 'llenar' ? repartir(d, estado) : null;
   const pulsables = opciones.pulsables === true && d.modo === 'llenar';
-  const numeradas = estado.numeradas === true || destapado || pulsables;
+  const numeradas = estado.numeradas === true || destapado || pulsables || (opciones.sitioDePulsables === true && d.modo === 'llenar');
   const lineas = [];
   if (m.monton) lineas.push(...dibujarMonton(d, m, r, m.monton.x, m.monton.y));
   if (m.saco) lineas.push(...dibujarSaco(d, m, m.saco.x, m.saco.y));

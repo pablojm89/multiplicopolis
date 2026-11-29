@@ -241,8 +241,9 @@ function conFilasTapadas(base, e) {
   return {
     ...base,
     texto: {
-      // «En total»: el cartel del dibujo cuenta también la fila que se ve, y la frase lo dice igual.
-      situacion: [`Se ve ${e.un} ${e.grupo} de ${c} ${e.cosas}; ${e.demas} están ${e.tapados}.`, `En total hay ${f} ${e.grupos} iguales.`],
+      // La frase es la del mapa de destrezas, palabra por palabra (su ejemplo resuelto sale de aquí).
+      // Que el número cuenta también la fila que se ve lo dice el cartel del dibujo: «En total».
+      situacion: [`Se ve ${e.un} ${e.grupo} de ${c} ${e.cosas}; ${e.demas} están ${e.tapados}.`, `Hay ${f} ${e.grupos} iguales.`],
       pregunta: e.pregunta,
     },
     dibujo: { tipo: 'bandejas', modo: 'contar', nombre: e.grupos, cosas: e.cosas, cabe: c, grupos: f, contables: false },

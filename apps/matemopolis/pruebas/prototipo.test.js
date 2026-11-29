@@ -611,10 +611,15 @@ describe('1. El hilo de la jornada, acción por acción', () => {
       assert.deepEqual([tarea.clase, tarea.lugar, tarea.llego_por, tarea.cuentas, tarea.aciertos, tarea.chispas, tarea.ladrillos, tarea.seg, tarea.adelanto_seg],
         ['turno', 'panaderia', 'bocadillo', 5, 5, 10, 50, 25, 625]);
       const r = m.resumen();
-      // Con las dos tareas con obra de la parte A (la primera cuenta, 120 de obra en 5 segundos; la ronda, 325 en 25): 1 070 / 55.
-      assert.deepEqual([r.adelanto.tareas_con_obra, r.adelanto.seg_de_obra, r.adelanto.seg_de_tarea, r.adelanto.min_de_obra_por_min_de_tarea], [3, 1070, 55, 19.45]);
+      // El número que se compara con la raya es el de la parte B y de las tareas por su cuenta: este turno, 625 / 25.
+      assert.deepEqual([r.adelanto.tareas_con_obra, r.adelanto.seg_de_obra, r.adelanto.seg_de_tarea, r.adelanto.min_de_obra_por_min_de_tarea], [1, 625, 25, 25]);
+      // Con todo, entran también las dos tareas con obra de la parte A (la primera cuenta, 120 de obra; la ronda, 325 en 25).
+      // De la primera cuenta solo cuenta lo que duró la obra: termina con el acierto, a los 5 segundos.
+      const todo = r.adelanto.de_la_jornada;
+      assert.deepEqual([todo.tareas_con_obra, todo.seg_de_obra, todo.seg_de_tarea, todo.min_de_obra_por_min_de_tarea], [3, 1070, 55, 19.45]);
       assert.equal(r.tareas_en_b.por_su_cuenta, 1);
       assert.equal(r.tareas_en_b.llego_por.bocadillo, 1);
+      assert.equal(r.tareas_en_b.sin_que_se_lo_propongan, 1, 'la empezó por un bocadillo: nadie se la propuso');
     });
 
     it('un fallo enseña el error, se convierte en el problema más pequeño y vuelve la cuenta: cobra la mitad y no da chispas', () => {
@@ -695,19 +700,60 @@ describe('1. El hilo de la jornada, acción por acción', () => {
       assert.equal(m.vista().tarea.etapa, 'cuenta', 'sigue la misma cuenta, sin error ni problema pequeño');
       assert.equal(m.cuenta().id, id);
       assert.equal(m.sucesos('cuenta').pop().precipitada, true);
-      m.responder(false, 1.4); // otra vez deprisa: tampoco
-      assert.equal(m.vista().tarea.etapa, 'cuenta');
-      m.responder(true, 3);
+      assert.equal(m.vista().tarea.fallos, 0);
+      m.responder(true, 3); // se lo piensa y acierta: el aviso no le ha costado nada
       const cuenta = m.sucesos('cuenta').pop();
       assert.deepEqual([cuenta.a_la_primera, cuenta.chispas, cuenta.precipitada], [true, 2, undefined]);
       m.acabarTarea();
       assert.equal(m.sesion.partida.ladrillos, 40 + 50, 'cobra el turno entero');
       const r = m.resumen().respuestas;
-      assert.deepEqual([r.respuestas, r.precipitadas], [9 + 5, 2]);
+      assert.deepEqual([r.respuestas, r.precipitadas], [9 + 5, 1]);
       // Un acierto dado deprisa sí cuenta.
       const rapido = turno();
       rapido.responder(true, 0.5);
       assert.equal(rapido.sucesos('cuenta').pop().a_la_primera, true);
+    });
+
+    it('el aviso es uno solo por cuenta: tantear deprisa acaba en fallo, sin chispas y con la mitad de la caja', () => {
+      // Una ráfaga de respuestas a ciegas, una cada medio segundo. La primera errónea es el aviso
+      // («léelo con calma»); la segunda ya es un fallo como cualquier otro, por deprisa que venga.
+      const m = turno();
+      const farol = m.sesion.partida.chispas_farol;
+      const obra = huerto(m);
+      m.responder(false, 0.5);
+      assert.equal(m.avisos.pop().tipo, 'lee-con-calma');
+      m.responder(false, 0.5);
+      assert.equal(m.vista().tarea.etapa, 'pequeno', 'la segunda errónea ya cuenta: sale el error y su problema pequeño');
+      assert.equal(m.vista().tarea.fallos, 1);
+      m.responder(true, 0.5); // el problema pequeño
+      m.responder(true, 0.5); // y la cuenta, al fin bien
+      const cuenta = m.sucesos('cuenta').pop();
+      assert.deepEqual([cuenta.a_la_primera, cuenta.corrigio, cuenta.chispas], [false, true, 0], 'no es un acierto a la primera ni da chispas');
+      assert.equal(m.sesion.partida.chispas_farol, farol);
+      assert.equal(obra - huerto(m), 2, 'la obra solo ha avanzado los dos segundos de reloj');
+      // El segundo y medio se cuenta una sola vez, desde que aparece la cuenta: no vuelve a empezar con cada aviso.
+      const lento = turno();
+      lento.responder(false, 1.4);
+      assert.equal(lento.avisos.pop().tipo, 'lee-con-calma');
+      lento.responder(false, 1.4);
+      assert.equal(lento.vista().tarea.etapa, 'pequeno');
+      // N errores rápidos y un acierto: nunca «a la primera».
+      for (const errores of [2, 3, 6]) {
+        const t = turno();
+        for (let i = 0; i < errores && t.vista().tarea.etapa === 'cuenta'; i += 1) t.responder(false, 0.2);
+        for (let i = 0; i < 6 && t.vista().tarea.numero === 1 && t.sesion.tarea; i += 1) t.responder(true, 0.2);
+        const hecha = t.sucesos('cuenta').filter((c) => !c.precipitada).pop();
+        assert.deepEqual([hecha.a_la_primera, hecha.chispas], [false, 0], `${errores} errores rápidos y un acierto`);
+      }
+    });
+
+    it('la respuesta precipitada no mueve los escalones: ni rompe una racha ni cuenta como fallo', () => {
+      const m = turno();
+      const antes = JSON.stringify(m.sesion.escalones);
+      m.responder(false, 0.3);
+      assert.equal(m.avisos.pop().tipo, 'lee-con-calma');
+      assert.equal(JSON.stringify(m.sesion.escalones), antes, 'la regla de los escalones no se ha enterado');
+      assert.deepEqual(m.vista().escalones, mesa().parteB().vista().escalones);
     });
 
     it('una respuesta vacía o a medias no se puede confirmar y nunca cuenta como fallo', () => {
@@ -911,13 +957,60 @@ describe('1. El hilo de la jornada, acción por acción', () => {
       assert.ok(m.sesion.partida.obras.some((o) => o.id === 'huerto'));
     });
 
-    it('«Tocar el timbre ya» cierra la jornada en el acto', () => {
+    it('«Tocar el timbre ya» solo se ofrece con el aviso del timbre ya dado, y entonces cierra la jornada en el acto', () => {
       const m = mesa().parteB();
       m.pasar(3 * MIN);
+      // En el minuto 3 de 18 no hay botón: un timbre pedido ahí dejaría a ese puesto sin el rato sin consigna.
+      assert.equal(m.vista().puede.timbre, false);
+      m.no({ tipo: 'tocar-timbre' }, 'no-es-momento');
+      assert.equal(m.sesion.fase, 'parte-b');
+      m.pasar((fase('parte-b').minutos - ECO.jornada.aviso_antes_del_timbre_min) * MIN - 3 * MIN);
+      assert.equal(m.vista().barra.aviso_timbre, true);
+      assert.equal(m.vista().puede.timbre, true);
       m.si({ tipo: 'tocar-timbre' });
       assert.equal(m.sesion.fase, 'puertas');
-      assert.deepEqual(m.resumen().timbres.pop(), { fase: 'parte-b', por: 'boton', min: 3 });
+      assert.deepEqual(m.resumen().timbres.pop(), { fase: 'parte-b', por: 'boton', min: fase('parte-b').minutos - ECO.jornada.aviso_antes_del_timbre_min });
       m.no({ tipo: 'tocar-timbre' }, 'no-es-momento');
+    });
+
+    it('en la parte A no hay «Tocar el timbre ya»: ni lo ofrece el hilo ni lo admite', () => {
+      const m = mesa().guion({ hasta: 'elegir-tienda' });
+      assert.equal(m.vista().puede.timbre, false);
+      m.no({ tipo: 'tocar-timbre' }, 'no-es-momento');
+      m.pasar(6 * MIN); // ya dentro de los dos últimos minutos de la parte A
+      assert.equal(m.vista().puede.timbre, false);
+      m.no({ tipo: 'tocar-timbre' }, 'no-es-momento');
+      assert.equal(m.sesion.fase, 'parte-a');
+    });
+
+    it('la cinta va por delante del timbre: lo que termina con el último turno se inaugura antes de que suene', () => {
+      const m = mesa().parteB();
+      m.si({ tipo: 'comprar', obra: 'fuente' });
+      const duracion = m.sesion.partida.obras[0].restante_seg;
+      m.pasar(fase('parte-b').minutos * MIN - 30); // faltan 30 segundos para el timbre
+      assert.ok(duracion < fase('parte-b').minutos * MIN - 30);
+      // La fuente terminó hace rato y espera su cinta. Se compra otra obra corta y se empieza un turno que pasa del timbre.
+      m.si({ tipo: 'inaugurar', obra: 'fuente' });
+      m.si({ tipo: 'comprar', obra: 'porche' });
+      m.si({ tipo: 'empezar-tarea', clase: 'ronda' });
+      m.sesion = { ...m.sesion, partida: { ...m.sesion.partida, obras: m.sesion.partida.obras.map((o) => ({ ...o, restante_seg: 100 })) } };
+      for (let i = 0; i < 4; i += 1) m.responder(true, 15); // pasa la hora del timbre con la ronda abierta
+      assert.equal(m.sesion.fase, 'parte-b', 'el timbre espera a que acabe la tarea');
+      m.responder(true, 15);
+      assert.equal(m.sesion.tarea, null);
+      // El porche terminó con la ronda abierta: antes del timbre, su cinta.
+      assert.deepEqual(m.sesion.partida.por_inaugurar, ['porche']);
+      assert.equal(m.sesion.fase, 'parte-b', 'la jornada no se cierra con una cinta por cortar');
+      const p = m.vista().puede;
+      assert.deepEqual([p.inaugurar, p.comprar, p.turnos, p.ronda, p.timbre], [['porche'], [], [], false, false], 'solo se puede cortar la cinta');
+      m.no({ tipo: 'comprar', obra: 'albero' }, 'no-es-momento');
+      m.no({ tipo: 'empezar-tarea', clase: 'turno', lugar: 'panaderia' }, 'no-es-momento');
+      m.pasar(40);
+      assert.equal(m.sesion.fase, 'parte-b', 'y espera lo que haga falta');
+      m.si({ tipo: 'inaugurar', obra: 'porche' });
+      assert.equal(m.sesion.fase, 'puertas', 'cortada la cinta, suena el timbre');
+      assert.equal(m.sucesos('inauguracion').pop().fase, 'parte-b');
+      assert.deepEqual(m.sucesos('timbre').pop().por, 'campana');
     });
 
     it('un ordenador dormido no se come la jornada: de un salto largo solo cuentan dos minutos', () => {
@@ -962,13 +1055,43 @@ describe('1. El hilo de la jornada, acción por acción', () => {
       assert.equal(m.sesion.fase, 'parte-b');
       assert.equal(m.sesion.partida.jornada.segundos, campana, 'el hueco no cuenta');
       assert.equal(m.sesion.partida.obras[0].restante_seg, obra);
-      assert.equal(m.sesion.tarea, null, 'la tarea que pilló a medias se da por abandonada');
       assert.equal(m.sesion.registro.cabecera.cortes, 1);
-      m.pasar(60);
-      assert.equal(m.sesion.partida.jornada.segundos, campana + 60);
-      m.si({ tipo: 'empezar-tarea', clase: 'turno', lugar: 'papeleria' }); // y puede empezar otra
+      // La tarea que pilló a medias sigue donde estaba: el mismo cliente, la misma cuenta, lo ya hecho.
+      const antes = JSON.parse(guardada).tarea;
+      assert.ok(m.sesion.tarea, 'la tarea no se pierde');
+      assert.deepEqual([m.sesion.tarea.i, m.sesion.tarea.resultados, m.sesion.tarea.cliente.base.id], [antes.i, antes.resultados, antes.cliente.base.id]);
+      m.no({ tipo: 'empezar-tarea', clase: 'turno', lugar: 'papeleria' }, 'hay-una-tarea');
+      m.responder(true, 6);
+      assert.equal(m.sucesos('cuenta').pop().ms_confirmar, 6000, 'las dos horas del corte no cuentan en los segundos de la cuenta');
       m.acabarTarea();
+      const tarea = m.sucesos('tarea').filter((t) => t.momento === 'acaba').pop();
+      assert.deepEqual([tarea.cuentas, tarea.ladrillos > 0, tarea.seg < 60], [5, true, true], 'el turno se acaba y se cobra entero, sin el hueco');
+      assert.equal(m.sesion.partida.jornada.segundos > campana, true);
       assert.deepEqual(reg.comprobarArchivo(JSON.parse(reg.textoDelArchivo(m.sesion.registro))), []);
+    });
+
+    it('recargar la página no sirve para esquivar una cuenta ni para repetir una tarea', () => {
+      // Con una cuenta ya fallada (en su problema pequeño), recargar deja la misma cuenta y su fallo.
+      const m = mesa().parteB();
+      m.si({ tipo: 'comprar', obra: 'huerto' });
+      m.si({ tipo: 'empezar-tarea', clase: 'gestion', obra: 'huerto' });
+      const id = m.cuenta().id;
+      m.responder(false, 5);
+      assert.equal(m.vista().tarea.etapa, 'pequeno');
+      m.sesion = HILO.retomar(JSON.parse(JSON.stringify(m.sesion)), m.reloj.ahoraMs() + 1000);
+      assert.deepEqual([m.vista().tarea.etapa, m.vista().tarea.base.id, m.vista().tarea.fallos], ['pequeno', id, 1]);
+      assert.deepEqual(m.vista().puede.gestion, [], 'con la cuenta de gestión abierta no se ofrece otra');
+      m.acabarTarea();
+      assert.deepEqual(m.vista().puede.gestion, [], '«Lo calculo yo» es una vez por compra, se recargue o no');
+      // Y la ronda guiada del primer día sigue por su cuenta, sin volver a empezar ni repetir chispas.
+      const a = mesa().guion({ hasta: 'primera-ronda' });
+      a.si({ tipo: 'empezar-tarea' });
+      a.responder(true);
+      const chispas = a.vista().tarea.chispas;
+      a.sesion = HILO.retomar(JSON.parse(JSON.stringify(a.sesion)), a.reloj.ahoraMs() + 1000);
+      assert.deepEqual([a.vista().tarea.numero, a.vista().tarea.chispas], [2, chispas]);
+      a.acabarTarea();
+      assert.equal(a.sucesos('tarea').filter((t) => t.momento === 'acaba').pop().chispas, ECO.ronda_de_obra.cuentas, 'cinco cuentas, cinco chispas: ni una más');
     });
   });
 
@@ -1105,8 +1228,15 @@ describe('1. El hilo de la jornada, acción por acción', () => {
       m.no({ tipo: 'pasar-de-fase' }, 'no-toca');
       m.pasar(8 * MIN);
       assert.equal(m.sesion.fase, 'rato-final');
+      // El Huerto ha terminado en este rato y nadie ha cortado su cinta: el timbre la espera.
+      assert.deepEqual(m.vista().puede.inaugurar, ['huerto']);
+      assert.equal(m.vista().puede.pasar_de_fase, false);
+      m.si({ tipo: 'inaugurar', obra: 'huerto' });
       assert.equal(m.vista().puede.pasar_de_fase, true);
+      // Los tres enunciados son para todos: a «Terminar» no se salta desde el rato final ni desde las monedas.
+      m.no({ tipo: 'pasar-de-fase', a: 'terminar' }, 'no-toca');
       m.si({ tipo: 'pasar-de-fase', a: 'monedas' });
+      m.no({ tipo: 'pasar-de-fase', a: 'terminar' }, 'no-toca');
       m.si({ tipo: 'apuntar', suceso: 'monedas', campos: { manera: 'clic', cantidad: 135, ms: 20000, quitadas: 1, fuera: 0 } });
       m.no({ tipo: 'pasar-de-fase', a: 'rato-final' }, 'no-toca');
       m.si({ tipo: 'pasar-de-fase' });
@@ -1117,6 +1247,7 @@ describe('1. El hilo de la jornada, acción por acción', () => {
       m.no({ tipo: 'pasar-de-fase' }, 'no-toca');
       const otro = hastaElRatoFinal(5);
       otro.pasar(8 * MIN);
+      for (const id of otro.vista().puede.inaugurar) otro.si({ tipo: 'inaugurar', obra: id });
       otro.si({ tipo: 'pasar-de-fase' });
       assert.equal(otro.sesion.fase, 'enunciados', 'sin pedirlo, el cajón de monedas se salta');
     });

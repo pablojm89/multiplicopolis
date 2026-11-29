@@ -266,10 +266,13 @@ export function jugarSesion(hilo, { robot, semilla = 1, puesto = 1, hasta = 'ter
   const momentoDeCompra = (fase) => {
     const sigue = () => sesion.fase === fase && sesion.partida.jornada.abierta && !sesion.tarea;
     for (const id of [...ver().puede.inaugurar]) {
-      if (!sigue() || quedan() <= 0) return;
+      // La cinta va por delante del timbre: si ya ha sonado y queda una cinta por cortar (la
+      // obra terminó con la última tarea), se corta, y es entonces cuando la jornada se cierra.
+      if (!sigue()) return;
       debe({ tipo: 'inaugurar', obra: id });
       pasar(RITMO.inaugurar);
     }
+    if (sigue() && quedan() <= 0) return;
     if (sigue() && ver().puede.recoger_caja > 0) {
       debe({ tipo: 'recoger-caja' });
       pasar(RITMO.recoger_caja);

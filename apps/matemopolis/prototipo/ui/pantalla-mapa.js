@@ -18,7 +18,8 @@ export function pantallaDelMapa(raiz, ctx) {
   raiz.append(zBarra.el, zMapa.el, crear('aside', 'columna', zSiguiente.el, zPanel.el), zDialogo.el);
 
   let preguntaTimbre = false;
-  let lineas = [];
+  let lineas = []; // las que se ven en «Lo siguiente» (tres como mucho)
+  let todas = []; // todas las que se pueden hacer: cada una con su tecla, se vea o no
   let teclasDelPanel = {};
   const t = ctx.texto;
   const estados = ctx.prototipo.mapa.estados;
@@ -32,7 +33,8 @@ export function pantallaDelMapa(raiz, ctx) {
   function pintarBarra(v) {
     const c = v.barra.campana;
     const parte = c ? c.seg / c.duracion_seg : 0;
-    const conTimbre = v.fase !== 'parte-a' && v.puede.timbre;
+    // El botón del timbre lo decide el hilo («puede.timbre»): aquí no hay regla propia.
+    const conTimbre = v.puede.timbre;
     zBarra.poner([v.figurita, v.puesto, v.barra.ladrillos, v.barra.farol, Math.round(parte * 200), v.barra.aviso_timbre, conTimbre], () => {
       const rombos = crear('span', 'rombos');
       for (let i = 0; i < v.barra.farol_caben; i += 1) rombos.append(crear('span', `ico chispa${i < v.barra.farol ? '' : ' hueca'}`));
@@ -70,15 +72,27 @@ export function pantallaDelMapa(raiz, ctx) {
   // «Lo siguiente»: tres cosas que se pueden hacer ahora (en la parte A, la que diga el guion)
   // -------------------------------------------------------------------------------------------
 
+  // Cada sitio tiene SU número, se ofrezca o no en ese momento: 1, 2 y 3 son los tres lugares
+  // (su turno o, sin cuentas, su caja), 4 la ronda de Reme, 5 el farol y 6 la caja de la noche.
+  // Así un número no cambia de dueño bajo los dedos cuando la lista cambia.
+  const lugaresDelMapa = ctx.prototipo.mapa.cajas.filter((c) => c.clase === 'lugar').map((c) => c.id);
+  const teclaDelLugar = (lugar) => String(lugaresDelMapa.indexOf(lugar) + 1);
+  const TECLA_DE_LA_RONDA = String(lugaresDelMapa.length + 1);
+  const TECLA_DEL_FAROL = String(lugaresDelMapa.length + 2);
+  const TECLA_DE_LA_CAJA = String(lugaresDelMapa.length + 3);
+  // Las líneas que empiezan una tarea no son nunca «lo de Intro»: en el rato sin consigna, un
+  // Intro de inercia no puede empezar un turno por el niño.
+  const empiezaTarea = (l) => l.id.startsWith('turno-') || l.id === 'ronda';
+
   const tareaDeTurno = (lugar, via) => () => hacer({ tipo: 'empezar-tarea', clase: 'turno', lugar, llego_por: via });
   const tareaDeRonda = (via) => () => hacer({ tipo: 'empezar-tarea', clase: 'ronda', llego_por: via });
 
   function lineasLibres(v) {
     const p = v.puede;
     const cajas = [];
-    if (p.recoger_caja > 0) cajas.push({ id: 'caja', titulo: t('ui.siguiente.caja'), detalle: t('ui.siguiente.ladrillos', { n: p.recoger_caja }), accion: () => hacer({ tipo: 'recoger-caja' }) });
+    if (p.recoger_caja > 0) cajas.push({ id: 'caja', tecla: TECLA_DE_LA_CAJA, titulo: t('ui.siguiente.caja'), detalle: t('ui.siguiente.ladrillos', { n: p.recoger_caja }), accion: () => hacer({ tipo: 'recoger-caja' }) });
     for (const c of p.cajas_de_tienda) {
-      cajas.push({ id: `caja-${c.lugar}`, titulo: t('ui.siguiente.caja_tienda', { lugar: ctx.conArticulo(c.lugar) }), detalle: t('ui.siguiente.ladrillos', { n: c.ladrillos }), accion: () => hacer({ tipo: 'recoger-caja-de-tienda', lugar: c.lugar }) });
+      cajas.push({ id: `caja-${c.lugar}`, tecla: teclaDelLugar(c.lugar), titulo: t('ui.siguiente.caja_tienda', { lugar: ctx.conArticulo(c.lugar) }), detalle: t('ui.siguiente.ladrillos', { n: c.ladrillos }), accion: () => hacer({ tipo: 'recoger-caja-de-tienda', lugar: c.lugar }) });
     }
     // Los turnos, empezando por el lugar donde menos se ha atendido; a igualdad, el abierto.
     const hechos = ctx.sesion.hechos.turnos;
@@ -86,14 +100,15 @@ export function pantallaDelMapa(raiz, ctx) {
       const caja = ctx.cajaDe(tu.lugar);
       return {
         id: `turno-${tu.lugar}`,
+        tecla: teclaDelLugar(tu.lugar),
         titulo: caja.quien ? t('ui.siguiente.turno', { quien: ctx.nombreDelTendero(tu.lugar) }) : t('ui.siguiente.turno_sin_dueno', { lugar: ctx.conArticulo(tu.lugar) }),
         detalle: t('ui.siguiente.turno_detalle', { lugar: caja.rotulo, n: tu.clientes }),
         accion: tareaDeTurno(tu.lugar, 'lo-siguiente'),
       };
     });
-    const ronda = p.ronda ? [{ id: 'ronda', titulo: t('c1.min5.boton.ronda'), detalle: t('ui.siguiente.ronda_detalle', { n: ctx.hilo.datos.ronda_de_obra.cuentas }), accion: tareaDeRonda('lo-siguiente') }] : [];
-    const farol = p.farol.map((f) => ({ id: `farol-${f.obra}`, titulo: t('ui.siguiente.farol', { lugar: ctx.conArticulo(f.obra) }), detalle: t('ui.siguiente.farol_detalle', { n: f.chispas }), accion: () => hacer({ tipo: 'usar-farol', obra: f.obra }) }));
-    return [...cajas, ...turnos.slice(0, 1), ...ronda, ...farol, ...turnos.slice(1)].slice(0, 3);
+    const ronda = p.ronda ? [{ id: 'ronda', tecla: TECLA_DE_LA_RONDA, titulo: t('c1.min5.boton.ronda'), detalle: t('ui.siguiente.ronda_detalle', { n: ctx.hilo.datos.ronda_de_obra.cuentas }), accion: tareaDeRonda('lo-siguiente') }] : [];
+    const farol = p.farol.map((f) => ({ id: `farol-${f.obra}`, tecla: TECLA_DEL_FAROL, titulo: t('ui.siguiente.farol', { lugar: ctx.conArticulo(f.obra) }), detalle: ctx.textoN('ui.siguiente.farol_detalle', 'ui.siguiente.farol_detalle_una', f.chispas), accion: () => hacer({ tipo: 'usar-farol', obra: f.obra }) }));
+    return [...cajas, ...turnos.slice(0, 1), ...ronda, ...farol, ...turnos.slice(1)];
   }
 
   // La línea del guion: una sola instrucción, con lo que hay que hacer al pulsarla.
@@ -101,8 +116,8 @@ export function pantallaDelMapa(raiz, ctx) {
     const p = v.paso;
     const e = p.espera;
     const titulo = partirTecla(t(p.instruccion)).texto;
-    if (e.accion === 'tarea') return { id: `guion-${p.id}`, titulo, detalle: null, accion: () => hacer({ tipo: 'empezar-tarea' }) };
-    if (e.accion === 'comprar') return { id: `guion-${p.id}`, titulo, detalle: null, accion: () => abrirPanel(e.obra) };
+    if (e.accion === 'tarea') return { id: `guion-${p.id}`, tecla: '1', titulo, detalle: null, accion: () => hacer({ tipo: 'empezar-tarea' }) };
+    if (e.accion === 'comprar') return { id: `guion-${p.id}`, tecla: '1', titulo, detalle: null, accion: () => abrirPanel(e.obra) };
     return null;
   }
 
@@ -110,20 +125,22 @@ export function pantallaDelMapa(raiz, ctx) {
     const p = v.paso;
     let cabecera = null;
     let guiado = null;
-    lineas = [];
+    todas = [];
     if (p && p.en === 'lo-siguiente') {
       const linea = lineaDelGuion(v);
-      if (linea) lineas = [linea];
-      else { cabecera = partirTecla(t(p.instruccion)).texto; lineas = lineasLibres(v); }
+      if (linea) todas = [linea];
+      else { cabecera = partirTecla(t(p.instruccion)).texto; todas = lineasLibres(v); }
     } else if (p && p.en === 'bocadillo') {
       guiado = { quien: ctx.quienDice(p.instruccion, v.primera_tienda), dicho: t(p.instruccion), boton: p.espera.accion === 'pulsar' ? p.boton : null, pulsar: p.espera.boton };
     } else if (p && p.en === 'rotulo') {
       cabecera = partirTecla(t(p.instruccion)).texto;
     } else if (!p) {
-      lineas = lineasLibres(v);
+      todas = lineasLibres(v);
     }
+    lineas = todas.slice(0, 3);
     const firma = [p?.id, cabecera, guiado, lineas.map((l) => [l.id, l.titulo, l.detalle]), v.panel?.id ?? null];
-    zSiguiente.poner(firma, () => {
+    const teniaElFoco = zSiguiente.el.contains(document.activeElement);
+    const repintada = zSiguiente.poner(firma, () => {
       const piezas = [crear('h2', 'titulo', t('ui.mapa.siguiente'))];
       if (guiado) {
         piezas.push(bocadillo(guiado.quien, guiado.dicho));
@@ -133,13 +150,19 @@ export function pantallaDelMapa(raiz, ctx) {
       }
       if (cabecera) piezas.push(crear('p', 'texto negrita', cabecera));
       lineas.forEach((l, i) => {
-        const b = boton({ texto: l.titulo, detalle: l.detalle, tecla: String(i + 1), clase: 'ancho izquierda', id: `siguiente-${i + 1}`, alPulsar: l.accion, datos: { linea: l.id } });
-        if (i === 0 && !v.panel && !guiado) b.setAttribute('data-principal', '');
+        const b = boton({ texto: l.titulo, detalle: l.detalle, tecla: l.tecla, clase: 'ancho izquierda', id: `siguiente-${l.tecla}`, alPulsar: l.accion, datos: { linea: l.id } });
+        // Lo de Intro es la primera línea, salvo que empiece una tarea fuera del guion: una
+        // tarea la empieza el niño queriendo (su número, un clic o el bocadillo), no un Intro.
+        if (empiezaTarea(l)) b.setAttribute('data-tarea-libre', '');
+        else if (i === 0 && !v.panel && !guiado) b.setAttribute('data-principal', '');
         piezas.push(b);
       });
       if (!guiado && !cabecera && lineas.length === 0) piezas.push(crear('p', 'texto suave', t(v.franja ? 'ui.siguiente.espera' : 'ui.siguiente.nada')));
       return piezas;
     });
+    // Si la línea que tenía el foco ha desaparecido, el foco no se pierde: va a la primera caja
+    // del mapa (nunca a otra línea, que podría empezar una tarea con el Intro siguiente).
+    if (repintada && teniaElFoco && !zSiguiente.el.contains(document.activeElement)) zMapa.el.querySelector('[data-caja]')?.focus();
   }
 
   // -------------------------------------------------------------------------------------------
@@ -196,13 +219,13 @@ export function pantallaDelMapa(raiz, ctx) {
     }
     if (!accion) return null;
     const conMano = v.paso?.mano === true && v.paso.en === 'bocadillo' && guiada;
-    const numero = lineas.findIndex((l) => l.id === idLinea || (guiada && l.id.startsWith('guion-')));
+    const suLinea = todas.find((l) => l.id === idLinea || (guiada && l.id.startsWith('guion-')));
     const b = crear('button', `bocadillo pulsable sobre${conMano ? ' con-mano' : ''}`);
     b.type = 'button';
     b.setAttribute('data-bocadillo', caja.id);
     b.setAttribute('data-foco', `bocadillo-${caja.id}`);
     b.append(crear('span', 'quien', esConserjeria ? ctx.nombreDelTendero('conserjeria') : ctx.nombreDelTendero(caja.id)), crear('span', 'dicho', dicho));
-    if (conMano) { b.append(crear('kbd', '', 'Intro')); b.setAttribute('data-principal', ''); } else if (numero >= 0) b.append(crear('kbd', '', String(numero + 1)));
+    if (conMano) { b.append(crear('kbd', '', 'Intro')); b.setAttribute('data-principal', ''); } else if (suLinea) b.append(crear('kbd', '', suLinea.tecla));
     b.addEventListener('click', accion);
     // La mano que señala (una sola vez, en el primer bocadillo): sin dibujo, una etiqueta con su flecha.
     return conMano ? [b, crear('span', 'mano', t('ui.mapa.mano'))] : b;
@@ -219,7 +242,7 @@ export function pantallaDelMapa(raiz, ctx) {
     if (caja.clase === 'conserjeria') {
       const rombos = crear('span', 'rombos');
       for (let i = 0; i < v.barra.farol_caben; i += 1) rombos.append(crear('span', `ico chispa${i < v.barra.farol ? '' : ' hueca'}`));
-      cara.append(crear('span', 'farol', crear('span', 'dato negrita', t('ui.mapa.farol')), rombos, crear('span', 'dato', t('ui.mapa.farol_valor', { n: v.barra.farol }))));
+      cara.append(crear('span', 'farol', crear('span', 'dato negrita', t('ui.mapa.farol')), rombos, crear('span', 'dato', ctx.textoN('ui.mapa.farol_valor', 'ui.mapa.farol_valor_una', v.barra.farol))));
       cara.append(chip(estados[caja.estado], caja.estado === 'abierto' ? 'lleno' : 'raya'));
     } else {
       cara.append(crear('span', 'dato suave', caja.apodo ?? ''));
@@ -275,7 +298,7 @@ export function pantallaDelMapa(raiz, ctx) {
       ? ['elegir', eligiendo]
       : [v.cajas.map((c) => (c.clase === 'cole' ? [c.estado, c.colegio, c.arreglos.map(firmaDeCaja)] : c.clase === 'conserjeria' ? [c.estado, v.barra.farol] : firmaDeCaja(c))),
         v.puede.turnos.map((x) => x.lugar), v.puede.ronda, v.puede.cajas_de_tienda, v.puede.tarea_guiada, v.paso?.id, v.panel?.id ?? null,
-        v.variante, ctx.ui.dichos, lineas.map((l) => l.id)];
+        v.variante, ctx.ui.dichos, todas.map((l) => [l.id, l.tecla])];
     zMapa.el.classList.toggle('eligiendo', Boolean(eligiendo));
     const pintado = zMapa.poner(firma, () => {
       if (eligiendo) return [elegirDeLista(v)];
@@ -311,7 +334,7 @@ export function pantallaDelMapa(raiz, ctx) {
     if (farol) {
       const accion = () => hacer({ tipo: 'usar-farol', obra: id });
       teclasDelPanel.f = accion;
-      piezas.push(boton({ texto: t('ui.panel.farol'), detalle: t('ui.panel.farol_detalle', { n: farol.chispas }), tecla: 'F', clase: 'ancho izquierda', id: 'farol', alPulsar: accion }));
+      piezas.push(boton({ texto: t('ui.panel.farol'), detalle: ctx.textoN('ui.panel.farol_detalle', 'ui.panel.farol_detalle_una', farol.chispas), tecla: 'F', clase: 'ancho izquierda', id: 'farol', alPulsar: accion }));
     }
     return piezas;
   }
@@ -321,7 +344,7 @@ export function pantallaDelMapa(raiz, ctx) {
     const principal = (b) => con(b, { 'data-principal': true });
     if (id === 'conserjeria') {
       piezas.push(bocadillo(ctx.nombreDelTendero('conserjeria'), t(v.franja ? 'ui.panel.reme' : 'ui.panel.sin_obra')));
-      piezas.push(crear('p', 'texto', `${t('ui.mapa.farol')}: ${t('ui.mapa.farol_valor', { n: v.barra.farol })}`));
+      piezas.push(crear('p', 'texto', `${t('ui.mapa.farol')}: ${ctx.textoN('ui.mapa.farol_valor', 'ui.mapa.farol_valor_una', v.barra.farol)}`));
       if (v.puede.tarea_guiada === 'primera-ronda') {
         piezas.push(principal(boton({ texto: t('c1.min5.boton.ronda'), tecla: 'Intro', clase: 'principal ancho', id: 'ronda', alPulsar: () => hacer({ tipo: 'empezar-tarea' }) })));
       } else if (v.franja) {
@@ -412,7 +435,11 @@ export function pantallaDelMapa(raiz, ctx) {
   let pasoVisto;
 
   function ponerElFoco() {
-    const primero = zMapa.el.classList.contains('eligiendo') ? zMapa.el.querySelector('button') : (raiz.querySelector('[data-principal]') ?? zSiguiente.el.querySelector('button') ?? zMapa.el.querySelector('[data-caja]'));
+    // El foco va a lo de Intro si lo hay; si no, a la primera línea que no empiece una tarea por
+    // su cuenta y, si tampoco, a la primera caja del mapa. Nunca a una línea que empiece una
+    // tarea libre: en el rato sin consigna, un Intro de inercia no puede empezar un turno.
+    const primero = zMapa.el.classList.contains('eligiendo') ? zMapa.el.querySelector('button')
+      : (raiz.querySelector('[data-principal]') ?? zSiguiente.el.querySelector('button:not([data-tarea-libre])') ?? zMapa.el.querySelector('[data-caja]'));
     primero?.focus();
   }
 
@@ -453,7 +480,11 @@ export function pantallaDelMapa(raiz, ctx) {
       }
       if (k === 'Escape' && v.panel) { cerrarPanel(); return true; }
       if (v.panel && teclasDelPanel[k]) { teclasDelPanel[k](); return true; }
-      if (/^[1-3]$/.test(k) && lineas[Number(k) - 1]) { lineas[Number(k) - 1].accion(); return true; }
+      if (/^[1-9]$/.test(k)) {
+        const linea = todas.find((l) => l.tecla === k);
+        if (linea) { linea.accion(); return true; }
+        return false;
+      }
       if (k === 'Enter') return principal();
       return moverConFlecha(zMapa.el, '[data-caja]', k);
     },

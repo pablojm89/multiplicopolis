@@ -179,7 +179,7 @@ describe('1. La lista cerrada de sucesos', () => {
       assert.ok(camposDe('cuenta').includes(campo), `a la cuenta le falta «${campo}»`);
     }
     assert.deepEqual(camposDe('compra'), ['id', 'precio', 'ladrillos', 'minutos', 'podia_tambien']);
-    assert.deepEqual(camposDe('monedas'), ['manera', 'cantidad', 'ms', 'quitadas', 'fuera']);
+    assert.deepEqual(camposDe('monedas'), ['manera', 'cantidad', 'ms', 'quitadas', 'fuera', 'saltada']);
     assert.deepEqual(camposDe('enunciado'), ['id', 'palabras', 'ms_primera_pulsacion', 'acerto', 'eligio']);
     assert.throws(() => camposDe('alias'), /no es un suceso/);
   });
@@ -198,7 +198,7 @@ describe('2. Sin nombres y sin alias', () => {
   it('la cabecera lleva el formato, la versión, el puesto, la fecha, la ventana y el navegador, y nada que identifique a nadie', () => {
     const r = nuevo();
     assert.deepEqual(r.cabecera, {
-      formato: 'matemopolis-piloto', version: 1, version_juego: '0.1.0', puesto: 4, fecha: '2027-01-28',
+      formato: 'matemopolis-piloto', version: 1, version_juego: '0.1.0', puesto: 4, fecha: '2027-01-28', sesion: null,
       ventana: { ancho: 1366, alto: 768 }, navegador: { familia: 'Firefox', version: '115.0' },
       minutos_de_la_jornada: 25, variante_rato_final: null, tope_sin_tocar_seg: 90, cortes: 0,
     });
@@ -383,42 +383,63 @@ describe('4. Los números del apartado 5, de la sesión fabricada a mano', () =>
     assert.deepEqual(R.obras.map((o) => o.id), ['panaderia', 'cancela', 'huerto', 'fuente', 'porche', 'pista-pintada']);
     // Panadería: comprada en el 50 (20 s de parte A = 0,33 min); mirando, 0,33 + 2 = 2,33; inaugurada en el 80 (50 s = 0,83).
     assert.deepEqual(obra('panaderia'), {
-      id: 'panaderia', fase: 'parte-a', min_compra: 0.33, min_mirando: 2.33, min_terminada: 0.72, min_inauguracion: 0.83,
+      id: 'panaderia', fase: 'parte-a', tareas_despues: 3, min_compra: 0.33, min_mirando: 2.33, min_terminada: 0.72, min_inauguracion: 0.83,
       inaugurada_en: 'parte-a', min_adelantados: 1.5, de_donde: { mirando_seg: 10, pensando_seg: 12, chispas_seg: 98 },
     });
     // Cancela: comprada en el 210 (180 s = 3 min); mirando, 3 + 8 = 11; terminada en el 390 (6 min); inaugurada en el 395 (6,08).
     assert.deepEqual(obra('cancela'), {
-      id: 'cancela', fase: 'parte-a', min_compra: 3, min_mirando: 11, min_terminada: 6, min_inauguracion: 6.08,
+      id: 'cancela', fase: 'parte-a', tareas_despues: 1, min_compra: 3, min_mirando: 11, min_terminada: 6, min_inauguracion: 6.08,
       inaugurada_en: 'parte-a', min_adelantados: 4.92, de_donde: { mirando_seg: 128, pensando_seg: 52, chispas_seg: 300 },
     });
     // Huerto: comprado en el 490 (80 s de parte B = 1,33 min); mirando, 1,33 + 24 = 25,33: después del timbre.
     // Terminado en el 1090 (680 s = 11,33) e inaugurado en el 1100 (690 s = 11,5). Adelanto: 25,33 − 11,5 = 13,83.
     assert.deepEqual(obra('huerto'), {
-      id: 'huerto', fase: 'parte-b', min_compra: 1.33, min_mirando: 25.33, min_terminada: 11.33, min_inauguracion: 11.5,
+      id: 'huerto', fase: 'parte-b', tareas_despues: 3, min_compra: 1.33, min_mirando: 25.33, min_terminada: 11.33, min_inauguracion: 11.5,
       inaugurada_en: 'parte-b', min_adelantados: 13.83, de_donde: { mirando_seg: 313, pensando_seg: 287, chispas_seg: 840 },
     });
     // Fuente: comprada en el 1110 (700 s = 11,67); mirando, 16,67; nadie le echó una mano y se inauguró en el 1420 (16,83).
     assert.deepEqual(obra('fuente'), {
-      id: 'fuente', fase: 'parte-b', min_compra: 11.67, min_mirando: 16.67, min_terminada: 16.67, min_inauguracion: 16.83,
+      id: 'fuente', fase: 'parte-b', tareas_despues: 0, min_compra: 11.67, min_mirando: 16.67, min_terminada: 16.67, min_inauguracion: 16.83,
       inaugurada_en: 'parte-b', min_adelantados: -0.16, de_donde: { mirando_seg: 300, pensando_seg: 0, chispas_seg: 0 },
     });
     // Porche: comprado en el 1425 (1 015 s = 16,92); quedó en marcha y se inauguró en el rato final.
     assert.deepEqual(obra('porche'), {
-      id: 'porche', fase: 'parte-b', min_compra: 16.92, min_mirando: 26.92, min_terminada: null, min_inauguracion: null,
+      id: 'porche', fase: 'parte-b', tareas_despues: 0, min_compra: 16.92, min_mirando: 26.92, min_terminada: null, min_inauguracion: null,
       inaugurada_en: 'rato-final', min_adelantados: null, de_donde: null,
     });
     // Pista pintada: comprada en el 1830 (30 s de rato final = 0,5); no se llegó a inaugurar.
     assert.deepEqual(obra('pista-pintada'), {
-      id: 'pista-pintada', fase: 'rato-final', min_compra: 0.5, min_mirando: 25.5, min_terminada: null, min_inauguracion: null,
+      id: 'pista-pintada', fase: 'rato-final', tareas_despues: 0, min_compra: 0.5, min_mirando: 25.5, min_terminada: null, min_inauguracion: null,
       inaugurada_en: null, min_adelantados: null, de_donde: null,
     });
   });
 
   it('pregunta 2: minutos de obra adelantados por cada minuto de tarea', () => {
-    // Las cinco tareas hechas con una obra en marcha: duran 13 + 52 + 32 + 255 + 50 = 402 s
-    // y en ese rato la obra avanzó 110 + 352 + 152 + 855 + 170 = 1 639 s. 1 639 / 402 = 4,08.
-    // Los tres clientes de la misión (95 s) no cuentan: no había obra.
-    assert.deepEqual(R.adelanto, { tareas_con_obra: 5, seg_de_tarea: 402, seg_de_obra: 1639, min_de_obra_por_min_de_tarea: 4.08 });
+    // El número de la raya: las tres tareas de la parte B, que son las que empezó por su cuenta.
+    // Duran 32 + 255 + 50 = 337 s y en ese rato la obra avanzó 152 + 855 + 170 = 1 177 s. 1 177 / 337 = 3,49.
+    // Con todo, las cinco hechas con una obra en marcha: duran 13 + 52 + 32 + 255 + 50 = 402 s
+    // y la obra avanzó 110 + 352 + 152 + 855 + 170 = 1 639 s. 1 639 / 402 = 4,08.
+    // Los tres clientes de la misión (95 s) no cuentan en ninguno: no había obra.
+    assert.deepEqual(R.adelanto, {
+      tareas_con_obra: 3, seg_de_tarea: 337, seg_de_obra: 1177, min_de_obra_por_min_de_tarea: 3.49,
+      de_la_jornada: { tareas_con_obra: 5, seg_de_tarea: 402, seg_de_obra: 1639, min_de_obra_por_min_de_tarea: 4.08 },
+    });
+  });
+
+  it('pregunta 2: si la obra termina con la tarea abierta, el resto de la tarea no entra en el divisor', () => {
+    // Un turno de 200 s en la parte B. La obra en marcha termina a los 80 s (con las chispas de un
+    // acierto): hasta ahí avanzó 500 s. Los 120 s que quedan de turno ya no pueden adelantar nada.
+    let r = cambiarDeFase(crearRegistro(CABECERA, 0), 'parte-b', 0);
+    r = apuntar(r, 'compra', { id: 'fuente', precio: 40, ladrillos: 85, minutos: 5, podia_tambien: [] }, 10_000);
+    r = apuntar(r, 'tarea', { momento: 'empieza', clase: 'turno', lugar: 'panaderia', llego_por: 'bocadillo' }, 20_000);
+    r = apuntar(r, 'obra', { id: 'fuente', momento: 'termina', mirando_seg: 10, pensando_seg: 80, chispas_seg: 210 }, 100_000);
+    r = apuntar(r, 'cuenta', cuenta('tablas-del-3-4-y-6', 6, 25, { chispas: 2 }), 100_000);
+    r = apuntar(r, 'tarea', { momento: 'acaba', cuentas: 5, aciertos: 5, chispas: 10, ladrillos: 50, adelanto_seg: 500 }, 220_000);
+    const a = resumir(r).adelanto;
+    assert.deepEqual([a.tareas_con_obra, a.seg_de_tarea, a.seg_de_obra, a.min_de_obra_por_min_de_tarea], [1, 80, 500, 6.25]);
+    // Quien no hizo ninguna tarea por su cuenta en la parte B no tiene número, aunque lo tuviera de la parte A.
+    assert.equal(resumir(sesionFabricada({ hasta: 400 })).adelanto.min_de_obra_por_min_de_tarea, null);
+    assert.equal(resumir(sesionFabricada({ hasta: 400 })).adelanto.de_la_jornada.tareas_con_obra, 2);
   });
 
   it('pregunta 3: tareas empezadas por su cuenta en la parte B', () => {
@@ -428,6 +449,8 @@ describe('4. Los números del apartado 5, de la sesión fabricada a mano', () =>
       empezadas: 3, por_su_cuenta: 3,
       por_clase: { turno: 1, ronda: 1, gestion: 1 },
       llego_por: { bocadillo: 1, 'lo-siguiente': 1, panel: 1 },
+      // Las dos que fue a buscar al mapa. La ronda se la propuso «Lo siguiente»: va aparte.
+      sin_que_se_lo_propongan: 2,
       primera_en_el_min: 1.5,
     });
   });
@@ -461,14 +484,45 @@ describe('4. Los números del apartado 5, de la sesión fabricada a mano', () =>
   it('pregunta 6: en el rato final, acciones por minuto y segundos sin tocar nada', () => {
     // Seis acciones en ocho minutos: inaugura el porche, recoge la caja de la noche, compra la pista,
     // recoge la caja de la panadería, gasta el farol y abre un panel. Encenderse una luz no es acción suya.
-    assert.deepEqual(R.rato_final, { variante: 'sin-cuentas', min: 8, acciones: 6, acciones_por_min: 0.75, seg_sin_tocar: 40, inauguraciones: 1 });
+    assert.deepEqual(R.rato_final, {
+      variante: 'sin-cuentas', min: 8, acciones: 6, acciones_por_min: 0.75, seg_sin_tocar: 40,
+      seg_sin_tocar_fuera_de_tarea: 40, seg_sin_tocar_con_cuenta: 0, inauguraciones: 1,
+    });
+  });
+
+  it('pregunta 6: pensar una cuenta no es estar quieto: lo quieto con una tarea delante va aparte', () => {
+    // Rato final con cuentas: 30 s parado en el mapa, 25 + 35 s pensando dos cuentas, 22 s en la
+    // lámina de entrada (leyendo) y 21 s esperando en la del timbre. Para comparar con el otro
+    // grupo solo vale lo del mapa: 30 s.
+    let r = cambiarDeFase(crearRegistro({ ...CABECERA, variante_rato_final: 'con-cuentas' }, 0), 'rato-final', 0);
+    r = apuntar(r, 'quieto', { seg: 22, pantalla: 'entrada-final' }, 22_000);
+    r = apuntar(r, 'quieto', { seg: 30, pantalla: 'mapa' }, 60_000);
+    r = apuntar(r, 'tarea', { momento: 'empieza', clase: 'turno', lugar: 'panaderia', llego_por: 'bocadillo' }, 70_000);
+    r = apuntar(r, 'quieto', { seg: 25, pantalla: 'tarea' }, 95_000);
+    r = apuntar(r, 'cuenta', cuenta('tablas-del-3-4-y-6', 26, 27, { chispas: 2 }), 97_000);
+    r = apuntar(r, 'quieto', { seg: 35, pantalla: 'tarea' }, 135_000);
+    r = apuntar(r, 'cuenta', cuenta('tablas-del-3-4-y-6', 36, 38, { chispas: 2 }), 137_000);
+    r = apuntar(r, 'tarea', { momento: 'acaba', cuentas: 2, aciertos: 2, chispas: 4, ladrillos: 20, adelanto_seg: null }, 140_000);
+    r = apuntar(r, 'timbre', { por: 'campana' }, 480_000);
+    r = apuntar(r, 'quieto', { seg: 21, pantalla: 'timbre-final' }, 501_000);
+    const f = resumir(r).rato_final;
+    assert.deepEqual([f.seg_sin_tocar, f.seg_sin_tocar_fuera_de_tarea, f.seg_sin_tocar_con_cuenta], [133, 30, 60]);
   });
 
   it('pregunta 7: monedas, con clic y con arrastre', () => {
     assert.deepEqual(R.monedas, {
-      clic: { veces: 2, seg: 24, mediana_seg: 12, quitadas: 1, fuera: 0, correcciones: 1 }, //      14 + 10 s
-      arrastre: { veces: 2, seg: 48, mediana_seg: 24, quitadas: 2, fuera: 4, correcciones: 6 }, //  26 + 22 s
+      clic: { veces: 2, saltadas: 0, seg: 24, seg_por_cantidad: 12, seg_de_la_segunda: 10, mediana_seg: 12, quitadas: 1, fuera: 0, correcciones: 1 }, //      14 + 10 s
+      arrastre: { veces: 2, saltadas: 0, seg: 48, seg_por_cantidad: 24, seg_de_la_segunda: 22, mediana_seg: 24, quitadas: 2, fuera: 4, correcciones: 6 }, //  26 + 22 s
     });
+  });
+
+  it('pregunta 7: una cantidad saltada queda apuntada y no entra en los segundos de las juntadas', () => {
+    let r = cambiarDeFase(crearRegistro(CABECERA, 0), 'monedas', 0);
+    r = apuntar(r, 'monedas', { manera: 'arrastre', cantidad: 135, ms: 95000, quitadas: 3, fuera: 5, saltada: true }, 95_000);
+    r = apuntar(r, 'monedas', { manera: 'arrastre', cantidad: 90, ms: 20000, quitadas: 0, fuera: 1 }, 120_000);
+    const m = resumir(r).monedas.arrastre;
+    assert.deepEqual([m.veces, m.saltadas, m.seg, m.seg_por_cantidad, m.seg_de_la_segunda, m.fuera], [1, 1, 20, 20, null, 1]);
+    assert.deepEqual(comprobarArchivo(JSON.parse(textoDelArchivo(r))), []);
   });
 
   it('los objetivos del concepto: primer acierto y primera inauguración de la parte A, en segundos', () => {
@@ -551,15 +605,43 @@ describe('5. El tiempo del registro', () => {
     assert.equal(vuelto.cabecera.cortes, 2);
   });
 
-  it('si el corte pilla una tarea a medias, al retomar se puede empezar otra', () => {
+  it('si el corte pilla una tarea a medias, al retomar la tarea sigue abierta y sus segundos no cuentan el hueco', () => {
     let r = cambiarDeFase(crearRegistro(CABECERA, 0), 'parte-b', 0);
     r = apuntar(r, 'tarea', { momento: 'empieza', clase: 'turno', lugar: 'panaderia', llego_por: 'bocadillo' }, 10000);
     r = apuntar(r, 'cuenta', cuenta('tablas-del-3-4-y-6', 3, 20), 35000);
+    // Si nadie vuelve, la tarea cortada cuenta hasta su última cuenta: del 10 al 35.
+    assert.equal(resumir(r).tiempo_con_tarea.por_fase['parte-b'].seg, 25);
     r = retomar(JSON.parse(JSON.stringify(r)), 900000);
-    assert.doesNotThrow(() => { r = apuntar(r, 'tarea', { momento: 'empieza', clase: 'turno', lugar: 'panaderia', llego_por: 'bocadillo' }, 905000); });
+    // Al volver sigue siendo la misma tarea: no se puede empezar otra encima.
+    assert.throws(() => apuntar(r, 'tarea', { momento: 'empieza', clase: 'turno', lugar: 'panaderia', llego_por: 'bocadillo' }, 905000), /sin acabar la anterior/);
+    r = apuntar(r, 'cuenta', cuenta('tablas-del-3-4-y-6', 4, 12), 912000);
+    r = apuntar(r, 'tarea', { momento: 'acaba', cuentas: 2, aciertos: 2, chispas: 4, ladrillos: 20, adelanto_seg: null }, 915000);
     const R = resumir(r);
-    assert.equal(R.tareas_en_b.empezadas, 2);
-    assert.equal(R.tiempo_con_tarea.por_fase['parte-b'].seg, 25); // la tarea cortada: del 10 al 35
+    assert.equal(R.tareas_en_b.empezadas, 1);
+    assert.equal(R.cortes, 1);
+    assert.equal(R.tiempo_con_tarea.por_fase['parte-b'].seg, 40, 'del 10 al 35 y quince segundos más después del corte: el hueco no cuenta');
+  });
+
+  it('si el corte pilla una puerta abierta, la puerta se cierra con los segundos que llevaba', () => {
+    let r = cambiarDeFase(crearRegistro(CABECERA, 0), 'puertas', 0);
+    r = apuntar(r, 'puerta', { puerta: 'operaciones', momento: 'entra', sitio: 2 }, 5000);
+    r = apuntar(r, 'enunciado', { id: 'puerta-1', palabras: 18, ms_primera_pulsacion: 9000, acerto: true }, 28_000);
+    r = retomar(JSON.parse(JSON.stringify(r)), 500_000);
+    assert.equal(r.estado.puerta, null);
+    assert.deepEqual(r.sucesos.filter((x) => x.tipo === 'puerta').map((x) => [x.momento, x.seg ?? null]), [['entra', null], ['sale', 23]]);
+    r = apuntar(r, 'puerta', { puerta: 'operaciones', momento: 'entra', sitio: 2 }, 505_000);
+    r = apuntar(r, 'puerta', { puerta: 'operaciones', momento: 'sale' }, 525_000);
+    assert.equal(resumir(r).puertas.seg.operaciones, 43, 'los 23 de antes del corte y los 20 de después');
+    assert.deepEqual(comprobarArchivo(JSON.parse(textoDelArchivo(r))), []);
+  });
+
+  it('el identificador de sesión va en la cabecera y en el nombre del archivo, y no admite más que seis letras o cifras', () => {
+    const r = crearRegistro({ ...CABECERA, sesion: 'k3x9qd' }, 0);
+    assert.equal(r.cabecera.sesion, 'k3x9qd');
+    assert.equal(nombreDelArchivo(r), 'matemopolis-piloto-P04-2027-01-28-k3x9qd.json');
+    assert.equal(resumir(r).sesion, 'k3x9qd');
+    for (const mala of ['Lucía G', 'lucia-garcia', 'ABCDEF', 'abc', 'abcdefg', 7]) assert.throws(() => crearRegistro({ ...CABECERA, sesion: mala }, 0), /seis letras/);
+    assert.deepEqual(comprobarArchivo(JSON.parse(textoDelArchivo(r))), []);
   });
 
   it('si alguien atrasa el reloj del ordenador, el registro no va hacia atrás', () => {

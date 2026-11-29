@@ -109,7 +109,6 @@ export const TEXTOS_DE_LA_PANTALLA = Object.freeze([
   { clave: 'ui.tarea.asi_sale', quien: 'juego', tipo: 'rotulo', texto: 'La cuenta de antes sale así' },
   { clave: 'ui.tarea.prueba_otra', quien: 'juego', tipo: 'rotulo', texto: 'Prueba otra vez' },
   { clave: 'ui.tarea.otra_pista', quien: 'tendero', tipo: 'bocadillo', texto: 'Casi. Míralo despacio y prueba otra vez.' },
-  { clave: 'ui.tarea.falta_casilla', quien: 'juego', tipo: 'rotulo', texto: 'Ahora, la otra casilla' },
   { clave: 'ui.tarea.ejemplo', quien: 'juego', tipo: 'rotulo', texto: 'Un ejemplo parecido, paso a paso' },
   { clave: 'ui.tarea.ejemplo_cerrar', quien: 'juego', tipo: 'boton', texto: 'Cerrar el ejemplo' },
   { clave: 'ui.tarea.respuesta', quien: 'juego', tipo: 'rotulo', texto: 'Respuesta: {n}' },
@@ -157,6 +156,7 @@ export const TEXTOS_DE_LA_PANTALLA = Object.freeze([
   { clave: 'ui.noche.recoger', quien: 'juego', tipo: 'boton', texto: 'Recoger la caja (Intro)' },
   { clave: 'ui.final.titulo', quien: 'juego', tipo: 'rotulo', texto: 'El último rato' },
   { clave: 'ui.retomar.seguimos', quien: 'reme', tipo: 'bocadillo', texto: 'Seguimos donde lo dejaste.' },
+  { clave: 'ui.retomar.seguir', quien: 'juego', tipo: 'boton', texto: 'Seguir' },
   { clave: 'ui.retomar.maestro', quien: 'juego', tipo: 'rotulo', texto: 'Solo para tu maestro:' },
   { clave: 'ui.retomar.no_es', quien: 'juego', tipo: 'boton', texto: 'No es este puesto' },
 

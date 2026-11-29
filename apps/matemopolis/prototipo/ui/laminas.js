@@ -246,15 +246,18 @@ function retomar(raiz, ctx) {
   const guardada = ctx.porRetomar;
   const puesto = guardada.sesion.puesto;
   const seguir = () => ctx.seguirLaCortada();
-  const sigue = boton({ texto: ctx.texto('ui.cinta.seguir'), clase: 'principal', id: 'seguir', alPulsar: seguir });
-  const noEs = boton({ texto: ctx.texto('ui.retomar.no_es'), tecla: 'D', clase: 'estrecho', id: 'no-es-este-puesto', alPulsar: () => ctx.verDatos(guardada) });
+  // «Seguir» va con la tecla S y no con Intro: un Intro de quien acaba de sentarse no se cuela
+  // en la partida de otro.
+  const sigue = boton({ texto: ctx.texto('ui.retomar.seguir'), tecla: 'S', clase: 'principal', id: 'seguir', alPulsar: seguir });
+  const noEs = boton({ texto: ctx.texto('ui.retomar.no_es'), tecla: 'D', id: 'no-es-este-puesto', alPulsar: () => ctx.verDatos(guardada) });
   lamina(raiz, 'retomar',
     [crear('h1', 'grande', ctx.texto('ui.entrada.puesto', { n: puesto })), bocadillo(ctx.quienDice('ui.retomar.seguimos'), ctx.texto('ui.retomar.seguimos'))],
     [sigue, crear('p', 'texto suave centrado', ctx.texto('ui.retomar.maestro')), noEs]);
   return {
-    // Sin foco en ningún botón: un Intro de quien acaba de sentarse no se cuela en la partida de otro.
+    // Sin foco en ningún botón, por lo mismo.
     foco: () => { if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); },
     tecla(ev) {
+      if (ev.key === 's' || ev.key === 'S') { seguir(); return true; }
       if (ev.key === 'd' || ev.key === 'D') { ctx.verDatos(guardada); return true; }
       return false;
     },
@@ -283,7 +286,7 @@ function terminar(raiz, ctx) {
 // maestro y están detrás de su puerta (el botón de abajo, o «#datos» en la dirección).
 function terminado(raiz, ctx) {
   const verDatos = () => ctx.verDatos({ sesion: ctx.sesion, ui: ctx.ui });
-  const datos = boton({ texto: ctx.texto('ui.fin.datos'), tecla: 'D', clase: 'estrecho', id: 'ver-datos', alPulsar: verDatos });
+  const datos = boton({ texto: ctx.texto('ui.fin.datos'), tecla: 'D', id: 'ver-datos', alPulsar: verDatos });
   lamina(raiz, 'terminado',
     [crear('h1', 'grande', ctx.texto('ui.fin.hecho_titulo')), con(crear('p', 'titulo', ctx.texto(ctx.guardadoBien ? 'ui.fin.hecho' : 'ui.fin.sin_guardar')), { 'data-guardado': ctx.guardadoBien ? 'si' : 'no' })],
     [hueco(ctx.texto('ui.fin.barrio')), crear('p', 'texto suave centrado', ctx.texto('ui.retomar.maestro')), datos]);

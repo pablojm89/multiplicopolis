@@ -116,10 +116,9 @@ function texto(clave, valores) {
   return rellenar(t.texto, valores);
 }
 
-/** Como «texto», con el número «n» dentro: con 1 usa la frase en singular («1 chispa guardada») si la hay. */
-function textoN(clave, n, valores = {}) {
-  const una = `${clave}_una`;
-  return texto(n === 1 && objetoDeTexto(una) ? una : clave, { ...valores, n });
+/** Como «texto», con el número «n» dentro: con 1 usa la frase en singular («1 chispa guardada»), que es «claveDeUna». */
+function textoN(clave, claveDeUna, n, valores = {}) {
+  return texto(n === 1 ? claveDeUna : clave, { ...valores, n });
 }
 
 /** El nombre de quien dice un texto. «tendero» es quien atiende en ese lugar. */

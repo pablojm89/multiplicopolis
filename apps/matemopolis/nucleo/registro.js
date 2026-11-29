@@ -499,11 +499,14 @@ function tareasDe(sucesos, topeSinTocar) {
   let abierta = null;
   for (const s of sucesos) {
     if (s.tipo === 'tarea' && s.momento === 'empieza') {
-      abierta = { fase: s.fase, t: s.t, clase: s.clase, lugar: s.lugar, llego_por: s.llego_por, cuentas: [], acabada: false, seg: 0, hasta: s.t };
+      abierta = { fase: s.fase, t: s.t, clase: s.clase, lugar: s.lugar, llego_por: s.llego_por, cuentas: [], acabada: false, seg: 0, hasta: s.t, obra_termina_en: null };
       tareas.push(abierta);
     } else if (s.tipo === 'cuenta' && abierta) {
       abierta.cuentas.push(s);
       abierta.hasta = s.t;
+    } else if (s.tipo === 'obra' && s.momento === 'termina' && abierta) {
+      // La obra en marcha termina con la tarea abierta: desde aquí la tarea ya no adelanta nada.
+      if (abierta.obra_termina_en === null) abierta.obra_termina_en = s.t;
     } else if (s.tipo === 'tarea' && s.momento === 'acaba' && abierta) {
       abierta.acabada = true;
       abierta.seg = s.seg;
@@ -625,11 +628,7 @@ export function resumir(registro) {
   // cuenta ve terminar su tienda de dos minutos a mitad). Y de cada tarea solo cuentan los
   // segundos con la obra en marcha: si la obra termina dentro de la tarea, el resto de la tarea
   // ya no puede adelantar nada y no entra en el divisor.
-  const segConObra = (t) => {
-    const fin = t.t + t.seg;
-    const termina = sucesos.find((s) => s.tipo === 'obra' && s.momento === 'termina' && s.t >= t.t && s.t <= fin + 1e-9);
-    return termina ? decima(Math.max(0, termina.t - t.t)) : t.seg;
-  };
+  const segConObra = (t) => (t.obra_termina_en === null ? t.seg : decima(Math.max(0, Math.min(t.seg, t.obra_termina_en - t.t))));
   const numerosDelAdelanto = (lista) => {
     const conObra = lista.filter((t) => t.acabada && t.adelanto_seg !== null && t.adelanto_seg !== undefined);
     const segDeTarea = decima(suma(conObra.map(segConObra)));

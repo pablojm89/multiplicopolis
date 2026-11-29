@@ -310,9 +310,11 @@ export function montar(sitio, cuenta, avisos = {}, opciones = {}) {
   function pintar() {
     // Si el foco estaba en un recipiente, se le devuelve después de repintar el dibujo.
     const conFoco = lienzo.contains(doc.activeElement) ? doc.activeElement.getAttribute?.('data-bandeja') : null;
+    // Quieta o no, el dibujo ocupa lo mismo («sitioDePulsables»): al bloquear la forma (la
+    // pregunta del timbre, el ejemplo) las filas no encogen ni se mueve «Listo».
     lienzo.innerHTML = mostrada
       ? dibujarBandejas(dibujo, { llenas: Math.min(mostrada.llenas, dibujo.ofrecidas), destapado: true }, sitioDelDibujo)
-      : dibujarBandejas(dibujo, { orden: estado.orden }, { ...sitioDelDibujo, pulsables: !bloqueada });
+      : dibujarBandejas(dibujo, { orden: estado.orden }, { ...sitioDelDibujo, pulsables: !bloqueada, sitioDePulsables: true });
     if (conFoco !== null && conFoco !== undefined) lienzo.querySelector?.(`[data-bandeja="${conFoco}"]`)?.focus?.();
     zonaTeclas.classList.toggle('resp-oculta', !(teclasALaVista() || hayAntes));
     if (casillas) casillas.pintar(estado.teclas, enCasilla() ? estado.activa : null);

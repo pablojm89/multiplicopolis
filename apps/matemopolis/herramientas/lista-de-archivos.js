@@ -23,7 +23,8 @@
 // con el mismo número tienen exactamente los mismos archivos.
 //
 // Qué entra en la lista:
-//   1. todo lo que hay en la carpeta de la página, menos las herramientas y el propio sw.js;
+//   1. todo lo que hay en la carpeta de la página, menos las herramientas, las capturas de
+//      pantalla de las revisiones (prototipo/capturas/) y el propio sw.js;
 //   2. todo lo que esos archivos cargan, estén donde estén dentro del juego: los «import» de
 //      cada programa, lo que una página pone en «src» y «href», los «url()» de una hoja de
 //      estilos y cualquier ruta escrita entera entre comillas que lleve a un archivo que existe
@@ -45,8 +46,9 @@ export const PROTOTIPO = Object.freeze({
   serie: 'p0',
   // El nombre de la copia en el navegador: lleva el prefijo del juego, como lo guardado.
   prefijo: 'matemopolis-p0-copia-',
-  // Carpetas que no son del juego: herramientas de Node y pruebas.
-  fuera: Object.freeze(['herramientas', 'pruebas']),
+  // Carpetas que no son del juego: herramientas de Node, pruebas y las capturas de pantalla
+  // que se guardan al revisar el prototipo (cuatro megas que ningún ordenador tiene que bajarse).
+  fuera: Object.freeze(['herramientas', 'pruebas', 'capturas']),
 });
 
 // Lo que un navegador puede pedir. Lo demás (apuntes, copias de trabajo) no entra en la lista.

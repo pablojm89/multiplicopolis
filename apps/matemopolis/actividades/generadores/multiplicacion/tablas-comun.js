@@ -218,8 +218,10 @@ export function crearGeneradorDeTablas({ destreza, version, tablas, lugares, mas
   // En el escalón 2 la tabla puede hacer de número de grupos: «10 bandejas de 9» (tabla del 10).
   // Contar de 9 en 9 es justo lo que no se sabe todavía: la pista y el problema más pequeño le
   // dan la vuelta («es lo mismo que 9 bandejas de 10») y cuentan por el número de la tabla.
-  // Con la tabla del 2, del 3 o del 4 no hace falta: doblar o sumar dos o tres veces ya es fácil.
-  const laTablaAgrupa = ({ escalon, datos }) => escalon === 2 && datos.grupos === datos.tabla && datos.grupos >= 5 && datos.cabe >= 2 && datos.cabe !== datos.grupos;
+  // Solo con las tablas del 5 y del 10, que se cuentan a saltos (ficha 3.13: «cuenta de 5 en 5»).
+  // Con la del 2, la del 3 o la del 4, doblar o sumar dos o tres veces ya es fácil; y con la del
+  // 6 manda su ficha (3.14): «6 × 8: primero 5 bandejas de 8».
+  const laTablaAgrupa = ({ escalon, datos }) => escalon === 2 && [5, 10].includes(datos.tabla) && datos.grupos === datos.tabla && datos.cabe >= 2 && datos.cabe !== datos.grupos;
 
   // Escalones 1 y 2: «7 bolsas de 5 picos», o «7 × 5» en la ronda.
   function directa(base, e) {
@@ -245,7 +247,7 @@ export function crearGeneradorDeTablas({ destreza, version, tablas, lugares, mas
       comprobacion: comoSuma(g, c),
       errores,
       pista: g < 2 || c < 2 ? 'Piensa en hileras de azulejos.'
-        : dadaLaVuelta ? `Es lo mismo que ${c} ${e.grupos} de ${g}. Cuenta de ${g} en ${g}.`
+        : dadaLaVuelta ? `Es como ${c} ${e.grupos} de ${g}: cuenta de ${g} en ${g}.`
           : `Cuenta de ${c} en ${c}, ${e.unGrupo} cada vez.`,
       masPequeno: dadaLaVuelta ? pequenoDadoLaVuelta(e, g, c) : pequenoDeDirecta(e, g, c),
     };
@@ -330,9 +332,7 @@ export function crearGeneradorDeTablas({ destreza, version, tablas, lugares, mas
       return `Compruébalo: ¿con ${dada === 1 ? e.unGrupo : `${dada} ${e.grupos}`} de ${c} salen ${total}?`;
     }
     if (g < 2 || c < 2) return 'Casi. Piensa en hileras de azulejos.';
-    // Con el dibujo tapado, un grupo de más es leer el cartel como «los que hay debajo del paño».
-    if (cuenta.dibujo && cuenta.dibujo.contables === false && dada === (g + 1) * c) return `Son ${g} ${e.grupos} en total, no ${g + 1}. Mira el cartel.`;
-    if (laTablaAgrupa(cuenta)) return `Casi. Es lo mismo que ${c} ${e.grupos} de ${g}: cuenta de ${g} en ${g}.`;
+    if (laTablaAgrupa(cuenta)) return `Casi. Es como ${c} ${e.grupos} de ${g}: cuenta de ${g} en ${g}.`;
     return `Casi. Cuenta de ${c} en ${c}, ${e.unGrupo} cada vez.`;
   }
 

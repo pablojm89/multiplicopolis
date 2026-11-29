@@ -142,6 +142,19 @@ function pequenoPorOtroCamino(cuenta, leido) {
     return g;
   }
   assert.ok(g >= 2 && c >= 2, donde);
+  // Cuando la tabla hace de número de grupos («10 bandejas de 9»), el problema pequeño le da la
+  // vuelta («es lo mismo que 9 bandejas de 10») y pide un hecho de esa tabla por 1, 2 o 5: nunca
+  // manda contar por el número que no es de la tabla.
+  if ((m = /^Es lo mismo que (\d+) (\p{L}+) de (\d+)\. ¿Cuánt[oa]s \p{L}+ hay en (una? \p{L}+|(\d+) \2) de (\d+)\?$/u.exec(texto))) {
+    const pocos = m[5] === undefined ? 1 : Number(m[5]);
+    assert.deepEqual([Number(m[1]), Number(m[3]), Number(m[6])], [c, g, g], donde);
+    assert.ok(cuenta.escalon === 2 && cuenta.datos.tabla === g && [5, 10].includes(g) && c !== g, `${donde}: se le da la vuelta a una cuenta que no lo pide`);
+    assert.ok([1, 2, 5].includes(pocos) && pocos < c, `${donde}: no es más pequeño`);
+    assert.match(cuenta.pista, new RegExp(`cuenta de ${g} en ${g}`), `${donde}: la pista no cuenta por el número de la tabla`);
+    return contarTodo(pocos, g);
+  }
+  // Y al revés: si no se le da la vuelta, es que contar por «c» ya es de la tabla o es fácil.
+  assert.ok(!(cuenta.escalon === 2 && cuenta.datos.tabla === g && [5, 10].includes(g) && c !== g), `${donde}: con la tabla del ${g} haciendo de grupos, el problema pequeño manda contar de ${c} en ${c}`);
   if ((m = /^Son (\d+) (\p{L}+) y (\d+) \2 más\. ¿Cuánt[oa]s hay\?$/u.exec(texto))) {
     assert.deepEqual([g, Number(m[1]), Number(m[3])], [2, c, c], donde);
     return contarTodo(2, c);

@@ -49,8 +49,10 @@
 //   obra-empezada { id, minutos, precio, podia_tambien }, obra-terminada { id }, inauguracion { id }
 //   tarea-empieza, cuenta { etapa, numero, id }, cliente { resultado, chispas, numero }, tarea-acaba
 //   error { respuesta, casillas, codigo, pista, dibujo }, ayuda, ejemplo, apoyo { solucion, comprobacion }
-//   lee-con-calma                         respuesta errónea en menos de segundo y medio: no cuenta
+//   lee-con-calma { espera_ms }           respuesta errónea en menos de segundo y medio: no cuenta.
+//                                         Es un solo aviso por cuenta: la siguiente errónea ya es un fallo
 //   revancha { bien, chispas, solucion }, mision-cobrada { ladrillos }
+//   (el aviso «apoyo» trae también «de»: la cuenta que se enseña resuelta, para escribirla entera)
 //   franja { id, de_seg, a_seg }          el salto de la franja al confirmar una respuesta
 //   escalon { destreza, cambio, escalon } la regla ha subido o bajado una destreza
 //   aviso-timbre, timbre { fase, por }, puertas { frase, orden }, caja-de-tienda { lugar, ladrillos }
@@ -500,10 +502,18 @@ export function crearHilo({ economia, prototipo, textos, regla, generadores = GE
     for (let intento = 0; intento < 12; intento += 1) {
       s.n_cuentas += 1;
       otra = g.gemela(cuenta, semillaDe(s.semilla, 'gemela', s.n_cuentas));
-      if (!vistas.includes(claveDe(otra))) break;
+      if (!vistas.includes(claveDe(otra))) return otra;
+    }
+    // Hay destrezas con muy pocas gemelas (en «filas por columnas», escalón 1, a veces una sola):
+    // si todas han salido ya en la tarea, vale una cuenta nueva de la misma destreza, el mismo
+    // escalón y el mismo lugar que no se haya visto. Antes eso que repetir una cuenta resuelta.
+    if (lugarDeLaCuenta(cuenta)) {
+      const nueva = fabricar(s, { destreza: cuenta.destreza, escalon: cuenta.escalon, lugar: lugarDeLaCuenta(cuenta) }, vistas);
+      if (nueva && !vistas.includes(claveDe(nueva))) return nueva;
     }
     return otra;
   }
+  const lugarDeLaCuenta = (cuenta) => (typeof cuenta.lugar === 'string' ? cuenta.lugar : null);
 
   // Una cuenta fija del guion: su texto y su respuesta están escritos en los datos.
   function cuentaFija({ id, pregunta, respuesta, destreza, forma, lugar, quien }) {
@@ -612,6 +622,7 @@ export function crearHilo({ economia, prototipo, textos, regla, generadores = GE
       if (t.clase === 'ronda' && gemela) s.gemela_de_ronda = gemela;
       cerrarCliente(s, 'corregido', ahoraMs, avisos);
     } else {
+      t.vistas.push(claveDe(gemela)); // el cliente gemelo también es una cuenta ya vista: la revancha no la repite
       cambiarDeEtapa(s, 'gemelo', gemela, ahoraMs, avisos);
     }
   }
