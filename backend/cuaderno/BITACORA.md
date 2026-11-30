@@ -39,3 +39,9 @@ Contexto de lo hablado y de lo que pasó. Las decisiones, en [`PLAN.md`](PLAN.md
 - 547 pruebas: 546 pasan y 1 se salta sola. Una prueba de navegador falla 1 de cada 7 pasadas, sin identificar (ya pasaba antes).
 - Siguiente, pedido por Pablo: dar de alta una clase (y añadir alumnos) pegando las iniciales en el orden de la lista, con número de lista; que lo haga siempre una sesión a partir de una foto de la lista, abriendo la página del maestro en su Chrome.
 
+**Alta desde la lista y página del maestro en una pestaña (30/11).** Pedido por Pablo: crear las clases desde una foto de la lista, siempre por una sesión. Seis agentes (dos construyen; verifican seguridad, funcionamiento y la guía de la foto; uno arregla los 20 hallazgos):
+- `nuevaClase` y `anadirAlumnos` aceptan las iniciales en orden de lista y ponen el número de lista (columna `lista`); al añadir a una clase sin números se pide `desde`. «Para Séneca» sale ordenada por número de lista. Avisos de clase repetida o curso que no casa bloquean «Crear» hasta «Crear la clase de todos modos». Ids estables para la sesión (`alta-lista`, `alta-ver`, `alta-confirmar`…).
+- Página del maestro como aplicación web (`?pagina=maestro`) que solo se abre al dueño (`esElDueno_`); a cualquier otro se le devuelve lo de siempre, sin pistas. `maestroLeer`/`maestroOrden` también lo exigen.
+- `guias-de-sesion/CREAR-CLASES-DESDE-UNA-FOTO.md`: reglas cerradas de iniciales (partículas que no cuentan, guiones, tildes, cómo distinguir dos iguales), tabla para que Pablo apruebe, alta en su Chrome, ningún nombre guardado en ningún sitio.
+- 596 pruebas: 595 pasan, 1 se salta sola. Sin probar en Google de verdad: el permiso de correo y la página en pestaña.
+

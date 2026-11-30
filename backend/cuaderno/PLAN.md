@@ -23,6 +23,7 @@ El cuaderno es el sistema común de **usuarios, contraseñas y notas** de todos 
   - **Notion con iniciales:** una sesión de Claude pasa las notas del libro a su Notion privado cuando él lo pida (`guias-de-sesion/PASAR-NOTAS-A-NOTION.md`). «Desde inspección nos lo permiten con cuidado.»
   - **El libro va en su cuenta personal de Google**, no en la `@g.educaand.es`: «La cuenta de g.educaand da muchos problemas, por eso al final todos los maestros usamos la nuestra personal. Solo que con cuidado.» No se vuelve a plantear.
   - Para montarlo, una sesión en su ordenador sigue `guias-de-sesion/MONTAR-EL-CUADERNO.md`.
+  - **Las clases las crea siempre una sesión a partir de una foto de la lista** («este paso lo va a hacer siempre una sesión, no yo»): `guias-de-sesion/CREAR-CLASES-DESDE-UNA-FOTO.md`. El libro guarda también el **número de lista** (columna `lista`), y «Para Séneca» sale en ese orden. Para que la sesión trabaje en una pestaña de Chrome, la página del maestro tiene además su propia dirección (segunda implementación, «solo yo»), que se guarda como marcador y nunca en el repo; solo responde al dueño del libro. Decisiones 53 y 54 del 05. Pide un permiso más a Google: «ver tu dirección de correo electrónico».
 
 ## 3. Lo que no está arreglado, y por qué
 

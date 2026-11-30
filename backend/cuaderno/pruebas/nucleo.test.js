@@ -204,7 +204,9 @@ test("cada pestaña tiene sus columnas sin repetir, y cada error del protocolo t
   for (const [nombre, def] of Object.entries(PESTANAS)) {
     const todas = def.programa.concat(def.maestro);
     assert.equal(new Set(todas).size, todas.length, nombre);
-    for (const prohibida of ["apellidos", "n_lista", "lista", "clave", "contraseña", "alias"]) assert.ok(!todas.includes(prohibida), `${nombre} no puede tener la columna ${prohibida}`);
+    for (const prohibida of ["apellidos", "n_lista", "clave", "contraseña", "alias"]) assert.ok(!todas.includes(prohibida), `${nombre} no puede tener la columna ${prohibida}`);
+    // El número de lista (decisión de Pablo del 30-11-2026) solo en «Alumnos», como las iniciales: es del maestro.
+    if (nombre !== "Alumnos") assert.ok(!todas.includes("lista"), `${nombre} no puede tener la columna lista`);
     // «nombre» solo existe en Destrezas, y es el nombre de la destreza («Tabla del 7»), no el de un alumno.
     if (nombre !== "Destrezas") assert.ok(!todas.includes("nombre"), `${nombre} no puede tener la columna nombre`);
   }

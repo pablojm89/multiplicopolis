@@ -75,8 +75,9 @@ export const COLA_DE_AULA = 8;
 // Pestañas: columnas del programa, columnas del maestro (a su derecha) y cuáles del programa son números.
 export const PESTANAS = {
   Clases: { programa: ["aula", "curso", "estado", "t1_hasta", "t2_hasta", "de_casa", "propuestas", "creada", "alumnos"], maestro: [] },
-  // «iniciales» (decisión de Pablo del 30-11-2026): solo para el maestro. Ninguna acción de la puerta la lee ni la devuelve.
-  Alumnos: { programa: ["usuario", "iniciales", "aula", "curso", "estado", "figura", "alta"], maestro: ["desbloquear"] },
+  // «iniciales» y «lista» (decisiones de Pablo del 30-11-2026): las iniciales y el número de lista de cada alumno, solo
+  // para el maestro. Ninguna acción de la puerta las lee ni las devuelve.
+  Alumnos: { programa: ["usuario", "iniciales", "lista", "aula", "curso", "estado", "figura", "alta"], maestro: ["desbloquear"] },
   Accesos: { programa: ["usuario", "huella", "cambiada", "cerrado", "bloqueos"], maestro: [], gris: true },
   Notas: {
     programa: ["fecha", "aula", "usuario", "curso", "juego", "area", "codigo", "criterio", "nota", "calificacion", "aciertos",
@@ -107,16 +108,23 @@ export const PESTANAS = {
 };
 
 // Columnas del programa que se pueden perder sin que la puerta deje de funcionar. Si el maestro borra una (por ejemplo,
-// la columna «iniciales» entera), no es el error «columnas»: el programa la vuelve a poner, vacía, en su sitio.
-export const COLUMNAS_QUE_SE_PUEDEN_PERDER = ["iniciales"];
+// la columna «iniciales» o la columna «lista» entera), no es el error «columnas»: el programa la vuelve a poner, vacía,
+// en su sitio.
+export const COLUMNAS_QUE_SE_PUEDEN_PERDER = ["iniciales", "lista"];
 
 // Las iniciales de un alumno, que escribe el maestro: solo letras (también Á É Í Ó Ú Ü Ñ), puntos y espacios, hasta
 // doce caracteres. Se guardan en mayúsculas. Son un dato personal: nunca salen por la puerta.
 export const INICIALES = { largo: 12, forma: /^[A-ZÁÉÍÓÚÜÑ. ]+$/ };
 
+// El número de lista de un alumno (columna «lista» de «Alumnos», decisión de Pablo del 30-11-2026): un número entero
+// del 1 al 99 que pone el maestro al dar de alta la clase desde la lista (o corrige después). Como las iniciales, es
+// un dato del maestro: nunca sale por la puerta.
+export const LISTA = { menor: 1, mayor: 99 };
+
 // La pestaña que el programa rehace entera en cada «Actualizar resumen»: una fila por alumno y trimestre y una
-// columna por criterio. La columna «lista» NO existe por defecto (el número de lista no entra en el buzón: diseño,
-// apartado 9.2). Solo si el maestro la añade él mismo a la pestaña, el programa la conserva y ordena por ella.
+// columna por criterio. La columna «lista» sale sola, la primera, en cuanto algún alumno tiene su número de lista en
+// «Alumnos», y entonces las filas van por número de lista. Si ninguno lo tiene, la pestaña es como antes; y si el
+// maestro había añadido él a mano una columna «lista» aquí, lo que escribiera vale para quien no lo tenga en «Alumnos».
 export const PARA_SENECA = { nombre: "Para Séneca", fijas: ["grupo", "aula", "trimestre", "usuario", "iniciales"], delMaestro: "lista" };
 
 export const MENSAJES = {

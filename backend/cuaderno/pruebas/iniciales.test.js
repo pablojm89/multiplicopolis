@@ -21,7 +21,7 @@ for (const tipo of MONTAJES) {
     const [a, b, c] = m.clase.tarjetas.map(t => t.usuario);
     assert.equal(m.cabecera("Alumnos")[1], "iniciales", "la columna va justo después de «usuario»");
     let r = m.maestro("ponerIniciales", { aula: m.clase.aula, lista: [{ usuario: a, iniciales: " a.g.m. " }] });
-    assert.deepEqual(r, { aula: m.clase.aula, cambiadas: 1, iguales: 0, puestas: 1, borradas: 0, usuarios: [a] });
+    assert.deepEqual(r, { aula: m.clase.aula, cambiadas: 1, iguales: 0, puestas: 1, borradas: 0, numeros: 0, usuarios: [a] });
     assert.equal(alumno(m, a).iniciales, "A.G.M.");
     r = m.maestro("ponerIniciales", { aula: m.clase.aula, lista: [{ usuario: a, iniciales: "A.G.M." }, { usuario: b, iniciales: "ñ  ü" }, { usuario: c, iniciales: "Á.É.Í.Ó.Ú." }] });
     assert.deepEqual([r.cambiadas, r.iguales, r.puestas], [2, 1, 2]);
@@ -62,9 +62,10 @@ for (const tipo of MONTAJES) {
 
   prueba("un libro de antes, sin la columna: la puerta sigue igual y la columna aparece al lado de «usuario», con todo en su sitio", () => {
     const m = montar(tipo);
-    // El programa de antes: sin «iniciales» en «Alumnos» ni en «Resumen».
+    // El programa de antes: sin «iniciales» (ni «lista») en «Alumnos» ni en «Resumen».
     const P = m.pestanasDelPrograma(), antes = { alumnos: P.Alumnos.programa.slice(), resumen: P.Resumen.programa.slice() };
     P.Alumnos.programa.splice(P.Alumnos.programa.indexOf("iniciales"), 1);
+    P.Alumnos.programa.splice(P.Alumnos.programa.indexOf("lista"), 1);
     P.Resumen.programa.splice(P.Resumen.programa.indexOf("iniciales"), 1);
     let a, viejaAlumnos;
     try {
@@ -84,8 +85,8 @@ for (const tipo of MONTAJES) {
     assert.equal(guardar(m, b.pase, [nota("r-segunda")]).recibidos, 1);
     // «ponerIniciales» pone la columna en su sitio sin mover nada más.
     m.maestro("ponerIniciales", { aula: m.clase.aula, lista: [{ usuario: a.usuario, iniciales: "B.C.D." }] });
-    assert.deepEqual(m.cabecera("Alumnos"), ["usuario", "iniciales", "aula", "curso", "estado", "figura", "alta", "desbloquear"]);
-    const ahora = m.tabla("Alumnos").map(({ _cruda, iniciales, ...f }) => f);
+    assert.deepEqual(m.cabecera("Alumnos"), ["usuario", "iniciales", "lista", "aula", "curso", "estado", "figura", "alta", "desbloquear"]);
+    const ahora = m.tabla("Alumnos").map(({ _cruda, iniciales, lista, ...f }) => f);
     assert.deepEqual(ahora, viejaAlumnos, "las filas siguen con sus datos");
     assert.equal(alumno(m, a.usuario).iniciales, "B.C.D.");
     // «Preparar» y «Actualizar resumen» ponen la del «Resumen», también al lado de «usuario», y la rellenan.

@@ -3,9 +3,9 @@
 // Cada función recibe el entorno (almacén, caja de secretos, memoria rápida, cerrojo, reloj y azar) y devuelve
 // datos; enseñarlos (cuadros, tarjetas) es cosa del adaptador.
 
-import { PESTANAS, PARA_SENECA, DURACION, RITMO_POR_DEFECTO, JUEGOS, AREA_DE_JUEGO, COLA_DE_AULA, DIFERENCIA_DE_PROPUESTA } from "./constantes.js";
+import { PESTANAS, PARA_SENECA, LISTA, DURACION, RITMO_POR_DEFECTO, JUEGOS, AREA_DE_JUEGO, COLA_DE_AULA, DIFERENCIA_DE_PROPUESTA } from "./constantes.js";
 import { ANIMALES, PALABRAS } from "./palabras.js";
-import { fallo, texto, numero, esSi, esNo, diaDe, diaDeCelda, sumarDias, diaDeLaSemana, notaEntera, calificacionDe, criterioCorto, enteroAlAzar, textoAlAzar, barajar, inicialesLimpias, FORMA_USUARIO, FORMA_AULA } from "./utiles.js";
+import { fallo, texto, numero, esSi, esNo, diaDe, diaDeCelda, sumarDias, diaDeLaSemana, notaEntera, calificacionDe, criterioCorto, enteroAlAzar, textoAlAzar, barajar, inicialesLimpias, listaLimpia, FORMA_USUARIO, FORMA_AULA } from "./utiles.js";
 import { nuevoContexto, abrirTabla, recordarEsquema, columnaDe, columnasDe, filasDe, ponerCampos, ponerColumna, anadirFilas, borrarFilasDe, conEscritura, avisar } from "./tablas.js";
 import { secretoNuevo, huellaNueva, ajustesDe } from "./permisos.js";
 import { clasesDe, trimestreDe, olvidarUsuario, olvidar, accesosSinLoViejo } from "./acceso.js";
@@ -159,26 +159,60 @@ function claveNueva(azar) {
 // distintos, y el número de tarjeta no se guarda en ningún sitio.
 // Por eso las tarjetas solo se numeran («numeradas») al crear la clase: es la única vez que «la tarjeta 1 es para
 // el número 1 de lista» puede ser verdad. Las de alumnos añadidos después van sin número y por orden de usuario.
-function crearUsuarios(ctx, clase, cuantos, usuarioDePantalla) {
-  const azar = ctx.e.azar, ingrediente = ajustesDe(ctx).ingrediente;
+// «personas» (al dar de alta desde la lista de clase): [{ iniciales, lista }] de los primeros usuarios que se crean,
+// en el orden de la lista. Entonces cada uno lleva sus iniciales y su número de lista en «Alumnos», y las tarjetas
+// van por ese orden (la tarjeta 1 es la del número 1 de lista, de verdad); las de reserva, detrás y sin nada.
+function crearUsuarios(ctx, clase, cuantos, usuarioDePantalla, personas) {
+  const azar = ctx.e.azar, ingrediente = ajustesDe(ctx).ingrediente, deLista = personas || [];
   const usados = usuariosUsados(ctx), nuevos = [], animales = {}, numeradas = !!usuarioDePantalla;
   Object.keys(usados).forEach(function (u) { if (clase.yaEstan && clase.yaEstan[u]) animales[u.split("-")[0]] = true; });
-  for (let i = 0; i < cuantos; i++) nuevos.push({ usuario: usuarioNuevo(azar, usados, animales), clave: claveNueva(azar), estado: "activo", figura: 1 + enteroAlAzar(azar, 24) });
-  const pantalla = usuarioDePantalla ? { usuario: usuarioDePantalla, clave: claveNueva(azar), estado: "pantalla", figura: 0 } : null;
+  for (let i = 0; i < cuantos; i++) {
+    const nuevo = { usuario: usuarioNuevo(azar, usados, animales), clave: claveNueva(azar), estado: "activo", figura: 1 + enteroAlAzar(azar, 24), iniciales: "", lista: "" };
+    if (deLista[i]) { nuevo.iniciales = deLista[i].iniciales; nuevo.lista = deLista[i].lista; }
+    nuevos.push(nuevo);
+  }
+  const pantalla = usuarioDePantalla ? { usuario: usuarioDePantalla, clave: claveNueva(azar), estado: "pantalla", figura: 0, iniciales: "", lista: "" } : null;
   const todos = pantalla ? nuevos.concat([pantalla]) : nuevos;
+  // Con la columna de las iniciales o la del número de lista que falte (un libro de antes): solo se escriben si hay algo que poner.
+  const conLista = deLista.length > 0;
   anadirFilas(ctx, abrirTabla(ctx, "Alumnos"), barajar(azar, nuevos).concat(pantalla ? [pantalla] : []).map(function (u) {
-    return { usuario: u.usuario, aula: clase.aula, curso: clase.curso, estado: u.estado, figura: u.figura, alta: ctx.hoy, desbloquear: false };
+    const fila = { usuario: u.usuario, aula: clase.aula, curso: clase.curso, estado: u.estado, figura: u.figura, alta: ctx.hoy, desbloquear: false };
+    if (conLista) { fila.iniciales = u.iniciales; fila.lista = u.lista; }
+    return fila;
   }));
   anadirFilas(ctx, abrirTabla(ctx, "Accesos"), barajar(azar, todos).map(function (u) {
     return { usuario: u.usuario, huella: huellaNueva(azar, ingrediente, u.clave), cambiada: ctx.hoy, cerrado: "", bloqueos: "" };
   }));
   olvidar(ctx, "lista:" + clase.aula);
-  const orden = numeradas ? barajar(azar, nuevos) : nuevos.slice().sort(porUsuario);
+  const orden = conLista ? nuevos.slice() : numeradas ? barajar(azar, nuevos) : nuevos.slice().sort(porUsuario);
   return {
     aula: clase.aula, curso: clase.curso, numeradas: numeradas,
-    tarjetas: orden.map(function (u, i) { return { tarjeta: numeradas ? i + 1 : 0, usuario: u.usuario, clave: u.clave }; }),
+    tarjetas: orden.map(function (u, i) {
+      const t = { tarjeta: numeradas ? i + 1 : 0, usuario: u.usuario, clave: u.clave };
+      if (conLista) { t.iniciales = u.iniciales; t.lista = u.lista; }
+      return t;
+    }),
     pantalla: pantalla ? { usuario: pantalla.usuario, clave: pantalla.clave } : null,
   };
+}
+
+// Las iniciales que llegan al dar de alta desde la lista de clase: una por alumno, en el orden de la lista.
+// null si no vienen. Si alguna no vale, no se crea nada (y el mensaje no repite lo tecleado).
+function inicialesDeLaLista(iniciales) {
+  if (iniciales === undefined || iniciales === null) return null;
+  if (!Array.isArray(iniciales)) throw new Error("La lista de la clase no se entiende: tienen que ser las iniciales de cada alumno, una por línea.");
+  if (!iniciales.length) throw new Error("La lista de la clase está vacía.");
+  if (iniciales.length > 40) throw new Error("La lista tiene " + iniciales.length + " alumnos. Una clase tiene entre 1 y 40.");
+  return iniciales.map(function (x, i) {
+    const limpias = inicialesLimpias(x);
+    if (!limpias) throw new Error("La línea " + (i + 1) + " de la lista no son unas iniciales: solo letras, puntos y espacios, hasta 12 (por ejemplo, A.G.M.). No he creado nada.");
+    return limpias;
+  });
+}
+// Si además del número de alumnos llega la lista, los dos tienen que decir lo mismo.
+function cuantosConLista(dicho, lista, nombre) {
+  if (dicho === undefined || dicho === null || dicho === "" || Number(dicho) === lista.length) return lista.length;
+  throw new Error("La lista de la clase tiene " + lista.length + " alumnos y en «" + nombre + "» pone " + String(dicho).slice(0, 6) + ". No he creado nada: quita ese número o corrígelo.");
 }
 
 // Lo que conviene preguntar antes de crear una clase: frases para el maestro. Vacío si no hay nada raro.
@@ -201,7 +235,9 @@ function grupoLimpio(grupo) { return String(grupo || "").toUpperCase().normalize
 export function nuevaClase(entorno, datos) {
   const ctx = nuevoContexto(entorno);
   const grupo = grupoLimpio(datos.grupo);
-  const curso = String(datos.curso), cuantos = Number(datos.alumnos), reserva = datos.reserva === undefined ? 2 : Number(datos.reserva);
+  const deLaLista = inicialesDeLaLista(datos.iniciales);
+  const curso = String(datos.curso), reserva = datos.reserva === undefined ? 2 : Number(datos.reserva);
+  const cuantos = deLaLista ? cuantosConLista(datos.alumnos, deLaLista, "¿Cuántos alumnos?") : Number(datos.alumnos);
   if (!grupo) throw new Error("El grupo tiene que tener letras o cifras, como 5B.");
   if (!/^[1-6]$/.test(curso)) throw new Error("El curso tiene que ser un número del 1 al 6.");
   if (!(cuantos >= 1 && cuantos <= 40 && Math.floor(cuantos) === cuantos) || !(reserva >= 0 && reserva <= 5)) throw new Error("Una clase tiene entre 1 y 40 alumnos.");
@@ -220,8 +256,10 @@ export function nuevaClase(entorno, datos) {
     const usados = usuariosUsados(ctx);
     let pantalla = "pantalla-" + grupo.toLowerCase();
     while (usados[pantalla]) pantalla = "pantalla-" + grupo.toLowerCase().slice(0, 7) + enteroAlAzar(entorno.azar, 10);
-    const r = crearUsuarios(ctx, { aula: aula, curso: curso }, cuantos + reserva, pantalla);
+    const personas = deLaLista ? deLaLista.map(function (iniciales, i) { return { iniciales: iniciales, lista: i + 1 }; }) : null;
+    const r = crearUsuarios(ctx, { aula: aula, curso: curso }, cuantos + reserva, pantalla, personas);
     r.grupo = grupo;
+    if (personas) r.conLista = true;
     return r;
   });
 }
@@ -232,14 +270,42 @@ function claseDelLibro(ctx, aula) {
   return c;
 }
 
+// «Añadir alumnos» a una clase. Con «iniciales» (la lista de los que llegan, en orden), cada uno lleva sus iniciales
+// y su número de lista, que sigue desde el mayor que ya haya en la clase, o desde «desde» si se dice. En una clase
+// que ya tiene alumnos y ninguno con número (se dio de alta sin la lista), «desde» hace falta: empezar en el 1 le
+// daría al recién llegado el número del primero de la lista (y su fila en «Para Séneca»).
 export function anadirAlumnos(entorno, datos) {
-  const ctx = nuevoContexto(entorno), cuantos = Number(datos.cuantos);
+  const ctx = nuevoContexto(entorno), deLaLista = inicialesDeLaLista(datos.iniciales);
+  const cuantos = deLaLista ? cuantosConLista(datos.cuantos, deLaLista, "¿Cuántos alumnos añado?") : Number(datos.cuantos);
   if (!(cuantos >= 1 && cuantos <= 40 && Math.floor(cuantos) === cuantos)) throw new Error("Se pueden añadir entre 1 y 40 alumnos de una vez.");
+  const dichoDesde = datos.desde === undefined || datos.desde === null || datos.desde === "" ? "" : listaLimpia(typeof datos.desde === "number" ? datos.desde : String(datos.desde));
+  if (deLaLista && dichoDesde === null) throw new Error("El número de lista del primero que llega no vale: tiene que ser un número entero del " + LISTA.menor + " al " + LISTA.mayor + ". No he creado nada.");
   return conTurno(ctx, function () {
-    const clase = claseDelLibro(ctx, String(datos.aula)), alumnos = abrirTabla(ctx, "Alumnos"), yaEstan = {};
-    const aulas = columnaDe(ctx, alumnos, "aula");
-    columnaDe(ctx, alumnos, "usuario").forEach(function (u, i) { if (texto(aulas[i]) === clase.aula) yaEstan[texto(u)] = true; });
-    const r = crearUsuarios(ctx, { aula: clase.aula, curso: clase.curso, yaEstan: yaEstan }, cuantos, "");
+    const clase = claseDelLibro(ctx, String(datos.aula)), alumnos = abrirTabla(ctx, "Alumnos"), yaEstan = {}, numeros = {};
+    const c = columnasDe(ctx, alumnos, ["usuario", "aula", "lista", "estado"]);
+    let mayor = 0, otros = 0;
+    c.usuario.forEach(function (u, i) {
+      if (texto(c.aula[i]) !== clase.aula) return;
+      yaEstan[texto(u)] = true;
+      if (texto(c.estado[i]) !== "pantalla") otros++;
+      const n = listaLimpia(c.lista[i]);
+      if (n) numeros[n] = true;
+      if (n && n > mayor) mayor = n;
+    });
+    let desde = mayor + 1;
+    if (deLaLista && dichoDesde) desde = dichoDesde;
+    else if (deLaLista && !mayor && otros) {
+      throw new Error("Esta clase se dio de alta sin la lista: ningún alumno tiene número de lista. Di qué número de lista tiene el primero que llega (el de su lista de clase), o añádelos sin la lista. No he creado nada.");
+    }
+    if (deLaLista && desde + deLaLista.length - 1 > LISTA.mayor) throw new Error("Con " + deLaLista.length + " alumnos más desde el " + desde + ", el número de lista pasaría de " + LISTA.mayor + ". No he creado nada.");
+    if (deLaLista) {
+      for (let k = 0; k < deLaLista.length; k++) {
+        if (numeros[desde + k]) throw new Error("El número de lista " + (desde + k) + " ya lo tiene otro alumno de la clase. No he creado nada.");
+      }
+    }
+    const personas = deLaLista ? deLaLista.map(function (iniciales, i) { return { iniciales: iniciales, lista: desde + i }; }) : null;
+    const r = crearUsuarios(ctx, { aula: clase.aula, curso: clase.curso, yaEstan: yaEstan }, cuantos, "", personas);
+    if (personas) r.conLista = true;
     // La clase tiene ahora más alumnos (si se sabía cuántos tenía).
     if (clase.alumnos) {
       const clases = abrirTabla(ctx, "Clases"), fila = indicesDonde(columnaDe(ctx, clases, "aula"), function (a) { return a === clase.aula; })[0];
@@ -303,50 +369,82 @@ export function regenerarTarjetas(entorno, datos) {
      - «Cerrar el curso»: se quedan hasta que se borra el libro entero (siete pasos), como todo lo demás.
      - «Copia de lo de este alumno»: van en la copia. Es lo que se da a una familia que pide ver los datos de su hijo,
        y las iniciales son un dato suyo que está en el libro: esconderlas sería no darle todo (documento 04).
-   «lista» es [{ usuario, iniciales }], uno o muchos, todos de la clase «aula». Unas iniciales vacías las borran.
+   «lista» es [{ usuario, iniciales, lista }], uno o muchos, todos de la clase «aula». Unas iniciales vacías las
+   borran. «lista» (el número de lista, opcional) corrige el número de lista de ese alumno: un entero del 1 al 99, o
+   vacío para quitarlo. Si un elemento trae «lista» y no trae «iniciales», sus iniciales no se tocan.
    O se ponen todas o ninguna. Los mensajes de error no repiten nunca las iniciales tecleadas. */
 export function ponerIniciales(entorno, datos) {
   const ctx = nuevoContexto(entorno), d = datos || {}, aula = String(d.aula || "");
   const lista = Array.isArray(d.lista) ? d.lista : [];
   if (!lista.length) throw new Error("No hay ningún usuario con sus iniciales.");
   if (lista.length > 60) throw new Error("De una vez se pueden poner las iniciales de 60 usuarios como mucho.");
-  const pedidas = {}, orden = [];
+  const pedidas = {}, numeros = {}, orden = [];
   lista.forEach(function (x, i) {
     const usuario = texto(x && x.usuario);
     if (!FORMA_USUARIO.test(usuario)) throw new Error("La línea " + (i + 1) + " no trae un usuario que se entienda (como ardilla-87).");
-    const iniciales = inicialesLimpias(x.iniciales);
-    if (iniciales === null) throw new Error("Las iniciales de " + usuario + " no valen: solo letras, puntos y espacios, hasta 12 caracteres (por ejemplo, A.G.M.).");
-    if (usuario in pedidas && pedidas[usuario] !== iniciales) throw new Error(usuario + " sale dos veces, con iniciales distintas. Déjalo una sola vez.");
-    if (!(usuario in pedidas)) orden.push(usuario);
-    pedidas[usuario] = iniciales;
+    const conNumero = Object.prototype.hasOwnProperty.call(x, "lista"), conIniciales = !conNumero || Object.prototype.hasOwnProperty.call(x, "iniciales");
+    if (conIniciales) {
+      const iniciales = inicialesLimpias(x.iniciales);
+      if (iniciales === null) throw new Error("Las iniciales de " + usuario + " no valen: solo letras, puntos y espacios, hasta 12 caracteres (por ejemplo, A.G.M.).");
+      if (usuario in pedidas && pedidas[usuario] !== iniciales) throw new Error(usuario + " sale dos veces, con iniciales distintas. Déjalo una sola vez.");
+      pedidas[usuario] = iniciales;
+    }
+    if (conNumero) {
+      const n = listaLimpia(x.lista);
+      if (n === null) throw new Error("El número de lista de " + usuario + " no vale: tiene que ser un número entero del " + LISTA.menor + " al " + LISTA.mayor + ".");
+      if (usuario in numeros && numeros[usuario] !== n) throw new Error(usuario + " sale dos veces, con números de lista distintos. Déjalo una sola vez.");
+      numeros[usuario] = n;
+    }
+    if (orden.indexOf(usuario) < 0) orden.push(usuario);
   });
   return conTurno(ctx, function () {
     claseDelLibro(ctx, aula);
-    // En un libro de antes, abrir «Alumnos» con el turno cogido le pone la columna «iniciales» al lado de «usuario».
-    const alumnos = abrirTabla(ctx, "Alumnos"), c = columnasDe(ctx, alumnos, ["usuario", "aula", "estado", "iniciales"]), sitio = {};
+    // En un libro de antes, abrir «Alumnos» con el turno cogido le pone las columnas «iniciales» y «lista» al lado de «usuario».
+    const alumnos = abrirTabla(ctx, "Alumnos"), c = columnasDe(ctx, alumnos, ["usuario", "aula", "estado", "iniciales", "lista"]), sitio = {};
     c.usuario.forEach(function (u, i) { if (texto(c.aula[i]) === aula && !(texto(u) in sitio)) sitio[texto(u)] = i; });
     const fuera = orden.filter(function (u) { return !(u in sitio); });
     if (fuera.length) throw new Error((fuera.length === 1 ? "Este usuario no es" : "Estos usuarios no son") + " de la clase " + aula.split("-")[0] + " (" + aula + "): " + fuera.join(", ") + ". No he cambiado nada.");
-    const pantalla = orden.filter(function (u) { return pedidas[u] !== "" && texto(c.estado[sitio[u]]).toLowerCase() === "pantalla"; });
-    if (pantalla.length) throw new Error(pantalla[0] + " es el usuario de la pantalla de la clase: no lleva iniciales. No he cambiado nada.");
-    const cambian = orden.filter(function (u) { return texto(c.iniciales[sitio[u]]) !== pedidas[u]; });
-    // Las filas de una clase suelen estar seguidas: se escriben de una vez las que lo están.
-    const filas = cambian.map(function (u) { return sitio[u]; }).sort(function (a, b) { return a - b; }), valor = {};
-    cambian.forEach(function (u) { valor[sitio[u]] = pedidas[u]; });
-    let k = 0;
-    while (k < filas.length) {
-      let fin = k;
-      while (fin + 1 < filas.length && filas[fin + 1] === filas[fin] + 1) fin++;
-      ponerColumna(ctx, alumnos, "iniciales", filas[k] + 1, filas.slice(k, fin + 1).map(function (i) { return valor[i]; }));
-      k = fin + 1;
-    }
+    const esPantalla = function (u) { return texto(c.estado[sitio[u]]).toLowerCase() === "pantalla"; };
+    const pantalla = orden.filter(function (u) { return esPantalla(u) && ((u in pedidas && pedidas[u] !== "") || (u in numeros && numeros[u] !== "")); });
+    if (pantalla.length) throw new Error(pantalla[0] + " es el usuario de la pantalla de la clase: no lleva iniciales ni número de lista. No he cambiado nada.");
+    // Dos alumnos de la clase con el mismo número de lista, tal como quedaría: no se guarda nada.
+    const quedaria = {};
+    c.usuario.forEach(function (u, i) {
+      const usuario = texto(u);
+      if (texto(c.aula[i]) !== aula || sitio[usuario] !== i) return;
+      const n = usuario in numeros ? numeros[usuario] : listaLimpia(c.lista[i]);
+      if (n) (quedaria[n] = quedaria[n] || []).push(usuario);
+    });
+    Object.keys(numeros).forEach(function (u) {
+      const n = numeros[u];
+      if (n && quedaria[n].length > 1) throw new Error("El número de lista " + n + " lo tendrían " + quedaria[n].slice().sort().join(" y ") + ". Cada alumno de la clase tiene el suyo. No he cambiado nada.");
+    });
+    const cambianIniciales = orden.filter(function (u) { return u in pedidas && texto(c.iniciales[sitio[u]]) !== pedidas[u]; });
+    const cambianNumero = orden.filter(function (u) { return u in numeros && texto(c.lista[sitio[u]]) !== String(numeros[u]); });
+    escribirPorTramos(ctx, alumnos, "iniciales", cambianIniciales.map(function (u) { return [sitio[u], pedidas[u]]; }));
+    escribirPorTramos(ctx, alumnos, "lista", cambianNumero.map(function (u) { return [sitio[u], numeros[u]]; }));
+    const cambian = orden.filter(function (u) { return cambianIniciales.indexOf(u) >= 0 || cambianNumero.indexOf(u) >= 0; });
     return {
       aula: aula, cambiadas: cambian.length, iguales: orden.length - cambian.length,
-      puestas: cambian.filter(function (u) { return pedidas[u] !== ""; }).length,
-      borradas: cambian.filter(function (u) { return pedidas[u] === ""; }).length,
+      puestas: cambianIniciales.filter(function (u) { return pedidas[u] !== ""; }).length,
+      borradas: cambianIniciales.filter(function (u) { return pedidas[u] === ""; }).length,
+      numeros: cambianNumero.length,
       usuarios: cambian.slice().sort(),
     };
   });
+}
+// Escribe unos valores en una columna, fila a fila («cambios» es [[índice desde 0, valor]]). Las filas de una clase
+// suelen estar seguidas: se escriben de una vez las que lo están.
+function escribirPorTramos(ctx, t, campo, cambios) {
+  const filas = cambios.map(function (x) { return x[0]; }).sort(function (a, b) { return a - b; }), valor = {};
+  cambios.forEach(function (x) { valor[x[0]] = x[1]; });
+  let k = 0;
+  while (k < filas.length) {
+    let fin = k;
+    while (fin + 1 < filas.length && filas[fin + 1] === filas[fin] + 1) fin++;
+    ponerColumna(ctx, t, campo, filas[k] + 1, filas.slice(k, fin + 1).map(function (i) { return valor[i]; }));
+    k = fin + 1;
+  }
 }
 
 /* ── Desbloquear ──────────────────────────────────────────────── */
@@ -514,16 +612,35 @@ export function copiaDeAlumno(entorno, datos) {
   });
 }
 
+// Al borrar a un alumno, la clase tiene uno menos (la columna «alumnos» de «Clases», la que dijo el maestro): si no,
+// la página contaría una tarjeta de reserva sin estrenar que no existe. No se resta por la pantalla, ni por lo que
+// parece una tarjeta de reserva: sin número de lista en una clase que sí los tiene, y sin nada jugado.
+function quitarUnoDeLaCuenta(ctx, aula, fila, borradas) {
+  if (!fila || texto(fila.estado) === "pantalla") return;
+  const clases = abrirTabla(ctx, "Clases");
+  if (!clases.col.alumnos) return;
+  const sitio = indicesDonde(columnaDe(ctx, clases, "aula"), function (a) { return a === aula; })[0];
+  if (!sitio) return;
+  const dichos = Number(filasDe(ctx, clases, [sitio])[0].alumnos);
+  if (!(dichos > 0)) return;
+  const alumnos = abrirTabla(ctx, "Alumnos"), c = columnasDe(ctx, alumnos, ["aula", "lista"]);
+  const claseConNumeros = c.aula.some(function (a, i) { return texto(a) === aula && !!listaLimpia(c.lista[i]); });
+  const jugado = ["Sesiones", "Notas", "Destrezas", "Evidencias", "Partidas"].some(function (n) { return borradas[n] > 0; });
+  if (claseConNumeros && !listaLimpia(fila.lista) && !jugado) return;
+  ponerCampos(ctx, clases, sitio, { alumnos: dichos - 1 });
+  olvidar(ctx, "clases");
+}
+
 // «Borrar a este alumno»: quita sus filas de todas las pestañas. Devuelve lo que queda por hacer a mano.
 export function borrarAlumno(entorno, datos) {
   const ctx = nuevoContexto(entorno), usuario = texto(datos.usuario);
   if (!FORMA_USUARIO.test(usuario)) throw new Error("Ese usuario no tiene la forma esperada.");
   return conTurno(ctx, function () {
     const borradas = {};
-    let aula = "";
+    let aula = "", alumnoBorrado = null;
     PESTANAS_CON_USUARIO.forEach(function (nombre) {
       const r = filasDeUsuario(ctx, nombre, usuario);
-      if (nombre === "Alumnos" && r.indices.length) aula = texto(filasDe(ctx, r.t, [r.indices[0]])[0].aula);
+      if (nombre === "Alumnos" && r.indices.length) { alumnoBorrado = filasDe(ctx, r.t, [r.indices[0]])[0]; aula = texto(alumnoBorrado.aula); }
       borradas[nombre] = r.indices.length;
       borrarFilasDe(ctx, r.t, r.indices);
     });
@@ -538,6 +655,7 @@ export function borrarAlumno(entorno, datos) {
         borradas[PARA_SENECA.nombre] = suyas.length;
       }
     }
+    if (aula) quitarUnoDeLaCuenta(ctx, aula, alumnoBorrado, borradas);
     olvidarUsuario(ctx, usuario, aula);
     const pasos = [
       "Borra su fila de tu llave (la hoja del maestro en papel, o la hoja de cálculo tuya donde la tengas) y de tu copia de contraseñas.",
@@ -625,13 +743,15 @@ export function actualizarResumen(entorno) {
       if (tipo === "propuesta") grupos[k].delJuego = notaEntera(valor); else grupos[k].decimas.push(Math.round(valor * 10));
     });
 
-    // Las iniciales de cada usuario, de «Alumnos» (solo las que tienen la forma de unas iniciales).
-    const alumnosDelLibro = abrirTabla(ctx, "Alumnos"), ci = columnasDe(ctx, alumnosDelLibro, ["usuario", "iniciales"]), iniciales = {};
-    let inicialesRaras = 0;
+    // Las iniciales y el número de lista de cada usuario, de «Alumnos» (solo lo que tiene la forma de unas iniciales
+    // o de un número de lista).
+    const alumnosDelLibro = abrirTabla(ctx, "Alumnos"), ci = columnasDe(ctx, alumnosDelLibro, ["usuario", "iniciales", "lista"]), iniciales = {}, numerosDeLista = {};
+    let inicialesRaras = 0, listasRaras = 0;
     ci.usuario.forEach(function (u, i) {
-      const limpias = inicialesLimpias(texto(ci.iniciales[i]));
+      const limpias = inicialesLimpias(texto(ci.iniciales[i])), n = listaLimpia(ci.lista[i]);
       if (limpias === null) inicialesRaras++;
-      if (texto(u)) iniciales[texto(u)] = limpias || "";
+      if (n === null) listasRaras++;
+      if (texto(u)) { iniciales[texto(u)] = limpias || ""; if (n) numerosDeLista[texto(u)] = n; }
     });
 
     const resumen = abrirTabla(ctx, "Resumen"), filasResumen = filasDe(ctx, resumen, todas(resumen)), sitio = {};
@@ -697,7 +817,7 @@ export function actualizarResumen(entorno) {
     }
     anadirFilas(ctx, resumen, nuevas);
 
-    const filasParaSeneca = rehacerParaSeneca(ctx, clases, orden.map(function (k) { return grupos[k]; }), iniciales);
+    const filasParaSeneca = rehacerParaSeneca(ctx, clases, orden.map(function (k) { return grupos[k]; }), iniciales, numerosDeLista);
     const limpiados = limpiarAccesos(ctx);
 
     // Lo que conviene mirar, en «Avisos» (se fija la cuenta: repetir el resumen no la hace crecer).
@@ -738,7 +858,7 @@ export function actualizarResumen(entorno) {
     const r = {
       filas: orden.length, nuevas: nuevas.length, cambiadas: cambiadas, sinFechas: Object.keys(sinFechas), fechas: sinFechas, sinCriterio: sinCriterio,
       separadas: Object.keys(separadas).length, solas: Object.keys(solas).length, copiadas: nCopiadas, atrasadas: Object.keys(atrasadas).length,
-      paraSeneca: filasParaSeneca, limpiados: limpiados, inicialesRaras: inicialesRaras,
+      paraSeneca: filasParaSeneca, limpiados: limpiados, inicialesRaras: inicialesRaras, listasRaras: listasRaras,
     };
     r.mensaje = mensajeDelResumen(r);
     return r;
@@ -754,6 +874,7 @@ function mensajeDelResumen(r) {
   if (revisar) partes.push("Hay " + revisar + (revisar === 1 ? " aviso" : " avisos") + " en la pestaña Avisos sobre notas que propone un juego y que no se dan por buenas (se separan mucho de la media, o no hay nada jugado que las respalde). En «Resumen» su «origen» dice «revisar» y su «nota» está vacía: decide tú en «nota_maestro».");
   if (r.atrasadas) partes.push("Han llegado notas con fecha de varios días antes de su llegada (" + r.atrasadas + (r.atrasadas === 1 ? " aviso" : " avisos") + " en la pestaña Avisos). Es normal si un ordenador tardó en subirlas.");
   if (r.inicialesRaras) partes.push((r.inicialesRaras === 1 ? "Un alumno tiene" : r.inicialesRaras + " alumnos tienen") + " en la columna «iniciales» de «Alumnos» algo que no son unas iniciales (solo letras, puntos y espacios, hasta 12). En «Resumen» y «Para Séneca» salen vacías. Corrígelas en la página del maestro.");
+  if (r.listasRaras) partes.push((r.listasRaras === 1 ? "Un alumno tiene" : r.listasRaras + " alumnos tienen") + " en la columna «lista» de «Alumnos» algo que no es un número de lista (un número entero del 1 al 99). En «Para Séneca» sale vacío. Corrígelo en la ficha del alumno, en la página del maestro.");
   if (r.sinCriterio) partes.push(r.sinCriterio + " notas de la pestaña Notas no entran en el resumen porque no tienen criterio (columna «codigo» vacía). Se quedan guardadas en «Notas».");
   if (r.sinFechas.length) {
     partes.push("No he podido calcular estas clases: " + r.sinFechas.map(function (aula) {
@@ -769,25 +890,30 @@ function mensajeDelResumen(r) {
    dada por buena, o la «nota_maestro» de una fila del Resumen, sustituye a las notas de ese juego con su mismo peso).
    Si alguna fila del Resumen de esa casilla está en «revisar» y sin «nota_maestro», la casilla dice «revisar».
 
-   El programa la rehace entera cada vez. Las filas van por orden alfabético de usuario, igual que el índice de la
-   hoja del maestro en papel. Detrás del usuario van sus iniciales, si el maestro las ha puesto en «Alumnos». El número de lista NO está aquí (no entra en el buzón: diseño, apartado 9.2). Solo si
-   el maestro decide añadir él una columna titulada «lista» a esta pestaña, el programa la respeta: la pone la
-   primera, conserva lo que escriba por clase y usuario, y ordena las filas por ella. */
-function rehacerParaSeneca(ctx, clases, grupos, iniciales) {
+   El programa la rehace entera cada vez. Detrás del usuario van sus iniciales, si el maestro las ha puesto en «Alumnos».
+   El número de lista (decisión de Pablo del 30-11-2026): en cuanto algún alumno tiene el suyo en la columna «lista» de
+   «Alumnos» (lo pone el alta desde la lista de clase), sale solo, en una columna «lista» la primera, y las filas de
+   cada clase y trimestre van por número de lista (los que no lo tienen, detrás, por usuario). Si ninguno lo tiene,
+   la pestaña es como antes: sin esa columna y por orden alfabético de usuario, igual que el índice de la hoja del
+   maestro en papel. Si el maestro había añadido él a mano una columna «lista» aquí, se conserva lo que escribió para
+   quien no tenga número en «Alumnos». */
+function rehacerParaSeneca(ctx, clases, grupos, iniciales, numerosDeLista) {
   const almacen = ctx.e.almacen, nombre = PARA_SENECA.nombre;
-  // Si el maestro ha añadido la columna «lista», lo que tenga escrito en ella.
-  const listas = {};
-  let antes = { filas: 0, columnas: 0 }, conLista = false;
+  // Si el maestro ha añadido él la columna «lista», lo que tenga escrito en ella. Si la columna la puso el programa
+  // (lo recuerda la caja: «listaEnSeneca»), lo que hay ahí lo escribió él mismo desde «Alumnos» y no vale como escrito
+  // a mano: si no, un número quitado o corregido en «Alumnos» seguiría saliendo para siempre.
+  const listas = {}, delPrograma = ctx.e.caja.leer("listaEnSeneca") === "programa";
+  let antes = { filas: 0, columnas: 0 }, conLista = false, habiaColumna = false;
   if (almacen.existe(nombre)) {
     antes = almacen.tamano(nombre);
     if (antes.filas >= 1 && antes.columnas) {
       const m = almacen.leer(nombre, 1, 1, antes.filas, antes.columnas), cab = m[0].map(texto);
       const cl = cab.indexOf(PARA_SENECA.delMaestro), ca = cab.indexOf("aula"), cu = cab.indexOf("usuario");
-      conLista = cl >= 0;
-      if (cl >= 0 && ca >= 0 && cu >= 0) m.slice(1).forEach(function (f) { const k = texto(f[ca]) + "|" + texto(f[cu]); if (texto(f[cl]) !== "" && !(k in listas)) listas[k] = f[cl]; });
+      habiaColumna = cl >= 0;
+      conLista = habiaColumna && !delPrograma;
+      if (conLista && ca >= 0 && cu >= 0) m.slice(1).forEach(function (f) { const k = texto(f[ca]) + "|" + texto(f[cu]); if (texto(f[cl]) !== "" && !(k in listas)) listas[k] = f[cl]; });
     }
   }
-  const fijas = conLista ? [PARA_SENECA.delMaestro].concat(PARA_SENECA.fijas) : PARA_SENECA.fijas;
   // Casillas: aula | trimestre | usuario → código → { suma (en décimas), peso, revisar }
   const casillas = {}, codigos = {}, trimestresDeAula = {};
   grupos.forEach(function (g) {
@@ -813,7 +939,10 @@ function rehacerParaSeneca(ctx, clases, grupos, iniciales) {
   Object.keys(trimestresDeAula).sort().forEach(function (aula) {
     Object.keys(trimestresDeAula[aula]).sort().forEach(function (trimestre) {
       Object.keys(deAula[aula] || {}).forEach(function (usuario) {
-        const lista = aula + "|" + usuario in listas ? listas[aula + "|" + usuario] : "", c = casillas[[aula, trimestre, usuario].join("|")] || {};
+        // El de «Alumnos» manda; si no hay, lo que el maestro escribiera a mano aquí.
+        const delLibro = (numerosDeLista || {})[usuario] || "", aMano = aula + "|" + usuario in listas ? listas[aula + "|" + usuario] : "";
+        const lista = delLibro !== "" ? delLibro : aMano, c = casillas[[aula, trimestre, usuario].join("|")] || {};
+        if (delLibro !== "") conLista = true;
         filas.push({ aula: aula, trimestre: Number(trimestre), usuario: usuario, lista: lista, orden: numero(lista) === "" ? Infinity : numero(lista),
           celdas: columnas.map(function (cod) {
             const x = c[cod];
@@ -828,6 +957,11 @@ function rehacerParaSeneca(ctx, clases, grupos, iniciales) {
     return a.aula !== b.aula ? (a.aula < b.aula ? -1 : 1) : a.trimestre !== b.trimestre ? a.trimestre - b.trimestre
       : a.orden !== b.orden ? (a.orden < b.orden ? -1 : 1) : a.usuario < b.usuario ? -1 : a.usuario > b.usuario ? 1 : 0;
   });
+  // La columna la pone ahora el programa (no estaba, o era suya): lo recuerda para la próxima vez.
+  if (conLista && !habiaColumna && !delPrograma) ctx.e.caja.escribir("listaEnSeneca", "programa");
+  // Si ya no la pone (nadie tiene número en «Alumnos»), la columna desaparece y lo olvida.
+  else if (!conLista && delPrograma) ctx.e.caja.escribir("listaEnSeneca", "");
+  const fijas = conLista ? [PARA_SENECA.delMaestro].concat(PARA_SENECA.fijas) : PARA_SENECA.fijas;
   const cabecera = fijas.concat(columnas);
   const matriz = [cabecera].concat(filas.map(function (f) { return (conLista ? [f.lista] : []).concat([f.aula.split("-")[0], f.aula, f.trimestre, f.usuario, (iniciales || {})[f.usuario] || ""], f.celdas); }));
   if (!almacen.existe(nombre)) almacen.crear(nombre, cabecera, {});

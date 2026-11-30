@@ -3,8 +3,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { nombreDeUsuario, tablaDe, soloColumnas, diasEntre, diaLeido, haceCuanto, resumenDelLibro, pegaDeClaseNueva, textoParaLaLlave,
   esPuertaDeAlumnos, finalDeLaPuerta, COLUMNAS_QUE_SE_LEEN, PASOS_PARA_BORRAR_EL_CURSO, ANIMALES_CON_TILDE, bloqueadoHasta, avisosDeClaseNueva, titulosDeTarjetas, estadoDeFechas,
-  inicialesLimpias, casaConLaBusqueda, lineasDeIniciales, leerLineasDeIniciales, pareceUnNombre } from "../vista.js";
-import { inicialesLimpias as inicialesDelPrograma } from "../../nucleo/utiles.js";
+  inicialesLimpias, casaConLaBusqueda, lineasDeIniciales, leerLineasDeIniciales, pareceUnNombre, listaLimpia, leerListaDeClase, mayorNumeroDeLista } from "../vista.js";
+import { inicialesLimpias as inicialesDelPrograma, listaLimpia as listaDelPrograma } from "../../nucleo/utiles.js";
 import { nombreDeUsuario as nombreEnElJuego } from "../../cliente/cuaderno.js";
 import { ANIMALES } from "../../nucleo/palabras.js";
 import { direccionDePruebas, elegirConexion, conexionDePruebas, conexionDeLaHoja } from "../conexion.js";
@@ -138,7 +138,7 @@ test("el resumen del libro: clases, usuarios y quién ha jugado", () => {
   const [quinto, tercero] = r.clases;
   assert.deepEqual(quinto.usuarios.map(u => u.usuario), ["lince-27", "nutria-52", "pantalla-5b", "zorro-61"]);   // por orden alfabético, no el de la hoja
   const lince = quinto.usuarios[0], nutria = quinto.usuarios[1];
-  assert.deepEqual({ ...lince }, { usuario: "lince-27", iniciales: "", inicialesRaras: false, estado: "activo", figura: 4, alta: "2026-12-01", cambiada: "2026-12-01", cerrado: "",
+  assert.deepEqual({ ...lince }, { usuario: "lince-27", iniciales: "", inicialesRaras: false, lista: "", estado: "activo", figura: 4, alta: "2026-12-01", cambiada: "2026-12-01", cerrado: "",
     bloqueadoHasta: "09:47 (desde el aula)", guardadoHoy: "10:52",
     ultimoDia: "2027-01-12", ultimoDonde: "aula", diasEnTotal: 3, dias7: 2, minutos7: 44, juegos: ["lalupa", "verbopolis"] });
   // «Último guardado de hoy»: la hora más tardía a la que llegó algo suyo desde el aula. Lo de casa llega sin hora y no cuenta.
@@ -383,6 +383,75 @@ test("las iniciales: lo escrito a mano en el libro que no son unas iniciales no 
 test("las iniciales: la vista previa avisa de lo que parece un nombre, sin impedir guardarlo", () => {
   for (const v of ["ANA RUIZ", "Ana R.", "LUCÍA PÉREZ", "A. Ruiz"]) assert.equal(pareceUnNombre(v), true, v);
   for (const v of ["A.G.M.", "AGM", "a.g.m.", "Ñ Ü", "Á.É.Í.Ó.Ú.", "J.M.G.L."]) assert.equal(pareceUnNombre(v), false, v);
+  // Nombres en mayúsculas hechos de palabras cortas (lo que una sesión podría copiar de la foto por error): también.
+  for (const v of ["ANA", "EVA LUZ", "ANA GIL REY", "LUZ PAZ", "IAN REY", "MIA", "eva"]) assert.equal(pareceUnNombre(v), true, v);
+  // Las iniciales que propone la guía de sesión (como mucho dos letras por trozo) y las juntas sin puntos, no.
+  for (const v of ["A.G.MA.", "AL.G.MA.", "Í.N.Á.", "E.D.", "Y.L.", "JML", "AGM", "L.S.A.R."]) assert.equal(pareceUnNombre(v), false, v);
   const r = leerLineasDeIniciales("erizo-59 Ana Ruiz\nlince-27 A.G.M.", [{ usuario: "erizo-59", iniciales: "" }, { usuario: "lince-27", iniciales: "" }]);
   assert.deepEqual(r.cambios.map(c => [c.usuario, c.ahora, c.pareceNombre]), [["erizo-59", "ANA RUIZ", true], ["lince-27", "A.G.M.", false]]);
+});
+
+/* ── El alta desde la lista de clase (decisión de Pablo del 30-11-2026) ── */
+test("el número de lista: la página y el programa de la hoja aceptan exactamente lo mismo", () => {
+  for (const v of [1, 7, 99, 0, 100, -1, 7.5, "7", " 7 ", "07", "007", "7.", "7B", "siete", "", "  ", undefined, null, true, {}, [7], NaN, Infinity]) {
+    assert.deepEqual(listaLimpia(v), listaDelPrograma(v), JSON.stringify(v));
+  }
+});
+
+test("la lista de la clase: una línea por alumno, en orden; el número de delante se quita y las vacías no cuentan", () => {
+  const texto = ["1. A.G.M.", "", "2 l.r.s.", "3) M.P.", "4.-B.C.", "   N.O.   ", "6 A.G.M."].join("\n");
+  const r = leerListaDeClase(texto);
+  assert.deepEqual(r.personas.map(p => [p.lista, p.iniciales]), [[1, "A.G.M."], [2, "L.R.S."], [3, "M.P."], [4, "B.C."], [5, "N.O."], [6, "A.G.M."]]);
+  assert.deepEqual(r.malas, []);
+  assert.deepEqual(r.repetidas, ["A.G.M."]);
+  assert.deepEqual(r.personas.map(p => p.repetida), [true, false, false, false, false, true]);
+  assert.deepEqual(r.descuadres, []);
+  assert.equal(r.demasiadas, false);
+});
+
+test("la lista de la clase: las líneas que no valen no llevan número, y un número escrito que no casa se avisa", () => {
+  const r = leerListaDeClase(["1. A.B.", "2. Ana García López", "3. C.D.", "4.", "5. E.F. 5B", "6. Rosa Mar"].join("\n"));
+  assert.deepEqual(r.personas.map(p => [p.lista, p.iniciales, p.escrito]), [[1, "A.B.", 1], [2, "C.D.", 3], [3, "ROSA MAR", 6]]);
+  assert.deepEqual(r.malas.map(m => [m.linea, m.motivo]), [
+    [2, "Es demasiado largo para unas iniciales (hasta 12 letras, puntos y espacios)."],
+    [4, "Faltan las iniciales."],
+    [5, "No son unas iniciales: solo letras, puntos y espacios (por ejemplo, A.G.M.)."],
+  ]);
+  assert.deepEqual(r.descuadres, [{ linea: 3, escrito: 3, lista: 2 }, { linea: 6, escrito: 6, lista: 3 }]);
+  assert.deepEqual(r.personas.map(p => p.pareceNombre), [false, false, true], "«Rosa Mar» parece un nombre");
+});
+
+test("la lista de la clase al añadir alumnos: sigue desde el mayor número y avisa de iniciales que ya hay en la clase", () => {
+  const usuarios = [{ usuario: "lince-27", iniciales: "A.B.", lista: 3 }, { usuario: "nutria-52", iniciales: "", lista: 12 }, { usuario: "zorro-61", iniciales: "C.D.", lista: "" }];
+  assert.equal(mayorNumeroDeLista(usuarios), 12);
+  assert.equal(mayorNumeroDeLista([]), 0);
+  const r = leerListaDeClase("E.F.\nc.d.", { desde: 13, yaEnLaClase: usuarios.map(u => u.iniciales) });
+  assert.deepEqual(r.personas.map(p => [p.lista, p.iniciales, p.repetida]), [[13, "E.F.", false], [14, "C.D.", true]]);
+  assert.deepEqual(r.repetidas, ["C.D."]);
+  assert.equal(leerListaDeClase("A.\nB.", { desde: 99 }).demasiadas, true, "el número de lista no pasa de 99");
+  assert.equal(leerListaDeClase(Array(41).fill("A.").join("\n")).demasiadas, true);
+});
+
+test("el número de lista: se lee de «Alumnos», ordena la clase y se puede buscar", () => {
+  const r = resumenDelLibro({
+    Clases: [["aula", "curso", "estado"], ["4A-k7m2", "4", "abierta"]],
+    Alumnos: [["usuario", "iniciales", "lista", "aula", "estado"], ["zorro-61", "Z.Z.", 1, "4A-k7m2", "activo"], ["lince-27", "L.L.", "2", "4A-k7m2", "activo"],
+      ["ardilla-87", "", "", "4A-k7m2", "activo"], ["nutria-52", "", "siete", "4A-k7m2", "activo"], ["pantalla-4a", "", "", "4A-k7m2", "pantalla"]],
+  }, "2027-01-12");
+  const us = r.clases[0].usuarios;
+  assert.deepEqual(us.map(u => [u.usuario, u.lista]), [["zorro-61", 1], ["lince-27", 2], ["ardilla-87", ""], ["nutria-52", ""], ["pantalla-4a", ""]]);
+  assert.ok(casaConLaBusqueda(us[1], "2"));
+  assert.ok(!casaConLaBusqueda(us[0], "2"));
+  assert.ok(casaConLaBusqueda(us[1], "27"), "y sigue buscando por el número del usuario");
+  assert.ok(COLUMNAS_QUE_SE_LEEN.Alumnos.includes("lista"));
+});
+
+test("las tarjetas de alumnos añadidos desde la lista dicen que van por número de lista", () => {
+  const c = titulosDeTarjetas({ numeradas: false, conLista: true, tarjetas: [{ tarjeta: 0, usuario: "lince-27", clave: "x", lista: 25 }] });
+  assert.equal(c.numeradas, false);
+  assert.deepEqual(c.titulos, ["Tarjeta añadida"]);
+  assert.match(c.aviso, /por número de lista/);
+  const n = titulosDeTarjetas({ numeradas: false, soloClaves: true, conLista: true, tarjetas: [{ tarjeta: 0, usuario: "lince-27", clave: "x" }] });
+  assert.equal(n.soloClaves, true);
+  assert.match(n.aviso, /por número de lista/);
 });

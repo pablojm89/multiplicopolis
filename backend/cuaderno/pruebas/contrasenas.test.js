@@ -56,7 +56,7 @@ for (const tipo of MONTAJES) {
     const enAccesos = m.tabla("Accesos").map(f => f.usuario).filter(u => !u.startsWith("pantalla")).join();
     assert.notEqual(porTarjeta, enAlumnos);
     assert.notEqual(enAlumnos, enAccesos);
-    assert.deepEqual(m.cabecera("Alumnos"), ["usuario", "iniciales", "aula", "curso", "estado", "figura", "alta", "desbloquear"]);
+    assert.deepEqual(m.cabecera("Alumnos"), ["usuario", "iniciales", "lista", "aula", "curso", "estado", "figura", "alta", "desbloquear"]);
   });
 
   prueba("la contraseña de un usuario no abre a otro, y las mayúsculas cuentan", () => {

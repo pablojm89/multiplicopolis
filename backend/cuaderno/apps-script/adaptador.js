@@ -12,8 +12,34 @@
 function doPost(e) {
   return textoDeRespuesta_(Cuaderno.atender(entorno_(), (e && e.postData && e.postData.contents) || ""));
 }
-function doGet() {
+// «?pagina=maestro» abre la página del maestro en una pestaña normal del navegador, pero SOLO a la cuenta dueña del
+// libro (y solo si está pegado el segundo archivo, maestro.gs). A cualquier otro le contesta exactamente lo mismo que
+// sin esa coletilla: así nadie sabe siquiera que la página existe.
+function doGet(e) {
+  var pedida = e && e.parameter ? e.parameter.pagina : "";
+  if (pedida === "maestro" && typeof paginaDelMaestroEnPestana_ === "function" && esElDueno_()) return paginaDelMaestroEnPestana_();
   return textoDeRespuesta_(Cuaderno.saludar(entorno_()));
+}
+// ¿Quien está usando ahora el programa es la cuenta con la que se ejecuta (la dueña del libro)? Google solo da el
+// correo de quien visita cuando puede; si no lo da (alguien sin cuenta, otra cuenta, un fallo), la respuesta es no.
+function esElDueno_() { return quienAbre_() === "dueno"; }
+// Lo mismo, distinguiendo por qué no: «dueno», «otro» o «sin-permiso» (Google no deja leer los correos, casi
+// seguro porque al dar permiso no se marcó «ver tu dirección de correo»: este programa la pide SOLO para esta
+// comprobación, y no la guarda ni la manda a ningún sitio).
+function quienAbre_() {
+  var quien, dueno;
+  try {
+    quien = String(Session.getActiveUser().getEmail() || "").trim().toLowerCase();
+    dueno = String(Session.getEffectiveUser().getEmail() || "").trim().toLowerCase();
+  } catch (x) { return "sin-permiso"; }
+  return quien !== "" && quien === dueno ? "dueno" : "otro";
+}
+// Desde el menú: si al dar permiso quedó alguna casilla sin marcar (Google deja darlos uno a uno), Google vuelve a
+// pedir los que falten antes de seguir (supuesto: lo dice la documentación de Google; sin probar en real).
+function pedirLosPermisosQueFalten_() {
+  if (typeof ScriptApp !== "undefined" && ScriptApp && typeof ScriptApp.requireAllScopes === "function" && ScriptApp.AuthMode) {
+    ScriptApp.requireAllScopes(ScriptApp.AuthMode.FULL);
+  }
 }
 function textoDeRespuesta_(objeto) {
   return ContentService.createTextOutput(JSON.stringify(objeto)).setMimeType(ContentService.MimeType.JSON);
@@ -297,6 +323,7 @@ function ponerCasillas_() {
 
 /* ── Órdenes del menú ─────────────────────────────────────────── */
 function menuPreparar() {
+  pedirLosPermisosQueFalten_();
   conAviso_(function () {
     var antes = Cuaderno.estadoDelLibro(entorno_()), opciones = {};
     if (!antes.preparado) {

@@ -121,6 +121,8 @@ Los demás: una contraseña equivocada no se contesta sin haber quedado apuntada
 
 Lo tuyo se hace **dentro del libro de Google**, identificado con tu cuenta. No existe ninguna «clave de maestro» en los juegos que abra los datos de la clase, y por tanto no hay ninguna que robar.
 
+**Desde el 30/11/2026 (decisión 54), la página del maestro también se abre en una pestaña normal del navegador:** el mismo programa, publicado en una segunda implementación «Página del maestro» («Ejecutar como: yo», «Quién tiene acceso: solo yo»), con `?pagina=maestro` al final; la guardas como marcador «Cuaderno · maestro» y su dirección no va nunca al repositorio. El programa solo enseña la página a la cuenta dueña del libro (el correo de quien visita, igual al de la cuenta con que se ejecuta); a cualquier otro, aunque lo pida en la dirección pública de la puerta, le contesta exactamente lo que la puerta contesta siempre. Las órdenes de la página también lo comprueban. Sigue sin haber clave de maestro: entra tu cuenta de Google. Es para que una sesión de Claude pueda manejar la página en tu Chrome.
+
 Hay dos maneras de mandar, y la diferencia importa:
 
 - **El menú «Cuaderno»** solo existe en un **ordenador**. Comprobado hoy en la documentación de Google: los añadidos del editor no funcionan en el móvil. Que el menú de un programa pegado en la hoja tampoco aparezca es el mismo mecanismo (supuesto muy probable, sin probar en real). Sirve para lo que se hace con calma.
@@ -209,23 +211,24 @@ Una fila por clase. Clave: `aula`. Es la lista de aulas que existen: el programa
 
 Una fila por usuario. Clave: `usuario` (no se repite en todo el libro). Las filas van en un orden al azar, que no es el de tu lista de clase.
 
-| usuario | iniciales | aula | curso | estado | figura | alta | ‖ | desbloquear |
-|---|---|---|---|---|---|---|---|---|
-| lince-27 | A.G.M. | 5B-k7m2 | 5 | activo | 4 | 2026-12-01 | ‖ | ☐ |
-| nutria-52 | | 5B-k7m2 | 5 | activo | 9 | 2026-12-01 | ‖ | ☐ |
-| pantalla-5b | | 5B-k7m2 | 5 | pantalla | 0 | 2026-12-01 | ‖ | ☐ |
+| usuario | iniciales | lista | aula | curso | estado | figura | alta | ‖ | desbloquear |
+|---|---|---|---|---|---|---|---|---|---|
+| lince-27 | A.G.M. | 1 | 5B-k7m2 | 5 | activo | 4 | 2026-12-01 | ‖ | ☐ |
+| nutria-52 | | | 5B-k7m2 | 5 | activo | 9 | 2026-12-01 | ‖ | ☐ |
+| pantalla-5b | | | 5B-k7m2 | 5 | pantalla | 0 | 2026-12-01 | ‖ | ☐ |
 
 - `estado`: `activo`, `baja` (ya no puede entrar) o `pantalla`. El usuario `pantalla` es el de la pizarra digital de esa clase, para lo que se juega sin jugador, como la ruleta de Educación Física. Su contraseña se teclea delante de todos, así que **el programa solo le admite evidencias**, con un tope diario, y nunca notas ni partidas.
 - `figura`: el número de una figurita genérica, para que el niño reconozca su usuario en la lista. No es un avatar suyo.
 - `desbloquear` (tuya): una casilla. Al marcarla, el programa quita el bloqueo de ese usuario y la desmarca.
 - `iniciales` (tuya, desde el 30/11/2026): las iniciales del alumno, inventadas en estos ejemplos. Las escribes en la página del maestro (o a mano en la celda). Apartado 2.3 bis.
-- **Aquí no se escribe ningún nombre ni número de lista.** Van en la llave (apartado 2.13). Las iniciales sí, desde el 30/11/2026.
+- `lista` (tuya, desde el 30/11/2026): el número de lista del alumno, del 1 al 99, si diste de alta la clase desde la lista. Apartado 2.3 ter.
+- **Aquí no se escribe ningún nombre.** Va en la llave (apartado 2.13). Las iniciales y el número de lista sí, desde el 30/11/2026.
 
 ### 2.3 bis Iniciales, decisión de Pablo del 30-11-2026
 
 Pablo quiere ver las iniciales de cada alumno junto a su usuario inventado, para controlar más rápido sin sacar el papel. Se respeta, con estas reglas:
 
-- **Dónde están:** columna `iniciales` de «Alumnos», justo después de `usuario`. «Actualizar resumen» las copia a «Resumen» y a «Para Séneca», también detrás de `usuario` (el orden de las filas de «Para Séneca» no cambia: por usuario, o por `lista` si la añades tú).
+- **Dónde están:** columna `iniciales` de «Alumnos», justo después de `usuario`. «Actualizar resumen» las copia a «Resumen» y a «Para Séneca», también detrás de `usuario` (el orden de las filas de «Para Séneca»: por número de lista si los alumnos lo tienen, apartado 2.3 ter; si no, por usuario).
 - **Quién las escribe:** solo el maestro. En la página del maestro, en la ficha de cada alumno o de golpe para una clase («Clases y tarjetas» → «Poner iniciales»: una línea por alumno, `ardilla-87 A.G.M.`, con vista previa y confirmación). También a mano en la celda; lo que no tenga forma de iniciales no se copia al resumen.
 - **Forma:** solo letras (también Á É Í Ó Ú Ü Ñ), puntos y espacios, hasta 12 caracteres. Se guardan en mayúsculas. La orden es `ponerIniciales` con `{ aula, lista: [{ usuario, iniciales }] }`; unas iniciales vacías las borran; o se ponen todas o ninguna, y los mensajes de error no repiten lo tecleado.
 - **Quién no las ve nunca:** los juegos, la biblioteca y la puerta. Ninguna acción (`hola`, `lista`, `entrar`, `guardar`) las lee ni las devuelve, tampoco en un mensaje de error, ni van a «Avisos», a «Accesos» ni a la memoria rápida. Una prueba automática las pone a todos los alumnos y comprueba que no salen en ninguna respuesta.
@@ -234,6 +237,15 @@ Pablo quiere ver las iniciales de cada alumno junto a su usuario inventado, para
 - **Si borras la columna:** los juegos siguen funcionando; el programa la vuelve a poner, vacía, la próxima vez que escribe. Para quitar las iniciales, vacía la columna (o quítalas en la página), no hace falta borrarla.
 - **La hoja de papel sigue existiendo como copia,** y sigue siendo tu llave si no pones iniciales.
 - **Lo que cambia en protección de datos:** las iniciales son un dato personal y, en una clase, casi un nombre. El libro deja de ser «sin ninguna identificación»: queda con las mismas condiciones de siempre (cuenta del centro, sin compartir, se borra entero cada curso), pero ya no se puede decir a la dirección ni a la DPD que no lleva nada que identifique. El documento `04` lo explica.
+
+### 2.3 ter Alta desde la lista de clase, decisión de Pablo del 30-11-2026
+
+Pablo: «Cuando esté con una clase, le daré a una sesión una foto de las listas para que me cree los cuadernos», y «este paso lo va a hacer siempre una sesión, no yo». Decisión 53.
+
+- **Cómo se da de alta:** en la página del maestro, al dar de alta una clase o al añadir alumnos, una caja «Lista de la clase» con las iniciales, una por línea, en el orden de la lista. Vista previa numerada con avisos (líneas que no valen y no llevan número, iniciales repetidas, «¿un nombre?», un número escrito delante que no casa) y confirmación. Cada línea es un usuario con sus iniciales y su número de lista; al añadir, la lista sigue desde el mayor número de la clase (en una clase dada de alta sin la lista, el maestro dice el número del primero: nunca se empieza en el 1 a escondidas). Si la clase ya existe o el grupo no casa con el curso, el «Sí» de la vista previa se apaga y crearla así pide otro botón. Las tarjetas van en ese orden: la tarjeta 1 es, de verdad, la del número 1. Las de reserva y la de la pantalla, sin nada. Lo hace una sesión de Claude a partir de la foto, con su guía (`backend/cuaderno/guias-de-sesion/CREAR-CLASES-DESDE-UNA-FOTO.md`).
+- **Dónde está el número:** columna `lista` de «Alumnos», detrás de `iniciales`. Es del maestro, como las iniciales: **la puerta no lo lee ni lo da en ninguna acción**, tampoco en errores ni en la memoria rápida. Se corrige en la ficha del alumno; dos alumnos de una clase no pueden tener el mismo desde la página.
+- **«Para Séneca»:** en cuanto algún alumno tiene número, sale la columna `lista` la primera y las filas van por ella (apartado 2.11 bis). Sin números, como antes.
+- **Protección de datos:** con el número de lista y las iniciales, quien vea el libro y tenga la lista de clase sabe de quién es cada fila. Las condiciones del libro no cambian (una cuenta, verificación en dos pasos, sin compartir, borrado cada curso); el documento `04` lo dice en su nota del principio.
 
 ### 2.4 Accesos (del programa)
 
@@ -397,7 +409,7 @@ La tabla para pasar notas. **Una fila por alumno y trimestre, una columna por cr
 - **Salen todos los alumnos de la clase, tengan nota o no,** en cada trimestre que tenga alguna nota. Sin la pantalla y sin los que están de baja.
 - **Detrás del usuario van sus iniciales,** si las has puesto (apartado 2.3 bis): con ellas ya sabes de quién es cada fila sin el papel.
 - **Las filas van por orden alfabético de usuario,** que es el mismo orden del índice que trae tu hoja del maestro en papel («Los mismos usuarios, por orden alfabético → tarjeta 7»). Si repartiste la tarjeta 1 al número 1 de lista, ese índice te da el número de lista de cada fila leyendo de arriba abajo.
-- **El número de lista no está, a propósito:** no entra en el buzón (apartado 9.2). Un probador pidió una columna para escribirlo, porque así las filas saldrían en el orden de Séneca. No se ha puesto por defecto, porque cambia lo que el libro guarda de los niños y eso lo decides tú (pregunta 15). Lo que sí hace el programa: **si tú añades a esta pestaña una columna titulada `lista`** y escribes ahí el número de cada alumno, la respeta: la pone la primera, la conserva cada vez que rehace la tabla, la repite en los tres trimestres y ordena las filas por ella. Antes de hacerlo, piensa que con el número de lista escrito el libro deja de ser anónimo para quien tenga la lista de clase.
+- **El número de lista (cambiado el 30/11/2026, decisión 53):** si los alumnos lo tienen en «Alumnos» (alta desde la lista, apartado 2.3 ter), la columna `lista` sale sola, la primera, y las filas van por ella. Lo que sigue es lo que se decidió antes y vale cuando nadie tiene número. **El número de lista no estaba, a propósito:** no entraba en el buzón (apartado 9.2). Un probador pidió una columna para escribirlo, porque así las filas saldrían en el orden de Séneca. No se ha puesto por defecto, porque cambia lo que el libro guarda de los niños y eso lo decides tú (pregunta 15). Lo que sí hace el programa: **si tú añades a esta pestaña una columna titulada `lista`** y escribes ahí el número de cada alumno, la respeta: la pone la primera, la conserva cada vez que rehace la tabla, la repite en los tres trimestres y ordena las filas por ella. Antes de hacerlo, piensa que con el número de lista escrito el libro deja de ser anónimo para quien tenga la lista de clase.
 - Las notas sin criterio (hoy, las de Multiplicópolis y Verbópolis) no salen aquí, igual que no salen en el «Resumen».
 - **Qué falta:** su forma está pensada para copiar a mano o para una herramienta que lea una tabla ancha. Qué espera exactamente tu herramienta sigue sin saberse (pregunta 6); cuando lo digas, se ajusta.
 
@@ -1176,7 +1188,7 @@ Este apartado aplica el documento `04`, que sigue mandando. No es un dictamen ju
 ### 9.2 Qué no entra nunca en el buzón
 
 - Nombre, apellidos o apodos reconocibles. (Las iniciales sí, desde el 30/11/2026, por decisión de Pablo: solo las escribe el maestro y la puerta no las lee ni las da. Apartado 2.3 bis.)
-- **El número de lista.** Tampoco escondido dentro de un código como `5B-12`, ni en el orden de las filas. (La única forma de que entre es que tú añadas a mano una columna `lista` en «Para Séneca», apartado 2.11 bis y pregunta 15. El programa no la crea.)
+- **El número de lista.** Tampoco escondido dentro de un código como `5B-12`, ni en el orden de las filas. *(Cambiado el 30/11/2026, decisión 53: entra en la columna `lista` de «Alumnos», solo para el maestro, cuando se da de alta la clase desde la lista; la puerta no lo lee ni lo da. Apartado 2.3 ter.)*
 - El nombre del centro o de la localidad, ni en las celdas ni en el título del libro.
 - Fecha de nacimiento, DNI, identificador de Séneca, correo, teléfono o dirección.
 - Fotos, voz o avatares dibujados.
@@ -1468,6 +1480,8 @@ Medido en la segunda ronda con una clase simulada de 25 contra el servidor de pr
 | 50 | **Las iniciales de cada alumno van en el libro, solo para el maestro** (apartado 2.3 bis): columna `iniciales` en «Alumnos», «Resumen» y «Para Séneca»; la puerta no las lee ni las da | Decisión de Pablo del 30/11/2026, para controlar más rápido. Cambia la decisión 4: el buzón sigue sin nombres ni número de lista, pero ya no sin ninguna identificación | Ya decidida |
 | 51 | **Las notas pasan a su Notion privado, por alumno y con iniciales,** con una sesión de Claude y su guía (apartado 7). A Notion no van nunca contraseñas, «Accesos», secretos, credencial, enlaces de clase ni la dirección de la puerta | Decisión de Pablo del 30/11/2026. Sustituye a la decisión 17 y a «copiar resúmenes a Notion» de la 33 | Ya decidida |
 | 52 | **El libro va en la cuenta personal de Google de Pablo,** con verificación en dos pasos, sin compartir y borrado cada curso (apartado 9.6). La prueba de quince minutos se hace con esa misma cuenta | Decisión de Pablo del 30/11/2026: la cuenta `@g.educaand.es` da muchos problemas. Sustituye a lo dicho de la cuenta en el apartado 9.6, en el paso A del 10.1 y en la decisión 20 | Ya decidida; no se vuelve a plantear |
+| 53 | **Alta desde la lista de clase, con el número de lista en «Alumnos»** (apartado 2.3 ter). Al dar de alta una clase o añadir alumnos se pegan las iniciales en el orden de la lista; cada usuario recibe sus iniciales y su número de lista (columna `lista`, del maestro, que la puerta no da nunca). «Para Séneca» sale por número de lista | Petición de Pablo del 30/11/2026: «le daré a una sesión una foto de las listas para que me cree los cuadernos», «este paso lo va a hacer siempre una sesión, no yo». Responde que sí a la pregunta 15 y cambia otra vez la decisión 4: el número de lista entra en el buzón, solo para el maestro | Ya decidida |
+| 54 | **La página del maestro, también como aplicación web propia, solo del dueño** (apartado 1.2): `?pagina=maestro` en una segunda implementación «solo yo», guardada como marcador; el programa solo la enseña a la cuenta dueña del libro y, a cualquier otro, contesta lo de siempre. Las órdenes de la página también lo comprueban. Para eso el programa pide un permiso más, «ver tu dirección de correo electrónico» (solo para comparar; no se guarda) | Para que una sesión de Claude la maneje en una pestaña normal del Chrome de Pablo, no en el cuadro de la hoja. La dirección no va nunca al repositorio | Ya decidida |
 
 ### 12.2 Preguntas para Pablo
 
@@ -1488,7 +1502,7 @@ Medido en la segunda ronda con una clase simulada de 25 contra el servidor de pr
 | 13 | ¿Aceptas que en septiembre todos empiecen de cero, también si sigues con el mismo grupo? | Sí |
 
 | 14 | En las clases que usen Matemópolis, ¿quieres que la nota del trimestre que calcula el juego entre en el cuaderno? Hay que apuntarlo clase a clase (columna `propuestas`). En esas clases tendrás que mirar siempre la columna `del_juego` del «Resumen» antes de Séneca: el programa no puede saber si esa nota la calculó el juego o la escribió un alumno, y cuando no cuadra la deja en «revisar» (apartado 2.11) | No entra en ninguna clase hasta que la apuntes |
-| 15 | ¿Quieres escribir el número de lista en la pestaña «Para Séneca»? Las filas saldrían en el orden de Séneca y no tendrías que cruzar con el papel. A cambio, el libro dejaría de ser anónimo para quien tenga la lista de clase, y habría que decirlo en los papeles del centro (apartado 9.2). El programa no crea esa columna: la añades tú si decides que sí | No. Las filas van por usuario, en el mismo orden que el índice de tu hoja del maestro |
+| 15 | *(Contestada el 30/11/2026: sí, desde «Alumnos», decisión 53.)* ¿Quieres escribir el número de lista en la pestaña «Para Séneca»? Las filas saldrían en el orden de Séneca y no tendrías que cruzar con el papel. A cambio, el libro dejaría de ser anónimo para quien tenga la lista de clase, y habría que decirlo en los papeles del centro (apartado 9.2). El programa no crea esa columna: la añades tú si decides que sí | No. Las filas van por usuario, en el mismo orden que el índice de tu hoja del maestro |
 | 16 | Dos partidas distintas del mismo alumno se juntan con la función de cada juego. Si un juego no sabe juntar (hoy, Matemópolis con dos barrios), gana la de más avance y la otra se descarta. ¿Te vale, o prefieres que ese juego no deje jugar en un segundo dispositivo mientras quede algo sin subir en el primero? | Gana la de más avance |
 
 Quedan para más adelante, sin frenar nada: el criterio de Matemáticas de los exámenes de Multiplicópolis, el de Lengua de las evaluaciones de Verbópolis, y la fecha de borrado que tenga fijada el centro.

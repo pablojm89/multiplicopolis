@@ -9,7 +9,7 @@ const guardar = (m, ...args) => { m.avanzar(21000); return m.guardar(...args); }
 const sinExtras = r => ({ filas: r.filas, nuevas: r.nuevas, cambiadas: r.cambiadas, sinFechas: r.sinFechas });
 const CABECERAS = {
   Clases: ["aula", "curso", "estado", "t1_hasta", "t2_hasta", "de_casa", "propuestas", "creada", "alumnos"],
-  Alumnos: ["usuario", "iniciales", "aula", "curso", "estado", "figura", "alta", "desbloquear"],
+  Alumnos: ["usuario", "iniciales", "lista", "aula", "curso", "estado", "figura", "alta", "desbloquear"],
   Accesos: ["usuario", "huella", "cambiada", "cerrado", "bloqueos"],
   Notas: ["fecha", "aula", "usuario", "curso", "juego", "area", "codigo", "criterio", "nota", "calificacion", "aciertos", "intentos", "tipo", "titulo", "donde", "en_pareja", "sello", "cambios", "id", "recibido", "cuenta", "nota_maestro"],
   Destrezas: ["aula", "usuario", "curso", "juego", "area", "destreza", "nombre", "nivel", "estado", "aciertos", "intentos", "dias", "ultimo_dia", "actualizado", "sumados", "nivel_maestro"],

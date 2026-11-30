@@ -35,13 +35,68 @@ export function inicialesLimpias(v) {
   const mayusculas = s.toUpperCase();
   return /^[A-ZÁÉÍÓÚÜÑ. ]+$/.test(mayusculas) ? mayusculas : null;
 }
-// ¿Parece un nombre más que unas iniciales? Una palabra de cuatro letras o más («RUIZ»), o escrita como un nombre
-// («Ana»). Solo para avisar en la vista previa: no impide guardarlas.
+// ¿Parece un nombre más que unas iniciales? Una palabra de cuatro letras o más («RUIZ»), escrita como un nombre
+// («Ana»), o de tres que se lee como una palabra («ANA», «LUZ», «GIL»: una vocal en medio, o en las dos puntas).
+// Las iniciales juntas sin puntos («AGM», «JML») casi nunca se leen así. Solo para avisar en la vista previa: no
+// impide guardarlas.
+const VOCALES = "AEIOUÁÉÍÓÚÜaeiouáéíóúü";
 export function pareceUnNombre(v) {
+  const vocal = function (c) { return VOCALES.indexOf(c) >= 0; };
   return String(v || "").split(/[\s.]+/).some(function (t) {
-    return new RegExp("^[" + LETRAS + "]{4,}$").test(t) || /^[A-ZÁÉÍÓÚÜÑ][a-záéíóúüñ]{2,}$/.test(t);
+    if (new RegExp("^[" + LETRAS + "]{4,}$").test(t) || /^[A-ZÁÉÍÓÚÜÑ][a-záéíóúüñ]{2,}$/.test(t)) return true;
+    return new RegExp("^[" + LETRAS + "]{3}$").test(t) && (vocal(t.charAt(1)) || (vocal(t.charAt(0)) && vocal(t.charAt(2))));
   });
 }
+// El número de lista: la misma regla que el programa de la hoja (núcleo, listaLimpia); una prueba comprueba que
+// coinciden. «» si no hay nada, null si no vale, y si vale, el número (un entero del 1 al 99).
+export function listaLimpia(v) {
+  if (v === undefined || v === null) return "";
+  if (typeof v === "number") return Math.floor(v) === v && v >= 1 && v <= 99 ? v : null;
+  if (typeof v !== "string") return null;
+  const s = v.trim();
+  if (!s) return "";
+  if (!/^\d{1,2}$/.test(s)) return null;
+  const n = Number(s);
+  return n >= 1 && n <= 99 ? n : null;
+}
+
+/* ── El alta desde la lista de clase ────────────────────────────
+   Decisión de Pablo del 30-11-2026: al dar de alta una clase (o al añadir alumnos) se pegan las iniciales, una por
+   línea, EN EL ORDEN DE LA LISTA DE CLASE, y cada alumno sale con sus iniciales y su número de lista, sin emparejar
+   después. Lo suele hacer una sesión de Claude a partir de una foto de la lista. */
+// Lee lo pegado en «Lista de la clase». Admite «A.G.M.», «1. A.G.M.», «1 A.G.M.» o «1) A.G.M.»: el número de delante
+// se quita (el número de lista es el puesto de la línea, contando solo las que valen). Las líneas vacías no cuentan.
+// «opciones»: { desde: el primer número de lista (1, o el siguiente al mayor de la clase), yaEnLaClase: [iniciales] }.
+// Devuelve { personas: [{ lista, iniciales, linea, pareceNombre, repetida, escrito }], malas: [{ linea, texto, motivo }],
+//   repetidas: [iniciales que salen más de una vez], descuadres: [{ linea, escrito, lista }], demasiadas }.
+export function leerListaDeClase(texto, opciones) {
+  const o = opciones || {}, desde = Number(o.desde) >= 1 ? Number(o.desde) : 1;
+  const personas = [], malas = [], vistas = {}, yaEstan = {};
+  (o.yaEnLaClase || []).forEach(function (x) { const i = inicialesLimpias(celda(x)); if (i) yaEstan[i] = true; });
+  String(texto || "").split(/\r?\n/).forEach(function (cruda, k) {
+    const linea = cruda.replace(/\s+/g, " ").trim(), n = k + 1;
+    if (!linea) return;
+    const m = /^(\d{1,3})\s*(?:[.)º:\-–]+\s*|\s+|$)(.*)$/.exec(linea);
+    const escrito = m ? Number(m[1]) : null, resto = m ? m[2].trim() : linea;
+    const mala = function (motivo) { malas.push({ linea: n, texto: linea.slice(0, 40), motivo: motivo }); };
+    if (!resto) return mala("Faltan las iniciales.");
+    const iniciales = inicialesLimpias(resto);
+    if (!iniciales) return mala(resto.length > 12 ? "Es demasiado largo para unas iniciales (hasta 12 letras, puntos y espacios)." : "No son unas iniciales: solo letras, puntos y espacios (por ejemplo, A.G.M.).");
+    personas.push({ lista: 0, iniciales: iniciales, linea: n, escrito: escrito, pareceNombre: pareceUnNombre(resto), repetida: false });
+  });
+  personas.forEach(function (p, i) { p.lista = desde + i; (vistas[p.iniciales] = vistas[p.iniciales] || []).push(p); });
+  const repetidas = Object.keys(vistas).filter(function (x) { return vistas[x].length > 1 || yaEstan[x]; });
+  personas.forEach(function (p) { p.repetida = repetidas.indexOf(p.iniciales) >= 0; });
+  // Un número escrito delante que no es el puesto que le toca: casi siempre, una línea de arriba que no vale o que falta.
+  const descuadres = personas.filter(function (p) { return p.escrito !== null && p.escrito !== p.lista; })
+    .map(function (p) { return { linea: p.linea, escrito: p.escrito, lista: p.lista }; });
+  return { personas: personas, malas: malas, repetidas: repetidas, descuadres: descuadres, demasiadas: personas.length > 40 || desde + personas.length - 1 > 99 };
+}
+// El mayor número de lista de una clase (0 si nadie lo tiene): al añadir alumnos, la lista sigue desde el siguiente.
+export function mayorNumeroDeLista(usuarios) {
+  return (usuarios || []).reduce(function (a, u) { const n = listaLimpia(u && u.lista); return n && n > a ? n : a; }, 0);
+}
+
 // Sin tildes ni mayúsculas, para comparar lo que se busca.
 function plano(s) { return celda(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
 
@@ -49,6 +104,8 @@ function plano(s) { return celda(s).normalize("NFD").replace(/[\u0300-\u036f]/g,
 export function casaConLaBusqueda(u, buscado) {
   const b = plano(buscado);
   if (!b) return true;
+  // Un número solo: también el número de lista («7» encuentra al número 7, además de a «lince-27»).
+  if (/^\d{1,2}$/.test(b) && u && Number(u.lista) === Number(b)) return true;
   if (celda(u && u.usuario).indexOf(b.replace(/\s+/g, "-")) >= 0) return true;
   const sinPuntos = function (s) { return plano(s).replace(/[.\s]/g, ""); };
   const bi = sinPuntos(b);
@@ -185,7 +242,7 @@ function numeroDe(v) {
 // Las únicas columnas del libro que lee la página del maestro.
 export const COLUMNAS_QUE_SE_LEEN = {
   Clases: ["aula", "curso", "estado", "t1_hasta", "t2_hasta", "de_casa", "creada", "alumnos"],
-  Alumnos: ["usuario", "iniciales", "aula", "estado", "figura", "alta"],
+  Alumnos: ["usuario", "iniciales", "lista", "aula", "estado", "figura", "alta"],
   Accesos: ["usuario", "cambiada", "cerrado", "bloqueos"],
   Sesiones: ["fecha", "usuario", "juego", "donde", "minutos", "recibido"],
   Destrezas: ["usuario", "actualizado"],
@@ -255,7 +312,9 @@ export function resumenDelLibro(pestanas, hoy) {
     (porAula[aula] || (porAula[aula] = [])).push({
       // Solo unas iniciales que cumplan la regla. Si en la celda hay otra cosa (un nombre entero, escrito a mano en el
       // libro), no se enseña ni se imprime en ningún sitio: la página solo avisa de que hay que corregirla.
-      usuario: usuario, iniciales: inicialesLimpias(celda(f.iniciales)) || "", inicialesRaras: inicialesLimpias(celda(f.iniciales)) === null, estado: celda(f.estado).toLowerCase() || "activo", figura: numeroDe(f.figura), alta: celda(f.alta).slice(0, 10),
+      usuario: usuario, iniciales: inicialesLimpias(celda(f.iniciales)) || "", inicialesRaras: inicialesLimpias(celda(f.iniciales)) === null,
+      // El número de lista, si lo tiene (solo uno que cumpla la regla: lo demás no se enseña).
+      lista: listaLimpia(celda(f.lista)) || "", estado: celda(f.estado).toLowerCase() || "activo", figura: numeroDe(f.figura), alta: celda(f.alta).slice(0, 10),
       cambiada: a.cambiada, cerrado: a.cerrado, bloqueadoHasta: a.bloqueadoHasta, guardadoHoy: guardadoHoy[usuario] || "",
       ultimoDia: u.ultimoDia, ultimoDonde: u.ultimoDonde, diasEnTotal: Object.keys(u.dias).length,
       dias7: Object.keys(u.dias7).length, minutos7: Math.round(u.minutos7), juegos: Object.keys(u.juegos).sort(),
@@ -264,7 +323,12 @@ export function resumenDelLibro(pestanas, hoy) {
 
   const clases = tablaDe(p.Clases).filter(function (f) { return celda(f.aula); }).map(function (f) {
     const aula = celda(f.aula);
-    const usuarios = (porAula[aula] || []).sort(function (a, b) { return a.usuario < b.usuario ? -1 : a.usuario > b.usuario ? 1 : 0; });
+    // Por número de lista (los que no lo tienen, detrás) y, si no, por usuario.
+    const usuarios = (porAula[aula] || []).sort(function (a, b) {
+      const la = a.lista || Infinity, lb = b.lista || Infinity;
+      if (la !== lb) return la < lb ? -1 : 1;
+      return a.usuario < b.usuario ? -1 : a.usuario > b.usuario ? 1 : 0;
+    });
     const alumnos = usuarios.filter(function (u) { return u.estado === "activo"; });
     // Las tarjetas de reserva no son alumnos. El libro sabe cuántos alumnos dijo el maestro (columna «alumnos»): las
     // tarjetas que sobran y que nadie ha estrenado se cuentan aparte, para que «2 de 25 han jugado» sea verdad y
@@ -322,10 +386,24 @@ export function avisosDeClaseNueva(datos, clases) {
 // Cómo se titulan y se explican unas tarjetas recién creadas. Solo las de una clase nueva llevan número: el número
 // de tarjeta no está guardado en el libro, así que al dar contraseñas nuevas o al añadir alumnos no se puede repetir
 // la numeración, y prometer «la tarjeta 1 es para el número 1 de lista» sería mentira.
+// Con «conLista» (alumnos añadidos desde la lista de la clase), cada tarjeta lleva su número de lista y sus iniciales.
 export function titulosDeTarjetas(datos) {
   const d = datos || {}, tarjetas = d.tarjetas || [];
   const numeradas = d.numeradas !== false && tarjetas.length > 0 && tarjetas.every(function (t) { return Number(t.tarjeta) > 0; });
   const soloClaves = !numeradas && !!d.soloClaves;
+  if (soloClaves && d.conLista) {
+    const base = titulosDeTarjetas(Object.assign({}, d, { conLista: false }));
+    base.aviso = "Los usuarios son los mismos de antes: cada niño sigue siendo el mismo usuario, con otra contraseña. Las tarjetas no llevan número de tarjeta: van por número de lista, con ese número y sus iniciales en la línea «Es de:». Repártelas así.";
+    return base;
+  }
+  if (!numeradas && !soloClaves && d.conLista) {
+    return {
+      numeradas: false, soloClaves: false,
+      titulos: tarjetas.map(function () { return "Tarjeta añadida"; }),
+      pie: "Cada tarjeta lleva el número de lista y las iniciales que pegaste. Guarda esta hoja bajo llave: el programa no puede volver a enseñar las contraseñas.",
+      aviso: "Estas tarjetas son de usuarios nuevos y no llevan número de tarjeta: van por número de lista, con sus iniciales en la línea «Es de:».",
+    };
+  }
   return {
     numeradas: numeradas, soloClaves: soloClaves,
     titulos: tarjetas.map(function (t) { return numeradas ? "Tarjeta " + t.tarjeta : soloClaves ? "Contraseña nueva" : "Tarjeta añadida"; }),

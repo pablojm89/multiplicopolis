@@ -187,6 +187,11 @@ export function googleDeMentira(opciones = {}) {
     disparadores: [],
     direccion: opciones.direccion ?? "",
     ui: { menus: [], dichos: [], dialogos: [], respuestas: [] },
+    // Quién está usando el programa (Session). Por defecto, el dueño del libro: la misma cuenta con la que se
+    // ejecuta. «activa» vacía es lo que da Google cuando no puede decir quién es (alguien sin cuenta, otra cuenta
+    // en una implementación que se ejecuta como el dueño). «fallar» hace que pedir el correo lance un error.
+    permisosPedidos: 0,
+    cuentas: Object.assign({ activa: "duena-del-libro@ejemplo.invalid", efectiva: "duena-del-libro@ejemplo.invalid", fallar: false }, opciones.cuentas || {}),
     hojaActiva: null,
   };
   const libro = {
@@ -230,7 +235,20 @@ export function googleDeMentira(opciones = {}) {
   const globales = {
     SpreadsheetApp: { getActiveSpreadsheet: () => libro, flush() { const ej = doble.actual(); if (ej) doble.asentar(ej); }, getUi: () => ui },
     ContentService: { MimeType: { JSON: "application/json", TEXT: "text/plain" }, createTextOutput: texto => ({ tipo: "", setMimeType(t) { this.tipo = t; return this; }, getContent: () => texto, getMimeType() { return this.tipo; } }) },
-    HtmlService: { createHtmlOutput: contenido => ({ setWidth() { return this; }, setHeight() { return this; }, getContent: () => contenido }) },
+    HtmlService: {
+      createHtmlOutput: contenido => {
+        const salida = { esHtml: true, titulo: "", metas: [],
+          setWidth() { return salida; }, setHeight() { return salida; },
+          setTitle(t) { salida.titulo = String(t); return salida; }, getTitle: () => salida.titulo,
+          addMetaTag(nombre, valor) { salida.metas.push({ nombre: String(nombre), valor: String(valor) }); return salida; },
+          getContent: () => contenido };
+        return salida;
+      },
+    },
+    Session: {
+      getActiveUser: () => ({ getEmail() { if (doble.cuentas.fallar) throw new Error("No se puede saber quién es"); return doble.cuentas.activa; } }),
+      getEffectiveUser: () => ({ getEmail() { if (doble.cuentas.fallar) throw new Error("No se puede saber quién es"); return doble.cuentas.efectiva; } }),
+    },
     LockService: { getScriptLock: () => cerrojoDe(doble.cerrojos.programa), getUserLock: () => (opciones.sinCerrojoDeUsuario ? null : cerrojoDe(doble.cerrojos.usuario)), getDocumentLock: () => null },
     CacheService: {
       getScriptCache: () => ({
@@ -267,6 +285,9 @@ export function googleDeMentira(opciones = {}) {
         return cadena;
       },
       getService: () => ({ getUrl: () => doble.direccion }),
+      // Volver a pedir los permisos que falten (Google deja darlos uno a uno). Aquí solo se cuenta cuántas veces se pide.
+      AuthMode: { FULL: "FULL" },
+      requireAllScopes(modo) { if (modo !== "FULL") throw new Error("Modo de permisos inesperado"); doble.permisosPedidos += 1; },
     },
   };
   // El reloj del programa es el de la hoja de mentira, para que las pruebas puedan moverlo.
@@ -295,6 +316,12 @@ export function cargarGs(archivo, doble = googleDeMentira()) {
     doble, contexto,
     post: cuerpo => doble.ejecutar(() => JSON.parse(contexto.doPost({ postData: { contents: typeof cuerpo === "string" ? cuerpo : JSON.stringify(cuerpo) } }).getContent())),
     get: () => doble.ejecutar(() => JSON.parse(contexto.doGet({ parameter: {} }).getContent())),
+    // doGet con lo que se quiera como «e» (por ejemplo, { parameter: { pagina: "maestro" } }). Devuelve lo que
+    // contesta tal cual: { html, titulo, metas, contenido } si es una página, o { tipo, contenido } si es texto.
+    getCrudo: e => doble.ejecutar(() => {
+      const r = contexto.doGet(e);
+      return r && r.esHtml ? { html: true, titulo: r.getTitle(), metas: r.metas.slice(), contenido: r.getContent() } : { html: false, tipo: r.getMimeType(), contenido: r.getContent() };
+    }),
     // Llama a una función del archivo (del menú, por ejemplo) como lo haría Google.
     llamar: (nombre, ...args) => doble.ejecutar(() => limpio(contexto[nombre](...args))),
     // Llama a una función del núcleo con el entorno de Google, como hace el menú.

@@ -22,7 +22,7 @@ after(async () => { if (navegador) await navegador.close(); });
 
 // Abre la página del maestro sobre un cuaderno nuevo. Devuelve la página, el montaje y los errores que dé el navegador.
 async function abrir(tipo, opciones = {}) {
-  const montaje = await MONTAJES_DE_PAGINA[tipo]();
+  const montaje = await MONTAJES_DE_PAGINA[tipo](opciones.montaje || {});
   const contexto = await navegador.newContext({ viewport: opciones.pantalla || { width: 1100, height: 700 }, permissions: ["clipboard-read", "clipboard-write"] });
   const pagina = await contexto.newPage();
   const errores = [], peticiones = [];
@@ -57,17 +57,17 @@ for (const tipo of Object.keys(MONTAJES_DE_PAGINA)) {
         // No deja crear una clase a medias, y lo dice.
         await pagina.click("#crear-clase");
         assert.match(await pagina.textContent("#pega-de-clase"), /Escribe el grupo/);
-        await pagina.fill("#grupo", "5b");
-        await pagina.selectOption("#curso", "5");
-        await pagina.fill("#alumnos", "60");
+        await pagina.fill("#alta-grupo", "5b");
+        await pagina.selectOption("#alta-curso", "5");
+        await pagina.fill("#alta-alumnos", "60");
         await pagina.click("#crear-clase");
         assert.match(await pagina.textContent("#pega-de-clase"), /entre 1 y 40/);
         assert.equal(montaje.tabla("Clases").length, 0);
         // En toda la página no hay ninguna casilla para escribir un nombre.
         const casillas = await pagina.$$eval("input, select, textarea", cs => cs.map(c => c.id));
-        assert.deepEqual(casillas.sort(), ["alumnos", "curso", "grupo", "reserva"]);
+        assert.deepEqual(casillas.sort(), ["alta-alumnos", "alta-curso", "alta-grupo", "alta-lista", "alta-reserva"]);
 
-        await pagina.fill("#alumnos", "25");
+        await pagina.fill("#alta-alumnos", "25");
         await pagina.click("#crear-clase");
         await pagina.waitForSelector("#vista-de-tarjetas");
         const tarjetas = await tarjetasDeLaPagina(pagina);
@@ -361,9 +361,9 @@ for (const tipo of Object.keys(MONTAJES_DE_PAGINA)) {
         const buena = montaje.clase.aula;
         await pagina.click("#pestana-clases");
         // Quien ha cerrado las tarjetas sin imprimir tiende a «crear la clase otra vez».
-        await pagina.fill("#grupo", "5B");
-        await pagina.selectOption("#curso", "5");
-        await pagina.fill("#alumnos", "3");
+        await pagina.fill("#alta-grupo", "5B");
+        await pagina.selectOption("#alta-curso", "5");
+        await pagina.fill("#alta-alumnos", "3");
         await pagina.click("#crear-clase");
         await pagina.waitForSelector("#avisos-de-clase");
         assert.match(await pagina.textContent("#avisos-de-clase"), /Ya existe la clase 5B \(código .*Tarjetas nuevas para toda la clase.*¿Quieres de verdad otra 5B\?/);
@@ -371,12 +371,12 @@ for (const tipo of Object.keys(MONTAJES_DE_PAGINA)) {
         await pagina.click("#no-crear-clase");
         assert.equal(await pagina.locator("#avisos-de-clase").count(), 0);
         // Un grupo que no casa con el curso también se pregunta.
-        await pagina.fill("#grupo", "6A");
+        await pagina.fill("#alta-grupo", "6A");
         await pagina.click("#crear-clase");
         assert.match(await pagina.textContent("#avisos-de-clase"), /El grupo 6A empieza por 6 y has elegido el curso 5/);
         await pagina.click("#no-crear-clase");
         // Si de verdad la quiere, se crea.
-        await pagina.fill("#grupo", "5B");
+        await pagina.fill("#alta-grupo", "5B");
         await pagina.click("#crear-clase");
         await pagina.click("#confirmar-clase");
         await pagina.waitForSelector("#vista-de-tarjetas");
@@ -502,9 +502,9 @@ for (const tipo of Object.keys(MONTAJES_DE_PAGINA)) {
       try {
         // Sin tarjetas a la vista, salir no pregunta nada.
         assert.equal(await pagina.evaluate(() => { const ev = new Event("beforeunload", { cancelable: true }); window.dispatchEvent(ev); return ev.defaultPrevented; }), false);
-        await pagina.fill("#grupo", "4A");
-        await pagina.selectOption("#curso", "4");
-        await pagina.fill("#alumnos", "6");
+        await pagina.fill("#alta-grupo", "4A");
+        await pagina.selectOption("#alta-curso", "4");
+        await pagina.fill("#alta-alumnos", "6");
         await pagina.click("#crear-clase");
         await pagina.waitForSelector("#tarjetas .tarjeta");
         assert.equal(await pagina.evaluate(() => { const ev = new Event("beforeunload", { cancelable: true }); window.dispatchEvent(ev); return ev.defaultPrevented; }), true, "el navegador avisa antes de salir");
@@ -694,7 +694,8 @@ for (const tipo of Object.keys(MONTAJES_DE_PAGINA)) {
 
         // Buscar por iniciales.
         await pagina.click("#pestana-alumnos");
-        await pagina.fill("#buscar", "lf");
+        // Con puntos, para que no case por casualidad con un usuario como «delfin-84» (la búsqueda mira también el usuario).
+        await pagina.fill("#buscar", "L.F.");
         assert.deepEqual(await pagina.$$eval("#usuarios .usuario", us => us.map(u => u.dataset.usuario)), [b.usuario]);
         await pagina.fill("#buscar", "");
 
@@ -796,6 +797,320 @@ for (const tipo of Object.keys(MONTAJES_DE_PAGINA)) {
         await pagina.click("#quitar-iniciales");
         await pagina.waitForSelector("#dicho");
         assert.equal(montaje.tabla("Alumnos").find(f => f.usuario === a.usuario).iniciales, "");
+        assert.deepEqual(errores, []);
+      } finally { await cerrar(); }
+    });
+
+    test("una sesión da de alta una clase desde la lista: rellena, ve la vista previa, confirma; usuarios, iniciales, número de lista, tarjetas en orden y «Para Séneca» por lista", async () => {
+      // En el montaje «hoja», la página se abre como aplicación web (pestaña del navegador con «?pagina=maestro»).
+      const { pagina, montaje, errores, cerrar } = await abrir(tipo, { pantalla: { width: 1280, height: 900 }, montaje: { comoAplicacion: true } });
+      try {
+        // Veinticuatro alumnos inventados, con dos iniciales repetidas (líneas 5 y 17) y una línea que no vale (la 10,
+        // sin iniciales): esa no lleva número, y los de debajo siguen la cuenta. Como lo pegaría una sesión a partir
+        // de la foto de una lista, con y sin número delante.
+        const inventadas = ["A.B.C.", "D.E.F.", "G.H.I.", "J.K.L.", "M.N.O.", "P.Q.R.", "S.T.U.", "V.W.X.", "Y.Z.A.", "B.C.D.", "E.F.G.", "H.I.J.",
+          "K.L.M.", "N.O.P.", "Q.R.S.", "M.N.O.", "W.X.Y.", "Z.A.B.", "C.D.E.", "F.G.H.", "I.J.K.", "L.M.N.", "O.P.Q.", "R.S.T."];
+        const lineas = inventadas.map((x, i) => (i % 3 === 0 ? (i + 1) + ". " : i % 3 === 1 ? "" : (i + 1) + " ") + x.toLowerCase());
+        lineas.splice(9, 0, "????");
+        // Los nombres fijos que usa la sesión: id y data-sesion iguales.
+        for (const id of ["alta-grupo", "alta-curso", "alta-lista", "alta-ver"]) assert.equal(await pagina.getAttribute("#" + id, "data-sesion"), id);
+        await pagina.fill("#alta-grupo", "4a");
+        await pagina.selectOption("#alta-curso", "4");
+        await pagina.fill("#alta-lista", lineas.join("\n"));
+        await pagina.click("#alta-ver");
+        await pagina.waitForSelector("#alta-vista");
+        // La vista previa: 24 alumnos numerados del 1 al 24, en el orden de la lista.
+        assert.match(await pagina.textContent("#alta-vista h3"), /24 alumnos de la clase 4A \(4\.º\)/);
+        const vista = await pagina.$$eval("#alta-vista tbody tr", fs => fs.map(f => [f.dataset.lista, f.children[1].textContent, f.children[2].textContent]));
+        assert.deepEqual(vista.map(f => f[0]), Array.from({ length: 24 }, (_, i) => String(i + 1)));
+        assert.deepEqual(vista.map(f => f[1]), inventadas);
+        assert.deepEqual(vista.filter(f => /repetidas/.test(f[2])).map(f => f[0]), ["5", "16"]);
+        assert.match(await pagina.textContent("#alta-repetidas"), /M\.N\.O\. \(líneas 5 y 17\)/);
+        assert.match(await pagina.textContent("#alta-malas"), /1 línea no vale[\s\S]*Línea 10 \(«\?\?\?\?»\)/);
+        // Los números escritos delante (1., 3, 4.…) casan con el puesto que le toca a cada uno: la línea mala sobraba.
+        assert.equal(await pagina.locator("#alta-descuadres").count(), 0);
+        assert.match(await pagina.textContent("#alta-vista"), /Además: 2 tarjetas de reserva \(sin iniciales ni número de lista\) y la tarjeta de la pantalla/);
+        assert.equal(montaje.tabla("Clases").length, 0, "hasta confirmar no se crea nada");
+        await captura(pagina, tipo, "18-alta-desde-la-lista");
+        assert.equal(await pagina.getAttribute("#alta-confirmar", "data-sesion"), "alta-confirmar");
+        await pagina.click("#alta-confirmar");
+        await pagina.waitForSelector("#vista-de-tarjetas");
+
+        // En el libro: 24 alumnos con sus iniciales y su número de lista, y las dos de reserva y la pantalla sin nada.
+        const [clase] = montaje.tabla("Clases");
+        assert.match(clase.aula, /^4A-/);
+        assert.equal(Number(clase.alumnos), 24);
+        const alumnos = montaje.tabla("Alumnos");
+        assert.equal(alumnos.length, 27);
+        const conNumero = alumnos.filter(f => f.lista !== "").sort((a, b) => Number(a.lista) - Number(b.lista));
+        assert.deepEqual(conNumero.map(f => Number(f.lista)), Array.from({ length: 24 }, (_, i) => i + 1));
+        assert.deepEqual(conNumero.map(f => f.iniciales), inventadas);
+        assert.deepEqual(alumnos.filter(f => f.lista === "").map(f => f.iniciales), ["", "", ""]);
+
+        // Las tarjetas: la 1 es la del número 1 de lista, con su número y sus iniciales en «Es de:».
+        const tarjetas = await pagina.$$eval("#tarjetas .tarjeta", ts => ts.map(t => ({ titulo: t.querySelector(".arriba span").textContent, usuario: t.querySelector(".t-usuario").textContent,
+          clave: t.querySelector(".t-clave").textContent, lista: (t.querySelector(".t-lista") || {}).textContent || "", iniciales: (t.querySelector(".t-iniciales") || {}).textContent || "" })));
+        assert.equal(tarjetas.length, 27);
+        assert.deepEqual(tarjetas.slice(0, 24).map(t => [t.titulo, t.lista, t.iniciales]), inventadas.map((x, i) => ["Tarjeta " + (i + 1), "n.º " + (i + 1), x]));
+        for (const t of tarjetas.slice(0, 24)) assert.equal(alumnos.find(f => f.usuario === t.usuario).iniciales, t.iniciales);
+        assert.deepEqual(tarjetas.slice(24).map(t => [t.titulo, t.lista, t.iniciales]), [["Tarjeta 25", "", ""], ["Tarjeta 26", "", ""], ["Pantalla de la clase", "", ""]]);
+        // La hoja del maestro para imprimir, por número de lista.
+        assert.deepEqual(await pagina.$$eval("#copia-del-maestro thead th", ths => ths.map(x => x.textContent)), ["Tarjeta", "N.º de lista", "Usuario", "Iniciales", "Contraseña", "Nombre (a mano)"]);
+        const hoja = await pagina.$$eval("#copia-del-maestro tbody tr", fs => fs.map(f => [...f.children].map(td => td.textContent)));
+        assert.deepEqual(hoja.slice(0, 24).map(f => f[1]), Array.from({ length: 24 }, (_, i) => String(i + 1)));
+        assert.deepEqual(hoja.slice(0, 24).map(f => f[3]), inventadas);
+        await captura(pagina, tipo, "19-tarjetas-desde-la-lista");
+        // Las tarjetas valen en la puerta, y la puerta no da ni las iniciales ni el número.
+        montaje.clase = { aula: clase.aula };
+        assert.equal((await entrar(montaje, tarjetas[9])).ok, true);
+        const enLaPuerta = await montaje.pedir({ v: 3, accion: "lista", aula: clase.aula, credencial: montaje.credencial() });
+        assert.ok(enLaPuerta.ok && !JSON.stringify(enLaPuerta).includes("A.B.C.") && !/"lista"/.test(JSON.stringify(enLaPuerta.usuarios)));
+        await pagina.click("#cerrar-tarjetas");
+        await pagina.click("#confirmar-cerrar-tarjetas");
+
+        // En «Alumnos y contraseñas», por número de lista, y se busca por él.
+        await pagina.click("#pestana-alumnos");
+        const enLaLista = await pagina.$$eval("#usuarios .usuario", us => us.map(u => u.dataset.usuario));
+        assert.deepEqual(enLaLista.slice(0, 24), tarjetas.slice(0, 24).map(t => t.usuario));
+        await pagina.fill("#buscar", "17");
+        assert.ok((await pagina.$$eval("#usuarios .usuario", us => us.map(u => u.dataset.usuario))).includes(tarjetas[16].usuario));
+        await pagina.fill("#buscar", "");
+
+        // «Para Séneca», después de «Actualizar resumen», por número de lista: juegan tres, de atrás adelante.
+        montaje.teclear("Clases", 1, "t1_hasta", "22/12/2026");
+        montaje.teclear("Clases", 1, "t2_hasta", "19/03/2027");
+        for (const n of [20, 3, 11]) {
+          const dentro = await entrar(montaje, tarjetas[n - 1]);
+          assert.equal(dentro.ok, true);
+          montaje.avanzar(21000);
+          const r = await montaje.pedir({ v: 3, accion: "guardar", juego: "lalupa", pase: dentro.pase, credencial: montaje.credencial(),
+            items: [{ id: "r-lista-" + n, tipo: "nota", datos: { codigo: "LCL.4.5.1", aciertos: 8, intentos: 10, clase: "caso", titulo: "Caso inventado" } },
+              { id: montaje.hoy().replace(/-/g, "") + "-l" + n, tipo: "sesion", datos: { dia: montaje.hoy(), minutos: 20, actividades: 1, respuestas: 10, aciertos: 8 } }] });
+          assert.equal(r.ok, true, JSON.stringify(r));
+        }
+        await pagina.click("#pestana-clases");
+        await pagina.click("#actualizar-resumen");
+        await pagina.waitForSelector("#dicho-del-resumen");
+        const ps = montaje.matriz("Para Séneca");
+        assert.deepEqual(ps[0].slice(0, 6), ["lista", "grupo", "aula", "trimestre", "usuario", "iniciales"]);
+        const filas = ps.slice(1).filter(f => f[4]);
+        assert.equal(filas.length, 26, "los 24 y las dos de reserva (sin número, al final)");
+        assert.deepEqual(filas.slice(0, 24).map(f => Number(f[0])), Array.from({ length: 24 }, (_, i) => i + 1));
+        assert.deepEqual(filas.slice(0, 24).map(f => f[5]), inventadas);
+        assert.deepEqual(filas.slice(24).map(f => f[0]), ["", ""]);
+        const columna = ps[0].indexOf("LCL.4.5.1");
+        assert.deepEqual(filas.filter(f => f[columna] !== "").map(f => Number(f[0])), [3, 11, 20]);
+        assert.deepEqual(errores, []);
+      } finally { await cerrar(); }
+    });
+
+    test("alta desde la lista: lo que no deja confirmar, y una lista que no casa con «¿Cuántos alumnos?»", async () => {
+      const { pagina, montaje, errores, cerrar } = await abrir(tipo);
+      try {
+        // Sin grupo: la vista previa lo dice y no hay botón de confirmar.
+        await pagina.fill("#alta-lista", "A.B.\nC.D.");
+        await pagina.click("#alta-ver");
+        await pagina.waitForSelector("#alta-pega");
+        assert.match(await pagina.textContent("#alta-pega"), /Escribe el grupo/);
+        assert.equal(await pagina.locator("#alta-confirmar").count(), 0);
+        await pagina.click("#alta-seguir");
+        await pagina.fill("#alta-grupo", "4B");
+        await pagina.selectOption("#alta-curso", "4");
+        await pagina.fill("#alta-alumnos", "3");
+        await pagina.click("#alta-ver");
+        await pagina.waitForSelector("#alta-pega");
+        assert.match(await pagina.textContent("#alta-pega"), /La lista tiene 2 alumnos y en «¿Cuántos alumnos\?» pone 3/);
+        await pagina.click("#alta-seguir");
+        await pagina.fill("#alta-alumnos", "");
+        // Con la lista escrita, «Crear la clase y sus tarjetas» también enseña primero la vista previa; y un nombre se marca.
+        await pagina.fill("#alta-lista", "A.B.\nRosa Mar");
+        await pagina.click("#crear-clase");
+        await pagina.waitForSelector("#alta-vista");
+        assert.match(await pagina.textContent("#alta-nombre"), /parece un nombre/);
+        assert.equal(await pagina.locator('#alta-vista [data-lista="nombre"]').count(), 1);
+        // Cambiar algo del formulario deja vieja la vista previa.
+        await pagina.fill("#alta-grupo", "4C");
+        assert.equal(await pagina.locator("#alta-vista").count(), 0);
+        assert.equal(montaje.tabla("Clases").length, 0);
+        assert.deepEqual(errores, []);
+      } finally { await cerrar(); }
+    });
+
+    test("añadir alumnos desde la lista: el número sigue desde el mayor de la clase; y el número se corrige en la ficha", async () => {
+      const { pagina, montaje, errores, cerrar } = await abrir(tipo, { pantalla: { width: 1280, height: 900 } });
+      try {
+        montaje.clase = montaje.maestro("nuevaClase", { grupo: "5B", curso: 5, iniciales: ["A.A.", "B.B.", "C.C."], reserva: 0, confirmada: true });
+        await pagina.click("#actualizar");
+        await pagina.waitForSelector(`[data-clase="${montaje.clase.aula}"]`);
+        await pagina.click('[data-accion="anadir"]');
+        for (const id of ["anadir-lista", "anadir-ver"]) assert.equal(await pagina.getAttribute("#" + id, "data-sesion"), id);
+        assert.match(await pagina.textContent('[data-panel="anadir"]'), /sigue desde el 4/);
+        await pagina.fill("#anadir-lista", "4. d.d.\n5. a.a.");
+        await pagina.click("#anadir-ver");
+        await pagina.waitForSelector("#anadir-vista");
+        assert.deepEqual(await pagina.$$eval("#anadir-vista tbody tr", fs => fs.map(f => [f.dataset.lista, f.children[1].textContent])), [["4", "D.D."], ["5", "A.A."]]);
+        assert.match(await pagina.textContent("#anadir-repetidas"), /A\.A\. \(ya hay otro alumno en la clase con ellas\)/);
+        await captura(pagina, tipo, "20-anadir-desde-la-lista");
+        await pagina.click("#anadir-confirmar");
+        await pagina.waitForSelector("#vista-de-tarjetas");
+        assert.match(await pagina.textContent("#aviso-sin-numero"), /por número de lista/);
+        const tarjetas = await pagina.$$eval("#tarjetas .tarjeta", ts => ts.map(t => [t.querySelector(".arriba span").textContent, (t.querySelector(".t-lista") || {}).textContent || "", t.querySelector(".t-iniciales").textContent]));
+        assert.deepEqual(tarjetas, [["Tarjeta añadida", "n.º 4", "D.D."], ["Tarjeta añadida", "n.º 5", "A.A."]]);
+        const usuarios = await pagina.$$eval("#tarjetas .t-usuario", us => us.map(u => u.textContent));
+        assert.deepEqual(usuarios.map(u => Number(montaje.tabla("Alumnos").find(f => f.usuario === u).lista)), [4, 5]);
+        await pagina.click("#cerrar-tarjetas");
+        await pagina.click("#confirmar-cerrar-tarjetas");
+
+        // Corregir el número de lista en la ficha; un número repetido en la clase no se guarda y lo dice.
+        const a = montaje.clase.tarjetas[0].usuario;
+        await pagina.click("#pestana-alumnos");
+        await pagina.click(`.usuario[data-usuario="${a}"]`);
+        assert.equal(await pagina.textContent("#lista-de-la-ficha"), "n.º 1");
+        assert.equal(await pagina.inputValue("#lista-ficha"), "1");
+        await pagina.fill("#lista-ficha", "2");
+        await pagina.click("#guardar-iniciales");
+        await pagina.waitForSelector("#aviso");
+        assert.match(await pagina.textContent("#aviso"), /El número de lista 2 lo tendrían/);
+        await pagina.fill("#lista-ficha", "siete");
+        await pagina.click("#guardar-iniciales");
+        assert.match(await pagina.textContent("#pega-de-iniciales"), /número entero del 1 al 99/);
+        await pagina.fill("#lista-ficha", "9");
+        await pagina.click("#guardar-iniciales");
+        await pagina.waitForSelector("#dicho");
+        assert.match(await pagina.textContent("#dicho"), /Número de lista: 9/);
+        const fila = montaje.tabla("Alumnos").find(f => f.usuario === a);
+        assert.deepEqual([Number(fila.lista), fila.iniciales], [9, "A.A."]);
+        // El que tenía el 1 se va al final de la lista de la página.
+        const orden = await pagina.$$eval("#usuarios .usuario", us => us.map(u => u.dataset.usuario));
+        assert.equal(orden.at(-2), a, "el 9, después del 5 (y antes de la pantalla)");
+        assert.deepEqual(errores, []);
+      } finally { await cerrar(); }
+    });
+
+    test("alta desde la lista de una clase que ya existe (o con el curso que no casa): «Sí» apagado; solo «Crear la clase de todos modos» la crea", async () => {
+      const { pagina, montaje, errores, cerrar } = await abrir(tipo);
+      try {
+        montaje.maestro("nuevaClase", { grupo: "4A", curso: 4, alumnos: 2, reserva: 0, confirmada: true });
+        await pagina.click("#actualizar");
+        await pagina.waitForSelector("#alta-grupo");
+        await pagina.fill("#alta-grupo", "4A");
+        await pagina.selectOption("#alta-curso", "5");
+        await pagina.fill("#alta-lista", "C.C.\nD.D.");
+        await pagina.click("#alta-ver");
+        await pagina.waitForSelector("#alta-avisos");
+        assert.equal(await pagina.getAttribute("#alta-avisos", "data-sesion"), "alta-avisos");
+        const avisos = await pagina.textContent("#alta-avisos");
+        assert.match(avisos, /Ya existe la clase 4A/);
+        assert.match(avisos, /empieza por 4 y has elegido el curso 5\.º/);
+        assert.match(avisos, /«Crear la clase de todos modos»/);
+        assert.equal(await pagina.isDisabled("#alta-confirmar"), true, "con avisos, el «Sí» de siempre no crea nada");
+        for (const id of ["alta-seguir", "alta-cancelar", "alta-de-todos-modos"]) assert.equal(await pagina.getAttribute("#" + id, "data-sesion"), id);
+        // «Cancelar»: no se crea nada.
+        await pagina.click("#alta-cancelar");
+        assert.equal(await pagina.locator("#alta-vista").count(), 0);
+        assert.equal(montaje.tabla("Clases").length, 1);
+        // Corrigiendo el curso, sigue el aviso de la clase repetida; solo el otro botón la crea.
+        await pagina.fill("#alta-lista", "C.C.\nD.D.");
+        await pagina.selectOption("#alta-curso", "4");
+        await pagina.click("#alta-ver");
+        await pagina.waitForSelector("#alta-avisos");
+        assert.doesNotMatch(await pagina.textContent("#alta-avisos"), /has elegido el curso/);
+        assert.equal(await pagina.isDisabled("#alta-confirmar"), true);
+        await pagina.click("#alta-de-todos-modos");
+        await pagina.waitForSelector("#vista-de-tarjetas");
+        assert.equal(montaje.tabla("Clases").length, 2);
+        await pagina.click("#cerrar-tarjetas");
+        await pagina.click("#confirmar-cerrar-tarjetas");
+        // Sin avisos, el «Sí» está encendido y no sale el otro botón.
+        await pagina.fill("#alta-grupo", "4Z");
+        await pagina.selectOption("#alta-curso", "4");
+        await pagina.fill("#alta-lista", "E.E.");
+        await pagina.click("#alta-ver");
+        await pagina.waitForSelector("#alta-vista");
+        assert.equal(await pagina.isDisabled("#alta-confirmar"), false);
+        assert.equal(await pagina.locator("#alta-de-todos-modos").count(), 0);
+        assert.equal(await pagina.locator("#alta-avisos").count(), 0);
+        assert.deepEqual(errores, []);
+      } finally { await cerrar(); }
+    });
+
+    test("añadir desde la lista a una clase dada de alta sin la lista: pide el número del primero; nunca empieza en el 1 a escondidas", async () => {
+      const { pagina, montaje, errores, cerrar } = await abrir(tipo, { pantalla: { width: 1280, height: 900 } });
+      try {
+        montaje.clase = montaje.maestro("nuevaClase", { grupo: "4E", curso: 4, alumnos: 25, reserva: 0, confirmada: true });
+        await pagina.click("#actualizar");
+        await pagina.waitForSelector(`[data-clase="${montaje.clase.aula}"]`);
+        await pagina.click('[data-accion="anadir"]');
+        assert.match(await pagina.textContent("#anadir-sin-numeros"), /se dio de alta sin la lista/);
+        assert.equal(await pagina.getAttribute("#anadir-desde", "data-sesion"), "anadir-desde");
+        await pagina.fill("#anadir-lista", "26. x.y.z.");
+        await pagina.click("#anadir-ver");
+        await pagina.waitForSelector("#anadir-pega");
+        assert.match(await pagina.textContent("#anadir-pega"), /N\.º de lista del primero que llega[\s\S]*en la primera línea pone 26/);
+        assert.equal(await pagina.locator("#anadir-confirmar").count(), 0);
+        await pagina.click("#anadir-seguir");
+        await pagina.fill("#anadir-desde", "26");
+        await pagina.click("#anadir-ver");
+        await pagina.waitForSelector("#anadir-vista tbody");
+        assert.deepEqual(await pagina.$$eval("#anadir-vista tbody tr", fs => fs.map(f => [f.dataset.lista, f.children[1].textContent])), [["26", "X.Y.Z."]]);
+        assert.equal(await pagina.locator("#anadir-descuadres").count(), 0);
+        await pagina.click("#anadir-confirmar");
+        await pagina.waitForSelector("#vista-de-tarjetas");
+        const tarjetas = await pagina.$$eval("#tarjetas .tarjeta", ts => ts.map(t => [(t.querySelector(".t-lista") || {}).textContent || "", t.querySelector(".t-usuario").textContent]));
+        assert.equal(tarjetas[0][0], "n.º 26");
+        assert.equal(Number(montaje.tabla("Alumnos").find(f => f.usuario === tarjetas[0][1]).lista), 26);
+        assert.equal(montaje.tabla("Alumnos").filter(f => f.lista !== "").length, 1, "nadie más tiene número (y nadie el 1)");
+        await pagina.click("#cerrar-tarjetas");
+        await pagina.click("#confirmar-cerrar-tarjetas");
+        // Con números en la clase, «Tarjetas nuevas para toda la clase» dice que salen por número de lista.
+        await pagina.click('[data-accion="regenerar"]');
+        assert.match(await pagina.textContent("#pregunta-regenerar"), /salen por NÚMERO DE LISTA, cada una con su número y sus iniciales/);
+        assert.doesNotMatch(await pagina.textContent("#pregunta-regenerar"), /NO llevan número/);
+        assert.deepEqual(errores, []);
+      } finally { await cerrar(); }
+    });
+
+    test("alta desde la lista en un móvil: la caja, la vista previa y las tarjetas caben en 390 px", async () => {
+      const { pagina, errores, cerrar } = await abrir(tipo, { pantalla: { width: 390, height: 780 } });
+      try {
+        const sobra = () => pagina.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        await pagina.fill("#alta-grupo", "3A");
+        await pagina.selectOption("#alta-curso", "3");
+        await pagina.fill("#alta-lista", ["1. A.B.C.D.E.F.", "2. Ñ.Ü.", "algo que no son unas iniciales y es largo de verdad", "3. Rosa Mar", "4. Ñ.Ü."].join("\n"));
+        await pagina.click("#alta-ver");
+        await pagina.waitForSelector("#alta-vista");
+        assert.ok(await sobra() <= 1, "la vista previa se sale " + await sobra() + " px");
+        await captura(pagina, tipo, "21-alta-desde-la-lista-en-un-movil");
+        await pagina.click("#alta-confirmar");
+        await pagina.waitForSelector("#vista-de-tarjetas");
+        assert.ok(await sobra() <= 1, "las tarjetas se salen");
+        assert.deepEqual(errores, []);
+      } finally { await cerrar(); }
+    });
+
+    test("en un móvil, los avisos de una clase repetida y el número del primero al añadir caben en 390 px", async () => {
+      const { pagina, montaje, errores, cerrar } = await abrir(tipo, { pantalla: { width: 390, height: 780 } });
+      try {
+        const sobra = () => pagina.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        montaje.clase = montaje.maestro("nuevaClase", { grupo: "4E", curso: 4, alumnos: 3, reserva: 0, confirmada: true });
+        await pagina.click("#actualizar");
+        await pagina.waitForSelector(`[data-clase="${montaje.clase.aula}"]`);
+        await pagina.fill("#alta-grupo", "4E");
+        await pagina.selectOption("#alta-curso", "5");
+        await pagina.fill("#alta-lista", "A.B.\nC.D.");
+        await pagina.click("#alta-ver");
+        await pagina.waitForSelector("#alta-de-todos-modos");
+        assert.ok(await sobra() <= 1, "la vista previa con avisos se sale " + await sobra() + " px");
+        await captura(pagina, tipo, "22-alta-con-avisos-en-un-movil");
+        await pagina.click("#alta-cancelar");
+        await pagina.click('[data-accion="anadir"]');
+        await pagina.waitForSelector("#anadir-desde");
+        await pagina.fill("#anadir-desde", "4");
+        await pagina.fill("#anadir-lista", "E.F.");
+        await pagina.click("#anadir-ver");
+        await pagina.waitForSelector("#anadir-vista tbody");
+        assert.ok(await sobra() <= 1, "añadir sin números se sale " + await sobra() + " px");
+        await captura(pagina, tipo, "23-anadir-sin-numeros-en-un-movil");
         assert.deepEqual(errores, []);
       } finally { await cerrar(); }
     });

@@ -1,8 +1,15 @@
 /* ══ La página del maestro: enganche con la hoja ══════════════════════════════════════════════════
    Este trozo va en un SEGUNDO archivo del mismo proyecto de Apps Script (el primero es cuaderno.gs). Usa lo que
    ya hay allí: el objeto «Cuaderno» (el núcleo) y las piezas del adaptador entorno_(), direccionDeLaPuerta_() y
-   ponerCasillas_(). No añade ninguna acción a la puerta pública: estas funciones solo las puede llamar la página
-   que se abre dentro del libro, y quien abre el libro ya ha entrado con su cuenta de Google.
+   ponerCasillas_(), esElDueno_(), quienAbre_() y pedirLosPermisosQueFalten_(). No añade ninguna acción a la puerta pública: estas funciones solo las puede llamar
+   la página del maestro, y solo le contestan a la cuenta dueña del libro.
+
+   La página se abre de dos maneras, y es la misma página:
+     - dentro del libro, en un cuadro (menú «Cuaderno» → «Abrir la página del maestro»);
+     - en una pestaña normal del navegador, con la dirección de la implementación «Página del maestro» terminada en
+       «?pagina=maestro» (la puerta de cuaderno.gs la reparte). Esa dirección no se escribe nunca en el repositorio: el maestro la
+       guarda como marcador del navegador («Cuaderno · maestro»). Aunque alguien la pidiera en la implementación
+       pública de la puerta, la página solo sale si quien la abre es el dueño del libro (esElDueno_).
 
    Reglas que se respetan (diseño, apartado 3.11): la puerta sigue devolviendo solo texto; no se apunta nada en
    ningún registro; el programa solo toca el libro en el que vive y no llama a ningún sitio de internet.
@@ -15,12 +22,33 @@ var ORDENES_DE_LA_PAGINA_ = ["nuevaClase", "anadirAlumnos", "regenerarTarjetas",
 
 /* ── Abrir la página ──────────────────────────────────────────── */
 function abrirPaginaDelMaestro() {
+  if (typeof pedirLosPermisosQueFalten_ === "function") pedirLosPermisosQueFalten_();
   var pagina = HtmlService.createHtmlOutput(PAGINA_DEL_MAESTRO_).setWidth(1100).setHeight(700);
   SpreadsheetApp.getUi().showModalDialog(pagina, "Cuaderno · página del maestro");
 }
 
 // No hay que instalar nada: con este archivo pegado, el menú «Cuaderno» (que pone cuaderno.gs al abrir el libro)
 // trae como primera línea «Abrir la página del maestro». Basta recargar la hoja.
+
+// La misma página, para una pestaña normal del navegador (la pide la puerta de cuaderno.gs con «?pagina=maestro»,
+// después de comprobar que quien la abre es el dueño). Con su título y con el ancho del móvil.
+function paginaDelMaestroEnPestana_() {
+  return HtmlService.createHtmlOutput(PAGINA_DEL_MAESTRO_)
+    .setTitle("Cuaderno · página del maestro")
+    .addMetaTag("viewport", "width=device-width, initial-scale=1");
+}
+
+// Lo que se contesta a quien no es el dueño del libro: nada del libro.
+var NO_ES_EL_DUENO_ = "Esta página solo funciona con la cuenta de Google dueña del libro del cuaderno.";
+// Y si Google no deja saber quién es (al dar permiso no se marcó «ver tu dirección de correo»). Solo llega aquí quien
+// tiene la página abierta (el dueño, en el cuadro del libro): no dice nada del libro.
+var FALTA_EL_PERMISO_DEL_CORREO_ = "Falta un permiso del programa: «ver tu dirección de correo electrónico». Solo sirve para comprobar que quien abre esta página eres tú; no se guarda ni se manda a ningún sitio. " +
+  "Ve al libro, pulsa «Cuaderno → Preparar», marca todas las casillas del permiso y vuelve a abrir la página.";
+// null si quien llama es el dueño; si no, la respuesta que se le da (sin ningún dato del libro).
+function siNoEsElDueno_() {
+  var como = quienAbre_();
+  return como === "dueno" ? null : { ok: false, mensaje: como === "sin-permiso" ? FALTA_EL_PERMISO_DEL_CORREO_ : NO_ES_EL_DUENO_ };
+}
 
 /* ── Lo que la página le pide al libro ────────────────────────── */
 // Toda respuesta a la página es { ok: true, resultado } o { ok: false, mensaje }, con una frase para el maestro.
@@ -66,6 +94,8 @@ function columnasDeLaPestana_(almacen, nombre, columnas) {
 // Lo que la página enseña: el estado del libro, sus clases con sus usuarios (y las iniciales que haya puesto el
 // maestro) y quién ha jugado. Sin nombres (en el libro no los hay) y sin la huella de ninguna contraseña.
 function maestroLeer() {
+  var fuera = siNoEsElDueno_();
+  if (fuera) return fuera;
   return contestarALaPagina_(function () {
     var entorno = entorno_(), estado = Cuaderno.estadoDelLibro(entorno), hoy = Cuaderno.diaDe(Date.now());
     if (!estado.preparado) return { estado: estado, puerta: "", hoy: hoy, clases: [], avisos: [] };
@@ -79,7 +109,11 @@ function maestroLeer() {
 }
 
 // Una orden del maestro. Las contraseñas recién creadas viajan en la respuesta y no se guardan en ningún sitio.
+// Las dos (maestroLeer y maestroOrden) exigen ser el dueño: dentro del cuadro del libro siempre lo es quien lo abre
+// (el libro no se comparte), y en una pestaña es la segunda defensa, detrás de la puerta.
 function maestroOrden(orden, datos) {
+  var fuera = siNoEsElDueno_();
+  if (fuera) return fuera;
   return contestarALaPagina_(function () {
     if (ORDENES_DE_LA_PAGINA_.indexOf(String(orden)) < 0) throw new Error("La página del maestro no tiene esa orden.");
     var resultado = Cuaderno[orden](entorno_(), datos || {});

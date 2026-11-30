@@ -71,7 +71,7 @@ Lo que **no** cambia:
 | Nota (1 a 10), calificación, de dónde sale | Enlaces del aula y de familias |
 | Juegos que la dan y nota del maestro | Dirección de la puerta (`/exec`) y dirección del libro |
 | Fecha en que cambió en el libro | **Código de clase completo** (`4B-` y su cola al azar): por eso la «Clave» usa el grupo, no el código |
-| | Número de lista (la columna `lista`, si Pablo la añadió) |
+| | Número de lista (la columna `lista` de «Alumnos» y de «Para Séneca», desde el alta desde la lista del 30/11/2026) |
 | | «Sesiones» con su detalle, «Avisos», «Partidas», «Evidencias», «Destrezas» y las notas una a una de «Notas» |
 | | La marca `copiada` del «Resumen»: es de Pablo, en el libro |
 

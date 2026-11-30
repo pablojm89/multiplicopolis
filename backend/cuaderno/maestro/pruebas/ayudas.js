@@ -63,6 +63,7 @@ export async function montajeDePruebas(opciones = {}) {
     pedir,
     maestro: (orden, datos) => cuaderno.maestro(orden, datos),
     tabla: nombre => cuaderno.montaje.tabla(nombre),
+    matriz: nombre => (cuaderno.montaje.pestanas.get(nombre) || []).map(f => f.slice()),
     credencial: () => cuaderno.credencial(),
     avanzar: ms => cuaderno.avanzarReloj(ms),
     hoy: () => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Madrid" }).format(new Date(cuaderno.entorno.reloj())),
@@ -111,9 +112,17 @@ export async function montajeDeHoja(opciones = {}) {
   const m = cargarLosDosArchivos({ ahora: opciones.ahora });
   m.doble.direccion = "https://script.google.com/macros/s/INVENTADA-PARA-PRUEBAS-x9Z/exec";
   m.maestro("preparar", {});
-  // Se abre la página como lo haría el menú, y se recoge lo que la hoja habría enseñado en el cuadro.
-  m.gs.llamar("abrirPaginaDelMaestro");
-  const pagina = m.doble.ui.dialogos.at(-1).contenido;
+  // Se abre la página como lo haría el menú, y se recoge lo que la hoja habría enseñado en el cuadro. Con
+  // «comoAplicacion», como la abre una pestaña del navegador: la dirección de la implementación con «?pagina=maestro».
+  let pagina;
+  if (opciones.comoAplicacion) {
+    const r = m.gs.getCrudo({ parameter: { pagina: "maestro" } });
+    if (!r.html) throw new Error("La puerta no ha dado la página del maestro");
+    pagina = r.contenido;
+  } else {
+    m.gs.llamar("abrirPaginaDelMaestro");
+    pagina = m.doble.ui.dialogos.at(-1).contenido;
+  }
   const web = await servirCarpeta(async (req, res, url) => {
     if (url.pathname === "/cuadro") { res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" }); res.end(pagina); return true; }
     if (url.pathname === "/_gs" && req.method === "POST") {
@@ -135,6 +144,7 @@ export async function montajeDeHoja(opciones = {}) {
     pedir: async cuerpo => m.pedir(cuerpo),
     maestro: (orden, datos) => m.maestro(orden, datos),
     tabla: nombre => m.tabla(nombre),
+    matriz: nombre => m.matriz(nombre),
     credencial: () => m.credencial(),
     avanzar: ms => m.avanzar(ms),
     hoy: () => m.gs.contexto.Cuaderno.diaDe(m.doble.ahora),

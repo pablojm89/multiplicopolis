@@ -2,7 +2,7 @@
 // hora de España, la escala de notas y el azar. Nada de aquí toca la hoja.
 
 import { CRITERIOS_EN_BRUTO } from "./criterios.js";
-import { MENSAJES, INICIALES } from "./constantes.js";
+import { MENSAJES, INICIALES, LISTA } from "./constantes.js";
 
 // Un error del protocolo: lleva el código que verá el juego (apartado 4.7 del diseño).
 export function fallo(codigo, extra) {
@@ -70,6 +70,19 @@ export function inicialesLimpias(v) {
   if (s.length > INICIALES.largo || !/^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ. ]+$/.test(s) || !/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/.test(s)) return null;
   const mayusculas = s.toUpperCase();
   return INICIALES.forma.test(mayusculas) ? mayusculas : null;
+}
+
+// El número de lista que escribe el maestro (7 o «7»), limpio: un número entero del 1 al 99. «» si no hay nada
+// (borrar), null si no vale (0, 7.5, «siete», «7B», 120…). La página del maestro lleva la misma regla (maestro/vista.js).
+export function listaLimpia(v) {
+  if (v === undefined || v === null) return "";
+  if (typeof v === "number") return Math.floor(v) === v && v >= LISTA.menor && v <= LISTA.mayor ? v : null;
+  if (typeof v !== "string") return null;
+  const s = v.trim();
+  if (!s) return "";
+  if (!/^\d{1,2}$/.test(s)) return null;
+  const n = Number(s);
+  return n >= LISTA.menor && n <= LISTA.mayor ? n : null;
 }
 
 /* ── Fechas ─────────────────────────────────────────────────────

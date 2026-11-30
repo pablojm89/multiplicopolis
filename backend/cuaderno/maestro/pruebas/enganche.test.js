@@ -44,7 +44,7 @@ test("los dos archivos pueden vivir en el mismo proyecto: ningún nombre de prim
   // El enganche no trae sus propios «al abrir», «al editar» ni puerta: esos son del programa.
   for (const reservado of ["onOpen", "onEdit", "onInstall", "doGet", "doPost"]) assert.ok(!delMaestro.includes(reservado), reservado);
   // Y lo que usa del programa sigue existiendo allí.
-  for (const usado of ["entorno_", "direccionDeLaPuerta_", "ponerCasillas_"]) assert.ok(delPrograma.includes(usado), "el adaptador ya no tiene " + usado);
+  for (const usado of ["entorno_", "direccionDeLaPuerta_", "ponerCasillas_", "esElDueno_"]) assert.ok(delPrograma.includes(usado), "el adaptador ya no tiene " + usado);
 });
 
 test("la página que se abre en la hoja es una sola pieza: no pide ningún otro archivo", () => {
