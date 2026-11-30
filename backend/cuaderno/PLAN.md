@@ -18,6 +18,11 @@ El cuaderno es el sistema común de **usuarios, contraseñas y notas** de todos 
 - El maestro no tiene «clave de maestro»: lo suyo se hace dentro del libro, con su cuenta de Google, y solo desde un ordenador.
 - Los juegos guardan primero en el dispositivo y suben cuando pueden; sin internet se juega «sin cuaderno».
 - Notion queda como visor opcional y fuera de la primera entrega. La pestaña «Para Séneca» existe, pero su forma definitiva espera a la pregunta 6.
+- **Decisiones de Pablo del 30/11/2026** (mandan sobre lo de arriba donde choquen):
+  - **Iniciales en el libro, solo para el maestro:** columna «iniciales» en «Alumnos», que escribe él desde la página del maestro; salen junto al usuario en la página, en «Resumen» y en «Para Séneca». Los juegos y la puerta nunca las reciben. La hoja de papel sigue como copia.
+  - **Notion con iniciales:** una sesión de Claude pasa las notas del libro a su Notion privado cuando él lo pida (`guias-de-sesion/PASAR-NOTAS-A-NOTION.md`). «Desde inspección nos lo permiten con cuidado.»
+  - **El libro va en su cuenta personal de Google**, no en la `@g.educaand.es`: «La cuenta de g.educaand da muchos problemas, por eso al final todos los maestros usamos la nuestra personal. Solo que con cuidado.» No se vuelve a plantear.
+  - Para montarlo, una sesión en su ordenador sigue `guias-de-sesion/MONTAR-EL-CUADERNO.md`.
 
 ## 3. Lo que no está arreglado, y por qué
 
