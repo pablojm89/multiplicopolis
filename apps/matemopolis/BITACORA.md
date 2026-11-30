@@ -165,3 +165,4 @@ Qué cambia (interpretación de Claude):
 - Comprobado: 1030 pruebas (1019 pasan, 11 por hacer), `comprobar-mapa` y `comprobar-problemas` en verde, `jugar.js` en Chromium sin pegas; capturas de `prototipo/capturas/` renovadas.
 - Ese día se hizo también una página de vista general de todo el aula de juegos: https://claude.ai/artifact/VXw7Ce6fre3n26sCQ1A16L
 
+- **Publicada la p0.25 en `Matem-polis` (30-11)** y jugada entera en la dirección pública con `jugar.js`: puesto 6 con ratón y puesto 5 solo con teclado, cero pegas y consola limpia. Se confirma lo de la llave corta: el puesto 6 (sin cuentas) llega con 30 ladrillos, ve «Aula nueva · Te faltan 10 ladrillos» y no inaugura nada en el rato final; el puesto 5 (con cuentas) inaugura dos obras.
