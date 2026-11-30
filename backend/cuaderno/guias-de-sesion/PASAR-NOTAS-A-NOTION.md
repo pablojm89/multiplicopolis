@@ -10,16 +10,16 @@ Fecha: 30/11/2026. **Nada de esto se ha hecho todavía con Notion ni con el libr
 
 1. **Solo cuando Pablo lo pida.** Del libro solo lees. No escribes nunca en el libro ni en su Drive.
 2. **A Notion van notas, no llaves.** Nunca: contraseñas, huellas (pestaña «Accesos»), secretos, credencial de aula, enlaces de clase o de familias, la dirección de la puerta (la que acaba en `/exec`) ni la del libro, el código de clase completo, el número de lista, el detalle de «Sesiones» ni «Avisos». La lista entera está en el apartado 2.
-3. **Pide el «sí» de Pablo antes de escribir en Notion.** Primero el resumen previo (apartado 4, paso 9). Sin «sí», no se escribe nada.
+3. **Pide el «sí» de Pablo antes de escribir en Notion, sea lo que sea:** crear la base (paso 6), añadir una opción a «Grupo» (paso 6) y escribir filas (resumen previo del paso 9). Sin un «sí» dicho, no se escribe nada: el silencio no es un «sí».
 4. **Se actualiza por «Clave», nunca se duplica.** Nunca borres una fila de Notion sin que Pablo lo pida. **Nunca toques «Revisado»**, ni las columnas que Pablo haya añadido, ni el texto de dentro de las páginas.
 5. **Nada de datos de alumnos fuera de la conversación y de Notion:** ni en el repositorio, ni en tu memoria (ni la de Claude ni la de Notion), ni en el `BITACORA.md`. Ni usuarios, ni iniciales, ni notas.
 6. **Los archivos de trabajo, en tu carpeta temporal**, nunca dentro de un repositorio ni en una carpeta que se sincronice con la nube. Se borran al terminar (paso 12).
-7. **No leas el libro de verdad con `read_file_content`:** trae todas las pestañas, también «Accesos». Usa los caminos del paso 4.
-8. **Para ante cualquier error de permisos.** No pidas que el libro se comparta con otra cuenta: el libro solo vive en la cuenta del centro (`@g.educaand.es`).
+7. **Del libro de verdad no se trae nunca el libro entero:** ni con `read_file_content` ni con `download_file_content` (los dos traen todas las pestañas, también «Accesos» con las huellas), ni descargándolo como `.xlsx`. Con el libro de verdad, solo el camino B del paso 4: Pablo descarga las dos pestañas como `.csv`.
+8. **Para ante cualquier error de permisos.** El libro vive en la cuenta personal de Google de Pablo (decisión suya del 30/11/2026). No lo compartas ni pidas que se comparta con otra cuenta.
 9. **Ejemplos, siempre inventados.** En esta guía: `ardilla-87`, `lince-27`, `A.G.M.`, grupo `4B`.
 10. **La primera vez, ensayo** con el libro «Cuaderno PRUEBA» y una base «Notas del cuaderno PRUEBA». Después, el libro de verdad.
 
-Necesitas: el conector de Google Drive, el de Notion y una terminal con **Node** (Claude Code en el ordenador de Pablo, o una herramienta de terminal). El programa que prepara las filas está junto a esta guía: [`leer-libro-para-notion.mjs`](leer-libro-para-notion.mjs). Si no tienes el repositorio en el ordenador, ábrelo en GitHub, en la misma carpeta que esta guía, y cópialo a tu carpeta temporal.
+Necesitas: el conector de Google Drive, el de Notion y una terminal con **Node** (Claude Code en el ordenador de Pablo, o una herramienta de terminal). El programa que prepara las filas está junto a esta guía: [`leer-libro-para-notion.mjs`](leer-libro-para-notion.mjs). Si no tienes el repositorio en el ordenador, ábrelo en GitHub, en la misma carpeta que esta guía, y cópialo a tu carpeta temporal. **Ojo:** mientras `backend/cuaderno` no pase a `main`, la carpeta solo está en la rama de trabajo `claude/eloquent-lovelace-44z7uc` (en GitHub, elige esa rama arriba a la izquierda). Si esa rama ya no existe, está en `main`.
 
 ---
 
@@ -28,12 +28,12 @@ Necesitas: el conector de Google Drive, el de Notion y una terminal con **Node**
 | Paso | Quién | Qué | Minutos |
 |---|---|---|---|
 | 1 | Los dos | Qué curso, qué clases y qué trimestre | 1 |
-| 2 | Pablo (si quiere) | «Actualizar resumen» en la página del maestro | 1 |
+| 2 | Pablo | «Actualizar resumen» en la página del maestro, **siempre** | 1 |
 | 3 | La sesión | Encontrar el libro en Drive | 1 |
-| 4 | La sesión o Pablo | Traer las dos pestañas al ordenador | 2 |
+| 4 | Pablo (libro de verdad) o la sesión (solo «Cuaderno PRUEBA») | Traer las dos pestañas al ordenador | 2 |
 | 5 | La sesión | Leerlas con el programa | 1 |
-| 6 | La sesión | Encontrar la base de Notion (o crearla, la primera vez) | 2 |
-| 7 | La sesión | Ver qué hay ya en Notion | 2 |
+| 6 | La sesión, con el «sí» de Pablo para crear | Encontrar la base de Notion (o crearla, la primera vez) | 2 |
+| 7 | La sesión | Ver qué hay ya en Notion, y comprobar que ha venido entero | 2 |
 | 8 | La sesión | Preparar el plan: nuevas, cambian, iguales | 1 |
 | 9 | Los dos | Resumen previo y «sí» de Pablo | 2 |
 | 10 | La sesión | Escribir en Notion | 5 a 15 |
@@ -57,7 +57,7 @@ Lo que **no** cambia:
 - **Ningún programa del libro habla con Notion.** La puerta sigue sin poder llamar a otros sitios. La copia la hace una sesión de Claude, a mano, cuando Pablo lo pide.
 - **El libro manda.** Las notas se deciden en el libro (`nota_maestro` del «Resumen»). Notion es una copia para consultar y controlar.
 
-**La primera vez con alumnos de verdad**, recuérdale a Pablo una sola vez, sin bloquear nada: los papeles del centro (permiso de la dirección, consulta a la persona delegada de protección de datos, nota a las familias) se escribieron diciendo que a Notion no iba nada. Conviene que digan que hay una copia en su Notion. Si dice que ya está o que sigue, se sigue.
+**La primera vez con alumnos de verdad**, recuérdale a Pablo una sola vez, sin bloquear nada: los textos de los papeles del centro (documento 04, apartado 6) ya dicen desde el 30/11/2026 que hay una copia en su Notion; si mandó alguno antes de esa fecha, conviene avisar del cambio. Si dice que ya está o que sigue, se sigue.
 
 ---
 
@@ -83,7 +83,7 @@ Nombres completos: la sesión no los tiene y no los pone. Lo que Pablo escriba a
 
 **Una base por curso escolar:** «Notas del cuaderno 2026-27». Para el ensayo, «Notas del cuaderno PRUEBA».
 
-**Dónde se crea.** La primera vez, pregunta a Pablo en qué página la quiere (que te diga el nombre o pegue el enlace). Si no dice nada, se crea **sin página padre**: queda como página privada suya, fuera de los espacios compartidos. Si la página que da está en un espacio de equipo que ven otras personas, díselo y pregunta antes de crear.
+**Dónde se crea.** La primera vez, pregunta a Pablo en qué página la quiere (que te diga el nombre o pegue el enlace) **y espera su respuesta**. Le puedes proponer crearla **sin página padre**, que la deja como página privada suya, fuera de los espacios compartidos; pero se crea así solo si él lo dice. Si la página que da está en un espacio de equipo que ven otras personas, díselo y pregunta otra vez antes de crear.
 
 **No apuntes en ningún sitio dónde está.** La próxima vez se busca por su nombre (paso 6).
 
@@ -107,7 +107,7 @@ Una fila por **alumno, trimestre y criterio**: la misma nota que la casilla de �
 | Origen | selección | `media`, `juego`, `maestro`, `varios`, `revisar` | «Resumen», `origen` y `nota_maestro` (abajo) |
 | Juegos | texto | `lalupa, matemopolis` | «Resumen», `juego` de las filas que cuentan |
 | Nota del maestro | texto | `matemopolis: 6` (vacía si no hay) | «Resumen», `nota_maestro` |
-| Actualizado en el libro | fecha | El último día en que esa nota cambió en el libro | «Resumen», `actualizado` (la más nueva) |
+| Actualizado en el libro | fecha | El último día en que el programa recalculó esa nota en el libro. **No cambia** cuando Pablo pone o cambia una `nota_maestro`: para eso, mira «Pasado a Notion» | «Resumen», `actualizado` (la más nueva) |
 | Pasado a Notion | fecha | El día en que la sesión creó o cambió la fila | La sesión |
 | Clave | texto | `4B\|ardilla-87\|T1\|MAT.4.3.1` | Grupo, usuario, trimestre y criterio |
 | Control | texto | 12 letras y cifras | El programa: cambia si cambia algo de la fila |
@@ -136,7 +136,7 @@ Una fila por **alumno, trimestre y criterio**: la misma nota que la casilla de �
 
 ### 3.3 Cómo se crea (solo la primera vez)
 
-Con `notion-create-database`: `title` «Notas del cuaderno 2026-27», `parent` la página que diga Pablo (o sin `parent`), y este `schema`. En «Grupo», pon como opciones los grupos que haya en el libro (el paso 5 los dice en `grupos_en_el_libro`):
+Solo después del «sí» de Pablo al nombre y al sitio. Con `notion-create-database`: `title` «Notas del cuaderno 2026-27», `parent` la página que diga Pablo (o sin `parent`, si él lo ha dicho), y este `schema`. En «Grupo», pon como opciones los grupos que haya en el libro (el paso 5 los dice en `grupos_en_el_libro`):
 
 ```sql
 CREATE TABLE (
@@ -171,19 +171,19 @@ Descripción de la base: «Copia de las notas del cuaderno. Manda el libro: las 
 Pon en tu carpeta temporal una carpeta de trabajo nueva (en adelante, `TRABAJO`) y copia allí el programa `leer-libro-para-notion.mjs`.
 
 - [ ] **Paso 1 · Los dos. Qué se pasa.** Pregunta a Pablo: ¿qué libro (curso escolar o «PRUEBA»)?, ¿qué clases (grupos, o todas)?, ¿qué trimestre o trimestres?
-- [ ] **Paso 2 · Pablo, si quiere el dato de hoy.** El libro calcula el resumen solo cada noche. Si Pablo quiere lo de hoy: en el libro, página del maestro, en la caja de cada clase de «Clases y tarjetas», **«Actualizar resumen»** (o menú «Cuaderno → Actualizar resumen»). Que lea el mensaje que sale: si habla de notas que hay que revisar o de notas ya copiadas a Séneca que han cambiado, conviene mirarlo antes.
+- [ ] **Paso 2 · Pablo, siempre. «Actualizar resumen».** El libro calcula el resumen solo cada noche, y la `nota_maestro` y las iniciales que Pablo haya escrito hoy solo pasan a «Para Séneca» al recalcular. Sin este paso, Notion podría recibir una «Nota del maestro» nueva junto a una «Nota» vieja. Dónde: en el libro, página del maestro, pestaña «Clases y tarjetas», **abajo del todo, caja «Resumen de notas» → «Actualizar resumen»** (es uno para todo el libro), o menú «Cuaderno → Actualizar resumen». Que lea el mensaje que sale: si habla de notas que hay que revisar o de notas ya copiadas a Séneca que han cambiado, conviene mirarlo antes.
 - [ ] **Paso 3 · La sesión. Encontrar el libro.** `search_files` con `query`: `title contains 'Cuaderno 2026-27' and mimeType = 'application/vnd.google-apps.spreadsheet'`, `includeRichMetadata: true`, `excludeContentSnippets: true`.
   - Tiene que salir **uno**. Si salen varios, enseña a Pablo el título y la fecha de cambio de cada uno y que elija.
-  - Mira el dueño y dile a Pablo **solo el dominio** («está en una cuenta `@g.educaand.es`»). Si no sale ninguno, mira el apartado 9.
-- [ ] **Paso 4 · Traer las dos pestañas al ordenador.** Dos caminos:
-  - **Camino A, con el conector.** `download_file_content` con el `fileId` y `exportMimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"`. Trae el libro entero en base64.
+  - Mira el dueño: `search_files` solo da su nombre, así que usa `get_file_permissions` con su `fileId` (el permiso de dueño trae el correo). Dile a Pablo **solo el dominio** («está en una cuenta `@gmail.com`») y que confirme que es la cuenta del libro. No apuntes el correo. Si no sale ninguno, mira el apartado 9.
+- [ ] **Paso 4 · Traer las dos pestañas al ordenador.** Con el libro de verdad, **siempre el camino B**. El camino A es solo para «Cuaderno PRUEBA», con alumnos inventados.
+  - **Camino A, con el conector (solo «Cuaderno PRUEBA»).** `download_file_content` con el `fileId` y `exportMimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"`. Trae el libro entero en base64.
     - Si la aplicación **guarda el resultado en un archivo** y te da su ruta *(supuesto: pasa con los resultados grandes)*, conviértelo en `TRABAJO/libro.xlsx` **sin leerlo tú**:
       ```sh
       node -e 'const fs=require("fs");const t=fs.readFileSync(process.argv[1],"utf8");const m=(t.match(/[A-Za-z0-9+\/=]{1000,}/g)||[]).sort((x,y)=>y.length-x.length)[0];if(!m)throw new Error("No hay base64 en ese archivo");const b=Buffer.from(m,"base64");if(b.toString("latin1",0,2)!=="PK")throw new Error("No es un .xlsx");fs.writeFileSync(process.argv[2],b);console.log("Guardado:",b.length,"bytes")' RUTA_DEL_RESULTADO TRABAJO/libro.xlsx
       ```
       Después borra el archivo del resultado.
     - Si el base64 llega **dentro de la conversación**, no lo copies a mano (es largo y un solo error lo estropea) y ve al camino B. Si el conector da error o dice que es demasiado grande, también.
-  - **Camino B, Pablo descarga** (el que menos datos deja en el disco). En el libro, abre la pestaña «Para Séneca» → **Archivo → Descargar → Valores separados por comas (.csv)** *(supuesto: nombre del menú de memoria)*. Lo mismo con la pestaña «Resumen». Solo se descarga la pestaña que está abierta. Que te diga dónde han quedado los dos archivos. También vale **Archivo → Descargar → Microsoft Excel (.xlsx)**, el libro entero: el programa solo abre las dos pestañas.
+  - **Camino B, Pablo descarga solo dos pestañas** (el normal con el libro de verdad, y el que menos datos deja en el disco). En el libro, abre la pestaña «Para Séneca» → **Archivo → Descargar → Valores separados por comas (.csv)** *(supuesto: nombre del menú de memoria)*. Lo mismo con la pestaña «Resumen». Solo se descarga la pestaña que está abierta. Que te diga dónde han quedado los dos archivos. **No descargues el libro entero como `.xlsx`:** dejaría «Accesos», con las huellas, en la carpeta de descargas.
   - La pestaña «Clases» no hace falta: el grupo y el trimestre ya van en «Para Séneca», y el curso sale del código del criterio.
 - [ ] **Paso 5 · La sesión. Leer.**
   ```sh
@@ -194,29 +194,37 @@ Pon en tu carpeta temporal una carpeta de trabajo nueva (en adelante, `TRABAJO`)
   `--grupos TODOS` pasa todas las clases. Dice en pantalla cuántas filas hay (`filas_del_libro`), qué grupos tiene el libro, cuántas casillas dicen `revisar`, qué usuarios no tienen iniciales y si el libro es de antes de las iniciales (`libro_sin_columna_iniciales`). Si algo de eso sale raro, mira el apartado 9 antes de seguir.
 - [ ] **Paso 6 · La sesión. La base de Notion.** `notion-search` con «Notas del cuaderno 2026-27».
   - Si está: `notion-fetch` de la base y de su `collection://`. Comprueba que están las propiedades del apartado 3.1 con su tipo. **Si Pablo ha cambiado el nombre o ha borrado una de ellas, para y pregúntale**; no la vuelvas a crear por tu cuenta. Las propiedades de más son suyas: no las toques.
-  - Si no está y es la primera vez: créala (apartado 3.3) y haz el `notion-fetch`.
-  - Si el libro tiene un grupo que no está entre las opciones de «Grupo», añádelo con `notion-update-data-source` y díselo a Pablo.
-- [ ] **Paso 7 · La sesión. Lo que ya hay en Notion** de esas clases y trimestres. Necesitas, de cada fila, su `url`, su «Clave» y su «Control».
+  - Si no está y es la primera vez: di a Pablo el nombre de la base y dónde quedará (privada, o en la página que él dijo) y **espera su «sí»**. Después, créala (apartado 3.3) y haz el `notion-fetch`.
+  - Si el libro tiene un grupo que no está entre las opciones de «Grupo»: díselo a Pablo y, **con su «sí»**, añádelo con `notion-update-data-source`. Si prefiere, se lo preguntas junto al resumen previo del paso 9 y lo añades justo antes de escribir.
+- [ ] **Paso 7 · La sesión. Lo que ya hay en Notion** de esas clases y trimestres. Necesitas, de cada fila, su `url`, su «Clave», su «Control» y su «Revisado».
+  - **Con `--grupos TODOS`**, la consulta va **sin** filtro de grupo (solo el de trimestre): así salen también las filas de una clase que ya no está en el libro.
   - **Plan A, una consulta SQL** (`notion-query-data-sources`, modo `sql`). Copia los nombres de columna del `<sqlite-table>` que te dio el `fetch`, no los escribas de memoria:
     ```sql
-    SELECT url, "Clave", "Control" FROM "collection://…" WHERE "Grupo" IN (?, ?) AND "Trimestre" IN (?)
+    SELECT url, "Clave", "Control", "Revisado" FROM "collection://…" WHERE "Grupo" IN (?, ?) AND "Trimestre" IN (?) ORDER BY "Clave" LIMIT 100 OFFSET 0
     ```
-    con `params` `["4B", "5A", "1.er trim."]`.
+    con `params` `["4B", "5A", "1.er trim."]`. Repite subiendo `OFFSET` de 100 en 100 hasta que vuelvan menos de 100.
+  - **Y comprueba que ha venido entero,** antes del paso 8: `SELECT COUNT(*) FROM "collection://…"` con **el mismo** `WHERE`. Si no coincide con el número de filas que has juntado, **para**: no sigas, porque las que faltan saldrían como «nuevas» y se crearían repetidas. Vuelve a pedirlas o usa el plan B.
   - **Plan B, si el SQL da error de límite** (en los planes sin Notion AI hay un tope compartido): modo `rows`, **una llamada por alumno y trimestre**, con el filtro de la propiedad «Clave» (`propertyType: "text"`, `operator: "string_starts_with"`, valor `4B|ardilla-87|T1|`) y `limit: 100`. Con la primera llamada, comprueba que cada fila trae su `url` *(supuesto)*.
-  - **Plan C:** modo `view` sobre la vista de la base que da el `fetch`, de 100 en 100 con `start_cursor`, quedándote con las filas de esas clases y trimestres.
-  - Escribe lo que salga en `TRABAJO/existentes.json`, así: `[{"url": "…", "Clave": "4B|ardilla-87|T1|MAT.4.3.1", "Control": "…"}]`. La primera vez, `[]`.
-- [ ] **Paso 8 · La sesión. El plan.** Lo mismo que el paso 5, con `--notion TRABAJO/existentes.json`. Escribe `TRABAJO/plan.json` y dice en pantalla cuántas filas son nuevas (`nuevas`), cuántas cambian (`cambian`), cuántas están igual (`iguales`), cuántas están en Notion y ya no en el libro (`solo_en_notion`) y cuántas claves están repetidas en Notion (`repetidas_en_notion`).
+  - **Plan C:** modo `view` sobre la vista de la base que da el `fetch`, de 100 en 100 con `start_cursor` hasta que no haya más, quedándote con las filas de esas clases y trimestres. Al final, cuenta: si la vista dice cuántas filas tiene y no cuadra, para.
+  - Escribe lo que salga en `TRABAJO/existentes.json`, así: `[{"url": "…", "Clave": "4B|ardilla-87|T1|MAT.4.3.1", "Control": "…", "Revisado": "__YES__"}]` (el valor de «Revisado» tal como venga). La primera vez, `[]`.
+- [ ] **Paso 8 · La sesión. El plan.** Lo mismo que el paso 5, con `--notion TRABAJO/existentes.json`. Escribe `TRABAJO/plan.json` y dice en pantalla cuántas filas son nuevas (`nuevas`), cuántas cambian (`cambian`), cuántas están igual (`iguales`), cuántas están en Notion y ya no en el libro (`solo_en_notion`) y cuántas claves están repetidas en Notion (`repetidas_en_notion`). Además: `leidas_de_notion` (tiene que ser el número del `COUNT(*)` del paso 7: si no, para), `cambian_ya_revisadas` (filas que Pablo marcó «Revisado» y cuya nota ha cambiado en el libro) y `grupos_solo_en_notion` (clases que están en Notion y ya no en el libro).
 - [ ] **Paso 9 · Los dos. Resumen previo** (plantilla en el apartado 10) **y esperar el «sí»**.
   - Lo que está en Notion y ya no en el libro, o repetido: **no se toca**. Se le enseña a Pablo y él dice (apartados 6 y 7).
   - Si cambian muchas filas, di por qué si lo sabes (lo normal: Pablo ha puesto iniciales y cambian los títulos) y cuántas llamadas son (una por fila que cambia).
+  - **Si `cambian_ya_revisadas` no está vacío**, díselo con la lista (en la conversación): «Estas filas las tenías marcadas como revisadas y su nota ha cambiado en el libro». La casilla «Revisado» no se toca: él decide si la desmarca.
+  - **Si `grupos_solo_en_notion` no está vacío** (sale con `--grupos TODOS`; hazlo así al menos una vez por trimestre), dile qué clases están en Notion y ya no en el libro. No se borra nada sin su «sí».
 - [ ] **Paso 10 · La sesión. Escribir.**
   - **Las nuevas**, en tandas de hasta 100: `notion-create-pages` con `parent` `{ "data_source_id": "…" }` y `pages` = `[{ "properties": FILA }, …]`, cada `FILA` tal cual sale en `plan.json → nuevas`. Pon `allow_async: false`; si aun así vuelve una tarea en segundo plano, espera a que acabe con `notion-get-async-task` antes de seguir.
   - **Las que cambian**, una a una: `notion-update-page` con `command: "update_properties"`, `page_id` = su `url` y `properties` = sus `props` de `plan.json → cambian`. Un valor `null` vacía esa propiedad.
   - Nunca escribas «Revisado» ni otra propiedad que no esté en el plan, ni el contenido de la página.
   - **Si una tanda falla a medias, para.** Di a Pablo qué ha pasado y vuelve al paso 7: lo que ya se escribió sale como «igual» y no se duplica.
-- [ ] **Paso 11 · La sesión. Comprobar.** Repite los pasos 7 y 8. Tiene que dar **`nuevas: 0` y `cambian: 0`**, y en Notion tantas filas de esas clases y trimestres como `filas_del_libro`, más las que estaban solo en Notion o repetidas y se han dejado. Si no cuadra, díselo a Pablo con los números.
+- [ ] **Paso 11 · La sesión. Comprobar.** Repite los pasos 7 (con su `COUNT(*)`) y 8. Tiene que dar **`nuevas: 0` y `cambian: 0`**, y en Notion tantas filas de esas clases y trimestres como `filas_del_libro`, más las que estaban solo en Notion o repetidas y se han dejado. Si no cuadra, díselo a Pablo con los números.
 - [ ] **Paso 12 · La sesión. Limpiar.** Borra la carpeta `TRABAJO` entera (el libro o los `.csv`, `filas.json`, `existentes.json`, `plan.json`). Si Pablo descargó archivos (camino B), pregúntale y bórralos también; si van a la papelera del ordenador, recuérdale vaciarla.
-- [ ] **Paso 13 · La sesión. Informe y bitácora** (apartado 10).
+- [ ] **Paso 13 · La sesión. Informe y bitácora** (apartado 10). Antes de dar por buena la línea del `BITACORA.md`, desde la raíz del repositorio:
+  ```sh
+  git diff | grep -nE "script\.google\.com|docs\.google\.com|notion\.so|/exec|[a-zA-Z0-9._-]+@[a-zA-Z0-9-]+\.|[a-z]{3,10}-[0-9]{1,3}|([A-ZÁÉÍÓÚÜÑ]\.){2,}"
+  ```
+  No debe salir nada de hoy: ni direcciones, ni correos, ni usuarios (`lince-27`), ni iniciales (`A.G.M.`). Si la rama abierta en la copia de Pablo no es la del cuaderno, no cambies de rama: dale la línea en el chat para que la pegue en una sesión del repositorio.
 
 ---
 
@@ -264,9 +272,9 @@ Antes de borrar el libro se puede hacer una última pasada. El curso siguiente e
 
 | Lo que pasa | Qué hacer |
 |---|---|
-| El conector de Drive no encuentra el libro | Lo más probable: el conector está con otra cuenta. **No pidas que se comparta.** Dos salidas: que Pablo reconecte el conector de Drive con la cuenta del centro, o el camino B del paso 4 |
+| El conector de Drive no encuentra el libro | Lo más probable: el conector está con otra cuenta. **No pidas que se comparta.** Dos salidas: que Pablo reconecte el conector de Drive con la cuenta del libro (su cuenta personal), o el camino B del paso 4, que no necesita el conector |
 | Salen varios libros con ese nombre | Que Pablo elija, viendo título y fecha. Ninguno se borra desde aquí |
-| `download_file_content` da error, dice que es demasiado grande o trae el base64 en la conversación | Camino B del paso 4 |
+| `download_file_content` da error, dice que es demasiado grande o trae el base64 en la conversación | Camino B del paso 4 (con el libro de verdad es siempre el B) |
 | «FALTA la pestaña «Para Séneca»» | Aún no se ha calculado nunca el resumen: «Actualizar resumen» (paso 2) |
 | «Para Séneca» o «Resumen» «no tiene la columna…» | El `.csv` es de otra pestaña. Que Pablo descargue la buena |
 | `libro_sin_columna_iniciales: true` | El libro tiene un programa de antes de las iniciales. Pablo pega el programa nuevo y pulsa «Cuaderno → Preparar» (`GUIA-DE-MONTAJE.md`, apartado 5), pone las iniciales y «Actualizar resumen». Mientras tanto, si quiere, se pasa con los usuarios |
@@ -276,7 +284,8 @@ Antes de borrar el libro se puede hacer una última pasada. El curso siguiente e
 | Una tanda falla a medias | Para, avisa y repite desde el paso 7. Con la «Clave», repetir no duplica |
 | `repetidas_en_notion` no es 0 | Alguien duplicó una fila en Notion. Esas claves no se tocan: Pablo dice cuál se queda |
 | Falta o se llama distinto una propiedad de la base | Para y pregunta a Pablo. No la vuelvas a crear por tu cuenta |
-| Notion no admite un grupo nuevo | Añade la opción a «Grupo» con `notion-update-data-source` y repite |
+| Notion no admite un grupo nuevo | Pregunta a Pablo y, con su «sí», añade la opción a «Grupo» con `notion-update-data-source` y repite |
+| El `COUNT(*)` no coincide con las filas leídas (`leidas_de_notion`) | **Para.** No escribas: las que faltan saldrían como nuevas y se duplicarían. Pagina otra vez o usa el plan B |
 | No hay `node` en el ordenador | Para y díselo a Pablo. Instalar algo es decisión suya |
 
 ---
@@ -290,6 +299,7 @@ Antes de borrar el libro se puede hacer una última pasada. El curso siguiente e
 > 3 casillas dicen «revisar»: van con la nota vacía.
 > Sin iniciales: lince-27 y otro más. Van con el usuario.
 > En Notion pero ya no en el libro: 1 fila. No la toco salvo que me digas.
+> Ya revisadas por ti y con la nota cambiada en el libro: 4B|lince-27|T1|MAT.4.3.1. No toco tu casilla «Revisado».
 > ¿Las paso? (Son unas 16 llamadas a Notion.)
 
 **Informe final:**
@@ -318,5 +328,6 @@ Antes de borrar el libro se puede hacer una última pasada. El curso siguiente e
 
 - Nada contra Google ni contra Notion de verdad: ni la exportación real del libro a `.xlsx` o `.csv` (supongo que tiene la misma forma que la de la prueba), ni ninguna llamada a Notion.
 - Si la aplicación guarda en un archivo los resultados grandes del conector, y a partir de qué tamaño el conector deja de poder traer el libro.
-- Si el modo `rows` de Notion devuelve la `url` de cada fila.
+- Si el modo `rows` de Notion devuelve la `url` de cada fila, y cuántas filas devuelve como mucho el modo `sql` en una respuesta (por eso se pagina y se cuenta).
+- El programa con «Revisado» y con `grupos_solo_en_notion`: probado aquí con un `existentes.json` inventado, no con una respuesta real de Notion (cómo llega el valor de una casilla).
 - El nombre exacto del menú «Descargar» de Hojas de cálculo en español.

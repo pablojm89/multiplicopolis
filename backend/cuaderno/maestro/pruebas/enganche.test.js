@@ -240,3 +240,17 @@ test("orden: poner iniciales desde la página, y la página las lee junto al usu
   assert.ok(!JSON.stringify(m.pedir({ v: 3, accion: "lista", aula: m.clase.aula, credencial: m.credencial() })).includes("E.F."));
   assert.ok(!JSON.stringify(m.entrar(1)).includes("E.F."));
 });
+
+test("leer: si «iniciales» se renombra con el nombre de otra columna («curso»), la página no adivina: dice qué pestaña mirar", () => {
+  const m = libroConClase();
+  const [a] = m.clase.tarjetas.map(t => t.usuario);
+  m.gs.llamar("maestroOrden", "ponerIniciales", { aula: m.clase.aula, lista: [{ usuario: a, iniciales: "Q.Z." }] });
+  m.ponerCabecera("Alumnos", "iniciales", "curso");
+  m.perderMemoria();
+  const r = m.gs.llamar("maestroLeer");
+  assert.equal(r.ok, false);
+  assert.match(r.mensaje, /«Alumnos»/);
+  assert.ok(!JSON.stringify(r).includes("Q.Z."));
+  m.ponerCabecera("Alumnos", "curso", "iniciales");
+  assert.equal(m.gs.llamar("maestroLeer").ok, true);
+});

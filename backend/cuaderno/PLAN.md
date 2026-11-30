@@ -37,9 +37,9 @@ El cuaderno es el sistema común de **usuarios, contraseñas y notas** de todos 
 
 ## 4. Lo que tiene que hacer Pablo
 
-1. **La prueba de quince minutos** con la cuenta del centro (guía, parte A). Decide si el camino vale.
+1. **La prueba de quince minutos** con su cuenta personal de Google (guía, parte A), de la mano de una sesión que sigue `guias-de-sesion/MONTAR-EL-CUADERNO.md`. Decide si el camino vale.
 2. **Mirar las hojas antiguas** de Multiplicópolis y Verbópolis: ¿hay alumnado real? Después, archivar esas dos implementaciones.
-3. **Los papeles:** permiso de la dirección y nota a las familias (`docs/cuaderno-comun/04-proteccion-de-datos.md`). Con alumnado real, solo con la cuenta del centro.
+3. **Los papeles:** permiso de la dirección y nota a las familias (`docs/cuaderno-comun/04-proteccion-de-datos.md`, textos 6.1-6.3, ya al día con su cuenta personal y Notion: revisarlos antes de mandarlos).
 4. **Contestar las preguntas** del diseño (apartado 12.2). Todas tienen una respuesta por defecto; las que más cambian el resultado son la 3 (dónde guarda su copia de las contraseñas), la 6 (Séneca), la 8 (qué dispositivos hay), la 11 (el resguardo) y la 15 (número de lista).
 
 ## 5. Lo siguiente, por orden

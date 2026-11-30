@@ -68,6 +68,8 @@ export async function montajeDePruebas(opciones = {}) {
     hoy: () => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Madrid" }).format(new Date(cuaderno.entorno.reloj())),
     // Como si alguien escribiera a mano en la última fila de «Avisos».
     teclearEnAvisos(texto) { const filas = cuaderno.montaje.pestanas.get("Avisos"); filas[filas.length - 1][filas[0].indexOf("detalle")] = texto; },
+    // Como si el maestro escribiera a mano en una celda (fila de datos, la primera es la 1).
+    teclear(pestana, fila, columna, valor) { const filas = cuaderno.montaje.pestanas.get(pestana); filas[fila][filas[0].indexOf(columna)] = valor; },
     cerrar: async () => { await web.cerrar(); await cuaderno.cerrar(); },
   };
 }
@@ -138,6 +140,7 @@ export async function montajeDeHoja(opciones = {}) {
     hoy: () => m.gs.contexto.Cuaderno.diaDe(m.doble.ahora),
     faltas: () => m.faltas(),
     teclearEnAvisos(texto) { m.teclear("Avisos", m.tabla("Avisos").length, "detalle", texto); },
+    teclear: (pestana, fila, columna, valor) => m.teclear(pestana, fila, columna, valor),
     cerrar: () => web.cerrar(),
     m,
   };

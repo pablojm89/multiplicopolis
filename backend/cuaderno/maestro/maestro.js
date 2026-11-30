@@ -307,8 +307,9 @@ function cajaDeInicialesDe(u, clase) {
       h("input", { type: "text", id: "iniciales-ficha", size: 12, maxlength: 12, value: escrito.texto, placeholder: "A.G.M.", autocomplete: "off", autocapitalize: "characters", spellcheck: "false",
         oninput: function (ev) { escrito.texto = ev.target.value; } })]),
     boton("Guardar las iniciales", function () { guardar(escrito.texto); }, "", { id: "guardar-iniciales", disabled: E.ocupada }),
-    u.iniciales ? boton("Quitarlas", function () { guardar(""); }, "pequeno", { id: "quitar-iniciales", disabled: E.ocupada }) : null,
+    u.iniciales || u.inicialesRaras ? boton("Quitarlas", function () { guardar(""); }, "pequeno", { id: "quitar-iniciales", disabled: E.ocupada }) : null,
     pega,
+    u.inicialesRaras ? h("p", { class: "banda ojo", id: "iniciales-que-no-valen" }, "En el libro, en la casilla de las iniciales de este alumno, hay algo que no son unas iniciales. No lo enseño ni lo imprimo. Escribe aquí sus iniciales y guárdalas, o pulsa «Quitarlas».") : null,
   ]);
 }
 function avisoDeBorrado() {
@@ -447,11 +448,12 @@ function panelDeIniciales(c, p) {
       v.cambios.length ? h("div", { class: "tabla-ancha" }, h("table", { class: "tabla-de-iniciales" }, [
         h("thead", {}, h("tr", {}, [h("th", {}, "Usuario"), h("th", {}, "Antes"), h("th", {}, "Ahora")])),
         h("tbody", {}, v.cambios.map(function (x) {
-          return h("tr", { "data-usuario": x.usuario }, [h("td", { class: "tecla" }, x.usuario), h("td", { class: "suave" }, x.antes || "—"),
-            h("td", {}, x.ahora ? h("span", { class: "iniciales" }, x.ahora) : h("span", { class: "etiqueta mal" }, "se quitan"))]);
+          return h("tr", { "data-usuario": x.usuario }, [h("td", { class: "tecla" }, x.usuario), h("td", { class: "suave" }, x.noValian ? "no valían" : x.antes || "—"),
+            h("td", {}, x.ahora ? [h("span", { class: "iniciales" }, x.ahora), x.pareceNombre ? [" ", h("span", { class: "etiqueta ojo", "data-iniciales": "nombre" }, "¿un nombre?")] : null] : h("span", { class: "etiqueta mal" }, "se quitan"))]);
         })),
       ])) : h("p", { "data-iniciales": "nada" }, "No cambia nada."),
       v.iguales ? h("p", { class: "suave" }, plural(v.iguales, "alumno se queda", "alumnos se quedan") + " igual.") : null,
+      v.cambios.some(function (x) { return x.pareceNombre; }) ? banda("ojo", "Lo marcado con «¿un nombre?» parece un nombre o un apellido. Aquí van solo iniciales (por ejemplo, A.G.M.): así, si alguien ve el libro, no lee el nombre del niño. Corrígelo con «Seguir cambiando», o guárdalo si de verdad son sus iniciales.", { "data-iniciales": "aviso-nombre" }) : null,
       v.malas.length ? banda("ojo", [
         h("p", {}, plural(v.malas.length, "línea no se entiende y no se guarda:", "líneas no se entienden y no se guardan:")),
         h("ul", { "data-iniciales": "malas" }, v.malas.map(function (m) { return h("li", {}, "Línea " + m.linea + " («" + m.texto + "»): " + m.motivo); })),
@@ -465,10 +467,16 @@ function panelDeIniciales(c, p) {
           });
         }, "principal", { "data-accion": "guardar-iniciales", disabled: E.ocupada }),
         boton("Seguir cambiando", function () { p.vista = null; pintar(); }),
-      ]) : null,
+        boton("Cancelar", function () { E.panelDeClase = null; pintar(); }),
+      ]) : h("div", { class: "botones" }, [
+        boton("Seguir cambiando", function () { p.vista = null; pintar(); }),
+        boton("Cancelar", function () { E.panelDeClase = null; pintar(); }),
+      ]),
     ]);
   }
+  const raras = (c.usuarios || []).filter(function (u) { return u.inicialesRaras; }).length;
   return h("div", { class: "ficha no-imprimir", "data-panel": "iniciales" }, [
+    raras ? banda("ojo", "En el libro, " + plural(raras, "alumno tiene", "alumnos tienen") + " en la casilla de las iniciales algo que no son unas iniciales. No lo enseño ni lo imprimo. Escríbeselas en su línea (o déjala con el usuario solo para quitarlo).", { "data-iniciales": "raras" }) : null,
     h("label", { for: "lineas-de-iniciales-" + c.aula }, "Una línea por alumno: el usuario y sus iniciales"),
     caja,
     h("p", { class: "ayuda" }, "Escribe las iniciales detrás de cada usuario (por ejemplo, «ardilla-87 A.G.M.»), o borra todo y pega tus líneas desde tu llave. Una línea con el usuario solo le quita las iniciales. Solo letras, puntos y espacios, hasta 12. Solo las ves tú: los juegos no las reciben nunca."),
@@ -477,7 +485,6 @@ function panelDeIniciales(c, p) {
       boton("Cancelar", function () { E.panelDeClase = null; pintar(); }),
     ]),
     vista,
-    v ? h("div", { class: "botones" }, [boton("Cancelar", function () { E.panelDeClase = null; pintar(); })]) : null,
   ]);
 }
 function panelDeAnadir(c, p) {
@@ -611,12 +618,13 @@ function vistaDeTarjetas() {
     })),
     h("div", { class: "copia-del-maestro", id: "copia-del-maestro" }, [
       h("h3", {}, "Hoja del maestro · clase " + grupo + " (código " + t.aula + ")" + (t.anadidos ? " · alumnos añadidos" : "") + " · " + diaLeido(E.libro.hoy) + " de " + String(E.libro.hoy).slice(0, 4)),
-      h("table", {}, [
+      // En un móvil la tabla no cabe: se desliza de lado dentro de su caja (al imprimir, en A4, cabe entera).
+      h("div", { class: "tabla-ancha" }, h("table", {}, [
         h("thead", {}, h("tr", {}, [como.numeradas ? h("th", {}, "Tarjeta") : null, h("th", {}, "Usuario"), conIniciales ? h("th", {}, "Iniciales") : null, h("th", {}, "Contraseña"), h("th", {}, "N.º de lista o nombre (a mano)")])),
         h("tbody", {}, todas.map(function (x) {
           return h("tr", {}, [como.numeradas ? h("td", {}, x.titulo) : null, h("td", { class: "tecla" }, x.usuario), conIniciales ? h("td", { class: "h-iniciales" }, x.iniciales) : null, h("td", { class: "tecla" }, x.clave), h("td", { class: "a-mano" }, x.pantalla ? "pizarra digital" : "")]);
         })),
-      ]),
+      ])),
       h("p", { id: "pie-de-la-hoja" }, como.pie),
       porUsuario.length ? h("div", { class: "indice-por-usuario", id: "indice-por-usuario" }, [
         h("h4", {}, "Los mismos usuarios, por orden alfabético (para buscar a quien veas en la página)"),

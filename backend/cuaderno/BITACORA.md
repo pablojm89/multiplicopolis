@@ -31,3 +31,11 @@ Contexto de lo hablado y de lo que pasó. Las decisiones, en [`PLAN.md`](PLAN.md
 ## 30 de noviembre de 2026
 
 **Pablo pide ver la página del maestro.** Se le monta un ensayo que se abre en el móvil, sin Google y sin servidor: la página del maestro de verdad (`maestro/maestro.js`, `vista.js`, `conexion.js`) con el núcleo de verdad, en el navegador, sobre el almacén en memoria de `pruebas/entorno-de-pruebas.js`. Un `google.script.run` de mentira atiende `maestroLeer` y `maestroOrden` con las mismas órdenes que deja `enganche.js`. Trae dos clases inventadas (4A con Matemópolis y Multiplicópolis, 5B con La Lupa y Multiplicópolis) que llevan jugando desde el 5 de octubre, y un botón para ver las pestañas del libro («Para Séneca», «Resumen», «Notas»…). Al recargar empieza de cero. Página: https://claude.ai/artifact/PW1rjhAsFx4n6NKNvDQTyp (el montaje no está en el repositorio: si sirve, se trae como `maestro/ensayo/`).
+
+**Iniciales, guías de sesión y cuenta personal (30/11).** Decisiones de Pablo en el apartado 2 del plan. Hecho con siete agentes (tres construyen, tres verifican: privacidad, funcionamiento y guías seguidas al pie de la letra, y uno arregla los 23 hallazgos):
+- Columna «iniciales» en «Alumnos», «Resumen» y «Para Séneca»; orden `ponerIniciales`; en la página, en la ficha, «Poner iniciales» para toda la clase con vista previa, búsqueda por iniciales, tarjetas y hoja del maestro. La puerta no las devuelve nunca (prueba con más de 20 respuestas y mutaciones); si alguien renombra la cabecera como otra columna, salta «columnas».
+- `guias-de-sesion/`: `MONTAR-EL-CUADERNO.md` y `PASAR-NOTAS-A-NOTION.md` (con `leer-libro-para-notion.mjs`, que lee solo las pestañas necesarias y compara con lo que ya hay en Notion; avisa de notas ya marcadas «Revisado» que cambian).
+- 04 y 05 al día con la cuenta personal y Notion (decisiones 51 y 52 del 05).
+- 547 pruebas: 546 pasan y 1 se salta sola. Una prueba de navegador falla 1 de cada 7 pasadas, sin identificar (ya pasaba antes).
+- Siguiente, pedido por Pablo: dar de alta una clase (y añadir alumnos) pegando las iniciales en el orden de la lista, con número de lista; que lo haga siempre una sesión a partir de una foto de la lista, abriendo la página del maestro en su Chrome.
+

@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { nombreDeUsuario, tablaDe, soloColumnas, diasEntre, diaLeido, haceCuanto, resumenDelLibro, pegaDeClaseNueva, textoParaLaLlave,
   esPuertaDeAlumnos, finalDeLaPuerta, COLUMNAS_QUE_SE_LEEN, PASOS_PARA_BORRAR_EL_CURSO, ANIMALES_CON_TILDE, bloqueadoHasta, avisosDeClaseNueva, titulosDeTarjetas, estadoDeFechas,
-  inicialesLimpias, casaConLaBusqueda, lineasDeIniciales, leerLineasDeIniciales } from "../vista.js";
+  inicialesLimpias, casaConLaBusqueda, lineasDeIniciales, leerLineasDeIniciales, pareceUnNombre } from "../vista.js";
 import { inicialesLimpias as inicialesDelPrograma } from "../../nucleo/utiles.js";
 import { nombreDeUsuario as nombreEnElJuego } from "../../cliente/cuaderno.js";
 import { ANIMALES } from "../../nucleo/palabras.js";
@@ -138,7 +138,7 @@ test("el resumen del libro: clases, usuarios y quién ha jugado", () => {
   const [quinto, tercero] = r.clases;
   assert.deepEqual(quinto.usuarios.map(u => u.usuario), ["lince-27", "nutria-52", "pantalla-5b", "zorro-61"]);   // por orden alfabético, no el de la hoja
   const lince = quinto.usuarios[0], nutria = quinto.usuarios[1];
-  assert.deepEqual({ ...lince }, { usuario: "lince-27", iniciales: "", estado: "activo", figura: 4, alta: "2026-12-01", cambiada: "2026-12-01", cerrado: "",
+  assert.deepEqual({ ...lince }, { usuario: "lince-27", iniciales: "", inicialesRaras: false, estado: "activo", figura: 4, alta: "2026-12-01", cambiada: "2026-12-01", cerrado: "",
     bloqueadoHasta: "09:47 (desde el aula)", guardadoHoy: "10:52",
     ultimoDia: "2027-01-12", ultimoDonde: "aula", diasEnTotal: 3, dias7: 2, minutos7: 44, juegos: ["lalupa", "verbopolis"] });
   // «Último guardado de hoy»: la hora más tardía a la que llegó algo suyo desde el aula. Lo de casa llega sin hora y no cuenta.
@@ -359,4 +359,30 @@ test("las iniciales: lo que se pega en «Poner iniciales» se entiende de varias
   assert.deepEqual(dos.cambios.map(c => c.usuario), ["buho-52"]);
   assert.match(dos.malas[0].motivo, /sale dos veces/);
   assert.equal(leerLineasDeIniciales("ardilla-87 lince-27 X", clase).malas[0].motivo, "Hay dos usuarios en la misma línea.");
+});
+
+test("las iniciales: lo escrito a mano en el libro que no son unas iniciales no se enseña ni se imprime; solo se avisa", () => {
+  const malas = ["Ana Inventada Pérez", "=CONCATENAR(\"A\";\"B\")", "<img src=x onerror=alert(1)>", "A".repeat(200), 7];
+  const r = resumenDelLibro({
+    Clases: [["aula", "curso", "estado"], ["5B-k7m2", "5", "abierta"]],
+    Alumnos: [["usuario", "iniciales", "aula", "estado"], ["lince-27", "a.g.m.", "5B-k7m2", "activo"]]
+      .concat(malas.map((v, i) => ["oso-1" + i, v, "5B-k7m2", "activo"])),
+  }, "2027-01-12");
+  const usuarios = r.clases[0].usuarios;
+  const lince = usuarios.find(u => u.usuario === "lince-27");
+  assert.deepEqual([lince.iniciales, lince.inicialesRaras], ["A.G.M.", false], "las buenas, como las guarda el programa");
+  for (const u of usuarios.filter(u => u.usuario !== "lince-27")) assert.deepEqual([u.iniciales, u.inicialesRaras], ["", true], u.usuario);
+  assert.ok(!/Inventada|CONCATENAR|img|AAAA/.test(JSON.stringify(r)), "nada de lo que no vale llega a la página");
+  // La caja de «Poner iniciales» no lo repite, y cualquier línea suya lo corrige; con el usuario solo, lo quita.
+  assert.ok(!/Inventada/.test(lineasDeIniciales(usuarios)));
+  const v = leerLineasDeIniciales("oso-10 B.C.\noso-11\nlince-27 A.G.M.", usuarios);
+  assert.deepEqual(v.cambios.map(c => [c.usuario, c.ahora, c.noValian]), [["oso-10", "B.C.", true], ["oso-11", "", true]]);
+  assert.equal(v.iguales, 1);
+});
+
+test("las iniciales: la vista previa avisa de lo que parece un nombre, sin impedir guardarlo", () => {
+  for (const v of ["ANA RUIZ", "Ana R.", "LUCÍA PÉREZ", "A. Ruiz"]) assert.equal(pareceUnNombre(v), true, v);
+  for (const v of ["A.G.M.", "AGM", "a.g.m.", "Ñ Ü", "Á.É.Í.Ó.Ú.", "J.M.G.L."]) assert.equal(pareceUnNombre(v), false, v);
+  const r = leerLineasDeIniciales("erizo-59 Ana Ruiz\nlince-27 A.G.M.", [{ usuario: "erizo-59", iniciales: "" }, { usuario: "lince-27", iniciales: "" }]);
+  assert.deepEqual(r.cambios.map(c => [c.usuario, c.ahora, c.pareceNombre]), [["erizo-59", "ANA RUIZ", true], ["lince-27", "A.G.M.", false]]);
 });

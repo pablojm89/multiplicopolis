@@ -33,9 +33,17 @@ export function recordarEsquema(ctx, nombre) {
 function leerCabecera(ctx, nombre) {
   const tam = ctx.e.almacen.tamano(nombre);
   const cabecera = tam.columnas ? ctx.e.almacen.leer(nombre, 1, 1, 1, tam.columnas)[0].map(texto) : [];
-  const col = {};
-  cabecera.forEach(function (c, i) { if (c && !col[c]) col[c] = i + 1; });
-  return { nombre: nombre, def: PESTANAS[nombre], col: col, filas: Math.max(0, tam.filas - 1), ancho: tam.columnas };
+  const col = {}, repetidas = [];
+  cabecera.forEach(function (c, i) { if (!c) return; if (col[c]) repetidas.push(c); else col[c] = i + 1; });
+  return { nombre: nombre, def: PESTANAS[nombre], col: col, repetidas: repetidas, filas: Math.max(0, tam.filas - 1), ancho: tam.columnas };
+}
+
+// Dos cabeceras con el nombre de una columna del programa o del maestro: no se sabe cuál es la buena. Pasa, por
+// ejemplo, si alguien cambia el nombre de «iniciales» por «curso»; quedarse con la primera haría que la puerta
+// leyera las iniciales como si fueran el curso. Se trata igual que una columna renombrada: el error «columnas».
+function comprobarRepetidas(t) {
+  const suyas = t.def.programa.concat(t.def.maestro);
+  if (t.repetidas.some(function (c) { return suyas.indexOf(c) >= 0; })) throw fallo("columnas", { pestana: t.nombre });
 }
 
 // Abre una pestaña y localiza sus columnas. Con el turno de escritura cogido, añade las columnas que una
@@ -45,6 +53,7 @@ export function abrirTabla(ctx, nombre) {
   const def = PESTANAS[nombre];
   if (!ctx.e.almacen.existe(nombre)) throw fallo("columnas", { pestana: nombre });
   let t = leerCabecera(ctx, nombre);
+  comprobarRepetidas(t);
   const faltan = def.programa.filter(function (c) { return !t.col[c]; });
   if (faltan.length) {
     const conocidas = esquemaConocido(ctx)[nombre] || [];

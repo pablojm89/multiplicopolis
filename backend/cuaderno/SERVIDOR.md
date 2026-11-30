@@ -203,3 +203,15 @@ Los mismos tres probadores volvieron a atacar lo arreglado. Cada problema se rep
 
 **Lo que se pidió y no se ha hecho, y por qué:** atar el pase al juego por el que se entró. No cierra nada (quien tiene la contraseña pide el pase diciendo el juego que quiera) y obligaría a que lo pendiente de otro juego subiera siempre con resguardo. La defensa está en no dar por buena una propuesta sin respaldo.
 
+## 10. Las iniciales (30/11/2026)
+
+Decisión de Pablo: las iniciales de cada alumno van en el libro, solo para el maestro (diseño, apartado 2.3 bis).
+
+**Cambios en las hojas:** columna `iniciales` después de `usuario` en «Alumnos» y «Resumen» (el programa la añade sola, como cualquier columna nueva) y en «Para Séneca». Es la única columna del programa que se puede perder sin el error «columnas» (`COLUMNAS_QUE_SE_PUEDEN_PERDER` en `nucleo/constantes.js`): si el maestro la borra, se vuelve a poner vacía. **Dos cabeceras con el mismo nombre** de una columna del programa o del maestro son el error «columnas» en cualquier pestaña (`comprobarRepetidas` en `nucleo/tablas.js`, y lo mismo al leer para la página en `maestro/enganche.js`). Antes se tomaba la primera: si el maestro renombraba `iniciales` como `curso` o `estado`, la puerta habría devuelto las iniciales en la respuesta de `entrar` y las habría escrito en «Sesiones» y «Destrezas». Lo vigila `pruebas/iniciales.test.js` con siete nombres.
+
+**Cambios en el protocolo:** ninguno. `hola`, `lista`, `entrar` y `guardar` no leen ni devuelven las iniciales, tampoco en sus errores, y la memoria rápida no las guarda. Lo vigila `pruebas/iniciales.test.js`.
+
+**Orden nueva del maestro:** `ponerIniciales` (`nucleo/maestro.js`), con turno de escritura como las demás; está en `ORDENES_DE_LA_PAGINA_` de `maestro/enganche.js`. La regla de las iniciales está dos veces, en `nucleo/utiles.js` y en `maestro/vista.js` (la página no carga el núcleo); una prueba comprueba que dicen lo mismo.
+
+**Comprobado el 30/11/2026:** 547 pruebas, 546 pasan y una se salta sola. De siete pasadas enteras, una tuvo un fallo que no se repitió (README, apartado 9).
+

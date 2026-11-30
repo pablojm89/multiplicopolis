@@ -41,6 +41,18 @@ function columnasDeLaPestana_(almacen, nombre, columnas) {
   var tamano = almacen.tamano(nombre);
   if (tamano.filas < 1 || tamano.columnas < 1) return [columnas.slice()];
   var cabecera = almacen.leer(nombre, 1, 1, 1, tamano.columnas)[0].map(function (c) { return String(c).trim(); });
+  // Dos cabeceras con el nombre de una columna del programa o del maestro (por ejemplo, «iniciales» renombrada a
+  // «curso»): no se adivina cuál vale. Es el error «columnas», como en la puerta.
+  var def = (Cuaderno.PESTANAS || {})[nombre] || { programa: [], maestro: [] };
+  def.programa.concat(def.maestro, columnas).forEach(function (columna) {
+    var sitio = cabecera.indexOf(columna);
+    if (sitio >= 0 && cabecera.indexOf(columna, sitio + 1) >= 0) {
+      var err = new Error("columnas");
+      err.codigoCuaderno = "columnas";
+      err.extra = { pestana: nombre };
+      throw err;
+    }
+  });
   var matriz = [];
   for (var r = 0; r < tamano.filas; r++) matriz.push([]);
   columnas.forEach(function (columna) {

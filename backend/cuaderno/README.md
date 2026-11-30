@@ -2,7 +2,7 @@
 
 **Resumen (conclusión).** El cuaderno es el sistema común de usuarios, contraseñas y notas de todos los juegos: un libro de Hojas de cálculo de Google por curso, con un programa dentro que hace de portero, una biblioteca que llevan todos los juegos y una página para el maestro que se abre dentro del propio libro. En esta carpeta está todo el código y se prueba entero sin Google, con `node --test`. **Nada se ha ejecutado todavía en Google de verdad:** para montarlo se sigue [`GUIA-DE-MONTAJE.md`](GUIA-DE-MONTAJE.md), que empieza por una prueba de quince minutos que decide si el camino vale. Con alumnado real, solo con la cuenta del centro, el permiso de la dirección y la nota a las familias.
 
-Fecha: 29/11/2026, revisado ese mismo día tras dos rondas de pruebas hechas por tres probadores (lo que cambió está en los apartados 7 y 8). **Dos cosas siguen pendientes y solo las puede hacer Pablo:** llevar esta carpeta a la rama principal del repositorio, y cerrar las dos puertas antiguas de Multiplicópolis y Verbópolis (apartado 8, «No arreglado»). El diseño que se sigue es [`docs/cuaderno-comun/05-diseno.md`](../../docs/cuaderno-comun/05-diseno.md). Todos los usuarios, contraseñas y direcciones que aparecen en el código, en las pruebas y en las capturas son inventados.
+Fecha: 29/11/2026, revisado ese mismo día tras dos rondas de pruebas hechas por tres probadores (lo que cambió está en los apartados 7 y 8). **El 30/11/2026, por decisión de Pablo, el libro lleva también las iniciales de cada alumno, solo para el maestro** (apartado 9). **Dos cosas siguen pendientes y solo las puede hacer Pablo:** llevar esta carpeta a la rama principal del repositorio, y cerrar las dos puertas antiguas de Multiplicópolis y Verbópolis (apartado 8, «No arreglado»). El diseño que se sigue es [`docs/cuaderno-comun/05-diseno.md`](../../docs/cuaderno-comun/05-diseno.md). Todos los usuarios, contraseñas y direcciones que aparecen en el código, en las pruebas y en las capturas son inventados.
 
 ---
 
@@ -22,7 +22,7 @@ Fecha: 29/11/2026, revisado ese mismo día tras dos rondas de pruebas hechas por
 - **Cada alumno** tiene un usuario inventado (`lince-27`) y una contraseña generada (`cometa47`), los mismos en todos los juegos. La contraseña la comprueba Google; en el libro solo queda su huella.
 - **Los juegos** no hablan con Google directamente: usan la biblioteca, que guarda primero en el dispositivo y sube cuando puede.
 - **El maestro** no entra por la puerta de los alumnos. Lo suyo se hace dentro del libro, identificado con su cuenta de Google: el menú «Cuaderno» y la **página del maestro**. No existe ninguna «clave de maestro» que alguien pueda robar.
-- **Los nombres** no están en el libro. Quién es cada usuario lo dice la llave del maestro: la hoja de papel que imprime con las tarjetas.
+- **Los nombres** no están en el libro. **Las iniciales sí** (desde el 30/11/2026, columna `iniciales` de «Alumnos»): las escribe el maestro y la puerta no las da nunca. La hoja de papel que imprime con las tarjetas sigue siendo la llave y la copia.
 
 ## 2. Dónde está cada cosa
 
@@ -74,7 +74,7 @@ Arriba sale una franja amarilla: «Estás en el servidor de pruebas». Lo que si
 
 ## 4. La página del maestro
 
-Hace seis cosas, todas sin escribir nunca el nombre de un alumno:
+Hace estas cosas, todas sin escribir nunca el nombre de un alumno (como mucho, sus iniciales):
 
 | Qué | Cómo |
 |---|---|
@@ -84,19 +84,21 @@ Hace seis cosas, todas sin escribir nunca el nombre de un alumno:
 | **Fechas de los trimestres y resumen de notas** | Dos casillas por clase («El primer trimestre acaba el…», «El segundo acaba el…»), que el programa comprueba antes de guardar; y el botón «Actualizar resumen», que calcula «Resumen» y rehace «Para Séneca» |
 | **Contraseña nueva** | Tocar el usuario, «Dar una contraseña nueva», «Sí». La antigua deja de valer al momento |
 | **Desbloquear** | A un usuario o a toda la clase. La ficha dice hasta qué hora está bloqueado |
+| **Poner las iniciales** | En la ficha de un alumno (casilla «Iniciales») o de golpe para una clase («Clases y tarjetas» → «Poner iniciales»: una línea por alumno, `ardilla-87 A.G.M.`). Antes de guardar enseña qué cambia y qué líneas no entiende (usuarios que no son de la clase, líneas sin usuario, iniciales que no valen). Salen junto al usuario en la lista, en la ficha, en «Quién ha jugado», en las tarjetas nuevas y en la hoja del maestro, y se puede buscar por ellas |
 | **Ver quién ha jugado** | Por clase: hoy, en los últimos siete días, en el aula o en casa, **a qué hora llegó hoy lo último de cada uno** (para el final de la clase) y los avisos del programa |
 | **Cerrar el curso** | Cierra la puerta y enseña los siete pasos para borrar el libro, que se hacen a mano. También deja corregir la fecha de fin de curso |
 
 Se abre **dentro del libro** (menú «Cuaderno → Abrir la página del maestro»; la línea aparece sola en cuanto está pegado el segundo archivo), y por eso no tiene usuario ni contraseña: quien abre el libro ya ha entrado con su cuenta de Google. Solo funciona en un ordenador. Cómo se instala está en la guía de montaje, apartado 2.
 
-Las capturas están en [`maestro/capturas/`](maestro/capturas/): `02` son las tarjetas recién creadas, `03` y `04` lo que sale por la impresora, `06` la contraseña nueva, `07` quién ha jugado y `14` las fechas de los trimestres y el resumen de notas.
+Las capturas están en [`maestro/capturas/`](maestro/capturas/): `02` son las tarjetas recién creadas, `03` y `04` lo que sale por la impresora, `06` la contraseña nueva, `07` quién ha jugado, `14` las fechas de los trimestres y el resumen de notas, `15` «Poner iniciales» con su vista previa, `16` las iniciales en «Quién ha jugado» y `17` las iniciales en un móvil.
 
 ## 5. Reglas de la casa
 
 - Español en el código, en los comentarios y en lo que se ve.
 - Sin `npm` ni dependencias: módulos de JavaScript tal cual.
 - **Ningún dato real en el repositorio:** ni nombres, ni notas, ni la dirección de la puerta, ni códigos de clase, ni contraseñas.
-- **Capturas, ayuda y pruebas, siempre con el libro «Cuaderno PRUEBA»** o con el servidor de pruebas. El libro real no se enseña en capturas, no se pega en ningún sitio y no se abre con asistentes que tengan conectado tu Drive.
+- **Capturas, ayuda y pruebas, siempre con el libro «Cuaderno PRUEBA»** o con el servidor de pruebas. El libro real no se enseña en capturas ni se pega en ningún sitio. **Una sesión de Claude solo lo toca cuando Pablo lo pide y siguiendo [`guias-de-sesion/`](guias-de-sesion/)** (decisión de Pablo del 30/11/2026): para montarlo, sin leer su contenido; para pasar notas a Notion, leyendo solo «Para Séneca» y «Resumen». Nunca `read_file_content` sobre el libro real (trae también «Accesos»), nunca capturas de él, y a Notion no van nunca contraseñas, huellas, secretos, la credencial, los enlaces de clase ni la dirección de la puerta.
+- **El libro vive en la cuenta personal de Google de Pablo** (decisión del 30/11/2026), con verificación en dos pasos, sin compartir y borrado cada curso.
 - Los dos archivos de `listo-para-pegar` no se editan a mano. Si cambia el código y no se regeneran, una prueba falla.
 - El protocolo es la versión 3 y dentro de ella solo se añade: nunca se cambia el nombre ni el significado de un campo.
 
@@ -189,4 +191,15 @@ Los mismos tres probadores volvieron el 29/11/2026 con 34 problemas (varios repe
 
 - *La dirección de la puerta antigua y el código de maestro siguen escritos en `apps/multiplicopolis/app.js` (líneas 5 y 6) y en el `app.js` de Verbópolis (líneas 8 y 9), y por tanto publicados.* No son de esta carpeta, no los he tocado, no he copiado los valores y no he llamado a esas direcciones. El arreglo empieza en Google, con su cuenta: mirar esas dos hojas, **archivar las dos implementaciones** y solo después quitar las dos líneas del código (diseño, apartado 6.1). Quitar las líneas sin archivar no sirve: siguen en el historial de GitHub y la puerta seguiría contestando. **Ese código de maestro hay que darlo por conocido.**
 - *Esta carpeta no está en la rama principal.* Los arreglos de esta ronda sí están ya subidos a la rama de trabajo (29/11/2026), pero hasta que la carpeta pase a `main` la página de comprobación no está publicada. La guía de montaje lo dice en su primer recuadro, da las direcciones de los dos archivos en la rama de trabajo y una forma de saber si el archivo que se va a pegar es el bueno (buscar `Para Séneca` dentro).
+
+## 9. Lo que cambió el 30/11/2026: las iniciales
+
+Decisión de Pablo: ver las iniciales de cada alumno (`A.G.M.`) junto a su usuario inventado, para controlar más rápido. Diseño en [`05-diseno.md`](../../docs/cuaderno-comun/05-diseno.md), apartado 2.3 bis; lo que cambia en protección de datos, en la nota del principio de [`04-proteccion-de-datos.md`](../../docs/cuaderno-comun/04-proteccion-de-datos.md).
+
+- **Hojas.** Columna nueva `iniciales` justo después de `usuario` en «Alumnos» y en «Resumen»; en «Para Séneca», también detrás de `usuario` (el orden de las filas no cambia). En un libro de antes no hay que hacer nada: el programa pone la columna en su sitio la primera vez que escribe en esa pestaña (o con «Preparar»), sin mover ningún dato. Si el maestro la borra, los juegos siguen y vuelve vacía. Si le cambia el nombre por el de otra columna del programa o del maestro (`curso`, `estado`…), es el error «columnas», como con cualquier columna: dos cabeceras con el mismo nombre ya no se aceptan (antes se tomaba la primera, y la puerta habría leído las iniciales como si fueran el curso).
+- **Orden nueva para la página:** `ponerIniciales` con `{ aula, lista: [{ usuario, iniciales }] }`. Solo letras (también Á É Í Ó Ú Ü Ñ), puntos y espacios, hasta 12; se guardan en mayúsculas; vacías, se borran. O todas o ninguna, y los mensajes de error no repiten lo tecleado.
+- **La puerta no cambia.** El protocolo sigue igual: ninguna acción lee ni devuelve las iniciales, tampoco en un error, en «Avisos» o en la memoria rápida. Una prueba (`pruebas/iniciales.test.js`) las pone a toda una clase, hace todas las acciones de la puerta (también las que fallan) y comprueba que no salen en ninguna respuesta. He estropeado el código a propósito dos veces (las iniciales en la lista que recuerda la puerta y en la respuesta de `entrar`) y la prueba ha fallado las dos.
+- **Qué pasa en cada orden:** tarjetas nuevas y contraseña nueva, se quedan; borrar a un alumno, se van; quitar una clase, se van si se borra entera y se quedan si se archiva; cerrar el curso, se quedan hasta borrar el libro; la copia de lo de un alumno las lleva (es lo que se da a su familia).
+- **Página del maestro:** las enseña junto al usuario (lista, ficha, «Quién ha jugado» y sus avisos, tarjetas en la línea «Es de:», hoja del maestro con una columna «Iniciales» cuando alguna la tiene) y busca por ellas. Solo enseña lo que cumple la regla de las iniciales: si en la celda del libro hay otra cosa escrita a mano (un nombre entero), no sale en la página ni en las tarjetas, y la ficha avisa para corregirlo. La vista previa de «Poner iniciales» marca con «¿un nombre?» lo que parece un nombre («ANA RUIZ»), sin impedir guardarlo. Comprobado a 390 px de ancho, también la vista de las tarjetas (la tabla de la hoja del maestro se desliza de lado dentro de su caja; antes se salía 211 px).
+- **Comprobado el 30/11/2026, después de los arreglos de la verificación:** `node --test` da 547 pruebas: 546 pasan y una se salta sola (la de un libro sin preparar, que no tiene sentido con el servidor de pruebas). Siete pasadas enteras seguidas: seis sin ningún fallo y la primera con un fallo que no se repitió y que no pude identificar (antes de los arreglos ya había pasado lo mismo una vez de siete, en una prueba de navegador del montaje «hoja»). Queda dicho: hay una prueba de navegador que falla muy de vez en cuando.
 

@@ -9,6 +9,10 @@ Fecha: 29/11/2026, revisada ese mismo día después de dos rondas de pruebas (en
 1. **La carpeta no está en la rama principal.** `backend/cuaderno` vive solo en la rama de trabajo `claude/eloquent-lovelace-44z7uc`, no en la principal (`main`), que es la que se ve por defecto en GitHub y la que publica GitHub Pages (comprobado hoy: en `main` no hay ningún archivo de `backend/cuaderno`). Mientras sea así, **la página de comprobación no está publicada** (la dirección del paso 0 da «página no encontrada») y los dos archivos para pegar no están donde un enlace normal de GitHub los busca.
 2. **La rama de trabajo sí lleva ya lo último probado.** Los arreglos de la segunda ronda están subidos a `claude/eloquent-lovelace-44z7uc` (29/11/2026). Lo que falta es solo el punto 1: pasar la carpeta a la rama principal.
 
+**La cuenta (decisión tuya del 30/11/2026):** el libro va en **tu cuenta personal de Google**, no en la `@g.educaand.es`. Donde esta guía dice «cuenta del centro», léelo como **la cuenta en la que va a vivir el libro**: haz con ella la parte A y todo lo demás. El cuidado: verificación en dos pasos activada, un perfil del navegador solo con esa cuenta, el libro sin compartir con nadie y borrado cada curso. Con una cuenta personal saldrá la pantalla «Google no ha verificado esta aplicación» (paso 4 del apartado 2).
+
+**Para hacerlo con una sesión de Claude en tu ordenador:** `guias-de-sesion/MONTAR-EL-CUADERNO.md` (montar) y `guias-de-sesion/PASAR-NOTAS-A-NOTION.md` (pasar notas a tu Notion).
+
 **Cómo saber si el archivo que vas a pegar es el bueno:** en `cuaderno.gs`, busca con Ctrl+F el texto `Para Séneca`. Si no aparece, es la versión anterior: no la pegues.
 
 **Mientras la carpeta no esté en la rama principal,** los dos archivos se copian desde la rama de trabajo, en estas direcciones (cambia de rama arriba a la izquierda, en el desplegable que dice `main`, o ábrelas directamente):
@@ -30,7 +34,7 @@ Y la página de comprobación se abre descargando `backend/cuaderno/maestro/comp
 
 | Qué | Cuándo | Minutos |
 |---|---|---|
-| **A. La prueba que decide** (apartado 1) | Una vez, con la cuenta del centro, antes de nada más | 15 |
+| **A. La prueba que decide** (apartado 1) | Una vez, con la cuenta que va a tener el libro, antes de nada más | 15 |
 | **B. Montar el libro «Cuaderno PRUEBA»** (apartado 2) | Una vez, para ensayar | 25 |
 | **C. Ensayar con alumnos inventados** (apartado 3) | Una vez | 30 |
 | **D. El libro de verdad** (apartado 4) | Cada curso, con los papeles hechos | 25, y 20 por clase |
@@ -63,13 +67,13 @@ Y la página de comprobación se abre descargando `backend/cuaderno/maestro/comp
 
 ---
 
-## 1. Parte A · La prueba que decide (15 minutos, con la cuenta del centro)
+## 1. Parte A · La prueba que decide (15 minutos, con la cuenta que va a tener el libro)
 
 Tres cosas pueden tumbar el plan entero y se saben en un cuarto de hora. Hazla **antes** de imprimir una sola tarjeta. Se hace con el programa completo y un libro vacío: no hay ningún alumno dentro.
 
 | Paso | Qué haces | Qué tienes que ver | Min |
 |---|---|---|---|
-| 1 | Con la cuenta `@g.educaand.es`, sigue los pasos 1 a 5 del apartado 2 (crear la hoja, pegar el programa, «Preparar» e implementar) | En el paso de implementar, **mira qué opciones ofrece «Quién tiene acceso»** (Who has access). Tiene que dejarte elegir **«Cualquier usuario»** (Anyone), no solo «Cualquier usuario con una cuenta de Google» ni «Cualquier usuario de» tu centro | 8 |
+| 1 | Con la cuenta en la que va a vivir el libro (tu cuenta personal), sigue los pasos 1 a 5 del apartado 2 (crear la hoja, pegar el programa, «Preparar» e implementar) | En el paso de implementar, **mira qué opciones ofrece «Quién tiene acceso»** (Who has access). Tiene que dejarte elegir **«Cualquier usuario»** (Anyone), no solo «Cualquier usuario con una cuenta de Google» ni «Cualquier usuario de» tu centro | 8 |
 | 2 | Abre `comprobar-puerta.html` **publicada en GitHub** (la dirección del paso 0), pega la dirección que termina en `/exec` y pulsa «Probar» | **«Respuesta leída»**, en verde, con el identificador del libro | 2 |
 | 3 | Repite el paso 2 desde **un ordenador del colegio con la red del colegio** y desde **una tableta** de las que usará la clase (y un iPad, si los hay) | Lo mismo | 4 |
 | 4 | En Apps Script: «Implementar → Gestionar implementaciones» (Deploy → Manage deployments), elige la implementación y pulsa «Archivar» (Archive). Vuelve a pulsar «Probar» | Ya **no** dice «Respuesta leída» | 1 |
@@ -78,7 +82,7 @@ Tres cosas pueden tumbar el plan entero y se saben en un cuarto de hora. Hazla *
 
 | Lo que ves | Qué significa | Qué haces |
 |---|---|---|
-| En «Quién tiene acceso» no está «Cualquier usuario» | La cuenta del centro no deja publicar la puerta para quien no ha iniciado sesión | Para aquí. Hay que preguntar a quien administra las cuentas del centro. No uses una cuenta personal con alumnado real |
+| En «Quién tiene acceso» no está «Cualquier usuario» | Esa cuenta no deja publicar la puerta para quien no ha iniciado sesión | Para aquí. Con una cuenta personal de Google debería salir; si no sale, apunta exactamente qué opciones ves y no sigas |
 | «Enviado, pero no puedo leer la respuesta» | El navegador o la red no dejan leer lo que contesta Google. Los juegos no sabrían si se guardó | Apunta en qué dispositivo y en qué red. Si pasa en todos, el camino no vale tal cual; si pasa solo en el colegio, es el filtro del centro |
 | «No llega» | No hay conexión con esa dirección | Mira que la dirección esté entera y que haya internet |
 | «La dirección contesta, pero no es el cuaderno» | Ha contestado una página de Google, casi siempre la de iniciar sesión | El acceso no está puesto en «Cualquier usuario», o has pegado otra dirección |
@@ -197,25 +201,26 @@ Para ensayar **sin Google en absoluto**, con el servidor de pruebas, mira el `RE
 
 ## 4. Parte D · El libro de verdad
 
-Solo con el permiso de la dirección y la nota a las familias hechos (documento `docs/cuaderno-comun/04-proteccion-de-datos.md`, apartado 6), y con la cuenta `@g.educaand.es`.
+Solo con el permiso de la dirección y la nota a las familias hechos (documento `docs/cuaderno-comun/04-proteccion-de-datos.md`, apartado 6, con sus textos ya ajustados a tu cuenta personal y a Notion), y con la misma cuenta de la parte A.
 
 | Paso | Qué haces | Minutos |
 |---|---|---|
 | 1 | Pasos 1 a 6 del apartado 2, con un libro llamado **«Cuaderno 2026-27»**. Activa antes la verificación en dos pasos de tu cuenta: es la protección de verdad de todo esto | 25 |
 | 2 | **Una clase:** «Cuaderno → Abrir la página del maestro» → «Clases y tarjetas» → grupo (`5B`), curso y número de alumnos. El programa añade dos tarjetas de reserva y la de la pizarra digital. Las de reserva no se cuentan como alumnos: la página dice «25 alumnos y 2 tarjetas de reserva sin estrenar» | 2 |
 | 3 | **Imprime** «Imprimir tarjetas» (diez por hoja, se recortan por las líneas de puntos) e «Imprimir hoja del maestro» (con una columna en blanco; una clase de hasta unos 30 alumnos cabe en una hoja: comprobado hoy con 25 alumnos, sus dos tarjetas de reserva y la de la pantalla). Debajo de la tabla, la hoja trae los mismos usuarios **por orden alfabético** con su número de tarjeta: sirve para buscar en el papel a quien veas en la página, que ordena por usuario. Imprime en el centro y no guardes la página como archivo | 10 |
-| 4 | **A mano, en el papel:** en la hoja del maestro, escribe junto a cada tarjeta el número de lista o el nombre. La tarjeta 1 es para el número 1 de lista. Esa hoja es tu llave y tu copia de las contraseñas: al cajón con llave. **En la página no se escribe ningún nombre** | 5 |
+| 4 | **A mano, en el papel:** en la hoja del maestro, escribe junto a cada tarjeta el número de lista o el nombre. La tarjeta 1 es para el número 1 de lista. Esa hoja es tu llave y tu copia de las contraseñas: al cajón con llave. **En la página no se escribe ningún nombre** (las iniciales sí, si quieres: paso 4 ter) | 5 |
 | 4 bis | **Ojo: el número de tarjeta solo existe en esta primera hoja.** El libro no lo guarda. Si más adelante pulsas «Tarjetas nuevas para toda la clase», **los usuarios no cambian, solo las contraseñas**, y las tarjetas nuevas salen **sin número**, por orden de usuario: se reparten **por usuario**, mirando en tu llave de quién es cada uno, y apuntas la contraseña nueva junto a su usuario. Lo mismo con «Añadir alumnos»: sus tarjetas van sin número y apuntas a mano de quién es cada una | — |
+| 4 ter | **Las iniciales, si las quieres** (decisión tuya del 30/11/2026): en la página del maestro, «Clases y tarjetas» → en la caja de la clase, «Poner iniciales». Sale una línea por usuario: escribe detrás de cada uno sus iniciales (`ardilla-87 A.G.M.`) o pega tus líneas desde tu llave, pulsa «Ver qué cambia», mira la tabla y los avisos de líneas que no se entienden, y «Sí, guardar». Para un solo alumno: tócalo en «Alumnos y contraseñas» y usa la casilla «Iniciales» de su ficha. Solo letras, puntos y espacios, hasta 12. **Solo las ves tú** (en el libro y en la página): los juegos no las reciben nunca. Desde entonces salen junto al usuario en la lista, en «Quién ha jugado», en las tarjetas nuevas y en «Resumen» y «Para Séneca». Tu hoja de papel sigue siendo la copia | 5 |
 | 5 | Recorta y, si quieres, escribe en la línea «Es de:» de cada tarjeta | 5 |
 | 6 | **Las fechas de los trimestres:** en la página del maestro, «Clases y tarjetas», en la caja de cada clase: «El primer trimestre acaba el…» y «El segundo acaba el…», escritas como `22/12/2026`, y «Guardar las fechas». El programa comprueba que se entienden, que la primera es anterior a la segunda y que caen en este curso; si no, te dice por qué y no guarda nada. Sin fechas no se calcula el resumen de notas. **No las escribas a mano en la pestaña «Clases»:** si quedan mal, el programa no las da por buenas, y te enteras tarde | 2 |
 | 6 bis | La columna `propuestas` de la pestaña «Clases» déjala vacía, salvo en las clases que usen Matemópolis: en esas escribe `matemopolis`, y solo entonces el programa admite la nota del trimestre que calcula ese juego. **En esas clases, antes de pasar nada a Séneca mira siempre la columna `del_juego` del «Resumen»** (apartado 11): el programa no puede saber si esa nota la ha calculado el juego o la ha escrito un alumno; cuando no cuadra con lo jugado la deja en «revisar», pero la última palabra es tuya | — |
 | 7 | «Enlaces de esta clase», por cada juego: copia el **enlace del aula** y ábrelo **tú** una vez en cada dispositivo del aula; el **enlace para familias** se manda por el canal oficial del centro | 1 por dispositivo |
 | 8 | Reparte las tarjetas | 5 |
 | 8 bis | **El día de clase, al sonar el timbre:** los alumnos pulsan «Salir» y **no cierran hasta que la pantalla diga «Todo guardado ✔ Ya puedes cerrar»** (mientras sube dice «Guardando lo de Lince 27… no cierres todavía»). En tu página, «Quién ha jugado» → «Actualizar»: la columna «Último guardado de hoy» dice a qué hora llegó lo último de cada uno | — |
-| 9 | En Notion, en la página de cada clase, pega la dirección de tu libro como una dirección normal (no como bloque de Google Drive) | 2 |
+| 9 | En Notion, en la página de cada clase, pega la dirección de tu libro como una dirección normal (no como bloque de Google Drive). Para llevar las notas a tu Notion, pídeselo a una sesión de Claude en tu ordenador: `guias-de-sesion/PASAR-NOTAS-A-NOTION.md` | 2 |
 | 10 | **Si un día generas una credencial de aula nueva** («Cuaderno → Credencial de aula nueva»): vuelve a sacar los enlaces y abre el enlace del aula nuevo en cada dispositivo. Mientras no lo hagas, ese dispositivo cuenta como «casa» y **no guarda notas**; ahora lo dice: el alumno ve en rojo «Este ordenador ya no cuenta como del aula. Avisa a tu maestro» | 1 por dispositivo |
 
-**Para pasar las notas a Séneca: la pestaña «Para Séneca».** La rellena el programa cada noche y cuando pulsas «Actualizar resumen»: una fila por alumno y trimestre, una columna por criterio, con los juegos juntos. Va **por usuario y en orden alfabético**, que es el mismo orden del índice que trae tu hoja del maestro en papel («los mismos usuarios, por orden alfabético → tarjeta 7»): si repartiste la tarjeta 1 al número 1 de lista, lees el número de lista de cada fila de arriba abajo. Qué es cada columna está en el apartado 11.
+**Para pasar las notas a Séneca: la pestaña «Para Séneca».** La rellena el programa cada noche y cuando pulsas «Actualizar resumen»: una fila por alumno y trimestre, una columna por criterio, con los juegos juntos. Va **por usuario y en orden alfabético**, con las iniciales detrás del usuario si las has puesto (paso 4 ter), que es el mismo orden del índice que trae tu hoja del maestro en papel («los mismos usuarios, por orden alfabético → tarjeta 7»): si repartiste la tarjeta 1 al número 1 de lista, lees el número de lista de cada fila de arriba abajo. Qué es cada columna está en el apartado 11.
 
 **Lo que todavía no está:** el libro «Mi vista» (la llave y las notas con número de lista en un libro aparte) no está construido, ni el menú que daba sus fórmulas; ningún texto del programa manda ya a él. El número de lista no está en el libro del cuaderno a propósito; si decides tenerlo en «Para Séneca», lee antes el apartado 11. Y qué formato exacto espera tu herramienta de Séneca sigue sin saberse: cuando lo digas, la pestaña se ajusta. Si prefieres la llave en una hoja de cálculo tuya en vez de en papel, el botón «Copiar para la llave» de la página de tarjetas deja lista la tabla tarjeta, usuario y aula para pegarla allí.
 
@@ -283,7 +288,8 @@ Cuando el código de este repositorio cambie, quien lo cambie deja al día los d
 | Un alumno no puede entrar: «Demasiados intentos» | Página del maestro → toca su usuario → «Desbloquear». O la casilla `desbloquear` de su fila en «Alumnos». O «Desbloquear toda la clase» |
 | Un alumno ha olvidado la contraseña | Mira tu hoja del maestro. Solo si alguien se la ha visto: «Dar una contraseña nueva», y apúntala en tu hoja |
 | Las tabletas del aula salen como «en casa» | Se conectaron con el enlace de familias. Abre en cada una el **enlace del aula** |
-| «No reconozco las cabeceras de la pestaña…» | Alguien ha cambiado el nombre de una columna del programa. Vuelve a ponerle su nombre. No se ha perdido nada |
+| «No reconozco las cabeceras de la pestaña…» | Alguien ha cambiado el nombre de una columna del programa. Vuelve a ponerle su nombre. No se ha perdido nada. (La columna `iniciales` es la excepción: si la **borras**, los juegos siguen y el programa la vuelve a poner vacía. **No le cambies el nombre:** si le pones el de otra columna, como `curso` o `estado`, es este mismo error hasta que vuelvas a llamarla `iniciales`) |
+| Quiero quitar todas las iniciales | Vacía la columna `iniciales` de «Alumnos» (o quítalas en la página) y pulsa «Actualizar resumen»: desaparecen también de «Resumen» y «Para Séneca». Las versiones antiguas del libro las guardan hasta que se borra el libro entero |
 | La hoja va lenta («Guardando…» mucho rato) | «Cuaderno → Cambiar el ritmo de los envíos» y súbelo, por ejemplo a 180 |
 | Alguien ha podido ver el enlace del aula | «Cuaderno → Credencial de aula nueva», saca los enlaces otra vez y vuelve a abrir el del aula en cada dispositivo |
 | Sospechas que alguien usa sesiones ajenas | Página del maestro → «Fin de curso» → «Cerrar todas las sesiones». No borra nada: todos vuelven a entrar con su contraseña |
@@ -347,7 +353,7 @@ La página del maestro, pestaña **«Fin de curso»**, cierra el curso y enseña
 
 **Sin probar en real** (hay que hacerlo en Google, y esta guía es el guion):
 
-1. Que la cuenta del centro deje elegir «Cualquier usuario», que el navegador lea la respuesta desde GitHub y que la red del colegio la deje pasar. Es la parte A.
+1. Que la cuenta del libro (tu cuenta personal) deje elegir «Cualquier usuario», que el navegador lea la respuesta desde GitHub y que la red del colegio la deje pasar. Es la parte A.
 2. Las pantallas de permiso, tal como las describo.
 3. Que la línea «Abrir la página del maestro» aparezca en el menú «Cuaderno» al recargar la hoja (depende de que Google deje a un menú puesto al abrir llamar a una función de otro archivo del mismo proyecto: es lo normal, pero no está probado), que el submenú «Sin la página» se vea, y que el cuadro se abra con ese tamaño.
 3 bis. Que el cuadro de Google pregunte antes de cerrarse con las tarjetas a la vista (lo más probable es que **no**: por eso la guía dice qué hacer si pasa).
@@ -361,12 +367,12 @@ La página del maestro, pestaña **«Fin de curso»**, cierra el curso y enseña
 
 ## 11. Qué es cada pestaña y cada columna
 
-Las pestañas las crea «Preparar». En cada una, las columnas del programa van a la izquierda y las tuyas a la derecha; el programa nunca escribe en las tuyas. **No cambies el nombre de una cabecera del programa.** En ninguna pestaña hay nombres ni números de lista: solo usuarios inventados (`lince-27`). Quién es cada uno lo dice tu hoja del maestro.
+Las pestañas las crea «Preparar». En cada una, las columnas del programa van a la izquierda y las tuyas a la derecha; el programa nunca escribe en las tuyas. **No cambies el nombre de una cabecera del programa.** En ninguna pestaña hay nombres ni números de lista: solo usuarios inventados (`lince-27`) y, si las pones, sus iniciales (`A.G.M.`, desde el 30/11/2026), que la puerta no da nunca. Quién es cada uno lo dicen las iniciales o tu hoja del maestro.
 
 | Pestaña | Para qué sirve | ¿La tocas tú? |
 |---|---|---|
 | **Clases** | Una fila por clase | Sí: `de_casa` y `propuestas`. Las fechas de los trimestres se ponen desde la página del maestro |
-| **Alumnos** | Una fila por usuario | Poco: la casilla `desbloquear`, y `baja` en `estado` si un alumno se va |
+| **Alumnos** | Una fila por usuario | Poco: `iniciales` (mejor desde la página), la casilla `desbloquear`, y `baja` en `estado` si un alumno se va |
 | **Accesos** (gris) | La huella de cada contraseña y los bloqueos | No |
 | **Notas** | Una fila por resultado de un alumno en un juego | Solo `cuenta` y `nota_maestro` |
 | **Destrezas** | Cómo va cada alumno en cada cosa que practica | Solo `nivel_maestro` |
@@ -386,6 +392,7 @@ Las pestañas las crea «Preparar». En cada una, las columnas del programa van 
 | Clases | `alumnos` | Cuántos alumnos dijiste al crear la clase, sin las tarjetas de reserva. Es para que la página diga «2 de 25 han jugado hoy» y no «2 de 27» |
 | Clases | `de_casa` | Qué se guarda de lo que se juega en casa. `progreso` (lo normal): solo la partida, las destrezas y el día. `todo`: también notas y minutos, marcados como de casa |
 | Clases | `propuestas` | Vacía en casi todas las clases. Si escribes `matemopolis`, el programa admite en esa clase la nota del trimestre que calcula Matemópolis. Sin eso, la rechaza |
+| Alumnos | `iniciales` | Las iniciales del alumno, que pones tú (paso 4 ter del apartado 4). Solo para ti: los juegos no las reciben. «Resumen» y «Para Séneca» las copian detrás de `usuario` al actualizar. Si escribes a mano algo que no son iniciales (solo letras, puntos y espacios, hasta 12), no se copia y «Actualizar resumen» te lo dice. Si borras la columna, no se rompe nada: vuelve, vacía. **No le cambies el nombre** (con el de otra columna, el programa para con el error de cabeceras). La página tampoco enseña ni imprime lo que no sean iniciales: en la ficha del alumno te avisa para que lo corrijas. Escribe iniciales, no nombres: si pones algo como «ANA RUIZ», la vista previa lo marca con «¿un nombre?» |
 | Alumnos | `figura` | El número del dibujito que acompaña al usuario en la lista. No es un avatar suyo |
 | Alumnos | `desbloquear` | Una casilla. Si la marcas, el alumno puede volver a intentar entrar, y el programa la desmarca |
 | Accesos | `huella` | Lo que queda de la contraseña. No se puede leer ni sirve para entrar |

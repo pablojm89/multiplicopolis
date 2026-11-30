@@ -4,7 +4,7 @@
 //
 //   node leer-libro-para-notion.mjs --libro LIBRO.xlsx --grupos 4B --trimestres 1 --salida CARPETA
 //   node leer-libro-para-notion.mjs --seneca SENECA.csv --resumen RESUMEN.csv --grupos 4B,5A --trimestres 1,2 --salida CARPETA
-//   …y, para comparar con lo que ya hay en Notion: --notion EXISTENTES.json   ([{ "url", "Clave", "Control" }, …])
+//   …y, para comparar con lo que ya hay en Notion: --notion EXISTENTES.json   ([{ "url", "Clave", "Control", "Revisado" }, …])
 //
 // Escribe CARPETA/filas.json (todas las filas del libro, ya con los nombres de las propiedades de Notion) y, con
 // --notion, CARPETA/plan.json (nuevas, cambian, iguales, solo_en_notion, repetidas_en_notion). En pantalla, solo cuentas
@@ -219,7 +219,9 @@ if (a.notion) {
     } else if (x.Control !== p.Control) {
       const cambio = {};
       Object.keys(conFecha).forEach(function (k) { cambio[k] = conFecha[k] === "" ? null : conFecha[k]; });
-      cambian.push({ url: x.url, props: cambio });
+      // «Revisado» es de Pablo y no se toca; pero si cambia una fila que él ya dio por revisada, se le dice.
+      const revisado = x.Revisado === true || x.Revisado === 1 || /^(__YES__|true|1|sí|si|yes)$/i.test(String(x.Revisado || ""));
+      cambian.push(revisado ? { url: x.url, revisado: true, Clave: p.Clave, props: cambio } : { url: x.url, props: cambio });
     } else iguales++;
   });
   const plan = {
@@ -227,6 +229,13 @@ if (a.notion) {
     solo_en_notion: Object.keys(enNotion).filter(function (k) { return !delLibro[k]; }).sort(), repetidas_en_notion: Object.keys(repetidas).sort(),
   };
   writeFileSync(join(a.salida, "plan.json"), JSON.stringify(plan, null, 1));
-  Object.assign(resumen, { nuevas: nuevas.length, cambian: cambian.length, iguales: iguales, solo_en_notion: plan.solo_en_notion.length, repetidas_en_notion: plan.repetidas_en_notion.length });
+  const gruposEnNotion = {};
+  hay.forEach(function (x) { gruposEnNotion[String(x.Clave || "").split("|")[0]] = true; });
+  Object.assign(resumen, {
+    leidas_de_notion: hay.length, nuevas: nuevas.length, cambian: cambian.length,
+    cambian_ya_revisadas: cambian.filter(function (c) { return c.revisado; }).map(function (c) { return c.Clave; }),
+    iguales: iguales, solo_en_notion: plan.solo_en_notion.length, repetidas_en_notion: plan.repetidas_en_notion.length,
+    grupos_solo_en_notion: Object.keys(gruposEnNotion).filter(function (g) { return g && resumen.grupos_en_el_libro.indexOf(g) < 0; }).sort(),
+  });
 }
 console.log(JSON.stringify(resumen, null, 1));

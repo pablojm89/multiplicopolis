@@ -755,6 +755,47 @@ for (const tipo of Object.keys(MONTAJES_DE_PAGINA)) {
         assert.ok(await sobra() <= 1, "la caja de las iniciales se sale");
         await pagina.click("#pestana-jugado");
         assert.ok(await sobra() <= 1, "«Quién ha jugado» se sale");
+        // Las tarjetas nuevas, con la hoja del maestro y su columna «Iniciales» debajo: la tabla se desliza en su caja.
+        await pagina.click("#pestana-clases");
+        await pagina.click('[data-accion="regenerar"]');
+        await pagina.click("#confirmar-regenerar");
+        await pagina.waitForSelector("#vista-de-tarjetas");
+        assert.deepEqual((await pagina.$$eval("#copia-del-maestro thead th", ths => ths.map(x => x.textContent))).slice(0, 2), ["Usuario", "Iniciales"]);
+        assert.ok(await sobra() <= 1, "la vista de las tarjetas se sale");
+        await pagina.click("#cerrar-tarjetas");
+        await pagina.click("#confirmar-cerrar-tarjetas");
+        assert.deepEqual(errores, []);
+      } finally { await cerrar(); }
+    });
+
+    test("iniciales escritas a mano en el libro que no son iniciales: no se enseñan ni se imprimen; la ficha avisa", async () => {
+      const { pagina, montaje, errores, cerrar } = await abrir(tipo, { clase: 3 });
+      try {
+        const [a, b] = montaje.clase.tarjetas;
+        const fila = usuario => montaje.tabla("Alumnos").findIndex(f => f.usuario === usuario) + 1;
+        montaje.teclear("Alumnos", fila(a.usuario), "iniciales", "Ana Inventada Pérez");
+        montaje.teclear("Alumnos", fila(b.usuario), "iniciales", "b.c.");
+        await pagina.click("#actualizar");
+        await pagina.waitForSelector(".usuario .iniciales");
+        assert.ok(!(await pagina.textContent("body")).includes("Inventada"));
+        assert.equal(await pagina.textContent(`.usuario[data-usuario="${b.usuario}"] .iniciales`), "B.C.");
+        await pagina.click(`.usuario[data-usuario="${a.usuario}"]`);
+        await pagina.waitForSelector("#iniciales-que-no-valen");
+        assert.equal(await pagina.inputValue("#iniciales-ficha"), "");
+        // En las tarjetas nuevas tampoco: «Es de:» va vacío.
+        await pagina.click("#pestana-clases");
+        await pagina.click('[data-accion="regenerar"]');
+        await pagina.click("#confirmar-regenerar");
+        await pagina.waitForSelector("#vista-de-tarjetas");
+        assert.ok(!(await pagina.textContent("#vista-de-tarjetas")).includes("Inventada"));
+        await pagina.click("#cerrar-tarjetas");
+        await pagina.click("#confirmar-cerrar-tarjetas");
+        // Desde la ficha se quita, y la casilla del libro queda vacía.
+        await pagina.click("#pestana-alumnos");
+        await pagina.click(`.usuario[data-usuario="${a.usuario}"]`);
+        await pagina.click("#quitar-iniciales");
+        await pagina.waitForSelector("#dicho");
+        assert.equal(montaje.tabla("Alumnos").find(f => f.usuario === a.usuario).iniciales, "");
         assert.deepEqual(errores, []);
       } finally { await cerrar(); }
     });

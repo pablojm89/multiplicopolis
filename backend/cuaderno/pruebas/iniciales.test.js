@@ -116,6 +116,37 @@ for (const tipo of MONTAJES) {
     assert.equal(m.entrar(2).error, "columnas");
   });
 
+  prueba("si «iniciales» se renombra con el nombre de otra columna («curso», «estado»…), es el error «columnas»: nunca salen por la puerta", () => {
+    for (const otro of ["curso", "estado", "aula", "figura", "alta", "usuario", "desbloquear"]) {
+      const m = montar(tipo);
+      m.conClase({ alumnos: 3 });
+      const us = m.clase.tarjetas.map(t => t.usuario);
+      const e1 = m.entrar(1);
+      m.maestro("ponerIniciales", { aula: m.clase.aula, lista: us.map(u => ({ usuario: u, iniciales: MARCA })) });
+      m.ponerCabecera("Alumnos", "iniciales", otro);
+      m.perderMemoria();
+      const e = m.entrar(2);
+      const g = guardar(m, e1.pase, [nota(), sesion(), destreza()]);
+      const l = m.pedir({ v: 3, accion: "lista", aula: m.clase.aula });
+      assert.equal(e.error, "columnas", otro + ": entrar");
+      assert.equal(g.error, "columnas", otro + ": guardar");
+      const todo = JSON.stringify([e, g, l]).toUpperCase();
+      assert.ok(!todo.includes("Q.Ñ"), otro + ": las iniciales no salen en ninguna respuesta");
+      for (const p of ["Notas", "Sesiones", "Destrezas", "Avisos", "Accesos"]) {
+        assert.ok(!JSON.stringify(m.matriz(p)).toUpperCase().includes("Q.Ñ"), otro + ": nada en " + p);
+      }
+      // «Preparar» y la página tampoco lo arreglan a ciegas: dicen lo mismo, sin tocar nada.
+      const antes = m.matriz("Alumnos");
+      assert.throws(() => m.maestro("ponerIniciales", { aula: m.clase.aula, lista: [{ usuario: us[0], iniciales: "" }] }), err => err.codigoCuaderno === "columnas");
+      assert.deepEqual(m.matriz("Alumnos"), antes, otro + ": no se ha tocado nada");
+      // Al devolverle su nombre, todo vuelve a funcionar. (Con «usuario», la primera que se encuentra es la de verdad.)
+      if (otro === "usuario") continue;
+      m.ponerCabecera("Alumnos", otro, "iniciales");
+      m.perderMemoria();
+      assert.equal(m.entrar(2).ok, true, otro + ": arreglado");
+    }
+  });
+
   prueba("NINGUNA respuesta de la puerta lleva las iniciales: ni hola, ni lista, ni entrar, ni guardar, ni sus errores", () => {
     const m = montar(tipo);
     m.conClase({ alumnos: 3, propuestas: "matemopolis" });

@@ -35,6 +35,13 @@ export function inicialesLimpias(v) {
   const mayusculas = s.toUpperCase();
   return /^[A-ZÁÉÍÓÚÜÑ. ]+$/.test(mayusculas) ? mayusculas : null;
 }
+// ¿Parece un nombre más que unas iniciales? Una palabra de cuatro letras o más («RUIZ»), o escrita como un nombre
+// («Ana»). Solo para avisar en la vista previa: no impide guardarlas.
+export function pareceUnNombre(v) {
+  return String(v || "").split(/[\s.]+/).some(function (t) {
+    return new RegExp("^[" + LETRAS + "]{4,}$").test(t) || /^[A-ZÁÉÍÓÚÜÑ][a-záéíóúüñ]{2,}$/.test(t);
+  });
+}
 // Sin tildes ni mayúsculas, para comparar lo que se busca.
 function plano(s) { return celda(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
 
@@ -103,8 +110,10 @@ export function leerLineasDeIniciales(texto, usuarios) {
     }
     pedidas[usuario] = ahora;
     const antes = celda(u.iniciales);
-    if ((inicialesLimpias(antes) || antes) === ahora) { iguales++; return; }
-    cambios.push({ usuario: usuario, antes: antes, ahora: ahora, linea: n });
+    // Si en el libro hay algo que no son unas iniciales (u.inicialesRaras), cualquier línea suya lo cambia: con el
+    // usuario solo, se quita.
+    if (!u.inicialesRaras && (inicialesLimpias(antes) || antes) === ahora) { iguales++; return; }
+    cambios.push({ usuario: usuario, antes: antes, ahora: ahora, linea: n, noValian: !!u.inicialesRaras, pareceNombre: !!ahora && pareceUnNombre(resto) });
   });
   // Un usuario que sale dos veces con iniciales distintas no se cambia: no se sabe cuáles valen.
   return { cambios: cambios.filter(function (c) { return !dudosos[c.usuario]; }), iguales: iguales, malas: malas };
@@ -244,7 +253,9 @@ export function resumenDelLibro(pestanas, hoy) {
     const u = uso[usuario] || { ultimoDia: "", ultimoDonde: "", dias: {}, dias7: {}, minutos7: 0, juegos: {} };
     const a = accesos[usuario] || { cambiada: "", cerrado: "", bloqueadoHasta: "" };
     (porAula[aula] || (porAula[aula] = [])).push({
-      usuario: usuario, iniciales: celda(f.iniciales), estado: celda(f.estado).toLowerCase() || "activo", figura: numeroDe(f.figura), alta: celda(f.alta).slice(0, 10),
+      // Solo unas iniciales que cumplan la regla. Si en la celda hay otra cosa (un nombre entero, escrito a mano en el
+      // libro), no se enseña ni se imprime en ningún sitio: la página solo avisa de que hay que corregirla.
+      usuario: usuario, iniciales: inicialesLimpias(celda(f.iniciales)) || "", inicialesRaras: inicialesLimpias(celda(f.iniciales)) === null, estado: celda(f.estado).toLowerCase() || "activo", figura: numeroDe(f.figura), alta: celda(f.alta).slice(0, 10),
       cambiada: a.cambiada, cerrado: a.cerrado, bloqueadoHasta: a.bloqueadoHasta, guardadoHoy: guardadoHoy[usuario] || "",
       ultimoDia: u.ultimoDia, ultimoDonde: u.ultimoDonde, diasEnTotal: Object.keys(u.dias).length,
       dias7: Object.keys(u.dias7).length, minutos7: Math.round(u.minutos7), juegos: Object.keys(u.juegos).sort(),

@@ -1,6 +1,6 @@
 # 05 · Diseño del cuaderno común
 
-**Resumen (conclusión).** El cuaderno es **un libro de hojas de cálculo de Google por curso**, con **un solo programa dentro** que hace de portero y **una sola biblioteca** que llevan todos los juegos para entrar, guardar y leer. Cada alumno tiene **un usuario inventado** (`lince-27`) y **una contraseña generada** (`cometa47`), los mismos en todos los juegos; la comprueba Google, el libro de los juegos solo guarda su huella y tú conservas una copia de las tarjetas. Los nombres y el número de lista viven aparte: hoy, en la hoja del maestro en papel que imprimes con las tarjetas (el segundo libro «Mi vista» que preveía este diseño no está construido, apartado 2.13). Las notas para Séneca salen de la pestaña «Para Séneca» del propio libro, por usuario inventado. Los juegos siguen funcionando sin internet y sin cuaderno, pero sin contraseña comprobada no se abre lo de nadie. **Nada está construido ni probado con Google de verdad:** lo primero es una prueba tuya de quince minutos con la cuenta del centro, que decide si el camino vale, y con alumnado real hacen falta antes el permiso de la dirección y la nota a las familias.
+**Resumen (conclusión).** El cuaderno es **un libro de hojas de cálculo de Google por curso**, con **un solo programa dentro** que hace de portero y **una sola biblioteca** que llevan todos los juegos para entrar, guardar y leer. Cada alumno tiene **un usuario inventado** (`lince-27`) y **una contraseña generada** (`cometa47`), los mismos en todos los juegos; la comprueba Google, el libro de los juegos solo guarda su huella y tú conservas una copia de las tarjetas. Los nombres y el número de lista viven aparte: hoy, en la hoja del maestro en papel que imprimes con las tarjetas. **Desde el 30/11/2026, por decisión tuya, el libro sí lleva las iniciales de cada alumno junto a su usuario, solo para ti: la puerta no las da nunca** (apartado 2.3 bis) (el segundo libro «Mi vista» que preveía este diseño no está construido, apartado 2.13). Las notas para Séneca salen de la pestaña «Para Séneca» del propio libro, por usuario inventado. Los juegos siguen funcionando sin internet y sin cuaderno, pero sin contraseña comprobada no se abre lo de nadie. **Nada está construido ni probado con Google de verdad:** lo primero es una prueba tuya de quince minutos con la cuenta del centro, que decide si el camino vale, y con alumnado real hacen falta antes el permiso de la dirección y la nota a las familias.
 
 Fecha: 29/11/2026. Es la versión definitiva del diseño, después de pasar cuatro revisiones críticas (seguridad, ingeniería, uso diario del maestro y datos de menores). Continúa los documentos `01` a `04` de esta carpeta. Donde este documento y el `03` digan cosas distintas (el orden de trabajo, cómo se calcula la huella, los frenos), manda este.
 
@@ -28,6 +28,8 @@ Los otros ocho: los bloqueos por contraseñas falladas quedan también apuntados
 | **Un solo menú** | Había que ejecutar una función a mano en el editor para tener el menú «Maestro» | El menú «Cuaderno» trae «Abrir la página del maestro» en cuanto pegas el segundo archivo | 1.2 |
 
 Los demás: una contraseña equivocada no se contesta sin haber quedado apuntada en la hoja (3.9); de casa no se escribe ninguna hora, tampoco la de un bloqueo (2.4); una destreza recuerda sus añadidos por fecha y la hoja cuenta los días de práctica (2.7); con el resguardo solo se puede sumar a una destreza, no sustituirla (3.5); un título no puede llevar caracteres invisibles (4.6); la fecha de fin de curso ya no dice que «los dispositivos borran» (4.2); el guardado toca la hoja menos veces (11); y las contraseñas ya no usan palabras que son animales de los usuarios (3.2). Lo que se probó y cómo quedó está en `backend/cuaderno/README.md`, apartado 8.
+
+**Cambiado el 30/11/2026, por decisión tuya: las iniciales.** La pestaña «Alumnos» tiene una columna `iniciales` («A.G.M.») junto al usuario, que solo escribes tú desde la página del maestro; «Resumen» y «Para Séneca» la copian detrás de `usuario`. Ningún juego ni la puerta las reciben. Lo que eso cambia, y lo que no, está en el apartado 2.3 bis y en el documento `04`.
 
 **Dos cosas siguen pendientes y solo las puedes hacer tú** (apartado 6.1 y guía de montaje): cerrar las dos puertas antiguas de Multiplicópolis y Verbópolis, cuya dirección y código de maestro siguen escritos en el código publicado; y llevar la carpeta `backend/cuaderno` a la rama principal del repositorio, que es la que se publica.
 
@@ -78,7 +80,7 @@ Los demás: una contraseña equivocada no se contesta sin haber quedado apuntada
 **Palabras que se usan.**
 
 - **El cuaderno:** el sistema entero.
-- **El buzón:** el libro de Google donde escriben los juegos. No lleva nombres.
+- **El buzón:** el libro de Google donde escriben los juegos. No lleva nombres. Desde el 30/11/2026 sí lleva las iniciales de cada alumno, que solo ve el maestro (apartado 2.3 bis).
 - **Mi vista:** un segundo libro, solo tuyo, con la llave y las tablas para leer. **No está construido** (apartado 2.13): donde este documento lo nombre, hoy es tu hoja del maestro en papel o una hoja de cálculo tuya.
 - **La llave:** la lista que dice qué usuario es cada alumno.
 - **El programa:** el Apps Script que vive dentro del buzón (`cuaderno.gs`).
@@ -160,7 +162,7 @@ En cada dispositivo sigue habiendo una **zona del maestro** del juego, con un PI
 
 ## 2. Las hojas
 
-Hay **dos libros**. La separación es la decisión más importante del diseño: es lo que permite decir a la dirección que la hoja abierta a internet no contiene ningún nombre.
+Hay **dos libros**. La separación es la decisión más importante del diseño: es lo que permite decir a la dirección que la hoja abierta a internet no contiene ningún nombre. (Desde el 30/11/2026 contiene las iniciales, por decisión de Pablo: ya no se puede decir que no haya ninguna identificación. La puerta no las lee ni las da: apartado 2.3 bis.)
 
 | Libro | Qué es | Quién escribe | Tiene programa |
 |---|---|---|---|
@@ -207,16 +209,31 @@ Una fila por clase. Clave: `aula`. Es la lista de aulas que existen: el programa
 
 Una fila por usuario. Clave: `usuario` (no se repite en todo el libro). Las filas van en un orden al azar, que no es el de tu lista de clase.
 
-| usuario | aula | curso | estado | figura | alta | ‖ | desbloquear |
-|---|---|---|---|---|---|---|---|
-| lince-27 | 5B-k7m2 | 5 | activo | 4 | 2026-12-01 | ‖ | ☐ |
-| nutria-52 | 5B-k7m2 | 5 | activo | 9 | 2026-12-01 | ‖ | ☐ |
-| pantalla-5b | 5B-k7m2 | 5 | pantalla | 0 | 2026-12-01 | ‖ | ☐ |
+| usuario | iniciales | aula | curso | estado | figura | alta | ‖ | desbloquear |
+|---|---|---|---|---|---|---|---|---|
+| lince-27 | A.G.M. | 5B-k7m2 | 5 | activo | 4 | 2026-12-01 | ‖ | ☐ |
+| nutria-52 | | 5B-k7m2 | 5 | activo | 9 | 2026-12-01 | ‖ | ☐ |
+| pantalla-5b | | 5B-k7m2 | 5 | pantalla | 0 | 2026-12-01 | ‖ | ☐ |
 
 - `estado`: `activo`, `baja` (ya no puede entrar) o `pantalla`. El usuario `pantalla` es el de la pizarra digital de esa clase, para lo que se juega sin jugador, como la ruleta de Educación Física. Su contraseña se teclea delante de todos, así que **el programa solo le admite evidencias**, con un tope diario, y nunca notas ni partidas.
 - `figura`: el número de una figurita genérica, para que el niño reconozca su usuario en la lista. No es un avatar suyo.
 - `desbloquear` (tuya): una casilla. Al marcarla, el programa quita el bloqueo de ese usuario y la desmarca.
-- **Aquí no se escribe ningún nombre ni número de lista.** Van en la llave (apartado 2.13).
+- `iniciales` (tuya, desde el 30/11/2026): las iniciales del alumno, inventadas en estos ejemplos. Las escribes en la página del maestro (o a mano en la celda). Apartado 2.3 bis.
+- **Aquí no se escribe ningún nombre ni número de lista.** Van en la llave (apartado 2.13). Las iniciales sí, desde el 30/11/2026.
+
+### 2.3 bis Iniciales, decisión de Pablo del 30-11-2026
+
+Pablo quiere ver las iniciales de cada alumno junto a su usuario inventado, para controlar más rápido sin sacar el papel. Se respeta, con estas reglas:
+
+- **Dónde están:** columna `iniciales` de «Alumnos», justo después de `usuario`. «Actualizar resumen» las copia a «Resumen» y a «Para Séneca», también detrás de `usuario` (el orden de las filas de «Para Séneca» no cambia: por usuario, o por `lista` si la añades tú).
+- **Quién las escribe:** solo el maestro. En la página del maestro, en la ficha de cada alumno o de golpe para una clase («Clases y tarjetas» → «Poner iniciales»: una línea por alumno, `ardilla-87 A.G.M.`, con vista previa y confirmación). También a mano en la celda; lo que no tenga forma de iniciales no se copia al resumen.
+- **Forma:** solo letras (también Á É Í Ó Ú Ü Ñ), puntos y espacios, hasta 12 caracteres. Se guardan en mayúsculas. La orden es `ponerIniciales` con `{ aula, lista: [{ usuario, iniciales }] }`; unas iniciales vacías las borran; o se ponen todas o ninguna, y los mensajes de error no repiten lo tecleado.
+- **Quién no las ve nunca:** los juegos, la biblioteca y la puerta. Ninguna acción (`hola`, `lista`, `entrar`, `guardar`) las lee ni las devuelve, tampoco en un mensaje de error, ni van a «Avisos», a «Accesos» ni a la memoria rápida. Una prueba automática las pone a todos los alumnos y comprueba que no salen en ninguna respuesta.
+- **En la página del maestro:** junto al usuario en la lista de alumnos, en su ficha, en «Quién ha jugado» y sus avisos, en las tarjetas (línea «Es de:») y en la hoja del maestro para imprimir cuando se sacan tarjetas nuevas. Se puede buscar a un alumno por sus iniciales.
+- **Qué pasa en cada orden:** con «Tarjetas nuevas» y «Contraseña nueva» se quedan (el alumno es el mismo). Con «Borrar a este alumno» se van con sus filas. Con «Quitar esta clase», si se borra entera se van; si se archiva, se quedan, como sus notas. Con «Cerrar el curso» se quedan hasta que se borra el libro entero. «Copia de lo de este alumno» las lleva: es lo que se da a una familia que pide ver lo de su hijo, y son un dato suyo.
+- **Si borras la columna:** los juegos siguen funcionando; el programa la vuelve a poner, vacía, la próxima vez que escribe. Para quitar las iniciales, vacía la columna (o quítalas en la página), no hace falta borrarla.
+- **La hoja de papel sigue existiendo como copia,** y sigue siendo tu llave si no pones iniciales.
+- **Lo que cambia en protección de datos:** las iniciales son un dato personal y, en una clase, casi un nombre. El libro deja de ser «sin ninguna identificación»: queda con las mismas condiciones de siempre (cuenta del centro, sin compartir, se borra entero cada curso), pero ya no se puede decir a la dirección ni a la DPD que no lleva nada que identifique. El documento `04` lo explica.
 
 ### 2.4 Accesos (del programa)
 
@@ -347,12 +364,13 @@ El guardado de cada juego, para que el alumno siga en otro dispositivo. **Una fi
 
 La pestaña que resume las notas para el trimestre. **Una fila por alumno, criterio, trimestre y juego.** La rellena el programa **solo, cada noche**, y también cuando pulsas «Cuaderno → Actualizar resumen». Actualiza cada fila en su sitio: no borra ni reordena, para no descolocar lo que tú hayas escrito a la derecha.
 
-| aula | usuario | curso | area | codigo | criterio | trimestre | juego | n_notas | media | del_juego | nota | calificacion | origen | actualizado | ‖ | nota_maestro | copiada |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 5B-k7m2 | lince-27 | 5 | LCL | LCL.5.5.1 | 5.1.a | 2 | lalupa | 4 | 7,8 | | 8 | NT | media | 2027-03-18 | ‖ | | |
-| 5B-k7m2 | nutria-52 | 5 | EFI | EFI.5.1.3 | 1.3.a | 2 | pabellon | 1 | 7 | | 7 | NT | media | 2027-03-18 | ‖ | | 2027-03-20 |
-| 3A-p4x9 | buho-14 | 3 | MAT | MAT.3.1.2 | 1.2.a | 2 | matemopolis | | | 6 | 6 | BI | juego | 2027-03-18 | ‖ | 7 | |
+| aula | usuario | iniciales | curso | area | codigo | criterio | trimestre | juego | n_notas | media | del_juego | nota | calificacion | origen | actualizado | ‖ | nota_maestro | copiada |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 5B-k7m2 | lince-27 | A.G.M. | 5 | LCL | LCL.5.5.1 | 5.1.a | 2 | lalupa | 4 | 7,8 | | 8 | NT | media | 2027-03-18 | ‖ | | |
+| 5B-k7m2 | nutria-52 | | 5 | EFI | EFI.5.1.3 | 1.3.a | 2 | pabellon | 1 | 7 | | 7 | NT | media | 2027-03-18 | ‖ | | 2027-03-20 |
+| 3A-p4x9 | buho-14 | | 3 | MAT | MAT.3.1.2 | 1.2.a | 2 | matemopolis | | | 6 | 6 | BI | juego | 2027-03-18 | ‖ | 7 | |
 
+- `iniciales`: las de «Alumnos», copiadas al actualizar (apartado 2.3 bis). Cambiarlas no cuenta como fila cambiada.
 - `media`: la media de las filas de «Notas» de ese alumno, criterio, trimestre y juego que cuentan (apartado 2.6), usando tu `nota_maestro` donde la hayas puesto (segunda fila: vale tu 7, no el 8 del juego).
 - `del_juego`: la nota que el propio juego propone para ese criterio y trimestre, si la manda (tercera fila: Matemópolis da números enteros). Va en su propia columna para que se vea de dónde sale cada cosa.
 - `nota`: **el número entero del 1 al 10 que pide Séneca.** Sin nota del juego, es la media redondeada, con los medios hacia arriba (`origen` = `media`). Con nota del juego, es la del juego (`origen` = `juego`) **solo si se cumplen dos cosas**: ese alumno tiene en ese trimestre alguna nota o alguna sesión de ese juego hecha en el aula, y la nota del juego no se separa tres puntos o más de la media de sus notas de ese criterio. Si falla alguna, `nota` y `calificacion` se quedan **vacías** y `origen` dice **`revisar`**: decides tú, escribiendo tu nota en `nota_maestro`. Así una sola fila mandada por un alumno no elige su nota. (Antes la del juego mandaba siempre. Un probador entró por La Lupa, mandó «como Matemópolis» un 10 y el Resumen dijo «nota 10, SB» con una nota real de 2.)
@@ -368,15 +386,16 @@ La pestaña que resume las notas para el trimestre. **Una fila por alumno, crite
 
 La tabla para pasar notas. **Una fila por alumno y trimestre, una columna por criterio.** El programa la rehace entera cada vez que se actualiza el resumen (cada noche, y cuando pulsas el botón).
 
-| grupo | aula | trimestre | usuario | LCL.5.2.1 | LCL.5.5.1 | MAT.5.2.2 |
-|---|---|---|---|---|---|---|
-| 5B | 5B-k7m2 | 1 | caballo-40 | 6 | 7 | 7 |
-| 5B | 5B-k7m2 | 1 | corzo-38 | | 8 | revisar |
-| 5B | 5B-k7m2 | 1 | lince-27 | 5 | 8 | 6 |
+| grupo | aula | trimestre | usuario | iniciales | LCL.5.2.1 | LCL.5.5.1 | MAT.5.2.2 |
+|---|---|---|---|---|---|---|---|
+| 5B | 5B-k7m2 | 1 | caballo-40 | R.T. | 6 | 7 | 7 |
+| 5B | 5B-k7m2 | 1 | corzo-38 | | | 8 | revisar |
+| 5B | 5B-k7m2 | 1 | lince-27 | A.G.M. | 5 | 8 | 6 |
 
 - **Cada casilla es la nota entera de ese alumno en ese criterio y trimestre, juntando todos los juegos:** la media de todas las notas que cuentan, sean del juego que sean, con los medios hacia arriba. Si en una fila del «Resumen» escribiste `nota_maestro`, o un juego da su propia nota y se ha dado por buena, esa nota sustituye a las notas de ese juego con su mismo peso. (En el «Resumen» siguen separadas por juego, para ver de dónde sale cada cosa.)
 - Una casilla que dice **`revisar`** tiene detrás una fila del «Resumen» con `origen` = `revisar` y sin `nota_maestro`. No es un número a propósito: no se puede pasar a Séneca sin que la mires.
 - **Salen todos los alumnos de la clase, tengan nota o no,** en cada trimestre que tenga alguna nota. Sin la pantalla y sin los que están de baja.
+- **Detrás del usuario van sus iniciales,** si las has puesto (apartado 2.3 bis): con ellas ya sabes de quién es cada fila sin el papel.
 - **Las filas van por orden alfabético de usuario,** que es el mismo orden del índice que trae tu hoja del maestro en papel («Los mismos usuarios, por orden alfabético → tarjeta 7»). Si repartiste la tarjeta 1 al número 1 de lista, ese índice te da el número de lista de cada fila leyendo de arriba abajo.
 - **El número de lista no está, a propósito:** no entra en el buzón (apartado 9.2). Un probador pidió una columna para escribirlo, porque así las filas saldrían en el orden de Séneca. No se ha puesto por defecto, porque cambia lo que el libro guarda de los niños y eso lo decides tú (pregunta 15). Lo que sí hace el programa: **si tú añades a esta pestaña una columna titulada `lista`** y escribes ahí el número de cada alumno, la respeta: la pone la primera, la conserva cada vez que rehace la tabla, la repite en los tres trimestres y ordena las filas por ella. Antes de hacerlo, piensa que con el número de lista escrito el libro deja de ser anónimo para quien tenga la lista de clase.
 - Las notas sin criterio (hoy, las de Multiplicópolis y Verbópolis) no salen aquí, igual que no salen en el «Resumen».
@@ -1099,6 +1118,8 @@ Vale para los perfiles antiguos de La Lupa, Multiplicópolis y Verbópolis, y pa
 
 ## 7. Notion
 
+> **30/11/2026: decisión de Pablo que sustituye a lo de abajo (decisión 51).** Pablo pasa las notas del libro a su Notion privado, **por alumno y con las iniciales**: «En Notion yo lo tengo privado y no hay problema con los nombres igual que en Drive. Desde inspección nos lo permiten con cuidado.» No lo hace ningún programa del libro ni ningún juego: lo hace una sesión de Claude en su ordenador, cuando él lo pide, con la guía `backend/cuaderno/guias-de-sesion/PASAR-NOTAS-A-NOTION.md`. Lee solo «Para Séneca» y «Resumen». **Van:** grupo, trimestre, usuario, iniciales, criterio, nota, calificación y de dónde sale. **No van nunca:** contraseñas, la pestaña «Accesos» (las huellas), secretos, la credencial de aula, los enlaces de clase ni la dirección de la puerta. Lo que sigue de este apartado vale para todo lo demás (los juegos no escriben en Notion; la llave y las tarjetas no van a Notion).
+
 **Notion solo enlaza.** En la página de cada clase de tu cuaderno de Notion, un enlace al libro «Mi vista». Al pulsarlo se abre Google y te pide tu cuenta: a Notion no viaja ningún dato. Es gratis, no hay nada que mantener y no hay nada que contar de más a la dirección.
 
 **Pégalo como una dirección normal,** no como bloque de Google Drive: ese bloque pide conectar tu cuenta de Google con Notion, y no hace falta.
@@ -1148,13 +1169,13 @@ Este apartado aplica el documento `04`, que sigue mandando. No es un dictamen ju
 
 | Sitio | Qué contiene | Quién lo toca |
 |---|---|---|
-| **El buzón** | Usuario inventado, aula, curso, resultados, progreso y huella de la contraseña | Los juegos, por la puerta. Y tú |
+| **El buzón** | Usuario inventado, aula, curso, resultados, progreso y huella de la contraseña. Desde el 30/11/2026, también las iniciales que escribas tú (apartado 2.3 bis), que la puerta no lee | Los juegos, por la puerta. Y tú |
 | **Mi vista** (o papel) | La llave: usuario ↔ número de lista y, si tú quieres, nombre y contraseña | Solo tú. La puerta no puede leerlo: el programa lleva el permiso limitado al libro en el que vive, y una prueba lo vigila (apartado 3.11) |
 | **Séneca** | Nombre y nota oficial | Tú |
 
 ### 9.2 Qué no entra nunca en el buzón
 
-- Nombre, apellidos, iniciales o apodos reconocibles.
+- Nombre, apellidos o apodos reconocibles. (Las iniciales sí, desde el 30/11/2026, por decisión de Pablo: solo las escribe el maestro y la puerta no las lee ni las da. Apartado 2.3 bis.)
 - **El número de lista.** Tampoco escondido dentro de un código como `5B-12`, ni en el orden de las filas. (La única forma de que entre es que tú añadas a mano una columna `lista` en «Para Séneca», apartado 2.11 bis y pregunta 15. El programa no la crea.)
 - El nombre del centro o de la localidad, ni en las celdas ni en el título del libro.
 - Fecha de nacimiento, DNI, identificador de Séneca, correo, teléfono o dirección.
@@ -1225,7 +1246,7 @@ Para atender a una familia que pide **ver** lo que hay de su hijo: «Cuaderno �
 
 ### 9.6 Lo demás
 
-- **Cuenta:** con alumnado real, solo la cuenta corporativa `@g.educaand.es`, con permiso escrito de la dirección, consulta a la persona delegada de protección de datos y nota informativa a las familias. Los tres textos están en el documento `04`, apartado 6. Con alumnos inventados, cualquier cuenta. Tú lo planteaste como «uso personal», pero en cuanto hay alumnado real deja de serlo (documento `04`, apartado 1.1).
+- **Cuenta (30/11/2026, decisión 52):** el libro va en la **cuenta personal de Google de Pablo**, no en la `@g.educaand.es` («La cuenta de g.educaand da muchos problemas, por eso al final todos los maestros usamos la nuestra personal. Solo que con cuidado.»): una sola cuenta con verificación en dos pasos, el libro sin compartir y borrado cada curso. Lo que sigue en este punto era la recomendación anterior; los textos del documento `04`, apartado 6, ya están ajustados. ~~Con alumnado real, solo la cuenta corporativa `@g.educaand.es`, con permiso escrito de la dirección, consulta a la persona delegada de protección de datos y nota informativa a las familias. Los tres textos están en el documento `04`, apartado 6. Con alumnos inventados, cualquier cuenta. Tú lo planteaste como «uso personal», pero en cuanto hay alumnado real deja de serlo (documento `04`, apartado 1.1).~~
 - **Nadie ve resultados de otros.** Ninguna clasificación individual; como mucho, una meta de clase.
 - **Ninguna llamada a otros sitios** desde los juegos: solo a la puerta.
 - **Jugar sin cuaderno** existe siempre.
@@ -1239,6 +1260,8 @@ Para atender a una familia que pide **ver** lo que hay de su hijo: «Cuaderno �
 **Qué necesitas.** Un ordenador (pegar el programa en Apps Script desde el móvil no es viable), y para dar de alta una clase, una impresora. El menú «Cuaderno» solo aparece en ordenador.
 
 ### 10.1 Paso A: la prueba que decide (15 minutos, con la cuenta del centro)
+
+> **30/11/2026 (decisión 52):** donde este apartado y el 10.3 dicen «cuenta del centro» o `@g.educaand.es`, léase la cuenta en la que va a vivir el libro: la cuenta personal de Google de Pablo.
 
 Se hace **antes de construir nada más**. Solo necesita dos piezas pequeñas, que son lo primero que se escribe: un programa de unas quince líneas, que lo único que hace es contestar «recibido», y una página de comprobación publicada en GitHub. La dirección de esa página estará en el `README` del cuaderno; hoy todavía no existe.
 
@@ -1404,7 +1427,7 @@ Medido en la segunda ronda con una clase simulada de 25 contra el servidor de pr
 | 14 | Ninguna clasificación individual. El podio de Multiplicópolis pasa a ser una meta de clase | Las calificaciones son solo del alumno y su familia (documento `04`) | **Sí** |
 | 15 | **De casa sube solo el progreso y el día en que se jugó.** Ni notas, ni minutos, ni hora. Tú puedes cambiarlo clase a clase con una palabra en «Clases» | Lo de casa no cuenta para nota, así que para evaluar no hace falta guardarlo | **Sí** (pregunta 7) |
 | 16 | Las notas sin criterio (exámenes de Multiplicópolis, evaluaciones de Verbópolis) se guardan pero no entran en el resumen | No se inventa un criterio que Pablo no ha decidido | Sí |
-| 17 | Notion solo enlaza, con una dirección normal | Ningún dato de menores en otra empresa | Sí |
+| 17 | Notion solo enlaza, con una dirección normal. *Sustituida por la 51 (30/11/2026)* | Ningún dato de menores en otra empresa | Sí |
 | 18 | Cada juego lleva su copia de la biblioteca, vigilada por una prueba | Ningún juego se rompe por otro repositorio; funciona sin red | No |
 | 19 | El código vive en un repositorio propio; mientras tanto, en `backend/cuaderno/` (apartado 14) | Lo usan cinco juegos de cuatro repositorios | Sí |
 | 20 | **Orden: primero la prueba de quince minutos con la cuenta del centro;** después el cuaderno solo, El Pabellón, La Lupa, Matemópolis, Multiplicópolis y Verbópolis | No se construye antes de saber si el camino vale; después, de menos a más cambio | Sí |
@@ -1442,6 +1465,9 @@ Medido en la segunda ronda con una clase simulada de 25 contra el servidor de pr
 | 47 | **Una partida que sube sin el alumno delante y choca con la de la hoja espera en la hoja, no en el dispositivo** (apartado 2.10) | Con un carro de portátiles, volver al mismo ordenador no es lo normal | No |
 | 48 | **La credencial de un enlace del aula se comprueba con la puerta antes de guardarla** (apartado 3.6). No se ha atado el pase al juego por el que se entra: no cerraría nada (apartado 4.6) | Un enlace hecho a mano dejaba un ordenador del aula contando como casa | No |
 | 49 | **Una contraseña equivocada no se contesta sin estar apuntada en la hoja; si no se puede, «ocupado»** (apartado 3.9) | Con la hoja ocupada, el tope diario se podía saltar | No |
+| 50 | **Las iniciales de cada alumno van en el libro, solo para el maestro** (apartado 2.3 bis): columna `iniciales` en «Alumnos», «Resumen» y «Para Séneca»; la puerta no las lee ni las da | Decisión de Pablo del 30/11/2026, para controlar más rápido. Cambia la decisión 4: el buzón sigue sin nombres ni número de lista, pero ya no sin ninguna identificación | Ya decidida |
+| 51 | **Las notas pasan a su Notion privado, por alumno y con iniciales,** con una sesión de Claude y su guía (apartado 7). A Notion no van nunca contraseñas, «Accesos», secretos, credencial, enlaces de clase ni la dirección de la puerta | Decisión de Pablo del 30/11/2026. Sustituye a la decisión 17 y a «copiar resúmenes a Notion» de la 33 | Ya decidida |
+| 52 | **El libro va en la cuenta personal de Google de Pablo,** con verificación en dos pasos, sin compartir y borrado cada curso (apartado 9.6). La prueba de quince minutos se hace con esa misma cuenta | Decisión de Pablo del 30/11/2026: la cuenta `@g.educaand.es` da muchos problemas. Sustituye a lo dicho de la cuenta en el apartado 9.6, en el paso A del 10.1 y en la decisión 20 | Ya decidida; no se vuelve a plantear |
 
 ### 12.2 Preguntas para Pablo
 

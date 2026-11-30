@@ -176,6 +176,7 @@ ol.pasos li { margin-bottom: 7px; }
   body[data-imprimir="tarjetas"] .copia-del-maestro { display: none; }
   body[data-imprimir="maestro"] .tarjetas { display: none; }
   .copia-del-maestro tr { break-inside: avoid; page-break-inside: avoid; }
+  .tabla-ancha { overflow: visible; }
 }
 @media (max-width: 560px) {
   .tarjeta { width: 100%; height: auto; }
