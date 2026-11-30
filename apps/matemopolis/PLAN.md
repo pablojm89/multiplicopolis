@@ -38,6 +38,7 @@ Las decisiones están aquí; lo hablado con Pablo, por fechas, en `BITACORA.md`;
 | «Cuarto y mitad» son tres cuartos de kilo (750 g) | 29-11-2026 |
 | Cada año da un curso distinto: la primera calle tiene que servir para 3.º y para 4.º | 29-11-2026 |
 | Una sesión de ordenadores por semana y asignatura; un ordenador por alumno o por parejas, según el día; se entra con un usuario por niño | 29-11-2026 |
+| **Prototipo, antes del piloto** (las 13 propuestas de la página «Prueba del prototipo», «todo ok»): en el rato final, más cajas, más pequeñas y más seguidas, con los mismos ladrillos, y una llave de obra corta para quien lo tiene todo abierto; sin «Tocar el timbre ya» en el rato final; una puerta del maestro (`#saltar`, tecleando una palabra) que lleva a los enunciados; segundo escalón de las tablas del 3, 4 y 6 sin 7, 8 ni 9 en el piloto; pista y problema pequeño con el mismo camino («empieza por 5 estantes de 8 y suma uno más»); los ejemplos de sumar y restar de cabeza, porque esa destreza es de cálculo mental (el estilo tradicional sigue para lo escrito); se aceptan el problema pequeño que se acierta copiando en el escalón 1, el repuesto de tablas del 3, 4 y 6 en la Papelería y «Léelo con calma» tal como está; se rehace la hoja de observación. **Esperan a que Pablo pruebe el prototipo él solo:** si la cancela se abre a tiempo, el tamaño de los botones a 1024 × 600 (según la resolución de los portátiles del carrito) y las teclas F2 y F4 | 30-11-2026 |
 
 ### De diseño (propuestas por Claude; Pablo puede cambiarlas)
 
