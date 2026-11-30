@@ -169,9 +169,11 @@ function sesionFabricada({ hasta = Infinity, guardarYCargarEn = null } = {}) {
 
 // =============================================================================================
 describe('1. La lista cerrada de sucesos', () => {
-  it('son los quince de la sección 08 (apartado 12.2) más los dos que hacen falta para los números', () => {
+  it('son los quince de la sección 08 (apartado 12.2) más los dos que hacen falta para los números, y el salto del maestro', () => {
     const deLaSeccion08 = ['pantalla', 'compra', 'panel', 'obra', 'inauguracion', 'tarea', 'cuenta', 'farol', 'timbre', 'puerta', 'enunciado', 'monedas', 'quieto', 'pestana', 'fallo'];
-    assert.deepEqual([...TIPOS_DE_SUCESO].sort(), [...deLaSeccion08, 'fase', 'recoge'].sort());
+    // «salto»: la puerta del maestro «#saltar» (decisión 6 de Pablo, 30-11), con su lista cerrada de campos.
+    assert.deepEqual([...TIPOS_DE_SUCESO].sort(), [...deLaSeccion08, 'fase', 'recoge', 'salto'].sort());
+    assert.deepEqual(camposDe('salto'), ['desde', 'quedaban_seg', 'con_tarea']);
   });
 
   it('la cuenta apunta lo que pide la sección 08: destreza, escalón, variante, semilla, forma, los dos tiempos y cómo salió', () => {
@@ -200,7 +202,7 @@ describe('2. Sin nombres y sin alias', () => {
     assert.deepEqual(r.cabecera, {
       formato: 'matemopolis-piloto', version: 1, version_juego: '0.1.0', puesto: 4, fecha: '2027-01-28', sesion: null,
       ventana: { ancho: 1366, alto: 768 }, navegador: { familia: 'Firefox', version: '115.0' },
-      minutos_de_la_jornada: 25, variante_rato_final: null, tope_sin_tocar_seg: 90, cortes: 0,
+      minutos_de_la_jornada: 25, variante_rato_final: null, llave_corta: null, tope_sin_tocar_seg: 90, cortes: 0,
     });
     assert.equal(FORMATO, 'matemopolis-piloto');
     assert.equal(VERSION_DEL_FORMATO, 1);
@@ -495,6 +497,7 @@ describe('4. Los números del apartado 5, de la sesión fabricada a mano', () =>
       variante: 'sin-cuentas', min: 8, acciones: 5, acciones_por_min: 0.63, seg_sin_tocar: 40,
       seg_sin_tocar_fuera_de_tarea: 40, seg_quieto_con_algo_que_hacer: 0, seg_quieto_sin_nada_que_hacer: 40, seg_quieto_recien_ofrecido: 0,
       seg_sin_tocar_con_cuenta: 0, inauguraciones: 1,
+      llave_corta: null, llave_corta_comprada: false, llave_corta_inaugurada: false,
     });
   });
 

@@ -5,8 +5,11 @@
 //
 // Qué vigila, con el robot del prototipo jugando la hora entera por el hilo de la jornada:
 //   1. Los puestos impares juegan el rato final con cuentas y los pares sin cuentas, sin tocar nada.
-//   2. Los dos ritmos de datos/prototipo.json («caja_cada_seg» y «luz_del_farol_cada_seg») salen
-//      de lo que hace el robot medio con cuentas en esos mismos ocho minutos.
+//   2. Los ritmos de datos/prototipo.json («caja_cada_seg» y «luz_del_farol_cada_seg») salen
+//      de lo que hace el robot medio con cuentas en esos mismos ocho minutos. Desde la decisión 4
+//      de Pablo (30-11) cada caja es la de un cliente: más cajas, más pequeñas y más seguidas,
+//      con los mismos ladrillos que las dos cajas de turno de antes, y nunca 40 s sin nada que pulsar
+//      con una obra en marcha (sin obra y sin ladrillos, lo primero es la caja del segundo 45).
 //   3. Con esos dos ritmos, el robot sin cuentas termina con las mismas inauguraciones que el
 //      robot medio. Y la prueba se entera: con los dos ritmos de antes del ajuste, no pasa.
 //   4. Lo «quieto teniendo algo que hacer» (fila 6 del piloto) no sale mal por construcción: se
@@ -22,6 +25,7 @@ import { semillaDe } from '../nucleo/azar.js';
 import { crearMedidorDeLoQuieto } from '../prototipo/ui/quieto.js';
 import { hayAlgoQueHacer } from '../prototipo/ui/que-hacer.js';
 import * as reg from '../nucleo/registro.js';
+import * as eco from '../sim/economia.js';
 
 const DATOS = leerDatos();
 const HILO = montarHilo(DATOS);
@@ -118,13 +122,101 @@ describe('2. Los dos ritmos salen del robot medio', () => {
 
   it('ya no son provisionales, y siguen dentro de lo que dice el plan', () => {
     assert.equal(RITMOS.provisional, false);
-    assert.ok(RITMOS.caja_cada_seg >= 180 && RITMOS.caja_cada_seg < 240, '«cada tres minutos y pico»');
+    // Decisión 4: una caja por cliente, tan seguidas como las luces y entre una luz y la siguiente.
+    assert.equal(RITMOS.caja_cada_seg, RITMOS.luz_del_farol_cada_seg, 'una caja entre cada dos luces');
+    assert.ok(RITMOS.caja_cada_seg <= 60, 'mucho más seguidas que antes (una cada tres minutos)');
     assert.ok(Number.isInteger(RITMOS.caja_cada_seg) && Number.isInteger(RITMOS.luz_del_farol_cada_seg) && Number.isInteger(RITMOS.primera_caja_seg));
-    assert.ok(RITMOS.primera_caja_seg < RITMOS.caja_cada_seg, 'la primera caja llega antes que las demás');
+    // Las luces y las cajas se turnan: la primera luz llega a mitad de camino de la primera caja.
+    const luces = [];
+    for (let s = RITMOS.primera_luz_seg; s <= SEG_DEL_RATO; s += RITMOS.luz_del_farol_cada_seg) luces.push(s);
+    for (let k = 0; k * RITMOS.caja_cada_seg + RITMOS.primera_caja_seg <= SEG_DEL_RATO; k += 1) assert.ok(!luces.includes(k * RITMOS.caja_cada_seg + RITMOS.primera_caja_seg), 'una caja llega en el mismo segundo que una luz');
+    assert.ok(RITMOS.primera_luz_seg < RITMOS.primera_caja_seg && RITMOS.primera_luz_seg < 40, 'lo primero llega antes de 40 segundos');
+    // Caben todas: la última llega antes del timbre.
+    const clientes = RITMOS.turno_medio.length * RITMOS.turnos_medios_en_el_rato;
+    assert.ok(RITMOS.primera_caja_seg + (clientes - 1) * RITMOS.caja_cada_seg < SEG_DEL_RATO, 'la última caja llega después del timbre');
+  });
+
+  it('con los mismos ladrillos que antes: las cajas de dos turnos medios, cliente a cliente', () => {
+    // Antes eran dos cajas de turno medio (45 + 45). Ahora son los diez clientes de esos dos turnos.
+    let { sesion } = jugarSesion(HILO, { robot: ROBOTS_DEL_PROTOTIPO.medio, puesto: 2, semilla: semillaDe(1, 'partida', 3), hasta: 'puertas' });
+    let ms = sesion.registro.estado.ultimo_ms;
+    const hacer = (accion) => { const r = HILO.aplicar(sesion, accion, ms); sesion = r.sesion; return r; };
+    hacer({ tipo: 'empezar-fase' });
+    hacer({ tipo: 'pasar-de-fase' });
+    hacer({ tipo: 'empezar-fase' });
+    const cajas = [];
+    for (let seg = 1; seg <= SEG_DEL_RATO && sesion.partida.jornada.abierta; seg += 1) {
+      ms += 1000;
+      for (const a of hacer({ tipo: 'tic' }).avisos.filter((x) => x.tipo === 'caja-de-tienda')) {
+        cajas.push(a.ladrillos);
+        const antes = sesion.partida.ladrillos;
+        assert.equal(hacer({ tipo: 'recoger-caja-de-tienda', lugar: a.lugar }).ok, true);
+        assert.equal(sesion.partida.ladrillos - antes, a.ladrillos, 'la caja trae lo que dice');
+      }
+    }
+    const cajaDeTurno = eco.cajaDelTurno(sesion.partida, HILO.datos, { lugar: 'panaderia', resultados: RITMOS.turno_medio }).ladrillos;
+    assert.equal(cajas.length, RITMOS.turno_medio.length * RITMOS.turnos_medios_en_el_rato);
+    assert.equal(cajas.reduce((a, b) => a + b, 0), cajaDeTurno * RITMOS.turnos_medios_en_el_rato, `${cajas.join(' + ')}`);
+    assert.deepEqual(cajas, [10, 10, 10, 10, 5, 10, 10, 10, 10, 5], 'cada cliente a la primera, su parte entera; el corregido, la mitad');
+  });
+
+  /**
+   * Juega el rato sin cuentas por el hilo, segundo a segundo, pulsando cada cosa en cuanto sale
+   * (caja, luz, compra o cinta). «prepara» puede cambiar la partida en las puertas. Devuelve el
+   * segundo de la primera cosa pulsada y el rato más largo sin nada que pulsar.
+   */
+  function sinNadaQuePulsar(prepara = (partida) => partida) {
+    let { sesion } = jugarSesion(HILO, { robot: ROBOTS_DEL_PROTOTIPO.medio, puesto: 2, semilla: semillaDe(1, 'partida', 0), hasta: 'puertas' });
+    sesion = { ...sesion, partida: prepara(JSON.parse(JSON.stringify(sesion.partida))) };
+    let ms = sesion.registro.estado.ultimo_ms;
+    const hacer = (accion) => { const r = HILO.aplicar(sesion, accion, ms); sesion = r.sesion; return r; };
+    hacer({ tipo: 'empezar-fase' });
+    hacer({ tipo: 'pasar-de-fase' });
+    if (HILO.vista(sesion).puede.recoger_caja > 0) hacer({ tipo: 'recoger-caja' });
+    hacer({ tipo: 'empezar-fase' });
+    let ultimo = 0;
+    let masLargo = 0;
+    let primera = null;
+    for (let seg = 1; seg <= SEG_DEL_RATO && sesion.partida.jornada.abierta; seg += 1) {
+      ms += 1000;
+      hacer({ tipo: 'tic' });
+      let hizo = false;
+      for (let vueltas = 0; vueltas < 10; vueltas += 1) {
+        const p = HILO.vista(sesion).puede;
+        const cosa = p.inaugurar.length ? { tipo: 'inaugurar', obra: p.inaugurar[0] }
+          : p.cajas_de_tienda.length ? { tipo: 'recoger-caja-de-tienda', lugar: p.cajas_de_tienda[0].lugar }
+            : p.farol.length ? { tipo: 'usar-farol', obra: p.farol[0].obra }
+              : sesion.partida.obras.length === 0 && p.comprar.length ? { tipo: 'comprar', obra: p.comprar[0].id } : null;
+        if (!cosa) break;
+        if (!hacer(cosa).ok) break;
+        hizo = true;
+      }
+      if (hizo) { masLargo = Math.max(masLargo, seg - ultimo); ultimo = seg; primera ??= seg; }
+    }
+    masLargo = Math.max(masLargo, SEG_DEL_RATO - ultimo);
+    return { primera, masLargo };
+  }
+
+  it('sin cuentas nunca pasan 40 segundos sin nada que pulsar (quien lo pulsa todo al salir, con una obra en marcha)', (t) => {
+    const { masLargo } = sinNadaQuePulsar();
+    t.diagnostic(`el rato más largo sin nada que pulsar: ${masLargo} s`);
+    assert.ok(masLargo < 40, `${masLargo} s sin nada que pulsar`);
+  });
+
+  it('sin obra en marcha y sin ladrillos para comprar, lo primero es la caja del segundo 45 (la primera luz no se gasta)', (t) => {
+    // Es el niño que lo tiene todo abierto y llega con 30 ladrillos, como se vio en Chromium: el
+    // Aula de la llave corta cuesta 100 y la noche da 60. Se sabe y se dice (datos/prototipo.json).
+    const todas = DATOS.prototipo.economia.calendario.semanas.filter((p) => p.semana <= DATOS.prototipo.parte_b.semana).flatMap((p) => p.abre);
+    const { primera, masLargo } = sinNadaQuePulsar((partida) => ({
+      ...partida, hechas: [...new Set([...partida.hechas, ...todas])], obras: [], por_inaugurar: [], ladrillos: 30, chispas_farol: 6,
+    }));
+    t.diagnostic(`primera cosa en el s ${primera}; el rato más largo sin nada que pulsar: ${masLargo} s`);
+    assert.equal(primera, RITMOS.primera_caja_seg);
+    assert.ok(masLargo <= RITMOS.primera_caja_seg, `${masLargo} s sin nada que pulsar`);
   });
 
   it('Reme enciende tantas luces como chispas gana el robot medio con cuentas, una arriba o una abajo', (t) => {
-    const luces = Math.floor(SEG_DEL_RATO / RITMOS.luz_del_farol_cada_seg);
+    const luces = Math.floor((SEG_DEL_RATO - RITMOS.primera_luz_seg) / RITMOS.luz_del_farol_cada_seg) + 1;
     const chispasCon = media(G.con.map((x) => x.chispas));
     const chispasSin = media(G.sin.map((x) => x.chispas));
     t.diagnostic(`chispas en el rato final: ${r2(chispasCon)} con cuentas y ${r2(chispasSin)} sin cuentas (una luz cada ${RITMOS.luz_del_farol_cada_seg} segundos: ${luces} luces)`);
@@ -139,14 +231,15 @@ describe('2. Los dos ritmos salen del robot medio', () => {
     assert.ok(quedan <= 1, `le quedan ${r2(quedan)} luces de media: el robot no juega hasta el timbre`);
   });
 
-  it('las cajas llegan de una en una, cada una de una tienda distinta, y nunca hay cuatro minutos sin ninguna', (t) => {
+  it('las cajas llegan de una en una, por turno de las tiendas, a ritmo fijo', (t) => {
     const cajasPorPartida = G.sin.map((x) => x.cajas.length);
     for (const x of G.sin) {
-      assert.equal(new Set(x.cajas).size, x.cajas.length, `una tienda ha dejado dos cajas en el rato: ${x.cajas.join(', ')}`);
+      // Por la rueda: dos cajas seguidas nunca son de la misma tienda (con dos tiendas abiertas o más).
+      for (let i = 1; i < x.cajas.length; i += 1) assert.notEqual(x.cajas[i], x.cajas[i - 1], `dos cajas seguidas de la misma tienda: ${x.cajas.join(', ')}`);
     }
     const turnos = media(G.con.map((x) => x.tareas));
     t.diagnostic(`cajas recogidas sin cuentas: ${r2(media(cajasPorPartida))} de media por partida; tareas empezadas con cuentas: ${r2(turnos)}`);
-    assert.ok(media(cajasPorPartida) >= 2, 'sin cuentas también hay cajas que recoger');
+    assert.ok(media(cajasPorPartida) >= 9, 'sin cuentas hay una caja entre cada dos luces');
     // Por el hilo, segundo a segundo: nunca hay dos cajas nuevas en el mismo segundo, y la primera
     // llega antes de la mitad del rato.
     let sesion = jugarSesion(HILO, { robot: ROBOTS_DEL_PROTOTIPO.medio, puesto: 2, semilla: semillaDe(1, 'partida', 0), hasta: 'puertas' }).sesion;
@@ -165,7 +258,8 @@ describe('2. Los dos ritmos salen del robot medio', () => {
     t.diagnostic(`sin recoger ninguna, las cajas llegan en los segundos ${llegadas.map((c) => `${c.seg} (${c.lugar})`).join(', ')}`);
     assert.equal(llegadas[0].seg, RITMOS.primera_caja_seg);
     assert.ok(llegadas[0].seg < SEG_DEL_RATO / 2, 'la primera caja llega antes de la mitad del rato');
-    assert.equal(new Set(llegadas.map((c) => c.lugar)).size, llegadas.length, 'cada caja es de una tienda distinta');
+    // Sin recoger ninguna, cada tienda deja la suya y espera: llegan tantas como tiendas abiertas.
+    assert.equal(new Set(llegadas.map((c) => c.lugar)).size, llegadas.length, 'una tienda con su caja esperando no deja otra');
     for (let i = 1; i < llegadas.length; i += 1) assert.equal(llegadas[i].seg - llegadas[i - 1].seg, RITMOS.caja_cada_seg);
   });
 

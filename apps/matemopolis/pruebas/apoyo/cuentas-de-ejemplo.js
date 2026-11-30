@@ -130,7 +130,7 @@ export const restaDeCabeza = Object.freeze({
   solucion: { resultado: 47 },
   comprobacion: '47 + 35 = 82',
   errores: [{ respuesta: { resultado: 57 }, codigo: 'la-decena-se-queda' }, { respuesta: { resultado: 53 }, codigo: 'da-la-vuelta-a-las-unidades' }],
-  pista: 'A 2 sueltos no se les pueden quitar 5. Abre una tira de diez.',
+  pista: 'A 2 sueltos no se les pueden quitar 5. Ve por partes: tiras de diez y sueltos.',
   masPequeno: { texto: 'A 82 quítale primero 30. ¿Cuánto queda?', solucion: { queda: 52 } },
 });
 

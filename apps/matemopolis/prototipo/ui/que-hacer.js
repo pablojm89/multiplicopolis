@@ -2,9 +2,9 @@
 //
 // Lo dice «puede», que viene del hilo de la jornada (sim/jornada.js): aquí no hay ninguna regla.
 // Sirve para apuntar cada rato «quieto» diciendo si había algo que hacer delante. En el rato
-// final sin cuentas casi nunca lo hay (una luz del farol cada 45 segundos y dos cajas): estar
-// quieto entonces es esperar, no aburrirse, y el piloto no puede comparar los dos grupos con
-// los segundos quietos a secas (fila 6 del apartado 10 del plan).
+// final sin cuentas hay menos (una luz del farol o la caja de un cliente cada 22 o 23 segundos,
+// por turnos): estar quieto entre una y otra es esperar, no aburrirse, y el piloto no puede
+// comparar los dos grupos con los segundos quietos a secas (fila 6 del apartado 10 del plan).
 // No toca la pantalla: lo usan el arranque del juego y las pruebas.
 
 /** true si la vista ofrece alguna cosa que el niño puede hacer ahora. */

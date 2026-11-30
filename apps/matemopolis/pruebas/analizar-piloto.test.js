@@ -293,7 +293,9 @@ describe('1. Las rayas del apartado 10 del plan, en su borde', () => {
     const texto = juzgar(grupos(60, 40)).filas[5].resultado;
     assert.match(texto, /3 de 5 piden el timbre antes|5 de 5 piden el timbre antes/);
     assert.match(texto, /P02, minuto 6,1/);
-    assert.match(texto, /nadie pide el timbre antes/);
+    // Desde la decisión 5 (30-11) el rato final no tiene botón del timbre: si nadie lo pidió (los
+    // archivos nuevos), no se dice nada del timbre; solo lo traen los archivos de antes.
+    assert.doesNotMatch(juzgar(clase(10)).filas[5].resultado, /timbre antes/);
     // Si nadie del grupo sin cuentas inaugura nada en el rato final, se avisa: ese grupo no tuvo premio.
     const sinPremio = clase(10, (p) => (p % 2 ? {} : { inauguraciones_del_final: 0 }));
     assert.match(juzgar(sinPremio).filas[5].resultado, /nadie del grupo sin cuentas inaugura nada en el rato final/);

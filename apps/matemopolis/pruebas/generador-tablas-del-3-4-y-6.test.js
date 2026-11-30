@@ -35,18 +35,23 @@ describe('Tablas del 3, 4 y 6: los casos de la ficha 3.14', () => {
     for (const vecino of [54, 42, 56, 40]) assert.equal(codigo(cuenta, 'resultado', vecino), 'el-de-al-lado', `${vecino}`);
     for (const otro of [0, 2, 6, 8, 46, 47, 49, 50, 68, 84]) assert.equal(codigo(cuenta, 'resultado', otro), null, `${otro}`);
     assert.deepEqual(cuenta.masPequeno, { texto: 'Empieza por 5 hileras de 8. ¿Cuántos azulejos son?', solucion: { son: 40 }, unidad: 'azulejos' });
+    // La pista va por el mismo camino que el problema pequeño (decisión 8 de Pablo, 30-11).
+    assert.equal(cuenta.pista, 'Empieza por 5 hileras de 8 y suma una más.');
+    assert.equal(modulo.reconocerError(cuenta, { resultado: 54 }).pista, 'Casi. Empieza por 5 hileras de 8 y suma una más.');
+    assert.equal(cuenta.comprobacion, '8 + 8 + 8 + 8 + 8 + 8 = 48');
   });
 
   test('en la Papelería: «4 estantes con 8 cuadernos», con su dueño, su dibujo tapado y «un estante»', () => {
     const cuenta = buscarCuenta(modulo, { escalon: 2, lugar: 'papeleria', situacion: 'Yoli llena 4 estantes con 8 cuadernos cada uno.', pregunta: '¿Cuántos cuadernos coloca?' });
     assert.equal(cuenta.quien, 'yoli');
     assert.deepEqual(cuenta.solucion, { total: 32 });
-    // La tabla (4) hace de grupos y lo que cabe es 8: se cuenta por la tabla, no de 8 en 8 (4.º).
-    assert.equal(cuenta.comprobacion, '4 + 4 + 4 + 4 + 4 + 4 + 4 + 4 = 32');
+    // La tabla (4) hace de grupos y lo que cabe es 8: contar de 8 en 8 es de 4.º. La pista y el
+    // problema pequeño van por el mismo camino (decisión 8): dos estantes, y luego otros dos.
+    assert.equal(cuenta.comprobacion, '8 + 8 + 8 + 8 = 32');
     assert.deepEqual(cuenta.dibujo, { tipo: 'bandejas', nombre: 'estantes', cosas: 'cuadernos', cabe: 8, grupos: 4, contables: false });
-    assert.equal(cuenta.pista, 'Es como 8 estantes de 4: cuenta de 4 en 4.');
+    assert.equal(cuenta.pista, 'Empieza por 2 estantes de 8 y luego otros 2.');
     assert.deepEqual(modulo.reconocerError(cuenta, { total: 12 }), { codigo: 'junta-los-dos-numeros', pista: 'No son 4 cuadernos y 8 más. Son 4 estantes de 8.' });
-    assert.deepEqual(modulo.reconocerError(cuenta, { total: 40 }), { codigo: 'el-de-al-lado', pista: 'Casi. Es como 8 estantes de 4: cuenta de 4 en 4.' });
+    assert.deepEqual(modulo.reconocerError(cuenta, { total: 40 }), { codigo: 'el-de-al-lado', pista: 'Casi. Empieza por 2 estantes de 8 y luego otros 2.' });
     assert.deepEqual(cuenta.masPequeno, { texto: 'Un estante tiene 8 cuadernos. ¿Cuántos hay en dos estantes?', solucion: { hay: 16 }, unidad: 'cuadernos',
       // Su propio dibujo, con los dos estantes que nombra (ronda 4): no el de la cuenta entera.
       dibujo: { tipo: 'bandejas', nombre: 'estantes', cosas: 'cuadernos', cabe: 8, grupos: 2, contables: true } });

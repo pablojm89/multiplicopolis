@@ -146,8 +146,14 @@ describe('1. Los datos del prototipo no inventan nada', () => {
     assert.deepEqual([...paso(2).abre].sort(), ['albero', 'fuente', 'huerto', 'naranjos', 'porche']);
     assert.deepEqual([...paso(3).abre].sort(), ['persianas', 'pista-pintada', 'reloj-de-la-fachada']);
     assert.equal(paso(3).abre.length, 3, 'el rato final lleva tres llaves');
-    assert.ok(proto.economia.fuera.includes('aula'), 'el prototipo no tiene Aula');
-    assert.equal(proto.economia.calendario.semanas.length, 3);
+    // El Aula es la llave corta del rato final (decisión 4 de Pablo, 30-11): un paso 4 solo para
+    // quien llega con todo abierto. Lo demás del catálogo sigue fuera.
+    assert.deepEqual(paso(4).abre, ['aula']);
+    assert.equal(paso(4).fase, 'rato-final');
+    assert.equal(proto.rato_final.llave_corta.semana, 4);
+    assert.equal(proto.rato_final.llave_corta.obra, 'aula');
+    assert.ok(!proto.economia.fuera.includes('aula'));
+    assert.equal(proto.economia.calendario.semanas.length, 4);
   });
 
   it('cada parte juega en el paso del calendario que lleva su nombre', () => {
@@ -182,11 +188,17 @@ describe('1. Los datos del prototipo no inventan nada', () => {
       /^parte_b\.semana$/,
       /^parte_b\.barrio\.(ladrillos|jornadas_jugadas)$/,
       /^rato_final\.semana$/,
-      /^rato_final\.sin_cuentas\.(primera_caja_seg|caja_cada_seg|luz_del_farol_cada_seg)$/,
+      /^rato_final\.sin_cuentas\.(primera_caja_seg|caja_cada_seg|primera_luz_seg|luz_del_farol_cada_seg)$/,
+      // Cuántas cajas de turno medio se reparten, cliente a cliente, en el rato sin cuentas
+      // (decisión 4). Es un número de turnos, no una paga: la caja la calcula la economía.
+      /^rato_final\.sin_cuentas\.turnos_medios_en_el_rato$/,
+      /^rato_final\.llave_corta\.semana$/,
       // Los ajustes del piloto: el escalón al que se aplican y lo que se le pide al generador
       // (el factor más grande, lo más grande que cabe y el total más pequeño). No son precios.
       /^destrezas\.ajustes_del_piloto\.lista\.#\.escalon$/,
       /^destrezas\.ajustes_del_piloto\.lista\.#\.opciones\.(maximo|cabeMaximo|totalMinimo|llenasMaximo|hacenFaltaMinimo)$/,
+      // Los números que no salen en el escalón 2 de las tablas del 3, el 4 y el 6 (decisión 7).
+      /^destrezas\.ajustes_del_piloto\.lista\.#\.opciones\.sinFactores\.#$/,
     ];
     const numeros = [];
     recorrer(proto, (ruta, valor) => {
@@ -220,12 +232,16 @@ describe('1. Los datos del prototipo no inventan nada', () => {
     assert.deepEqual(lugares, ['panaderia', 'papeleria', 'huerto']);
     for (const id of lugares) assert.equal(catalogoEntero[id].tipo, 'lugar');
     assert.deepEqual(proto.mapa.cajas.filter((c) => c.clase !== 'lugar').map((c) => c.id), ['conserjeria', 'cole']);
-    const arreglos = proto.mapa.cajas.find((c) => c.id === 'cole').arreglos.map((a) => a.id);
+    // El Aula nueva (la llave corta del rato final) va en el cole, «solo_con_llave»: es un lugar
+    // de la economía, pero en el prototipo nadie atiende en ella.
+    const filas = proto.mapa.cajas.find((c) => c.id === 'cole').arreglos;
+    assert.deepEqual(filas.filter((a) => a.solo_con_llave).map((a) => a.id), [proto.rato_final.llave_corta.obra]);
+    const arreglos = filas.filter((a) => !a.solo_con_llave).map((a) => a.id);
     for (const id of arreglos) assert.equal(catalogoEntero[id].tipo, 'arreglo', id);
     const conLlave = proto.economia.calendario.semanas.flatMap((s) => s.abre);
     assert.deepEqual([...arreglos].sort(), conLlave.filter((id) => catalogoEntero[id].tipo === 'arreglo').sort(), 'los arreglos del mapa son los que tienen llave en algún rato');
     // Todo lo que tiene llave se ve en alguna caja.
-    for (const id of conLlave) assert.ok(lugares.includes(id) || arreglos.includes(id), `«${id}» tiene llave y no tiene caja`);
+    for (const id of conLlave) assert.ok(lugares.includes(id) || filas.some((a) => a.id === id), `«${id}» tiene llave y no tiene caja`);
     for (const caja of proto.mapa.cajas) {
       for (const r of [caja, ...(caja.arreglos ?? [])]) assert.ok(r.rotulo && palabras(r.rotulo) <= tope('rotulo'), `rótulo de ${r.id}`);
       if (caja.quien !== null) assert.ok(textosCalle.quienes[caja.quien], `«${caja.quien}» no es nadie de datos/textos-calle-1.json`);
@@ -780,9 +796,12 @@ describe('7. El rato final y las tres puertas', () => {
     const sinRedondear = (economia.turnos.caja_tienda * (aLaPrimera + corregidos * economia.turnos.parte_del_corregido)) / S.turno_medio.length;
     assert.equal(caja.ladrillos, Math.floor(sinRedondear / economia.turnos.redondeo + 0.5) * economia.turnos.redondeo);
     assert.equal(caja.ladrillos, 45, 'el plan dice 45 ladrillos (apartado 4.4)');
-    // Las cajas llegan de una en una: la primera antes, y después una cada tres minutos (o algo más).
-    assert.ok(S.caja_cada_seg >= 3 * MIN && S.caja_cada_seg < 4 * MIN, '«cada tres minutos y pico»');
-    assert.ok(S.primera_caja_seg > MIN && S.primera_caja_seg < S.caja_cada_seg, 'la primera caja llega antes que las demás');
+    // Desde la decisión 4 de Pablo (30-11), cada caja es la de un cliente: los clientes de dos
+    // turnos medios (los mismos ladrillos que las dos cajas de turno de antes), una cada poco.
+    assert.equal(S.turnos_medios_en_el_rato, 2, 'los mismos ladrillos que las dos cajas de turno de antes');
+    assert.ok(S.caja_cada_seg < MIN, 'más seguidas: menos de un minuto entre caja y caja');
+    assert.ok(S.primera_caja_seg <= S.caja_cada_seg, 'la primera caja no llega más tarde que las demás');
+    assert.ok(S.primera_luz_seg < S.luz_del_farol_cada_seg, 'la primera luz llega antes que las demás');
     assert.ok(S.luz_del_farol_cada_seg >= 10 && S.luz_del_farol_cada_seg <= 60);
     assert.equal(texto(S.boton_recoger).tipo, 'boton');
   });

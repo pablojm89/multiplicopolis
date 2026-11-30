@@ -100,6 +100,14 @@
             "persianas"
           ],
           "estreno": "Tres llaves más, para que en el rato final haya qué comprar"
+        },
+        {
+          "semana": 4,
+          "fase": "rato-final",
+          "abre": [
+            "aula"
+          ],
+          "estreno": "La llave corta del rato final (decisión 4 de Pablo, 30-11): solo para quien llega con todo lo de las partes A y B abierto. Su rato final se abre en este paso en vez del 3 (ver «rato_final.llave_corta»)"
         }
       ],
       "tablon_desde_semana": 99,
@@ -107,7 +115,6 @@
       "pasos_por_semana": 1
     },
     "fuera": [
-      "aula",
       "horno-nuevo",
       "estanterias",
       "pizarra-nueva",
@@ -193,6 +200,11 @@
           {
             "id": "persianas",
             "rotulo": "Persianas"
+          },
+          {
+            "id": "aula",
+            "rotulo": "Aula nueva",
+            "solo_con_llave": true
           }
         ]
       }
@@ -243,11 +255,12 @@
       ]
     },
     "ajustes_del_piloto": {
-      "comentario": "Lo que el hilo de la jornada le pide a un generador en un escalón, además de la semilla, el escalón y el lugar (sim/jornada.js, «ajustesDe»). El prototipo no tiene motor de dominio ni medallas: lo que en el juego pedirá el motor («sinContar», desde la plata) o dará por sabido el curso (las tablas del 7, el 8 y el 9), aquí lo dicen estos datos. Los generadores no cambian: sin estas opciones fabrican lo que dicen sus fichas. (1) Repartir, escalón 2: con el saco cerrado, como dice la ficha 3.15 para la Panadería («clics en las bolsas con el saco cerrado»). Con el montón a la vista se acertaba llenando hasta vaciarlo, sin dividir, y a los tres aciertos se llegaba al escalón 3 sin haber repartido nada; el error típico («cuenta la que no se llena») no se podía dar. Se pide en los tres lugares, para que la medida sea la misma (supuesto). El escalón 1 sigue con el montón a la vista: ahí se aprende a llenar. Y con 5 bolsas llenas como mucho («llenasMaximo»): la ficha llega a 9, pero con el saco cerrado eso es «59 molletes en bolsas de 6» nada más dejar de llenar con clics, tan difícil como el escalón 3; así el primer saco cerrado es «17 molletes en bolsas de 5» (supuesto de la ronda 3; recorta la ficha 3.15, para decidir con Pablo). (2) Filas por columnas, escalón 3: ningún factor pasa de 6. La ficha 3.12 lo lleva hasta 9 × 9, pero el prototipo no trabaja las tablas del 7, el 8 y el 9 y el Huerto solo tiene esta destreza: tres de cada cuatro cuentas llevaban un 7, un 8 o un 9 (supuesto; discrepancia con la ficha, para decidir con Pablo). (3) Repartir, escalón 3: sin cajas de 12 y con 7 alumnos o más. La docena no se enseña en el prototipo, y un reparto de 3 o 4 alumnos al lado de uno de 59 no es el mismo escalón (supuesto; discrepancia con la ficha 3.15). Y en «¿cuántas hacen falta?», 3 como poco («hacenFaltaMinimo»): «7 alumnos y bolsas de 6» (2 bolsas) salía al lado de «52 alumnos y bolsas de 6» (supuesto de la ronda 3).",
+      "comentario": "Lo que el hilo de la jornada le pide a un generador en un escalón, además de la semilla, el escalón y el lugar (sim/jornada.js, «ajustesDe»). El prototipo no tiene motor de dominio ni medallas: lo que en el juego pedirá el motor («sinContar», desde la plata) o dará por sabido el curso (las tablas del 7, el 8 y el 9), aquí lo dicen estos datos. Los generadores no cambian: sin estas opciones fabrican lo que dicen sus fichas. (1) Repartir, escalón 2: con el saco cerrado, como dice la ficha 3.15 para la Panadería («clics en las bolsas con el saco cerrado»). Con el montón a la vista se acertaba llenando hasta vaciarlo, sin dividir, y a los tres aciertos se llegaba al escalón 3 sin haber repartido nada; el error típico («cuenta la que no se llena») no se podía dar. Se pide en los tres lugares, para que la medida sea la misma (supuesto). El escalón 1 sigue con el montón a la vista: ahí se aprende a llenar. Y con 5 bolsas llenas como mucho («llenasMaximo»): la ficha llega a 9, pero con el saco cerrado eso es «59 molletes en bolsas de 6» nada más dejar de llenar con clics, tan difícil como el escalón 3; así el primer saco cerrado es «17 molletes en bolsas de 5» (supuesto de la ronda 3; recorta la ficha 3.15, para decidir con Pablo). (2) Filas por columnas, escalón 3: ningún factor pasa de 6. La ficha 3.12 lo lleva hasta 9 × 9, pero el prototipo no trabaja las tablas del 7, el 8 y el 9 y el Huerto solo tiene esta destreza: tres de cada cuatro cuentas llevaban un 7, un 8 o un 9 (supuesto; discrepancia con la ficha, para decidir con Pablo). (3) Repartir, escalón 3: sin cajas de 12 y con 7 alumnos o más. La docena no se enseña en el prototipo, y un reparto de 3 o 4 alumnos al lado de uno de 59 no es el mismo escalón (supuesto; discrepancia con la ficha 3.15). Y en «¿cuántas hacen falta?», 3 como poco («hacenFaltaMinimo»): «7 alumnos y bolsas de 6» (2 bolsas) salía al lado de «52 alumnos y bolsas de 6» (supuesto de la ronda 3). (4) Tablas del 3, el 4 y el 6, escalón 2: sin 7, 8 ni 9 («sinFactores»), en los tres lugares (también en la ronda de obra). La ficha 3.14 lo lleva hasta × 10 y saca el doble de veces 6 × 7, 6 × 8, 6 × 9, 4 × 7 y 4 × 8: casi la mitad de sus cuentas llevaban un 7, un 8 o un 9, y el escalón subía de golpe. Decisión 7 de Pablo (30-11), como el recorte de las filas. Quedan los números del 2 al 6 y el 10 (en la ronda, también el 0 y el 1). El escalón 3 («al revés») sigue como en la ficha.",
       "lista": [
         { "destreza": "repartir-en-cajas-con-resto", "escalon": 2, "opciones": { "sinContar": true, "llenasMaximo": 5 } },
         { "destreza": "filas-por-columnas", "escalon": 3, "opciones": { "maximo": 6 } },
-        { "destreza": "repartir-en-cajas-con-resto", "escalon": 3, "opciones": { "cabeMaximo": 10, "totalMinimo": 7, "hacenFaltaMinimo": 3 } }
+        { "destreza": "repartir-en-cajas-con-resto", "escalon": 3, "opciones": { "cabeMaximo": 10, "totalMinimo": 7, "hacenFaltaMinimo": 3 } },
+        { "destreza": "tablas-del-3-4-y-6", "escalon": 2, "opciones": { "sinFactores": [7, 8, 9] } }
       ]
     },
     "gestion": {
@@ -666,7 +679,7 @@
     ]
   },
   "rato_final": {
-    "comentario": "El rato final (apartado 4.4 del plan): ocho minutos en los que los puestos impares siguen con cuentas y los pares juegan sin ellas. Se abre como una jornada nueva de la economía en el paso 3 (supuesto: es la única manera de seguir jugando después del timbre sin escribir otra regla). Por eso todos empiezan con la caja de la noche y con el adelanto de Reme a la obra que quedara en marcha, igual en los dos grupos. Las tres llaves nuevas son las del paso 3 de «economia.calendario». En la variante sin cuentas lo único que cambia son las cuentas: los tenderos despachan solos y Reme enciende luces del farol. Las cajas llegan DE UNA EN UNA, de la tienda a la que le toca en la rueda: la primera a los «primera_caja_seg» segundos y después una cada «caja_cada_seg»; el niño la recoge con un clic. Cada caja es la de un turno medio y la calcula la economía (cajaDelTurno) con los resultados de «turno_medio» y con su tope de paga. Reme enciende una luz del farol cada «luz_del_farol_cada_seg» segundos, que el niño gasta en la obra que quiera. Los ritmos los ajustó la tarea 15 con el robot del prototipo, para que el robot sin cuentas termine con las mismas inauguraciones que el robot medio y con los mismos ladrillos. En sus ocho minutos el robot medio gana con cuentas unas 11 chispas: por eso Reme enciende una luz cada 45 segundos, que son diez en el rato. Y de sus turnos saca la caja de un turno: por eso llegan dos cajas en el rato (a los 2:15 y a los 5:15), que con la caja de la noche dejan lo mismo que gana el robot medio, una caja arriba o abajo (lo mide pruebas/rato-final.test.js). Antes (ronda 1) cada tienda dejaba la suya a la vez, a los 239 segundos: eran tres cajas de golpe y cuatro minutos sin ninguna. Con los dos ritmos del principio (200 y 22) el grupo sin cuentas ganaba el doble de chispas e inauguraba más. Lo que estos números NO pueden igualar es cuántas cosas hay que hacer: sin cuentas, casi todo el rato no hay nada que pulsar (una luz cada 45 segundos, dos cajas, una compra y una cinta). Por eso «aburre» no se juzga con los segundos quietos a secas, sino con los segundos quietos teniendo algo que hacer (nucleo/registro.js) y con la hoja del maestro. Lo vigila pruebas/rato-final.test.js.",
+    "comentario": "El rato final (apartado 4.4 del plan): ocho minutos en los que los puestos impares siguen con cuentas y los pares juegan sin ellas. Se abre como una jornada nueva de la economía en el paso 3 (supuesto: es la única manera de seguir jugando después del timbre sin escribir otra regla). Por eso todos empiezan con la caja de la noche y con el adelanto de Reme a la obra que quedara en marcha, igual en los dos grupos. Las tres llaves nuevas son las del paso 3 de «economia.calendario» (y la llave corta, solo para quien llega con todo abierto: ver «llave_corta»). En la variante sin cuentas lo único que cambia son las cuentas: los tenderos despachan solos y Reme enciende luces del farol. Desde la decisión 4 de Pablo (30-11), CADA CAJA ES LA DE UN CLIENTE de un turno medio: más cajas, más pequeñas y más seguidas, con los mismos ladrillos en total que las dos cajas de turno de antes. Son los clientes de «turnos_medios_en_el_rato» turnos de «turno_medio»; la caja de cada turno la calcula la economía (cajaDelTurno) y se reparte entre sus clientes como reparte ella la paga (a la primera, la parte entera; corregido, la mitad), y las cinco partes de un turno suman su caja justa. Llegan de una en una, de la tienda a la que le toca en la rueda: la primera a los «primera_caja_seg» segundos y después una cada «caja_cada_seg»; el niño la recoge con un clic. Reme enciende una luz del farol a los «primera_luz_seg» segundos y después una cada «luz_del_farol_cada_seg», que el niño gasta en la obra que quiera. Luces y cajas se turnan: algo nuevo cada 22 o 23 segundos, y, con una obra en marcha en la que gastar las luces, nunca 40 segundos sin nada que pulsar (lo mide pruebas/rato-final.test.js). Sin obra en marcha y sin ladrillos para comprar nada (el niño que lo tiene todo abierto y llega con pocos), la luz del segundo 22 no se puede gastar y lo primero que pulsa es la caja del segundo 45 (también lo mide esa prueba). Los ritmos se ajustan con el robot del prototipo, para que el robot sin cuentas termine con las mismas inauguraciones que el robot medio y con los mismos ladrillos, una caja de turno arriba o abajo. En sus ocho minutos el robot medio gana con cuentas 10,8 chispas: por eso Reme enciende 11 luces (a los 22 segundos y después cada 45). Historia: en la ronda 1 cada tienda dejaba la caja de un turno a la vez, a los 239 segundos (tres cajas de golpe y cuatro minutos sin ninguna); en la ronda 2, dos cajas de turno medio a los 2:15 y a los 5:15, con una luz cada 45 segundos desde el segundo 45 (diez luces). Con los dos ritmos del principio (200 y 22) el grupo sin cuentas ganaba el doble de chispas e inauguraba más. Aun así, sin cuentas hay menos que hacer que con ellas, y «aburre» no se juzga con los segundos quietos a secas, sino con los segundos quietos teniendo algo que hacer (nucleo/registro.js) y con la hoja del maestro. Lo vigila pruebas/rato-final.test.js.",
     "fase": "rato-final",
     "semana": 3,
     "se_abre_como": "jornada-nueva",
@@ -693,10 +706,18 @@
         "primera",
         "corregido"
       ],
-      "primera_caja_seg": 135,
-      "caja_cada_seg": 180,
+      "turnos_medios_en_el_rato": 2,
+      "primera_caja_seg": 45,
+      "caja_cada_seg": 45,
+      "primera_luz_seg": 22,
       "luz_del_farol_cada_seg": 45,
       "boton_recoger": "p0.final.boton.recoger"
+    },
+    "llave_corta": {
+      "comentario": "La llave de obra corta (decisión 4 de Pablo, 30-11): quien llega al rato final con todo lo de las partes A y B abierto (todas las llaves de los pasos 1 y 2 hechas y ninguna obra en marcha, mirado después de la noche: la obra que termina el adelanto de Reme cuenta como abierta) ya no tiene nada corto que comprar, y sin cuentas no termina ninguna de las tres llaves nuevas en ocho minutos. A ese niño, y solo a él, su rato final se le abre en el paso «semana» del calendario, que añade la llave de «obra». Vale igual para los dos grupos: depende de lo que trae de la parte B, no de la variante. La obra sale del catálogo de datos/economia.json, con su precio y sus minutos: es la más corta de las que el prototipo no usaba (el Aula; las demás tardan más del doble). OJO: no es una obra corta de verdad: tarda casi lo mismo que la pista pintada. Sin cuentas, en ocho minutos caben 8 de reloj, 11 luces y lo que traiga en el farol (6 como mucho): el Aula solo se termina si se compra nada más empezar, y eso pide llegar con los ladrillos que, junto con la caja de la noche, pagan su precio (las cifras de hoy, en CLAUDE.md y en pruebas/decisiones-rato-final-y-saltar.test.js), y además con 5 luces o más en el farol. Quien llega con menos espera a las cajas de las tiendas y ya no llega. En Chromium, jugando de verdad, se llegó con menos de lo que hace falta y el farol lleno: comprada y sin inaugurar. Una obra que quepa de verdad (como la fuente o el porche) no existe en el catálogo fuera de lo que el prototipo ya usa; ponerla es cosa de la economía (pendiente de Pablo). Lo mide pruebas/decisiones-rato-final-y-saltar.test.js.",
+      "semana": 4,
+      "obra": "aula",
+      "texto": "p0.final.reme.llave_corta"
     }
   },
   "textos": {
@@ -803,6 +824,12 @@
         "quien": "reme",
         "tipo": "bocadillo",
         "texto": "El farol tiene luces. Tú decides en qué obra."
+      },
+      {
+        "clave": "p0.final.reme.llave_corta",
+        "quien": "reme",
+        "tipo": "bocadillo",
+        "texto": "Lo tienes todo abierto. Toma otra llave: el Aula nueva."
       },
       {
         "clave": "p0.final.boton.recoger",

@@ -38,16 +38,24 @@
 //   gesto                     el primer toque de una respuesta (para medir)
 //   responder { respuesta }   la respuesta confirmada, con la forma de la solución
 //   ayuda / ensename          los dos botones de la pantalla de la tarea
-//   tocar-timbre              el botón «Tocar el timbre ya»: solo cuando «puede.timbre» (fuera de la
-//                             parte A y con el aviso del timbre ya dado: los dos últimos minutos)
+//   tocar-timbre              el botón «Tocar el timbre ya»: solo cuando «puede.timbre» (en la parte B
+//                             y con el aviso del timbre ya dado: los dos últimos minutos; en el
+//                             rato final, nunca)
 //   pasar-de-fase             de las puertas en adelante: a la fase siguiente
+//   saltar-a-los-enunciados   la puerta del maestro «#saltar» (decisión 6): desde la parte A, la
+//                             parte B, las puertas, el rato final o el cajón de monedas, directo a
+//                             los tres enunciados. Lo de la fase que se deja queda apuntado; una
+//                             tarea a medias se da por acabada con lo que llevaba (sin cobrar)
 //   pestana { oculta }        la pestaña se oculta o vuelve: el hueco no cuenta
 //   apuntar { suceso, campos }  lo que solo sabe la pantalla (puerta, enunciado, monedas, quieto…)
 //
 // LOS AVISOS (r.avisos: lo que acaba de pasar, en orden; cada uno con su «tipo»)
 //   fase { a }                            se entra en una fase
 //   paso { id, instruccion, en, dice } y paso-cumplido { id, textos }   el guion de la parte A
-//   entrada { fase, textos, variante }    lo que se enseña al entrar en la parte B y en el rato final
+//   entrada { fase, textos, variante, llave_corta }   lo que se enseña al entrar en la parte B y en
+//                                         el rato final («llave_corta»: la obra de la llave corta, o null)
+//   salto { desde }                       el maestro ha usado «#saltar»: ya se está en los enunciados
+//   caja-de-tienda-recogida { lugar, ladrillos }   sin cuentas: la caja de un cliente, ya en el almacén
 //   textos { claves }                     bocadillos que salen solos
 //   obra-empezada { id, minutos, precio, podia_tambien }, obra-terminada { id }, inauguracion { id }
 //   tarea-empieza, cuenta { etapa, numero, id }, cliente { resultado, chispas, numero }, tarea-acaba
@@ -96,6 +104,8 @@ export const FASES_DE_JUEGO = Object.freeze(['parte-a', 'parte-b', 'rato-final']
 // entra en él si la pantalla lo pide (los puestos que diga el maestro).
 const DESPUES_DEL_JUEGO = Object.freeze(['rato-final', 'monedas', 'enunciados', 'terminar']);
 const FASES_OPTATIVAS = Object.freeze(['monedas']);
+/** Desde dónde se puede usar la puerta del maestro «#saltar» (acción «saltar-a-los-enunciados»). */
+export const FASES_DESDE_LAS_QUE_SE_SALTA = Object.freeze(['parte-a', 'parte-b', 'puertas', 'rato-final', 'monedas']);
 
 // Lo que solo sabe la pantalla y se apunta tal cual en el registro.
 const SUCESOS_DE_LA_PANTALLA = Object.freeze(['pantalla', 'puerta', 'enunciado', 'monedas', 'quieto', 'fallo']);
@@ -266,25 +276,53 @@ export function crearHilo({ economia, prototipo, textos, regla, generadores = GE
   }
 
   // La variante sin cuentas (apartado 4.4 del plan): los tenderos despachan solos y Reme
-  // enciende luces del farol. Los dos ritmos son de datos/prototipo.json; la caja y el farol
-  // siguen siendo los de la economía.
+  // enciende luces del farol. Los ritmos son de datos/prototipo.json; la caja y el farol siguen
+  // siendo los de la economía.
+  //
+  // Desde la decisión 4 de Pablo (30-11), cada caja es la de UN CLIENTE de un turno medio, no la
+  // del turno entero: más cajas, más pequeñas y más seguidas, con los mismos ladrillos en total
+  // («turnos_medios_en_el_rato» cajas de turno medio, repartidas cliente a cliente).
+  const clientesDelRato = () => P.rato_final.sin_cuentas.turno_medio.length * P.rato_final.sin_cuentas.turnos_medios_en_el_rato;
+
+  /**
+   * Los ladrillos de la caja número «n» (desde 0) del rato sin cuentas: la parte de su cliente en
+   * la caja de un turno medio. La caja del turno la calcula la economía (cajaDelTurno); se reparte
+   * como reparte ella la paga (el cliente a la primera, su parte entera; el corregido, la mitad), y
+   * se redondea a lo acumulado, así que las cinco partes de un turno suman su caja justa.
+   */
+  function cajaDeUnCliente(s, lugar, n) {
+    const T = P.rato_final.sin_cuentas.turno_medio;
+    const caja = eco.cajaDelTurno(s.partida, datos, { lugar, resultados: T }).ladrillos;
+    const peso = (r) => (r === 'primera' ? 1 : datos.turnos.parte_del_corregido);
+    const total = T.reduce((a, r) => a + peso(r), 0);
+    const j = n % T.length;
+    const hasta = (k) => T.slice(0, k).reduce((a, r) => a + peso(r), 0);
+    return Math.round((caja * hasta(j + 1)) / total) - Math.round((caja * hasta(j)) / total);
+  }
+
   function ritmoSinCuentas(s, ahoraMs, avisos) {
     const S = P.rato_final.sin_cuentas;
     const seg = s.partida.jornada.segundos;
     // Las cajas llegan de una en una, cada «caja_cada_seg» segundos, de la tienda a la que le
     // toca en la rueda (la que se inaugure a mitad del rato entra en la rueda entonces). Una
-    // tienda con su caja sin recoger no deja otra encima: la rueda pasa a la siguiente.
+    // tienda con su caja sin recoger no deja otra encima: la rueda pasa a la siguiente, y si
+    // todas tienen la suya esperando, esa caja no llega. Después de la última caja de los
+    // «turnos_medios_en_el_rato» turnos no llega ninguna más.
     const abiertas = lugaresDeTurno.filter((l) => tiendaAbierta(s, l));
     s.sin.rueda ??= 0;
     s.sin.caja_desde_seg ??= 0;
+    s.sin.n ??= 0;
     while (seg - s.sin.caja_desde_seg >= S.caja_cada_seg) {
       s.sin.caja_desde_seg += S.caja_cada_seg;
+      if (s.sin.n >= clientesDelRato()) continue;
       for (let k = 0; k < abiertas.length; k += 1) {
         const lugar = abiertas[(s.sin.rueda + k) % abiertas.length];
         if (s.sin.cajas[lugar]?.lista) continue;
-        s.sin.cajas[lugar] = { lista: true };
+        const ladrillos = cajaDeUnCliente(s, lugar, s.sin.n);
+        s.sin.n += 1;
+        s.sin.cajas[lugar] = { lista: true, ladrillos };
         s.sin.rueda = (s.sin.rueda + k + 1) % abiertas.length;
-        avisos.push({ tipo: 'caja-de-tienda', lugar, ladrillos: eco.cajaDelTurno(s.partida, datos, { lugar, resultados: S.turno_medio }).ladrillos });
+        avisos.push({ tipo: 'caja-de-tienda', lugar, ladrillos });
         break;
       }
     }
@@ -350,7 +388,7 @@ export function crearHilo({ economia, prototipo, textos, regla, generadores = GE
       oculta: false,
       oculta_ms: null,
       reloj_fase: { ms: null, seg: 0 },
-      sin: { cajas: {}, rueda: 0, caja_desde_seg: 0, luz_desde_seg: 0 },
+      sin: { cajas: {}, rueda: 0, caja_desde_seg: 0, luz_desde_seg: 0, n: 0 },
       espera_lamina: null, // la fase cuya lámina de entrada se está leyendo: su reloj aún no corre
     };
   }
@@ -362,8 +400,8 @@ export function crearHilo({ economia, prototipo, textos, regla, generadores = GE
     avisos.push({ tipo: 'fase', a: fase });
   }
 
-  function abrirJornada(s, fase, ahoraMs, avisos) {
-    s.semana = semanaDe[fase];
+  function abrirJornada(s, fase, ahoraMs, avisos, semana = semanaDe[fase]) {
+    s.semana = semana;
     s.timbre_pendiente = null;
     s.aviso_timbre_dado = false;
     const r = eco.abrirJornada(s.partida, datos, { semana: s.semana, minutos: faseDe[fase].minutos });
@@ -413,11 +451,64 @@ export function crearHilo({ economia, prototipo, textos, regla, generadores = GE
     // La primera caja llega antes que las demás («primera_caja_seg»): quien entra sin ladrillos no
     // se pasa medio rato sin nada que hacer.
     const S = F.sin_cuentas;
-    s.sin = { cajas: {}, rueda: 0, caja_desde_seg: (S.primera_caja_seg ?? S.caja_cada_seg) - S.caja_cada_seg, luz_desde_seg: 0 };
+    // Lo mismo con la primera luz del farol («primera_luz_seg»): las luces y las cajas se turnan.
+    s.sin = {
+      cajas: {}, rueda: 0, n: 0,
+      caja_desde_seg: (S.primera_caja_seg ?? S.caja_cada_seg) - S.caja_cada_seg,
+      luz_desde_seg: (S.primera_luz_seg ?? S.luz_del_farol_cada_seg) - S.luz_del_farol_cada_seg,
+    };
+    // La llave corta (decisión 4): quien llega con todo lo de las partes A y B abierto juega el
+    // rato en el paso del calendario que la añade. Se mira como quedará tras la noche (ver
+    // lleganConTodoAbierto), igual en los dos grupos.
+    const L = F.llave_corta;
+    s.llave_corta = Boolean(L) && lleganConTodoAbierto(s);
+    if (s.llave_corta) s.registro = reg.ponerLlaveCorta(s.registro, L.obra);
     entrarEnFase(s, 'rato-final', ahoraMs, avisos);
-    avisos.push({ tipo: 'entrada', fase: 'rato-final', variante: s.variante, textos: [...F.entrada[s.variante]] });
-    abrirJornada(s, 'rato-final', ahoraMs, avisos);
+    avisos.push({ tipo: 'entrada', fase: 'rato-final', variante: s.variante, textos: [...F.entrada[s.variante], ...(s.llave_corta ? [L.texto] : [])], llave_corta: s.llave_corta ? L.obra : null });
+    abrirJornada(s, 'rato-final', ahoraMs, avisos, s.llave_corta ? L.semana : semanaDe['rato-final']);
     s.espera_lamina = 'rato-final'; // la campana arranca con el «Seguir» de la lámina de entrada
+  }
+
+  // La puerta del maestro «#saltar» (decisión 6 de Pablo, 30-11): cuando falta tiempo, lleva al
+  // niño directo a los tres enunciados, que son para todos. Lo de la fase en la que estaba se
+  // queda apuntado tal cual: su jornada se cierra sin timbre (no sonó: se salta), la puerta
+  // abierta se cierra (lo hace el registro al cambiar de fase) y una tarea a medias se da por
+  // acabada con las cuentas que llevaba, sin cobrar (ya no hay jornada en la que gastarlo).
+  function saltarALosEnunciados(s, ahoraMs, avisos) {
+    if (!FASES_DESDE_LAS_QUE_SE_SALTA.includes(s.fase)) return no('no-toca');
+    const desde = s.fase;
+    let quedaban = null;
+    if (enJuego(s) && jornadaAbierta(s) && !s.espera_lamina) quedaban = decima(eco.segundosDeJornadaQueQuedan(s.partida));
+    else if (enJuego(s) && jornadaAbierta(s)) quedaban = decima(s.partida.jornada.duracion_seg);
+    else if (s.fase === 'puertas') quedaban = decima(Math.max(0, faseDe.puertas.minutos * 60 - s.reloj_fase.seg));
+    const conTarea = Boolean(s.tarea);
+    if (s.tarea) {
+      const t = s.tarea;
+      apuntar(s, 'tarea', {
+        momento: 'acaba', cuentas: t.cuentas, aciertos: t.aciertos, chispas: t.chispas, ladrillos: 0,
+        adelanto_seg: t.con_obra ? decima(t.adelanto_seg) : null,
+      }, ahoraMs);
+      s.tarea = null;
+    }
+    if (enJuego(s) && jornadaAbierta(s)) s.partida = eco.tocarElTimbre(s.partida).partida;
+    apuntar(s, 'salto', { desde, quedaban_seg: quedaban, con_tarea: conTarea }, ahoraMs);
+    s.espera_lamina = null;
+    s.timbre_pendiente = null;
+    s.guion = null;
+    entrarEnFase(s, 'enunciados', ahoraMs, avisos);
+    avisos.push({ tipo: 'salto', desde });
+    return SI;
+  }
+
+  // ¿Lo tiene todo abierto al empezar el rato? Todas las llaves de las partes A y B hechas y
+  // ninguna obra en marcha, mirado DESPUÉS de la noche: la obra que termina el adelanto de Reme
+  // cuenta como abierta (el niño corta su cinta al empezar y ya no le queda nada corto). Para
+  // eso se abre la jornada en una copia (la economía no cambia la partida que se le da).
+  function lleganConTodoAbierto(s) {
+    const pasos = P.economia.calendario.semanas.filter((p) => p.semana <= semanaDe['parte-b']);
+    const todas = pasos.flatMap((p) => p.abre);
+    const tras = eco.abrirJornada(s.partida, datos, { semana: semanaDe['rato-final'], minutos: faseDe['rato-final'].minutos }).partida;
+    return tras.obras.length === 0 && todas.every((id) => tras.hechas.includes(id));
   }
 
   // El «Seguir» de la lámina de entrada: desde aquí corre el reloj de la fase. El rato que se
@@ -1035,16 +1126,27 @@ export function crearHilo({ economia, prototipo, textos, regla, generadores = GE
     return SI;
   }
 
+  // Lo que trae la caja que espera en una tienda. Una sesión guardada antes de las cajas de un
+  // cliente (sin «ladrillos») trae la de su cliente, como si fuera la primera.
+  const ladrillosDeLaCaja = (s, lugar) => s.sin.cajas[lugar]?.ladrillos ?? cajaDeUnCliente(s, lugar, 0);
+
   function recogerCajaDeTienda(s, accion, ahoraMs, avisos) {
     // Con el timbre ya sonado y una cinta pendiente no se ofrece («puede»): tampoco se admite.
     if (!sinCuentas(s) || !jornadaAbierta(s) || soloQuedaLaCinta(s)) return no('no-es-momento');
     const caja = s.sin.cajas[accion.lugar];
     if (!caja || !caja.lista) return no('sin-caja');
-    // La caja de un turno medio, cobrada con la regla de siempre (y con su tope de paga).
-    const r = eco.cobrarTurno(s.partida, datos, { lugar: accion.lugar, resultados: P.rato_final.sin_cuentas.turno_medio });
-    conLaEconomia(s, r, 'chispas', ahoraMs, avisos);
+    // La parte de un cliente (cajaDeUnCliente). La economía cobra los turnos enteros y no tiene
+    // una puerta para la parte de uno: se le pide que guarde esos ladrillos como guarda una caja
+    // (recogerCajaDeLaNoche: con el tope del almacén y la hucha de siempre), y la caja de la
+    // noche se queda como estaba. Es lo mismo que se hace con las luces del farol (darChispas).
+    const ladrillos = ladrillosDeLaCaja(s, accion.lugar);
+    const j = s.partida.jornada;
+    const r = eco.recogerCajaDeLaNoche({ ...s.partida, jornada: { ...j, caja_de_la_noche: ladrillos } }, datos);
+    r.partida.jornada.caja_de_la_noche = j.caja_de_la_noche;
+    const eventos = r.eventos.map((e) => (e.tipo === 'caja-recogida' ? { tipo: 'caja-de-tienda-recogida', lugar: accion.lugar, ladrillos } : e));
+    conLaEconomia(s, { partida: r.partida, eventos }, 'chispas', ahoraMs, avisos);
     s.sin.cajas[accion.lugar] = { lista: false };
-    apuntar(s, 'recoge', { que: 'caja-de-tienda', lugar: accion.lugar, ladrillos: r.ladrillos }, ahoraMs);
+    apuntar(s, 'recoge', { que: 'caja-de-tienda', lugar: accion.lugar, ladrillos }, ahoraMs);
     return SI;
   }
 
@@ -1153,6 +1255,8 @@ export function crearHilo({ economia, prototipo, textos, regla, generadores = GE
         entrarEnFase(s, destino, ahoraMs, avisos);
         return SI;
       }
+      case 'saltar-a-los-enunciados':
+        return saltarALosEnunciados(s, ahoraMs, avisos);
       case 'pestana': {
         const seOculta = accion.oculta === true;
         apuntar(s, 'pestana', { oculta: seOculta }, ahoraMs);
@@ -1182,10 +1286,12 @@ export function crearHilo({ economia, prototipo, textos, regla, generadores = GE
     }
   }
 
-  // «Tocar el timbre ya» solo se ofrece (y solo se admite) fuera de la parte A y cuando ya ha
-  // salido el aviso del timbre, en los últimos minutos: un timbre pedido en el minuto 1 dejaría
-  // a ese puesto sin el rato que el piloto quiere medir.
-  const puedeTocarElTimbre = (s) => enJuego(s) && jornadaAbierta(s) && s.fase !== 'parte-a' && s.aviso_timbre_dado && !s.timbre_pendiente;
+  // «Tocar el timbre ya» solo se ofrece (y solo se admite) en la parte B y cuando ya ha salido
+  // el aviso del timbre, en los últimos minutos: un timbre pedido en el minuto 1 dejaría a ese
+  // puesto sin el rato que el piloto quiere medir. En el rato final no está nunca (decisión 5 de
+  // Pablo, 30-11): nadie corta su rato antes, y así los dos grupos se comparan igual (con
+  // cuentas, la campana espera a que acabe la tarea abierta: su rato dura algo más de ocho minutos).
+  const puedeTocarElTimbre = (s) => enJuego(s) && jornadaAbierta(s) && s.fase === 'parte-b' && s.aviso_timbre_dado && !s.timbre_pendiente;
 
   // De las puertas se pasa siempre; del rato final, cuando ha sonado su timbre; de «terminar», nunca.
   function puedePasarDeFase(s) {
@@ -1310,7 +1416,7 @@ export function crearHilo({ economia, prototipo, textos, regla, generadores = GE
     const cajas = [];
     if (sinCuentas(s)) {
       for (const [lugar, caja] of Object.entries(s.sin.cajas)) {
-        if (caja.lista) cajas.push({ lugar, ladrillos: eco.cajaDelTurno(s.partida, datos, { lugar, resultados: P.rato_final.sin_cuentas.turno_medio }).ladrillos });
+        if (caja.lista) cajas.push({ lugar, ladrillos: ladrillosDeLaCaja(s, lugar) });
       }
     }
     const clientes = clientesDelTurno(s);
@@ -1340,7 +1446,8 @@ export function crearHilo({ economia, prototipo, textos, regla, generadores = GE
     const cajas = P.mapa.cajas.map((c) => {
       if (c.clase === 'conserjeria') return { ...c, estado: s.luz ? 'abierto' : 'dormido' };
       if (c.clase === 'cole') {
-        const arreglos = c.arreglos.map((a) => ({ ...a, ...estadoDeCaja(s, a.id) }));
+        // Una caja «solo_con_llave» (la llave corta del rato final) no se ve hasta tener su llave.
+        const arreglos = c.arreglos.map((a) => ({ ...a, ...estadoDeCaja(s, a.id) })).filter((a) => !(a.solo_con_llave && a.estado === 'dormido'));
         const hechos = arreglos.filter((a) => a.estado === 'abierto').length;
         return { ...c, estado: hechos > 0 ? 'abierto' : 'dormido', arreglos, colegio: s.colegio };
       }

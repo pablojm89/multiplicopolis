@@ -255,15 +255,16 @@ export function exigenciasDeSiempre(modulo, cuenta, pedido) {
 
 /**
  * Exigencia 9, primera mitad: el ejemplo resuelto coincide, palabra por palabra y número por
- * número, con el del mapa de destrezas. Va en estilo tradicional y sus cuentas son verdad.
+ * número, con el del mapa de destrezas. Va en estilo tradicional (o en el que se diga: «sumar y
+ * restar de cabeza» va de cabeza, decisión 10 de Pablo) y sus cuentas son verdad.
  */
-export function exigirEjemploDelMapa(modulo) {
+export function exigirEjemploDelMapa(modulo, { estilo = 'tradicional' } = {}) {
   const destreza = destrezaDelMapa(modulo.destreza);
   assert.deepEqual(Object.keys(modulo.variantes).map(Number), destreza.escalones.map((e) => e.n), 'los escalones del generador no son los del mapa');
   for (const escalon of destreza.escalones) {
     const donde = `ejemplo del escalón ${escalon.n}`;
     const ejemplo = modulo.ejemplo(escalon.n);
-    assert.equal(ejemplo.estilo, 'tradicional', donde);
+    assert.equal(ejemplo.estilo, estilo, donde);
     // Palabra por palabra: el enunciado y la respuesta son los del mapa.
     assert.equal([...ejemplo.texto.situacion, ejemplo.texto.pregunta].join(' '), escalon.ejemplo.enunciado, `${donde}: el enunciado no es el del mapa`);
     assert.equal(ejemplo.respuesta, escalon.ejemplo.respuesta, `${donde}: la respuesta no es la del mapa`);

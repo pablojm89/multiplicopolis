@@ -33,15 +33,18 @@ export const reconocerError = generador.reconocerError;
 export const gemela = generador.gemela;
 
 // Dos ejemplos por escalón: el del mapa de destrezas y otro con otros números, para cuando la
-// cuenta de delante es justo la del primero. «numeros» son sus dos números.
+// cuenta de delante es justo la del primero. «numeros» son sus dos números. Del mapa son el
+// enunciado, la respuesta y la última línea; los pasos son de aquí, y en el escalón 2 van por el
+// camino de la pista y del problema pequeño (decisión 8 de Pablo): de lo que cabe en lo que cabe,
+// o «empieza por 2 de 8 y luego otros 2» cuando en cada uno hay 7, 8 o 9.
 const EJEMPLOS = Object.freeze({
   1: [
     { estilo: 'tradicional', numeros: [3, 6], texto: { situacion: ['3 bandejas de 6 molletes:'], pregunta: '¿cuántos van?' }, pasos: ['La tabla del 6: 6, 12, 18.', '3 × 6 = 18.'], solucion: { total: 18 }, respuesta: '18 molletes' },
     { estilo: 'tradicional', numeros: [4, 3], texto: { situacion: ['4 bandejas de 3 molletes:'], pregunta: '¿cuántos van?' }, pasos: ['La tabla del 3: 3, 6, 9, 12.', '4 × 3 = 12.'], solucion: { total: 12 }, respuesta: '12 molletes' },
   ],
   2: [
-    { estilo: 'tradicional', numeros: [4, 8], texto: { situacion: ['4 estantes con 8 cuadernos cada uno:'], pregunta: '¿cuántos cuadernos?' }, pasos: ['La tabla del 4: 4, 8, 12, 16, 20, 24, 28, 32.', '4 × 8 = 32.'], solucion: { total: 32 }, respuesta: '32 cuadernos' },
-    { estilo: 'tradicional', numeros: [6, 3], texto: { situacion: ['6 estantes con 3 cuadernos cada uno:'], pregunta: '¿cuántos cuadernos?' }, pasos: ['La tabla del 6: 6, 12, 18.', '6 × 3 = 18.'], solucion: { total: 18 }, respuesta: '18 cuadernos' },
+    { estilo: 'tradicional', numeros: [4, 8], texto: { situacion: ['4 estantes con 8 cuadernos cada uno:'], pregunta: '¿cuántos cuadernos?' }, pasos: ['Empiezo por 2 estantes de 8: 8 y 8 son 16.', 'Luego otros 2: 16 y 16 son 32.', '4 × 8 = 32.'], solucion: { total: 32 }, respuesta: '32 cuadernos' },
+    { estilo: 'tradicional', numeros: [6, 3], texto: { situacion: ['6 estantes con 3 cuadernos cada uno:'], pregunta: '¿cuántos cuadernos?' }, pasos: ['Cuento de 3 en 3, un estante cada vez:', '3, 6, 9, 12, 15, 18.', '6 × 3 = 18.'], solucion: { total: 18 }, respuesta: '18 cuadernos' },
   ],
   3: [
     { estilo: 'tradicional', numeros: [4, 6], texto: { situacion: ['El cole pide 24 molletes y caben 6 en cada bandeja.'], pregunta: '¿Cuántas bandejas?' }, pasos: ['Busco en la tabla del 6 el que da 24.', '24 ÷ 6 = 4; 4 × 6 = 24.'], solucion: { grupos: 4 }, respuesta: '4 bandejas' },
@@ -49,12 +52,23 @@ const EJEMPLOS = Object.freeze({
   ],
 });
 
+// Ejemplos del escalón 2 sin 7, 8 ni 9, para quien pide «sinFactores: [7, 8, 9]» (el piloto,
+// decisión 7 de Pablo): a una cuenta sin esos números no se le enseña «4 estantes con 8».
+// Dos, por si uno es la cuenta de delante (el de «6 estantes con 3» ya está en la lista).
+const EJEMPLOS_SIN_7_8_NI_9 = Object.freeze({
+  2: [
+    { estilo: 'tradicional', numeros: [4, 6], texto: { situacion: ['4 estantes con 6 cuadernos cada uno:'], pregunta: '¿cuántos cuadernos?' }, pasos: ['Cuento de 6 en 6, un estante cada vez:', '6, 12, 18, 24.', '4 × 6 = 24.'], solucion: { total: 24 }, respuesta: '24 cuadernos' },
+  ],
+});
+
 /**
  * El ejemplo resuelto de «Enséñame uno», paso a paso, en estilo tradicional y con los números
- * del mapa. «cuenta» es la que el niño tiene delante: si es la del ejemplo, sale otro.
+ * del mapa. «cuenta» es la que el niño tiene delante: si es la del ejemplo, sale otro. Si se
+ * pidió sin 7, 8 ni 9 («sinFactores»), el ejemplo tampoco los lleva.
  */
 export function ejemplo(escalon, cuenta = null) {
   const lista = Number.isInteger(escalon) ? EJEMPLOS[escalon] : null;
   if (!lista) throw new RangeError(`Escalón desconocido: ${escalon}`);
-  return elegirEjemplo(lista, cuenta);
+  const conOtros = cuenta?.sinFactores ? [...lista, ...(EJEMPLOS_SIN_7_8_NI_9[escalon] ?? [])] : lista;
+  return elegirEjemplo(conOtros, cuenta);
 }

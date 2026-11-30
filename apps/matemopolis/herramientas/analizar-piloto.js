@@ -239,7 +239,11 @@ export function medidasDe(leido, nombre = '') {
     // («¿qué hago ahora?», fila 3), y el minuto en que pidió el timbre del rato final con el botón
     // («pregunta si ya ha terminado», fila 6). null si el archivo no lo trae.
     seg_quieto_en_b_con_algo: quietoEnB(sucesos),
+    // (Desde la decisión 5 de Pablo, 30-11, el rato final ya no tiene ese botón: solo lo traen
+    // los archivos de antes.)
     timbre_del_final_min: r.timbres.find((t) => t.fase === 'rato-final' && t.por === 'boton')?.min ?? null,
+    // La puerta del maestro «#saltar» (decisión 6): desde qué fase y en qué minuto de ella; null si no.
+    salto: r.salto ?? null,
     cortes: cortes.length,
     cortes_de_verdad: cortes.filter((s) => (s.seg_fuera ?? 0) >= RAYAS.corte_de_verdad_seg).length,
     fallos: r.fallos,
@@ -288,6 +292,9 @@ export function medidasDe(leido, nombre = '') {
     seg_quieto_recien_ofrecido: r.rato_final.min > 0 ? r.rato_final.seg_quieto_recien_ofrecido ?? null : null,
     min_del_rato_final: r.rato_final.min > 0 ? r.rato_final.min : null,
     inauguraciones_del_final: r.rato_final.inauguraciones,
+    // La llave corta (decisión 4): solo a quien llegó con todo lo de las partes A y B abierto.
+    llave_corta: r.rato_final.llave_corta ?? null,
+    llave_corta_inaugurada: r.rato_final.llave_corta_inaugurada === true,
     // Fila 7
     monedas: Object.fromEntries(['clic', 'arrastre'].map((manera) => {
       const x = r.monedas[manera];
@@ -489,9 +496,10 @@ export function juzgar(puestos) {
   const seSabe = [...con, ...sin].every((p) => hay(p.seg_quieto_con_algo));
   const quietoCon = seSabe ? media(con.map((p) => p.seg_quieto_con_algo)) : null;
   const quietoSin = seSabe ? media(sin.map((p) => p.seg_quieto_con_algo)) : null;
-  // «El doble» se mira POR MINUTO JUGADO (ronda 4): el timbre del rato final se puede pedir en
-  // los dos últimos minutos, y un grupo que corta en el minuto 6 y otro que juega sus 8 no han
-  // tenido el mismo tiempo para estar quietos. Sin los minutos (archivos de antes), en bruto.
+  // «El doble» se mira POR MINUTO JUGADO (ronda 4). Desde la decisión 5 de Pablo (30-11) el rato
+  // final no tiene «Tocar el timbre ya» y todos juegan sus ocho minutos; con archivos de antes, un
+  // grupo que cortaba en el minuto 6 y otro que jugaba sus 8 no tenían el mismo tiempo para estar
+  // quietos. Por minuto vale para los dos casos. Sin los minutos (archivos de antes), en bruto.
   const porMinuto = (g) => {
     if (!g.every((p) => hay(p.min_del_rato_final) && p.min_del_rato_final > 0)) return null;
     return media(g.map((p) => p.seg_quieto_con_algo / p.min_del_rato_final));
@@ -500,11 +508,18 @@ export function juzgar(puestos) {
   const ritmoSin = seSabe ? porMinuto(sin) : null;
   const elDoble = hay(ritmoCon) && hay(ritmoSin) ? ritmoSin >= RAYAS.quieto_el_doble * ritmoCon : quietoSin >= RAYAS.quieto_el_doble * quietoCon;
   const aburre = seSabe && sin.length > 0 && con.length > 0 && quietoSin >= RAYAS.quieto_como_poco_seg && elDoble;
-  // Pedir el timbre antes de tiempo es lo que la hoja llama «pregunta si ya ha terminado».
+  // Pedir el timbre antes de tiempo era lo que la hoja llama «pregunta si ya ha terminado». Desde
+  // la decisión 5 no se puede: solo lo traen los archivos de antes, y solo entonces se dice.
   const pidenElTimbre = (g) => g.filter((p) => hay(p.timbre_del_final_min));
   const timbresDe = (g) => (pidenElTimbre(g).length
-    ? `${deTantos(pidenElTimbre(g).length, g.length)} piden el timbre antes (${pidenElTimbre(g).map((p) => `${nombreDe(p)}, minuto ${num(p.timbre_del_final_min)}`).join('; ')})`
-    : 'nadie pide el timbre antes');
+    ? `; ${deTantos(pidenElTimbre(g).length, g.length)} piden el timbre antes (${pidenElTimbre(g).map((p) => `${nombreDe(p)}, minuto ${num(p.timbre_del_final_min)}`).join('; ')})`
+    : '');
+  // La llave corta (decisión 4): a quién le tocó y quién cortó su cinta.
+  const llavesDe = (g) => {
+    const con = g.filter((p) => p.llave_corta);
+    if (!con.length) return '';
+    return `; llave corta a ${deTantos(con.length, g.length)} (${con.map((p) => `${nombreDe(p)}${p.llave_corta_inaugurada ? ', inaugurada' : ', sin inaugurar'}`).join('; ')})`;
+  };
   let f6;
   if (enteraB.length === 0) {
     f6 = fila(6, 'Cuántas decisiones con dos opciones toman, y si la variante sin cuentas aburre', 'faltan-datos', 'Ningún archivo llega al timbre de la parte B.', '', 'no hay parte B entera');
@@ -515,16 +530,16 @@ export function juzgar(puestos) {
     const unGrupo = (nombre, g) => `${nombre} (${g.length}): ${num(media(g.map((p) => p.acciones_por_min)))} acciones por minuto, `
       + (seSabe ? `${num(media(g.map((p) => p.seg_quieto_con_algo)), 0)} s quietos teniendo algo que hacer y ${num(media(g.map((p) => p.seg_quieto_sin_nada)), 0)} s sin nada que hacer${g.some((p) => (p.seg_quieto_recien_ofrecido ?? 0) > 0) ? ` (más ${num(media(g.map((p) => p.seg_quieto_recien_ofrecido ?? 0)), 0)} s de reaccionar a algo recién salido)` : ''}${g.some((p) => hay(p.min_del_rato_final)) ? `, en ${num(media(g.filter((p) => hay(p.min_del_rato_final)).map((p) => p.min_del_rato_final)))} min de rato` : ''}` : `${num(media(g.map((p) => p.seg_sin_tocar)), 0)} s quietos fuera de una tarea (estos archivos no dicen si había algo que hacer)`)
       + `${g.some((p) => (p.seg_quieto_con_cuenta ?? 0) > 0) ? ` (y ${num(media(g.map((p) => p.seg_quieto_con_cuenta ?? 0)), 0)} s pensando una cuenta, que no se comparan)` : ''}, ${num(media(g.map((p) => p.inauguraciones_del_final)))} inauguraciones`
-      + `${seSabe && hay(porMinuto(g)) ? `; quieto con algo que hacer por minuto jugado: ${num(porMinuto(g))} s` : ''}; ${timbresDe(g)}`;
+      + `${seSabe && hay(porMinuto(g)) ? `; quieto con algo que hacer por minuto jugado: ${num(porMinuto(g))} s` : ''}${timbresDe(g)}${llavesDe(g)}`;
     f6 = fila(6, 'Cuántas decisiones con dos opciones toman, y si la variante sin cuentas aburre', motivos.length ? 'mal' : 'bien',
       `Compras de la parte B con dos o más obras posibles, entre los ${enteraB.length} que la jugaron entera: mediana ${num(medDecisiones)} (${rango(enteraB.map((p) => p.decisiones), 0)}); llegan a tres ${deTantos(enteraB.filter((p) => p.decisiones >= RAYAS.decisiones).length, enteraB.length)}. `
       + `El robot medio (${ROBOT_MEDIO.fecha}): mediana ${ROBOT_MEDIO.decisiones_mediana}, y llega a tres en ${ROBOT_MEDIO.llega_a_tres} de ${ROBOT_MEDIO.de} partidas: si los niños dan dos, puede ser el prototipo con una sola cuadrilla; si dan menos que el robot, son ellos. `
       + `Rato final, medias por grupo: ${unGrupo('con cuentas', con)}; ${unGrupo('sin cuentas', sin)}. `
-      + 'Lo quieto se compara por minuto jugado: quien pide el timbre antes juega menos. Pedirlo antes es «pregunta si ya ha terminado» de la hoja: se cruza con sus rayas. '
+      + 'Lo quieto se compara por minuto jugado (el rato final ya no tiene «Tocar el timbre ya»: todos juegan sus ocho minutos). '
       + (sin.length > 0 && sin.every((p) => (p.inauguraciones_del_final ?? 0) === 0)
-        ? '**Ojo: nadie del grupo sin cuentas inaugura nada en el rato final.** Si llegaron con la parte B comprada, solo quedaban las tres llaves nuevas, de unos 25 minutos de obra, y sin cuentas no se terminan en 8: ese grupo no tuvo premio, y lo que diga de «aburre» puede ser por eso y no por las cuentas. '
+        ? '**Ojo: nadie del grupo sin cuentas inaugura nada en el rato final.** Quien llega con la parte B comprada recibe la llave corta (el Aula nueva), pero sin cuentas solo la termina si llega con ladrillos para comprarla nada más empezar (sumando la caja de la noche) y con 5 luces o más en el farol, y jugando en Chromium no se llegó así; las otras tres llaves no se terminan en 8 minutos: ese grupo pudo no tener premio, y lo que diga de «aburre» puede ser por eso y no por las cuentas. '
         : '')
-      + 'Sin cuentas casi todo el rato no hay nada que pulsar (una luz del farol cada 45 segundos y dos cajas), y sus acciones por minuto salen más bajas por construcción: lo que se compara es lo quieto teniendo algo que hacer desde hacía veinte segundos o más (la misma vara para los dos grupos; lo que sale tras una espera y se pulsa enseguida no cuenta)'
+      + 'Sin cuentas hay algo nuevo cada 22 o 23 segundos (una luz del farol o la caja de un cliente, por turnos), pero menos que hacer que con cuentas, y sus acciones por minuto no se comparan: lo que se compara es lo quieto teniendo algo que hacer desde hacía veinte segundos o más (la misma vara para los dos grupos; lo que sale tras una espera y se pulsa enseguida no cuenta)'
       + (seSabe ? '.' : ', y estos archivos no lo traen: «aburre» se decide solo con la hoja y con la pregunta a mano alzada.')
       + noEntran('en las decisiones'),
       `La mediana es menor de ${RAYAS.decisiones}. Para «aburre» no hay cifra en el concepto: (supuesto) el grupo sin cuentas pasa quieto, teniendo algo que hacer desde hacía veinte segundos o más, el doble que el otro (y al menos ${RAYAS.quieto_como_poco_seg} s de media), o tres de sus cinco tienen rayas en la hoja`,
@@ -622,7 +637,8 @@ export function analizar(archivos, { fecha = null } = {}) {
   }
   // Dos sesiones distintas con el mismo número de puesto son dos niños: entran los dos.
   // Una sesión que no pasó de la parte A (alguien entró con un número y se volvió a empezar,
-  // o un ordenador que falló pronto) no es un niño de la tabla: no entra en ningún «de n».
+  // o un ordenador que falló pronto) no es un niño de la tabla: no entra en ningún «de n». Salvo
+  // si el maestro la llevó a los enunciados con «#saltar» (decisión 6): esa sí entra.
   // (Se mira después de juntar las descargas de una misma sesión: vale la más larga.)
   // Los archivos de otro día no son niños de esta sesión: con el mismo puesto no tuvieron las
   // mismas cuentas (la semilla sale de la fecha) y harían pasar las rayas «de 10» a 11.
@@ -639,7 +655,10 @@ export function analizar(archivos, { fecha = null } = {}) {
   }
   const porPuesto = new Map();
   for (const m of sesiones) {
-    if (m.fases && !m.fases.includes('parte-b')) { fantasmas.push(m); continue; }
+    // Quien el maestro llevó a los enunciados con «#saltar» desde la parte A sí es un niño: entra
+    // en la fila 5 y en el aviso del salto, y queda fuera de lo que mide la parte B (enteraB).
+    const llevado = m.salto || m.fases?.includes('enunciados');
+    if (m.fases && !m.fases.includes('parte-b') && !llevado) { fantasmas.push(m); continue; }
     porPuesto.set(m.puesto, [...(porPuesto.get(m.puesto) ?? []), m]);
   }
   const todos = [];
@@ -680,6 +699,10 @@ export function analizar(archivos, { fecha = null } = {}) {
   if (conFallos.length) avisos.push(`Con fallos del programa apuntados: ${conFallos.map((p) => `${nombreDe(p)} (${p.fallos})`).join(', ')}.`);
   const conCortes = puestos.filter((p) => p.cortes_de_verdad > 0);
   if (conCortes.length) avisos.push(`Con cortes de ${RAYAS.corte_de_verdad_seg} segundos o más (navegador cerrado u ordenador reiniciado): ${conCortes.map((p) => `${nombreDe(p)} (${p.cortes_de_verdad})`).join(', ')}.`);
+  // La puerta del maestro «#saltar» (decisión 6): esas sesiones no llegan al timbre de la fase que
+  // dejaron, y cada fila las deja fuera de lo que esa fase mide (como a una sesión cortada).
+  const saltados = puestos.filter((p) => p.salto);
+  if (saltados.length) avisos.push(`Llevados a los enunciados con «#saltar»: ${saltados.map((p) => `${nombreDe(p)} (desde ${p.salto.desde}, minuto ${String(p.salto.min ?? '?').replace('.', ',')}${p.salto.con_tarea ? ', con una tarea a medias' : ''})`).join('; ')}. Lo de esa fase entra hasta el salto; lo que mide su final, no.`);
 
   const { n, filas, otras } = juzgar(puestos);
   return { puestos, n, filas, otras, avisos, mal: filas.filter((f) => f.estado === 'mal').map((f) => f.n) };

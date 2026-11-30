@@ -150,6 +150,13 @@ const CAMPOS = {
   timbre: {
     por: uno('campana', 'boton', 'guion'), // «guion» es el timbre corto que cierra la parte A
   },
+  // La puerta del maestro «#saltar» (decisión 6 de Pablo, 30-11): lleva a los tres enunciados
+  // desde donde se esté. Lo de la fase que se deja queda apuntado tal cual hasta aquí.
+  salto: {
+    desde: uno(...FASES), // la fase en la que estaba
+    quedaban_seg: oNada(tipos.numero), // lo que le quedaba a la campana (o a las puertas); null si la fase no tiene reloj
+    con_tarea: tipos.siNo, // si había una tarea a medias: se da por acabada con lo que llevaba
+  },
   puerta: {
     puerta: tipos.identificador,
     momento: uno('entra', 'sale'),
@@ -267,6 +274,8 @@ const CABECERA = {
   },
   minutos_de_la_jornada: { vale: (v) => esEntero(v) && v >= 1, dice: 'los minutos que suman las partes A y B', opcional: true },
   variante_rato_final: { vale: (v) => v === null || VARIANTES.includes(v), dice: `${VARIANTES.join(' o ')}, o null si aún no se sabe`, opcional: true },
+  // La llave corta del rato final (decisión 4): la obra que se le dio, o null si no le tocó.
+  llave_corta: { vale: (v) => v === null || (typeof v === 'string' && IDENTIFICADOR.test(v)), dice: 'el identificador de una obra, o null', opcional: true },
   tope_sin_tocar_seg: { vale: (v) => esEntero(v) && v >= 1, dice: 'los segundos de tope por cuenta sin tocar nada', opcional: true },
   // Seis letras o cifras al azar, sin nada personal: separan dos sesiones que dicen el mismo puesto.
   sesion: { vale: (v) => typeof v === 'string' && SESION.test(v), dice: 'seis letras minúsculas o cifras al azar', opcional: true },
@@ -305,6 +314,7 @@ export function crearRegistro(cabecera, ahoraMs) {
       navegador: cabecera.navegador ? { familia: cabecera.navegador.familia, version: cabecera.navegador.version } : null,
       minutos_de_la_jornada: cabecera.minutos_de_la_jornada ?? null,
       variante_rato_final: cabecera.variante_rato_final ?? null,
+      llave_corta: cabecera.llave_corta ?? null,
       tope_sin_tocar_seg: cabecera.tope_sin_tocar_seg ?? 90,
       cortes: 0, // veces que la sesión se cortó y se retomó
     },
@@ -329,6 +339,12 @@ export function crearRegistro(cabecera, ahoraMs) {
 export function ponerVariante(registro, variante) {
   if (!VARIANTES.includes(variante)) throw new Error(`La variante del rato final es ${VARIANTES.join(' o ')}, no «${variante}»`);
   return { ...registro, cabecera: { ...registro.cabecera, variante_rato_final: variante } };
+}
+
+/** Apunta que a este puesto le tocó la llave corta del rato final, y de qué obra. */
+export function ponerLlaveCorta(registro, obra) {
+  if (typeof obra !== 'string' || !IDENTIFICADOR.test(obra)) throw new Error(`La llave corta es el identificador de una obra, no «${obra}»`);
+  return { ...registro, cabecera: { ...registro.cabecera, llave_corta: obra } };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -761,6 +777,10 @@ export function resumir(registro) {
     seg_quieto_recien_ofrecido: seSabeSiHabiaAlgo ? decima(suma(quietosMirando.filter((s) => s.recien_ofrecido === true).map((s) => s.seg))) : null,
     seg_sin_tocar_con_cuenta: decima(suma(quietos.filter((s) => s.pantalla === 'tarea').map((s) => s.seg))),
     inauguraciones: delFinalDeJuego.filter((s) => s.tipo === 'inauguracion').length,
+    // La llave corta (decisión 4): la obra que se le dio, si la compró y si cortó su cinta.
+    llave_corta: cabecera.llave_corta ?? null,
+    llave_corta_comprada: Boolean(cabecera.llave_corta) && delFinalDeJuego.some((s) => s.tipo === 'compra' && s.id === cabecera.llave_corta),
+    llave_corta_inaugurada: Boolean(cabecera.llave_corta) && delFinalDeJuego.some((s) => s.tipo === 'inauguracion' && s.id === cabecera.llave_corta),
   };
 
   // --- Pregunta 7: monedas, con clic y con arrastre ---
@@ -810,6 +830,8 @@ export function resumir(registro) {
     parte_a,
     inauguraciones: Object.fromEntries(FASES_DE_JUEGO.map((f) => [f, sucesos.filter((s) => s.tipo === 'inauguracion' && s.fase === f).length])),
     timbres: delTipo('timbre').map((s) => ({ fase: s.fase, por: s.por, min: minutoEn(s) })),
+    // La puerta del maestro «#saltar»: desde qué fase y en qué minuto de ella (null si no se usó).
+    salto: delTipo('salto').map((s) => ({ desde: s.desde, min: minutoEn(s), quedaban_seg: s.quedaban_seg, con_tarea: s.con_tarea }))[0] ?? null,
     cortes: cabecera.cortes,
     seg_con_la_pestana_oculta: decima(suma(delTipo('pestana').map((s) => s.seg_fuera ?? 0))),
     fallos: delTipo('fallo').length,

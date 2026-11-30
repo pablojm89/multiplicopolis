@@ -291,7 +291,7 @@ export function pantallaDelMapa(raiz, ctx) {
   function elCole(v, cole) {
     const nombres = ctx.textos.listas?.nombres_de_colegio ?? [];
     const nombre = v.colegio !== null && nombres[v.colegio] ? nombres[v.colegio] : cole.rotulo;
-    const arreglos = crear('div', 'arreglos');
+    const arreglos = crear('div', cole.arreglos.length > 8 ? 'arreglos con-nueve' : 'arreglos');
     for (const a of cole.arreglos) {
       const b = crear('button', `solar arreglo ${a.estado}${v.panel?.id === a.id ? ' elegida' : ''}`);
       b.type = 'button';

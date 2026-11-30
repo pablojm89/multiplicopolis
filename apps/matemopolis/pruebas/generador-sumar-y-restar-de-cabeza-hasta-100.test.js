@@ -178,7 +178,8 @@ describe('Generador de «sumar-y-restar-de-cabeza-hasta-100»: lo que declara', 
   });
 
   test('exigencia 9: el ejemplo resuelto es el del mapa de destrezas, y los lugares también', () => {
-    exigirEjemploDelMapa(modulo);
+    // De cabeza, no en columna (decisión 10 de Pablo, 30-11).
+    exigirEjemploDelMapa(modulo, { estilo: 'de-cabeza' });
     exigirLugaresDelMapa(modulo, ['obra'], RUTA);
   });
 
@@ -377,7 +378,8 @@ describe('Sumar y restar de cabeza: los casos de la ficha 3.7', () => {
       { respuesta: { resultado: 53 }, codigo: 'da-la-vuelta-a-las-unidades' },
     ]);
     assert.deepEqual(modulo.reconocerError(cuenta, { resultado: 53 }), {
-      codigo: 'da-la-vuelta-a-las-unidades', pista: 'A 2 sueltos no se les pueden quitar 5. Abre una tira de diez.',
+      // El error, y el mismo camino que su problema pequeño: por partes (decisión 8 de Pablo).
+      codigo: 'da-la-vuelta-a-las-unidades', pista: 'A 2 sueltos no se les pueden quitar 5. Ve por partes: tiras de diez y sueltos.',
     });
     assert.deepEqual(cuenta.masPequeno, { texto: 'A 82 quítale primero 30. ¿Cuánto queda?', solucion: { queda: 52 }, unidad: '' });
   });

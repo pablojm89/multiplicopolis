@@ -152,3 +152,16 @@ Qué cambia (interpretación de Claude):
 - **Relevo cumplido (29-11).** La misma sesión siguió con otro modelo: retomó las dos tandas, las terminó (el prototipo con una cuarta ronda de ensayo y arreglos; el arte con sus verificadores) y se borraron `RELEVO.md` y `docs/relevo/`. Lo pendiente está en este plan (apartados 4, 6 ter, 6 quater y 6 quinquies) y, del arte, en `arte/lote-1/REVISION.md` de `Matem-polis`.
 - **Lote 1 de arte cerrado (29-11):** Pablo da por buena la mano de Yoli del tercer intento. Las 24 imágenes pedidas, aprobadas; las 7 en espera, sin pedir.
 - **Pablo probará el prototipo él solo, sin alumnos, de momento (29-11).** Se fusionó el prototipo al día en `Matem-polis` (versión p0.17, publicada; jugada entera en la dirección pública con `jugar.js`, sin pegas) y se le preparó una página con cómo probarlo, qué apuntar y las 13 decisiones pendientes de los apartados 6 ter a 6 quinquies, cada una con propuesta. Lo que no conteste se hace como se propone.
+
+## 30 de noviembre de 2026
+
+**Pablo aprueba las 13 propuestas («todo ok») y se aplican las que no esperan a su prueba (4 a 13).** Siete agentes: tres hacen, tres verifican (jugando, reglas y medida, matemáticas y textos) y uno arregla los 16 hallazgos. Versión p0.25.
+- **Rato final sin cuentas:** cada caja es la de un cliente (10, 10, 10, 10 y 5, dos turnos: 90 ladrillos, los mismos de antes); algo nuevo cada 22-23 s si hay obra en marcha.
+- **Llave corta:** quien llega con todo abierto (mirado después de la noche) recibe la llave del Aula nueva. **No cumple su fin para el grupo sin cuentas:** hace falta llegar con 40 ladrillos y 5 luces, y jugando se llega con 30. Queda para Pablo elegir una obra más corta (economía). Mientras, sin obra y sin poder comprar, hay hasta 45 s sin nada que pulsar.
+- **Sin timbre en el rato final** (ni botón ni tecla T). Con cuentas, la campana espera a la tarea abierta: dura unos 9 min.
+- **`#saltar`:** pantalla del maestro que pide teclear SALTAR y lleva a los enunciados; queda en el registro, en `#datos` y en `analizar-piloto.js` (que ya no toma por fantasma una sesión saltada).
+- **Tablas del 3, 4 y 6 en el piloto:** escalón 2 sin 7, 8 ni 9. **Pista, problema pequeño y «Enséñame uno»** van por el mismo camino. Los ejemplos de sumar y restar, de cabeza.
+- **Hoja de observación nueva**, dos caras de A4, con fila de ratón suelto o panel táctil.
+- Comprobado: 1030 pruebas (1019 pasan, 11 por hacer), `comprobar-mapa` y `comprobar-problemas` en verde, `jugar.js` en Chromium sin pegas; capturas de `prototipo/capturas/` renovadas.
+- Ese día se hizo también una página de vista general de todo el aula de juegos: https://claude.ai/artifact/VXw7Ce6fre3n26sCQ1A16L
+

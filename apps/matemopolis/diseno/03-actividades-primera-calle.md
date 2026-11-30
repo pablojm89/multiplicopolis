@@ -299,14 +299,14 @@ En el escalón 3, tres de cada cuatro cuentas piden pasar de decena (supuesto). 
 | Error | Fórmula | Pista |
 |---|---|---|
 | La decena se queda como estaba (`SUM_SIN_LLEVADA`, `RES_NO_DESCUENTA`) | En la suma, x = R − 10 (38 + 7 → 35). En la resta, x = R + 10 (82 − 35 → 57) | «Al pasar por la decena, la decena cambia. Ve por paradas: de 38 a 40, y lo que queda.» |
-| Da la vuelta a las unidades (`RES_MENOR_DE_MAYOR`; solo en la resta) | Resta las decenas y, en las unidades, quita la pequeña de la grande: 82 − 35 → 53 | «A 2 sueltos no se les pueden quitar 5. Abre una tira de diez.» |
+| Da la vuelta a las unidades (`RES_MENOR_DE_MAYOR`; solo en la resta) | Resta las decenas y, en las unidades, quita la pequeña de la grande: 82 − 35 → 53 | «A 2 sueltos no se les pueden quitar 5. Ve por partes: tiras de diez y sueltos.» En el escalón 2: «A 3 sueltos no se les pueden quitar 6. Ve por paradas: de 43 a 40, y lo que queda.» (Decisión 8 de Pablo, 30-11-2026: la pista va por el mismo camino que el problema pequeño; antes decía «Abre una tira de diez».) |
 
 Los dos errores darían el mismo número justo cuando las unidades se llevan 5 (61 − 26): por eso esas restas no salen.
 
 - **El error se ve.** En la ronda, los azulejos en tiras de diez y sueltos sobre la mesa de Reme. Con Nora, los sobres en paquetes de diez y sueltos sobre el mostrador: se ve que para quitar 8 hay que abrir un paquete.
 - **Problema más pequeño.** «A 82 quítale primero 30. ¿Cuánto queda?» y después «Ahora quítale 5.»
 - **Cuenta gemela.** La misma operación y también pasando de decena, con otras cifras.
-- **Ejemplo resuelto: 82 − 35.** *Tradicional:* de 5 a 12 van 7, y me llevo una; 3 y 1 son 4; de 4 a 8 van 4. Son 47. *ABN (quitando por trozos):* a 82 le quito 30 y quedan 52; le quito 2 y quedan 50; le quito 3 y quedan 47.
+- **Ejemplo resuelto: 82 − 35.** *De cabeza, por defecto* (decisión 10 de Pablo, 30-11-2026: la destreza es «de cabeza»): primero las tiras de diez, 82 − 30 = 52; luego los sueltos, 52 − 5 = 47. En el escalón 2, por paradas (38 + 7: de 38 a 40 sumo 2, y de 40 a 45); en el 1, solo los sueltos. *Tradicional (en columna, ya no por defecto):* de 5 a 12 van 7, y me llevo una; 3 y 1 son 4; de 4 a 8 van 4. Son 47. *ABN (quitando por trozos):* a 82 le quito 30 y quedan 52; le quito 2 y quedan 50; le quito 3 y quedan 47.
 
 ### 3.8 Lo que falta hasta 100 y hasta 1 000 (`completar-a-100-y-a-1000`)
 
@@ -495,14 +495,14 @@ Con don Evaristo los totales son siempre docenas (12, 24, 36 o 48) y las bandeja
 | Error | Fórmula | Pista |
 |---|---|---|
 | Junta los dos números (`MUL_SUMA`). Al revés: quita una sola vez | x = a + b (4 y 8 → 12). Al revés: x = total − lo de cada una (24 y 6 → 18) | «No son 4 cuadernos y 8 más: son 4 estantes, y en cada uno hay 8.» Al revés: «No se quitan 6 una sola vez: se van llenando bandejas de 6 hasta que no quede ninguno.» |
-| El de al lado en la tabla (`MUL_VECINA`) | x = a × (b + 1), a × (b − 1), (a + 1) × b o (a − 1) × b (6 × 8 → 54, 42, 56 o 40). Al revés: x = R + 1 o R − 1 (24 en bandejas de 6 → 5 o 3) | «Casi. Cuenta de 6 en 6, una bandeja cada vez.» Al revés: «Compruébalo: ¿5 bandejas de 6 son 24?» |
+| El de al lado en la tabla (`MUL_VECINA`) | x = a × (b + 1), a × (b − 1), (a + 1) × b o (a − 1) × b (6 × 8 → 54, 42, 56 o 40). Al revés: x = R + 1 o R − 1 (24 en bandejas de 6 → 5 o 3) | «Casi. Cuenta de 6 en 6, una bandeja cada vez.» Con 6 bandejas de 8 (7, 8 o 9 en cada una), el camino de su problema pequeño: «Casi. Empieza por 5 bandejas de 8 y luego una más» (decisión 8 de Pablo, 30-11-2026). Al revés: «Compruébalo: ¿5 bandejas de 6 son 24?» |
 
 Los dos errores dan el mismo número en 3 × 3 (3 + 3 = 6 = 3 × 2) y en 4 × 2 (4 + 2 = 6 = 3 × 2); al revés, con 6 en grupos de 3 (6 − 3 = 3 = 2 + 1). En esos tres manda la primera pista. En las nueve parejas de don Evaristo los dos errores no chocan nunca entre sí ni con la respuesta (comprobado: por ejemplo, «una docena en bandejas de 6» da 2, quitar una vez da 6 y el vecino da 1 o 3).
 
 - **El error se ve.** Rafa (o Yoli, con los estantes) pone las bandejas con sus filas y dice «cuéntalos por filas». Al revés, los molletes se meten en bandejas con el número que ha dicho el niño: con 3 bandejas de 6 solo caben 18 y quedan 6 en la mesa; con 5, la última bandeja se queda vacía.
-- **Problema más pequeño.** Partir el hecho en dos que ya sabe: «6 × 8: primero 5 bandejas de 8 (40). Ahora, 1 bandeja más.» Con la tabla del 4: «El doble de 8. Ahora, el doble de eso.»
+- **Problema más pequeño.** Partir el hecho en dos que ya sabe: «6 × 8: primero 5 bandejas de 8 (40). Ahora, 1 bandeja más.» Con la tabla del 4: «El doble de 8. Ahora, el doble de eso.» La pista va por ese mismo camino (decisión 8 de Pablo, 30-11-2026): «Empieza por 5 bandejas de 8 y luego una más» (en la ronda, «y suma una más»), y con 3 o 4 bandejas, «Empieza por 2 bandejas de 8 y luego una más / otras 2». Ya no dice «cuenta de 6 en 6».
 - **Cliente gemelo.** La misma tabla y el mismo sentido, con otro número que no sea el vecino del fallado (si falló 6 × 8, no sale 6 × 7 ni 6 × 9).
-- **Ejemplo resuelto: 4 estantes con 8 cuadernos.** *Tradicional:* por la tabla del 4: 4, 8, 12, 16, 20, 24, 28, 32; 4 × 8 = 32. *ABN:* el doble de 8 es 16 y el doble de 16 es 32. Al revés, 24 molletes en bandejas de 6: *tradicional,* se busca en la tabla del 6 el que da 24: 4 × 6 = 24, así que 4 bandejas; *ABN,* con 12 se llenan 2 bandejas y con los otros 12, otras 2: 2 + 2 = 4.
+- **Ejemplo resuelto: 4 estantes con 8 cuadernos.** *Por defecto, por el camino de la pista* (decisión 8 de Pablo, 30-11-2026: «Enséñame uno» no abre un tercer camino): empiezo por 2 estantes de 8, 8 y 8 son 16; luego otros 2, 16 y 16 son 32; 4 × 8 = 32. Sin 7, 8 ni 9 se cuenta de lo que cabe en lo que cabe: 4 estantes con 6, de 6 en 6, 6, 12, 18, 24. *Tradicional (ya no por defecto):* por la tabla del 4: 4, 8, 12, 16, 20, 24, 28, 32; 4 × 8 = 32. *ABN:* el doble de 8 es 16 y el doble de 16 es 32. Al revés, 24 molletes en bandejas de 6: *tradicional,* se busca en la tabla del 6 el que da 24: 4 × 6 = 24, así que 4 bandejas; *ABN,* con 12 se llenan 2 bandejas y con los otros 12, otras 2: 2 + 2 = 4.
 
 ### 3.15 Repartir en cajas y bolsas, con lo que sobra (`repartir-en-cajas-con-resto`)
 

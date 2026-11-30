@@ -90,7 +90,7 @@ Lo que se gana: todos compran en las mismas condiciones, así que la obra es de 
 
 ### 4.2 El mapa de cajas
 
-Una sola pantalla, con la disposición de la maqueta `02-mapa.html`: barra de arriba (ladrillos, chispas, la campana, «Tocar el timbre ya»), el mapa en el centro y la columna «Lo siguiente» a la derecha.
+Una sola pantalla, con la disposición de la maqueta `02-mapa.html`: barra de arriba (ladrillos, chispas, la campana y, en los dos últimos minutos de la parte B, «Tocar el timbre ya»; en el rato final no está, por la decisión 5 de Pablo del 30-11), el mapa en el centro y la columna «Lo siguiente» a la derecha.
 
 | Caja | Qué es | Precio y obra (de `datos/economia.json`) |
 |---|---|---|
@@ -131,13 +131,13 @@ Sirve para ver si la gestión entretiene por sí sola. Para que la comparación 
 | | Con cuentas | Sin cuentas |
 |---|---|---|
 | Los tenderos | Tienen un bocadillo: «¿Me echas una mano?» | Despachan solos |
-| Los ladrillos | La caja de cada turno | Cada tienda deja sola la caja de un turno medio (45 ladrillos) cada tres minutos y pico; el niño la recoge con un clic |
-| Las chispas | De los aciertos a la primera | Reme enciende una luz del farol cada cierto rato; el niño decide en qué obra las gasta |
+| Los ladrillos | La caja de cada turno | Cada tienda deja sola, por turnos, la caja de un cliente de un turno medio; el niño la recoge con un clic. En el rato caben los clientes de dos turnos medios (decisión 4 de Pablo, 30-11: más cajas, más pequeñas y más seguidas, con los mismos ladrillos que las dos cajas de turno de antes) |
+| Las chispas | De los aciertos a la primera | Reme enciende una luz del farol cada cierto rato, a destiempo de las cajas (algo nuevo cada 22 o 23 segundos); el niño decide en qué obra las gasta |
 | Lo que hace el niño | Comprar, decidir, echar una mano, inaugurar | Comprar, decidir, recoger, gastar el farol, inaugurar |
 
-Los dos ritmos («cada tres minutos y pico», «cada cierto rato») se ajustan con el robot antes de la sesión: la tarea 15 está hecha cuando el robot sin cuentas termina con las mismas inauguraciones que el robot medio, una arriba o una abajo. Una primera versión del ensayo, con clientes que se despachaban en cuatro segundos, lo terminaba todo en la mitad de tiempo: así no se compara nada.
+Los ritmos (las cajas y las luces; `datos/prototipo.json`, `rato_final.sin_cuentas`) se ajustan con el robot antes de la sesión: la tarea 15 está hecha cuando el robot sin cuentas termina con las mismas inauguraciones que el robot medio, una arriba o una abajo. Una primera versión del ensayo, con clientes que se despachaban en cuatro segundos, lo terminaba todo en la mitad de tiempo: así no se compara nada.
 
-**Cuándo se juega.** No sustituye a la jornada, porque dos de las preguntas del concepto tienen su umbral escrito sobre diez niños («menos de 6 de 10», «menos de un tercio») y los diez tienen que haber jugado con cuentas. Va en un **rato final de 8 minutos**: los puestos impares siguen con cuentas y los pares pasan a sin cuentas. Todos reciben tres llaves nuevas (la pista pintada, el reloj de la fachada y las persianas) para que haya qué comprar. Se comparan los dos grupos en el mismo momento de la hora, igual de cansados. Con cinco y cinco es una impresión, no una medida.
+**Cuándo se juega.** No sustituye a la jornada, porque dos de las preguntas del concepto tienen su umbral escrito sobre diez niños («menos de 6 de 10», «menos de un tercio») y los diez tienen que haber jugado con cuentas. Va en un **rato final de 8 minutos**: los puestos impares siguen con cuentas y los pares pasan a sin cuentas. Todos reciben tres llaves nuevas (la pista pintada, el reloj de la fachada y las persianas) para que haya qué comprar. Quien llega con todo lo de las partes A y B abierto recibe además una llave de obra corta (decisión 4 de Pablo, 30-11), igual en los dos grupos: el Aula nueva, la más corta del catálogo que el prototipo no usaba. Ojo: tarda casi lo mismo que la pista, y sin cuentas solo se termina si el niño llega con 40 ladrillos o más (para comprarla nada más empezar) y con 5 luces o más en el farol; jugando en Chromium se llegó con 30 y no se terminó (`rato_final.llave_corta`). «Todo abierto» se mira tras la noche: la obra que termina el adelanto de Reme cuenta. Se comparan los dos grupos en el mismo momento de la hora, igual de cansados. Con cinco y cinco es una impresión, no una medida.
 
 ---
 
@@ -253,7 +253,7 @@ Se apunta aparte lo que se hace una sola vez y sirve para todas (las dos formas 
 - [ ] El prototipo abierto una vez en cada uno, con el usuario con el que entran los niños, y cerrado. Así ya funciona sin red.
 - [ ] La portada de los diez enseña el mismo número de versión.
 - [ ] Papel y lápiz en cada mesa.
-- [ ] La hoja de observación impresa y un reloj a la vista.
+- [ ] La hoja de observación impresa (`imprimibles/hoja-de-observacion-del-piloto.html`, apartado 9.3) y un reloj a la vista.
 - [ ] Decidido qué tres o cuatro puestos harán el cajón de monedas.
 - [ ] La dirección, avisada por escrito antes de la sesión, con lo que lleva el archivo, para qué es y cuándo se borra. Es obligatorio: aunque el archivo no lleve nombres, cada niño entra con su usuario y el maestro ve quién se sienta dónde, así que es un dato seudonimizado (`diseno/08-tecnica.md`, apartado 12.1). Si no hay visto bueno, la sesión se hace sin descargar el archivo y se copia de la pantalla de datos el resumen de cada puesto.
 - [ ] **Ningún papel con qué niño se sienta en qué puesto.** No lo hace anónimo, pero no añade otra lista que guardar.
@@ -272,42 +272,67 @@ Se apunta aparte lo que se hace una sola vez y sirve para todas (las dos formas 
 | 49 a 52 | Las preguntas a mano alzada | Las del apartado 9.4 |
 | 52 a 55 | Enseñar los estilos, los dos tonos y a Tachón a tres o cuatro alumnos (es de la sección de arte; va en esta misma hora porque así lo pide el concepto) | — |
 
-**Si falta tiempo,** se quita por este orden: el cajón de monedas (pregunta 7), los estilos y Tachón (otro día), el rato final (se pierde la variante sin cuentas) y, lo último, las tres puertas. La parte B no se acorta: con menos de 18 minutos el alumno lento deja de inaugurar el Huerto.
+**Si falta tiempo** en un puesto, el maestro escribe `#saltar` al final de la dirección del prototipo y teclea SALTAR: el niño pasa directo a los tres enunciados, sin el cajón de monedas, y lo hecho en la fase que deja queda guardado (decisión 6 de Pablo, 30-11; el salto se apunta en el archivo). En la sesión entera se quita por este orden: el cajón de monedas (pregunta 7), los estilos y Tachón (otro día), el rato final (se pierde la variante sin cuentas) y, lo último, las tres puertas. La parte B no se acorta: con menos de 18 minutos el alumno lento deja de inaugurar el Huerto.
 
 **Si un ordenador falla,** el niño pasa a mirar con un compañero y ese puesto se tacha en la hoja. No se sienta de dos en dos a nadie que esté jugando: estropearía dos registros.
 
 ### 9.3 La hoja de observación
 
-El maestro apunta solo lo que el juego no puede saber. Una raya en la casilla del puesto cada vez que lo ve. No se escribe ningún nombre.
+**Se imprime de `imprimibles/hoja-de-observacion-del-piloto.html`** (dos hojas A4 en vertical, a dos caras: la 1 se rellena en clase y la 2 después, solo si falta un archivo). Rehecha el 30-11-2026 con el visto bueno de Pablo (decisión 13): la de antes pedía rayas de cosas que el juego ya cuenta solo y no tenía sitio para copiar la pantalla de datos.
 
-Fecha: ________ · Versión del juego: ________ · Alumnos presentes: ____ · Curso: ____
+El maestro apunta **solo lo que el juego no puede saber**. Lo que cuenta el juego (segundos, aciertos, monedas soltadas fuera o corregidas, si empieza las tareas con el teclado o con el ratón, los ratos quieto, los saltos con `#saltar` y los cortes) no lleva raya. Una raya en la casilla del puesto cada vez que lo ve. No se escribe ningún nombre: solo el número de puesto.
 
-| Qué mira | P1 | P2 | P3 | P4 | P5 | P6 | P7 | P8 | P9 | P10 |
-|---|---|---|---|---|---|---|---|---|---|---|
-| **Parte A** | | | | | | | | | | |
-| Necesita ayuda para empezar o con el ratón y el teclado (no con las cuentas) | | | | | | | | | | |
-| Enseña algo suyo al de al lado | | | | | | | | | | |
-| **Parte B, sin consigna** | | | | | | | | | | |
-| Pregunta «¿qué hago ahora?» | | | | | | | | | | |
-| Mira la pantalla del vecino para saber qué hacer | | | | | | | | | | |
-| Usa el papel para una cuenta | | | | | | | | | | |
-| Protesta por una cuenta o suspira | | | | | | | | | | |
-| Dice en voz alta algo de la obra («¡ya casi!», «¡ha saltado!») | | | | | | | | | | |
-| **Las tres puertas** | | | | | | | | | | |
-| Elige lo mismo que el de al lado después de mirarle | | | | | | | | | | |
-| **Rato final** (rodea los pares: son los que van sin cuentas) | | | | | | | | | | |
-| Mira a otro lado, se levanta o pregunta si ya ha terminado | | | | | | | | | | |
-| Pide que le vuelvan las cuentas, o que se las quiten | | | | | | | | | | |
-| **Enunciados** | | | | | | | | | | |
-| Mueve los labios, sigue con el dedo o pide que se lo lean | | | | | | | | | | |
-| **Cajón de monedas** (solo los que lo hacen) | | | | | | | | | | |
-| Con arrastre se le cae la moneda o se enfada | | | | | | | | | | |
+**La raya va en la fase que ese puesto tiene en su pantalla,** aunque la clase vaya por otra: cada fase arranca con el «Seguir» de su lámina y los puestos se separan unos minutos. En cada bloque, la hora del reloj de la sala al entrar el primer puesto y al salir el último (así las rayas se cruzan con los minutos del archivo). Dos filas no son de una fase y van aparte, arriba: la ayuda con el manejo y las incidencias.
 
-¿He dicho yo algo durante la parte B que empujara a hacer cuentas? Sí / No. ¿Qué? ________________
+Arriba: fecha, versión del juego, alumnos presentes, curso y si «Terminar» descarga el archivo.
 
-Incidencias (ordenadores que fallan, cortes, interrupciones): ________________
+**Hoja 1, en clase:**
 
-Dos preguntas sueltas, a dos niños cualesquiera, al acabar la parte B: «¿Por qué ha terminado antes tu Huerto?». Se apunta lo que digan, tal cual: ________________ / ________________
+| Qué mira | P1 | P2 | … | P10 |
+|---|---|---|---|---|
+| Rato final (impreso: los impares «con», los pares «sin») | con | sin | … | sin |
+| Hace el cajón de monedas: marca M (los tres o cuatro elegidos) | | | | |
+| Ratón suelto (R) o panel táctil (P): una letra, al encender (el juego no lo sabe; sirve para la fila 7 y para el tamaño de los botones) | | | | |
+| **En cualquier fase** | | | | |
+| Le ayudo con el manejo, no con las cuentas | | | | |
+| Falla, se corta o lo llevo con `#saltar`: la hora | | | | |
+| **Parte A** · «El primer día» · de hh:mm a hh:mm | | | | |
+| Enseña algo suyo al de al lado | | | | |
+| **Parte B** · «Tres semanas después» · sin consigna · de hh:mm a hh:mm | | | | |
+| Pregunta «¿qué hago ahora?» | | | | |
+| Mira la pantalla del vecino para saber qué hacer | | | | |
+| Usa el papel para una cuenta | | | | |
+| Protesta por una cuenta o suspira | | | | |
+| Dice algo de la obra en voz alta («¡ya casi!») | | | | |
+| **Las tres puertas** · de hh:mm a hh:mm | | | | |
+| Elige lo mismo que el de al lado, tras mirarle | | | | |
+| **Rato final** · sin cuentas hay esperas (no son raya); con cuentas dura un turno más · de hh:mm a hh:mm | | | | |
+| Mira a otro lado, se levanta o pregunta si acabó | | | | |
+| Pide que le vuelvan las cuentas, o quitarlas | | | | |
+| **Cajón de monedas** · solo los M · de hh:mm a hh:mm | | | | |
+| Se enfada o lo deja: C con clic, A con arrastre | | | | |
+| **Los tres enunciados** · de hh:mm a hh:mm | | | | |
+| Mueve los labios, sigue con el dedo o pide lectura | | | | |
+
+Con cuentas, la campana del rato final espera a que acabe la tarea abierta: ese grupo juega unos 9 minutos y el otro 8 (la fila 6 compara por minuto jugado).
+
+Debajo de la tabla, una línea para cada cosa: ¿he dicho yo algo en la parte B que empujara a hacer cuentas? (sí o no, y qué); los puestos tachados (un ordenador que falla: el niño pasa a mirar con un compañero); lo que contestan, tal cual, dos niños cualesquiera a «¿Por qué ha terminado antes tu Huerto?» al acabar la parte B; y las manos del apartado 9.4.
+
+**Hoja 2: de la pantalla de datos (`#datos`), si no hay archivo** (sin visto bueno de la dirección, o si la descarga falla). Con los archivos, todo esto lo saca `herramientas/analizar-piloto.js`. Copiarlo de diez puestos lleva unos 25 minutos: se hace después de la clase. Un número por casilla; cada fila lleva el número de su bloque en la pantalla y su rótulo tal cual, para encontrarlo sin pensar; son los números con los que se juzgan las filas de la tabla del apartado 10:
+
+| Bloque | Se copia (una fila cada uno) | Para la fila |
+|---|---|---|
+| 1 | «Respuestas»; «A la primera»; «Segundos por cliente, con todo» | 1 (y la 2: acierta a la primera la mitad o más) |
+| 2 | «huerto (parte-b)»: minuto de compra, minuto de la cinta y tareas después; «Min de obra por min de tarea (parte B)» | 2 |
+| 3 | «Turnos y rondas por su cuenta (fila 3)»; «Con teclado · con ratón» (dos filas); «Minutos jugados de la parte B» | 3 (los minutos dicen si jugó la parte B entera) |
+| 4 | «Primera puerta» (D, Á u O) | 4 |
+| 5 | El enunciado más lento, en segundos | 5 |
+| 6 | «Compras en B con dos o más posibles»; del rato final, «Minutos jugados del rato final», «Acciones por minuto», «De eso, con algo ofrecido 20 s o más» y «Llave corta del rato final» (—, N, C o I) | 6 (lo quieto se divide entre los minutos jugados) |
+| 7 | «Con clic» y «Con arrastre»: segundos por cantidad (solo los M) | 7 |
+| Parte A | «Primer acierto»; «Primera inauguración» | Los primeros cinco minutos |
+| El registro | «Salto a los enunciados (#saltar)»: fase y minuto | Saber qué fases no acabó |
+
+**Qué ha salido de la hoja de antes:** «con arrastre se le cae la moneda» (el juego cuenta las monedas soltadas fuera y las corregidas) y «rodea los pares» (va impreso). **Qué ha entrado:** la hora por bloque, la regla de apuntar en la fase del puesto, las dos filas de cualquier fase (manejo e incidencias con `#saltar`), ratón o panel táctil, la fila del cajón de monedas y la hoja 2 para la pantalla de datos.
 
 ### 9.4 Las preguntas a mano alzada
 

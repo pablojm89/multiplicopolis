@@ -10,7 +10,7 @@
 //      en los ordenadores que haya dicho el maestro). Ellas vuelven solas al acabar.
 // Ninguna regla del juego vive en esta carpeta: ni un precio, ni una paga, ni una duración.
 
-import { crearHilo } from '../../sim/jornada.js';
+import { crearHilo, FASES_DESDE_LAS_QUE_SE_SALTA } from '../../sim/jornada.js';
 import { crearReglaFija } from '../escalones.js';
 import { relojDeVerdad, diaEntero } from '../../nucleo/reloj.js';
 import { semillaDe } from '../../nucleo/azar.js';
@@ -23,6 +23,7 @@ import { pantallaDelMapa } from './pantalla-mapa.js';
 import { pantallaDeLaTarea } from './pantalla-tarea.js';
 import { LAMINAS } from './laminas.js';
 import { pantallaDeDatos } from './pantalla-datos.js';
+import { pantallaDeSaltar } from './pantalla-saltar.js';
 // La versión que enseña la portada y que va en la cabecera del registro. La escribe
 // herramientas/lista-de-archivos.js, junto con la lista de archivos para jugar sin internet.
 import { VERSION_DEL_JUEGO } from './version.js';
@@ -69,6 +70,7 @@ const app = {
   clave: null,
   pantalla: null,
   verDatos: null, // la partida guardada cuyos datos se están mirando, SIN_SESION (ordenador limpio) o null
+  saltando: false, // el maestro ha escrito «#saltar»: la pantalla que lleva a los enunciados
   guardadoBien: true,
   cambioMs: 0,
   claveAnterior: null, // la pantalla de antes de la de ahora
@@ -234,6 +236,7 @@ function recibir(avisos) {
         if (ui.entrada) ui.entrada.caja = { vecinos: a.vecinos, tiendas: a.tiendas, mejoras: a.mejoras, total: a.total };
         break;
       case 'caja-recogida':
+      case 'caja-de-tienda-recogida': // sin cuentas: la caja que una tienda ha dejado sola
         decir('ui.calle.caja', { n: a.ladrillos });
         break;
       case 'turno-cobrado':
@@ -258,6 +261,11 @@ function recibir(avisos) {
         break;
       case 'aviso-timbre':
         decir('c1.comun.rotulo.aviso_timbre');
+        break;
+      case 'salto':
+        // El maestro ha usado «#saltar»: lo que quedara a la vista de la fase de antes no sigue.
+        ui.inaugurada = null;
+        ui.dichos = [];
         break;
       default:
         break;
@@ -300,6 +308,7 @@ const FASES_CON_CAMPANA = ['parte-a', 'parte-b', 'rato-final'];
 
 function claveDeAhora() {
   if (app.verDatos) return 'datos';
+  if (app.saltando) return 'saltar';
   if (app.porRetomar) return 'retomar';
   if (!app.sesion) return 'puesto';
   const v = app.vista;
@@ -330,6 +339,7 @@ const PANTALLAS = {
   mapa: pantallaDelMapa,
   tarea: pantallaDeLaTarea,
   datos: pantallaDeDatos,
+  saltar: pantallaDeSaltar,
   ...LAMINAS,
 };
 
@@ -348,7 +358,7 @@ function pintar(avisos = []) {
     raiz.replaceChildren();
     raiz.className = `pantalla pantalla-${clave}`;
     raiz.setAttribute('data-pantalla', clave);
-    if (app.sesion && clave !== 'datos' && clave !== 'puesto' && clave !== 'retomar') {
+    if (app.sesion && clave !== 'datos' && clave !== 'saltar' && clave !== 'puesto' && clave !== 'retomar') {
       try {
         aplicar({ tipo: 'apuntar', suceso: 'pantalla', campos: { pantalla: clave } });
         guardar();
@@ -597,14 +607,40 @@ const contexto = {
     pintar();
   },
   repintar: () => pintar(),
+  // La puerta del maestro «#saltar» (decisión 6): pantalla-saltar.js.
+  /** La partida de hoy que se saltaría: la de ahora o la que se cortó; null si no hay. */
+  get sesionParaSaltar() { return app.sesion ?? app.porRetomar?.sesion ?? null; },
+  fasesDesdeLasQueSeSalta: FASES_DESDE_LAS_QUE_SE_SALTA,
+  dejarDeSaltar() {
+    app.saltando = false;
+    limpiarLaDireccion('#saltar');
+    pintar();
+  },
+  saltarALosEnunciados() {
+    // Una partida cortada se retoma antes (el hueco no cuenta), como con «Seguir».
+    if (!app.sesion && app.porRetomar) {
+      const guardada = app.porRetomar;
+      app.porRetomar = null;
+      retomarSesion(guardada);
+    }
+    app.saltando = false;
+    limpiarLaDireccion('#saltar');
+    if (app.sesion) hacer({ tipo: 'saltar-a-los-enunciados' }); // guarda y repinta: lleva a enunciados.html
+    else pintar();
+  },
 };
+
+/** Quita «#datos» o «#saltar» de la dirección: así recargar la página no la abre otra vez. */
+function limpiarLaDireccion(marca) {
+  if (window.location.hash === marca) window.history.replaceState(null, '', window.location.pathname + window.location.search);
+}
 
 // ---------------------------------------------------------------------------------------------
 // El reloj, el teclado y la pestaña
 // ---------------------------------------------------------------------------------------------
 
 function tic() {
-  if (!app.sesion || document.hidden || app.saliendo || app.verDatos) return;
+  if (!app.sesion || document.hidden || app.saliendo || app.verDatos || app.saltando) return;
   const fase = app.sesion.fase;
   if (fase === 'entrada' || fase === 'enunciados' || fase === 'terminar' || fase === 'monedas') return;
   apuntarLoQuieto(false); // antes del tic: si este tic cambia de fase, lo quieto es de la fase que acaba
@@ -733,8 +769,17 @@ async function arrancar() {
     app.verDatos = app.sesion ? { sesion: app.sesion, ui: app.ui } : (app.porRetomar ?? app.anterior ?? SIN_SESION);
     return true;
   };
+  // «#saltar» abre la otra puerta del maestro: la que lleva al niño a los tres enunciados
+  // (decisión 6). Tampoco tiene botón ni tecla en ninguna pantalla del niño.
+  const mirarSiSalta = () => {
+    if (window.location.hash !== '#saltar') return false;
+    app.verDatos = null;
+    app.saltando = true;
+    return true;
+  };
   mirarLaDireccion();
-  window.addEventListener('hashchange', () => { if (mirarLaDireccion()) pintar(); });
+  mirarSiSalta();
+  window.addEventListener('hashchange', () => { if (mirarLaDireccion() || mirarSiSalta()) pintar(); });
 
   document.addEventListener('keydown', alTeclear, true);
   document.addEventListener('click', alPulsarConTeclado, true);

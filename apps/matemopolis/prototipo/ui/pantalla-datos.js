@@ -74,6 +74,10 @@ function filasDe(r) {
       ['Quieto fuera de una tarea', num(r.rato_final.seg_sin_tocar_fuera_de_tarea, ' s')],
       ['De eso, con algo ofrecido 20 s o más', num(r.rato_final.seg_quieto_con_algo_que_hacer, ' s')],
       ['Quieto con una cuenta delante', num(r.rato_final.seg_sin_tocar_con_cuenta, ' s')],
+      // La llave corta (decisión 4): solo a quien llegó con todo lo de las partes A y B abierto.
+      // Sin rato final (no llegó, o el maestro lo llevó antes con «#saltar»), «—» como las demás.
+      ['Llave corta del rato final', nada(r.rato_final.variante) ? R.sin_dato : nada(r.rato_final.llave_corta) ? R.sin_llave_corta
+        : `${r.rato_final.llave_corta} · ${r.rato_final.llave_corta_comprada ? R.comprada : R.sin_comprar}${r.rato_final.llave_corta_inaugurada ? ` · ${R.inaugurada}` : ''}`],
     ]],
     ['7 · Monedas', [
       ['Con clic', unaManera(r.monedas.clic)],
@@ -88,6 +92,9 @@ function filasDe(r) {
       ['Sucesos apuntados', num(r.sucesos)],
       ['Cortes y fallos', `${num(r.cortes)} · ${num(r.fallos)}`],
       ['Timbres', timbres || R.sin_dato],
+      // La puerta del maestro «#saltar» (decisión 6): desde qué fase y en qué minuto de ella.
+      ['Salto a los enunciados (#saltar)', nada(r.salto) ? R.sin_salto
+        : `${r.salto.desde} (min ${num(r.salto.min)})${r.salto.con_tarea ? ` · ${R.con_tarea}` : ''}`],
     ]],
   ];
   return bloques;

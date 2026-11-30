@@ -39,6 +39,7 @@ Las decisiones están aquí; lo hablado con Pablo, por fechas, en `BITACORA.md`;
 | Cada año da un curso distinto: la primera calle tiene que servir para 3.º y para 4.º | 29-11-2026 |
 | Una sesión de ordenadores por semana y asignatura; un ordenador por alumno o por parejas, según el día; se entra con un usuario por niño | 29-11-2026 |
 | **Prototipo, antes del piloto** (las 13 propuestas de la página «Prueba del prototipo», «todo ok»): en el rato final, más cajas, más pequeñas y más seguidas, con los mismos ladrillos, y una llave de obra corta para quien lo tiene todo abierto; sin «Tocar el timbre ya» en el rato final; una puerta del maestro (`#saltar`, tecleando una palabra) que lleva a los enunciados; segundo escalón de las tablas del 3, 4 y 6 sin 7, 8 ni 9 en el piloto; pista y problema pequeño con el mismo camino («empieza por 5 estantes de 8 y suma uno más»); los ejemplos de sumar y restar de cabeza, porque esa destreza es de cálculo mental (el estilo tradicional sigue para lo escrito); se aceptan el problema pequeño que se acierta copiando en el escalón 1, el repuesto de tablas del 3, 4 y 6 en la Papelería y «Léelo con calma» tal como está; se rehace la hoja de observación. **Esperan a que Pablo pruebe el prototipo él solo:** si la cancela se abre a tiempo, el tamaño de los botones a 1024 × 600 (según la resolución de los portátiles del carrito) y las teclas F2 y F4 | 30-11-2026 |
+| **Pendiente de Pablo tras aplicarlas (30-11)** | (1) **La obra de la llave corta.** Se usó el Aula (24 min, la más corta que el prototipo no usaba). Sin cuentas solo se inaugura llegando con 40 ladrillos o más y 5 luces o más; jugando se llega con unos 30, así que no se inaugura. Hace falta una obra que quepa en el rato (unos 12 min); es de `datos/economia.json`. (2) La pista de «da la vuelta a las unidades» en el escalón 3 de sumar y restar manda «por partes» y la segunda parte vuelve a tropezar; propuesta: «Ve por partes: primero 74 − 20; luego, por paradas». (3) El texto de la decisión 8 quedó «y luego uno más» en las tiendas (no nombran la operación) y «y suma una más» en la ronda. Decisiones 1-3 siguen esperando su prueba. |
 
 ### De diseño (propuestas por Claude; Pablo puede cambiarlas)
 
@@ -168,7 +169,7 @@ Cuatro probadores (jugar como un niño, las reglas del concepto, las matemática
 - [ ] Sin visto bueno de la dirección: en los diez, lo mismo con «Descarga al terminar» hasta que diga NO. Al acabar, `#datos` en cada ordenador y copiar los números a mano.
 - [ ] Tras cualquier ensayo: `#datos`, «Borrar del todo» (pide teclear BORRAR). Si no, el niño de ese puesto se encuentra «Seguimos donde lo dejaste». (Un puesto elegido sin pulsar «Empezar» ya no se queda: al volver a abrir, el juego pide otra vez el número.)
 
-**Lo que sigue pendiente y es de Pablo:** los 64 píxeles a 1024 × 600 (pregunta 9); el tope de la parte A y si la sesión cabe en la hora (preguntas 2 y 18); el signo de la división en los ejemplos (÷ o :); la hoja de observación, que no tiene sitio para los números de la pantalla de datos ni fila de «teclado o ratón»; y las chispas de la ronda de obra para quien va despacio. Están en «Problemas conocidos» del `CLAUDE.md` del juego.
+**Lo que sigue pendiente y es de Pablo:** los 64 píxeles a 1024 × 600 (pregunta 9); el tope de la parte A y si la sesión cabe en la hora (preguntas 2 y 18); el signo de la división en los ejemplos (÷ o :); ~~la hoja de observación~~ (hecha el 30-11) ni fila de «teclado o ratón»; y las chispas de la ronda de obra para quien va despacio. Están en «Problemas conocidos» del `CLAUDE.md` del juego.
 
 ## 6 quater. El prototipo tras la tercera ronda de pruebas (29-11)
 
@@ -186,7 +187,7 @@ Cuatro probadores más (los mismos papeles) dejaron 46 hallazgos, 2 bloqueantes;
 - **En una tarea no se repite un hecho** aunque cambie el dueño, y en la ronda sale como mucho una cuenta por 0 o por 1.
 - **Detalles de pantalla:** tres Intros en el mapa ya no compran; «¿Qué abrimos primero?» lleva el foco a una tienda, cada una con su número, y la cancela dice «Primero, una tienda»; el timbre tiene la tecla T y no aparece ni desaparece con una cuenta delante; la cinta se corta también con un clic (Intro sigue sin cortarla, a propósito); las puertas avisan diez segundos antes de cerrarse; el timbre final nombra el cajón de monedas donde lo hay; el farol lleno sin obra dice «Guárdalo para la próxima obra»; en el cajón de monedas, Intro es solo «Listo» y un gesto de la otra manera se dice.
 
-**Lo que sigue pendiente y es de Pablo** (además de lo del apartado 6 ter, que sigue igual: 64 píxeles a 1024 × 600, tope de la parte A, la hora, la hoja de observación):
+**Lo que sigue pendiente y es de Pablo** (además de lo del apartado 6 ter, que sigue igual: 64 píxeles a 1024 × 600, tope de la parte A, la hora; la hoja de observación ya está hecha):
 
 - **El rato sin cuentas casi no tiene nada que hacer:** de 8 a 18 cosas en ocho minutos, con ratos de 40 s o más sin nada que pulsar. La fila 6 ya no sale mal por eso, pero la raya de la hoja («mira a otro lado») puede saltar por pura espera. ¿Más cajas, más pequeñas y más seguidas, con los mismos ladrillos? Avisar en la hoja de que los pares tienen esperas largas.
 - **Acortar la sesión cuando falta tiempo:** hoy no hay forma de saltar fases (el timbre solo sale en los dos últimos minutos y las puertas duran sus cinco). Quien no llega a los enunciados se queda sin ellos, y su archivo se saca con `#datos`. ¿Una puerta del maestro (`#saltar`, con palabra tecleada) que lleve a los enunciados?
@@ -215,7 +216,7 @@ Cuatro probadores (jugar como un niño, reglas del concepto, matemáticas de los
 - **Las teclas F2 y F4** de «Ayuda» y «Enséñame uno»: en muchos portátiles hacen falta con Fn. Probarlo en el ensayo general (tarea 19); si fallan, otra tecla que no escriba en la casilla.
 - **La pista y el problema pequeño de «6 estantes con 8»** proponen caminos distintos («cuenta de 6 en 6» y «empieza por 5 estantes de 8», los dos de la ficha 3.14). ¿Uno solo por cuenta?
 - **Con dos grupos, el problema pequeño pregunta un número del enunciado** («Mira un estante solo», con 2 estantes de 6). Se acierta copiando. ¿Otro paso, o se acepta en el escalón 1?
-- **La hoja de observación** (apartado 9.3, de solo lectura): quitar «se le cae la moneda» (lo cuenta el juego), añadir una marca de fase o de hora por bloque y sitio para copiar la pantalla de datos.
+- ~~**La hoja de observación**~~ **Hecha (30-11):** `imprimibles/hoja-de-observacion-del-piloto.html`, dos caras de A4 (la 1 en clase, la 2 para copiar `#datos` solo si falta un archivo). Ver apartado 9.3.
 
 ## 7. Preguntas abiertas para Pablo
 

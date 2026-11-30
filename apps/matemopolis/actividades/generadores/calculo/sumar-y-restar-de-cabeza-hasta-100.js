@@ -41,7 +41,7 @@ const SORTEO_DE_VARIANTE = Object.freeze({
 /** Los errores que este generador sabe reconocer, con una pista que vale para cualquier cuenta. */
 export const errores = Object.freeze({
   'la-decena-se-queda': 'Al pasar por la decena, la decena cambia. Ve por paradas.',
-  'da-la-vuelta-a-las-unidades': 'A pocos sueltos no se les quitan muchos. Abre una tira de diez.',
+  'da-la-vuelta-a-las-unidades': 'A pocos sueltos no se les quitan muchos. Ve por paradas.',
 });
 
 const SUMA = '+';
@@ -199,18 +199,31 @@ function pistaGeneral(cuenta) {
   return operacion === 'suma' ? 'Junta los sueltos: las tiras de diez no cambian.' : 'Quita solo sueltos: las tiras de diez no cambian.';
 }
 
-/** La pista de un error con los números de esa cuenta. */
+/**
+ * La pista de un error con los números de esa cuenta. Dice el error y, después, el MISMO camino
+ * que el problema pequeño que sale con ella (decisión 8 de Pablo, 30-11: uno solo en los dos
+ * sitios): por paradas en el escalón 2 y por partes en el 3. Antes, «da la vuelta a las
+ * unidades» decía «Abre una tira de diez» (otro camino) mientras el problema pequeño iba por
+ * paradas («¿Cuánto hay que quitarle a 43 para bajar a 40?») o por partes («A 82 quítale primero 30»).
+ */
 function pistaDe(codigo, cuenta) {
   const { primero: a, segundo: b, operacion } = cuenta.datos;
   if (codigo === 'da-la-vuelta-a-las-unidades') {
     const arriba = a % 10;
     const abajo = b % 10;
-    return arriba === 1
-      ? `A 1 suelto no se le pueden quitar ${abajo}. Abre una tira de diez.`
-      : `A ${arriba} sueltos no se les pueden quitar ${abajo}. Abre una tira de diez.`;
+    const error = arriba === 1
+      ? `A 1 suelto no se le pueden quitar ${abajo}.`
+      : `A ${arriba} sueltos no se les pueden quitar ${abajo}.`;
+    return `${error} ${caminoDe(cuenta)}`;
   }
-  if (cuenta.escalon === 3) return 'Al pasar por la decena, la decena cambia. Ve por partes: tiras de diez y sueltos.';
-  return `Al pasar por la decena, la decena cambia. Ve por paradas: de ${a} a ${paradaDe(a, operacion)}, y lo que queda.`;
+  return `Al pasar por la decena, la decena cambia. ${caminoDe(cuenta)}`;
+}
+
+/** El camino de las pistas de error, el mismo de su problema pequeño: por partes o por paradas. */
+function caminoDe(cuenta) {
+  const { primero: a, operacion } = cuenta.datos;
+  if (cuenta.escalon === 3) return 'Ve por partes: tiras de diez y sueltos.';
+  return `Ve por paradas: de ${a} a ${paradaDe(a, operacion)}, y lo que queda.`;
 }
 
 /** El problema más pequeño en que se convierte un error: el primer paso de esa misma cuenta. */
@@ -271,25 +284,29 @@ export function gemela(cuenta, semilla = cuenta.semilla) {
 
 // Dos ejemplos por escalón: el del mapa de destrezas y otro con otros números, para cuando la
 // cuenta de delante es justo la del primero. «numeros» son sus dos números.
+// DE CABEZA (decisión 10 de Pablo, 30-11): la destreza es «sumar y restar de cabeza hasta 100»,
+// así que sus ejemplos descomponen en tiras de diez y sueltos, como las pistas y los problemas
+// pequeños: solo sueltos en el escalón 1, por paradas en el 2 y por partes en el 3. Ni columna
+// ni «me llevo una». Del mapa siguen el enunciado, la respuesta y la última línea («38 + 7 = 45.»),
+// que es lo único que el mapa escribe; los pasos de antes, en columna, eran de este archivo.
 const EJEMPLOS = Object.freeze({
   1: [
-    { numeros: [56, 3], pregunta: '56 + 3', pasos: ['6 y 3 son 9.', 'Las 5 decenas no cambian.', '56 + 3 = 59.'], resultado: 59 },
-    { numeros: [42, 5], pregunta: '42 + 5', pasos: ['2 y 5 son 7.', 'Las 4 decenas no cambian.', '42 + 5 = 47.'], resultado: 47 },
+    { numeros: [56, 3], pregunta: '56 + 3', pasos: ['Junto solo sueltos: 6 y 3 son 9.', 'Las 5 tiras de diez no cambian.', '56 + 3 = 59.'], resultado: 59 },
+    { numeros: [42, 5], pregunta: '42 + 5', pasos: ['Junto solo sueltos: 2 y 5 son 7.', 'Las 4 tiras de diez no cambian.', '42 + 5 = 47.'], resultado: 47 },
   ],
   2: [
-    { numeros: [38, 7], pregunta: '38 + 7', pasos: ['8 y 7 son 15: escribo el 5 y me llevo una.', '3 y 1 son 4.', '38 + 7 = 45.'], resultado: 45 },
-    { numeros: [56, 8], pregunta: '56 + 8', pasos: ['6 y 8 son 14: escribo el 4 y me llevo una.', '5 y 1 son 6.', '56 + 8 = 64.'], resultado: 64 },
+    { numeros: [38, 7], pregunta: '38 + 7', pasos: ['Voy por paradas: de 38 a 40 sumo 2.', 'De los 7 quedan 5 por sumar: de 40 a 45.', '38 + 7 = 45.'], resultado: 45 },
+    { numeros: [56, 8], pregunta: '56 + 8', pasos: ['Voy por paradas: de 56 a 60 sumo 4.', 'De los 8 quedan 4 por sumar: de 60 a 64.', '56 + 8 = 64.'], resultado: 64 },
   ],
   3: [
-    { numeros: [82, 35], pregunta: '82 − 35', pasos: ['De 5 a 12 van 7, y me llevo una.', '3 y 1 son 4; de 4 a 8 van 4.', '82 − 35 = 47.'], resultado: 47 },
-    { numeros: [73, 28], pregunta: '73 − 28', pasos: ['De 8 a 13 van 5, y me llevo una.', '2 y 1 son 3; de 3 a 7 van 4.', '73 − 28 = 45.'], resultado: 45 },
+    { numeros: [82, 35], pregunta: '82 − 35', pasos: ['Primero las tiras de diez: 82 − 30 = 52.', 'Luego los sueltos: 52 − 5 = 47.', '82 − 35 = 47.'], resultado: 47 },
+    { numeros: [73, 28], pregunta: '73 − 28', pasos: ['Primero las tiras de diez: 73 − 20 = 53.', 'Luego los sueltos: 53 − 8 = 45.', '73 − 28 = 45.'], resultado: 45 },
   ],
 });
 
 // El mapa trae un ejemplo por escalón: una suma en el 1 y en el 2, y una resta en el 3. A una
 // resta no se le enseña una suma, ni al revés: aquí están los de la OTRA operación de cada
-// escalón (dos, por si el primero es la cuenta de delante). Sus pasos van con la misma
-// estrategia que las pistas del juego, que es de cabeza: solo sueltos, por paradas o por partes.
+// escalón (dos, por si el primero es la cuenta de delante). Van de cabeza, como los de arriba.
 const EJEMPLOS_DE_LA_OTRA = Object.freeze({
   1: {
     operacion: 'resta',
@@ -315,8 +332,8 @@ const EJEMPLOS_DE_LA_OTRA = Object.freeze({
 });
 
 /**
- * El ejemplo resuelto de «Enséñame uno», paso a paso, en estilo tradicional y con los números
- * del mapa. «cuenta» es la que el niño tiene delante: si es de la otra operación, sale un
+ * El ejemplo resuelto de «Enséñame uno», paso a paso, de cabeza y con los números del mapa.
+ * «cuenta» es la que el niño tiene delante: si es de la otra operación, sale un
  * ejemplo de la suya; y si es la del ejemplo (los mismos dos números o el mismo resultado), sale
  * el otro. El ejemplo es siempre de OTRA cuenta y de la MISMA operación.
  */
@@ -329,9 +346,8 @@ export function ejemplo(escalon, cuenta = null) {
     && ((cuenta.datos.primero === ej.numeros[0] && cuenta.datos.segundo === ej.numeros[1]) || cuenta.solucion.resultado === ej.resultado);
   const elegido = coincide(lista[0]) ? lista[1] : lista[0];
   return {
-    // Los del mapa van en columna («me llevo una»): tradicional. Los de la otra operación van
-    // de cabeza (solo sueltos, por paradas, por partes), como las pistas: no se etiquetan igual.
-    estilo: lista === delMapa ? 'tradicional' : 'de-cabeza',
+    // Todos de cabeza (decisión 10): solo sueltos, por paradas o por partes, como las pistas.
+    estilo: 'de-cabeza',
     texto: { situacion: [], pregunta: elegido.pregunta },
     pasos: [...elegido.pasos],
     solucion: { resultado: elegido.resultado },

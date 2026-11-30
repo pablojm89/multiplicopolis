@@ -167,10 +167,24 @@ export function crearGeneradorDeTablas({ destreza, version, tablas, lugares, mas
    *   variante   una de las de «variantes[escalon]»; si no se dice, se sortea
    *   lugar      uno de «lugares»: en una tienda cambia las palabras; en la obra va desnuda
    *   sinContar  true si el dibujo no debe dejar contar la respuesta de uno en uno
+   *   sinFactores  optativo: los números por los que NO se multiplica la tabla («numero»).
+   *              La ficha 3.14 lleva el escalón 2 hasta × 10, con 6 × 7, 6 × 8… el doble de
+   *              veces; quien no trabaja todavía las tablas del 7, el 8 y el 9 (el piloto,
+   *              decisión 7 de Pablo) pide «sinFactores: [7, 8, 9]». Sin él, lo de la ficha.
    */
-  function generar({ semilla, escalon, variante = null, lugar = lugares[0], sinContar = false }) {
+  function generar({ semilla, escalon, variante = null, lugar = lugares[0], sinContar = false, sinFactores = null }) {
     if (!variantes[escalon]) throw new RangeError(`Escalón desconocido: ${escalon}`);
     if (!lugares.includes(lugar)) throw new RangeError(`Esta destreza no sale en «${lugar}»`);
+    if (sinFactores !== null && (!Array.isArray(sinFactores) || !sinFactores.every(Number.isInteger))) {
+      throw new RangeError(`«sinFactores» es una lista de números enteros y ha llegado «${sinFactores}»`);
+    }
+    // Sin la opción, la lista no se toca: con la misma semilla salen los mismos números de antes.
+    const quedan = (lista) => {
+      if (sinFactores === null) return lista;
+      const sinEsos = lista.filter((n) => !sinFactores.includes(n));
+      if (sinEsos.length < 2) throw new RangeError(`Con «sinFactores: [${sinFactores}]» no quedan cuentas en el escalón ${escalon}`);
+      return sinEsos;
+    };
     const azar = crearAzar(semilla);
     // La variante se sortea siempre, aunque venga dicha: así, con la variante que salió y la
     // misma semilla, se vuelve a fabricar la misma cuenta.
@@ -185,13 +199,14 @@ export function crearGeneradorDeTablas({ destreza, version, tablas, lugares, mas
     let grupos;
     let cabe;
     if (escalon === 1) {
-      numero = azar.entero(2, 5); // de 2 a 5 bandejas de la tabla
+      // De 2 a 5 bandejas de la tabla.
+      numero = sinFactores === null ? azar.entero(2, 5) : azar.elegir(quedan(desdeHasta(2, 5)));
       [grupos, cabe] = [numero, tabla];
     } else if (escalon === 2) {
-      numero = azar.elegir(numerosPara(tabla, enLaObra));
+      numero = azar.elegir(quedan(numerosPara(tabla, enLaObra)));
       [grupos, cabe] = azar.elegir(['la-tabla-es-lo-que-cabe', 'la-tabla-son-los-grupos']) === 'la-tabla-es-lo-que-cabe' ? [numero, tabla] : [tabla, numero];
     } else {
-      numero = azar.elegir(numerosPara(tabla, false));
+      numero = azar.elegir(quedan(numerosPara(tabla, false)));
       [grupos, cabe] = [numero, tabla]; // se pregunta por el número: «45 en bandejas de 5»
     }
     const escena = enLaObra ? 0 : azar.entero(0, ESCENAS[lugar].length - 1);
@@ -207,12 +222,14 @@ export function crearGeneradorDeTablas({ destreza, version, tablas, lugares, mas
       quien: palabras.quien,
       datos: { tabla, numero, grupos, cabe, total, sentido: escalon === 3 ? 'al-reves' : 'directa', escena },
     };
+    // Lo pedido se queda en la cuenta: la gemela se fabrica sin esos números también.
+    const conLoPedido = (cuenta) => (sinFactores === null ? cuenta : { ...cuenta, sinFactores: [...sinFactores] });
     if (escalon === 3) {
       const comprobado = gruposQueSeLlenan(total, cabe);
       if (comprobado.llenos !== grupos || comprobado.quedan !== 0) throw new Error(`${destreza}: ${total} en grupos de ${cabe} no da ${grupos}`);
-      return alReves(base, palabras);
+      return conLoPedido(alReves(base, palabras));
     }
-    return directa(base, palabras);
+    return conLoPedido(directa(base, palabras));
   }
 
   // En el escalón 2 la tabla puede hacer de número de grupos: «10 bandejas de 9» (tabla del 10).
@@ -226,14 +243,31 @@ export function crearGeneradorDeTablas({ destreza, version, tablas, lugares, mas
   const SE_CUENTA_FACIL = Object.freeze([2, 5, 10]);
   const laTablaAgrupa = ({ escalon, datos }) => escalon === 2 && [5, 10].includes(datos.tabla) && datos.grupos === datos.tabla
     && datos.cabe >= 2 && datos.cabe !== datos.grupos && !SE_CUENTA_FACIL.includes(datos.cabe);
-  // La PISTA y la COMPROBACIÓN cuentan por la tabla también con las del 3, el 4 y el 6 cuando lo
-  // que cabe es 7, 8 o 9: a «6 estantes con 8 cuadernos» no se le dice «cuenta de 8 en 8» (ni
-  // se le resuelve «8 + 8 + 8 + 8 + 8 + 8»), que es una tabla de 4.º: «Es como 8 estantes de 6:
-  // cuenta de 6 en 6», como en la ficha 3.14 («6 × 8 → Cuenta de 6 en 6»; «4 estantes con 8
-  // cuadernos: por la tabla del 4»). Su problema pequeño sigue siendo el de la ficha.
+  // La PISTA y la COMPROBACIÓN cuentan por la tabla cuando el problema pequeño se gira.
+  const seCuentaPorLaTabla = laTablaAgrupa;
+  // Con las tablas del 3, el 4 y el 6 haciendo de grupos y 7, 8 o 9 en cada uno («6 estantes
+  // con 8 cuadernos»), contar de 8 en 8 es una tabla de 4.º. Antes la pista contaba por la tabla
+  // («Es como 8 estantes de 6: cuenta de 6 en 6») y el problema pequeño iba por otro camino
+  // («Empieza por 5 estantes de 8»). Decisión 8 de Pablo (30-11): UN solo camino en los dos
+  // sitios, el de la ficha 3.14: «Empieza por 5 estantes de 8 y suma uno más». Con 3 y 4
+  // estantes se empieza por los 2 que pide su problema pequeño («Empieza por 2 estantes de 8 y
+  // luego otros 2»). La comprobación suma de 8 en 8, que es ese mismo camino. En una tienda no se
+  // nombra la operación (concepto, apartado 3; sección 03, apartado 2): allí dice «y luego uno
+  // más», con las mismas palabras que la ficha («Ahora, 1 bandeja más»); en la ronda de obra,
+  // donde la cuenta va desnuda y con su signo, dice «y suma una más», como lo aprobó Pablo.
   const NO_SE_CUENTA_AUN = Object.freeze([7, 8, 9]);
-  const seCuentaPorLaTabla = (cuenta) => laTablaAgrupa(cuenta) || (cuenta.escalon === 2 && cuenta.datos.grupos === cuenta.datos.tabla
-    && [3, 4, 6].includes(cuenta.datos.tabla) && NO_SE_CUENTA_AUN.includes(cuenta.datos.cabe));
+  const empiezaPorUnosPocos = ({ escalon, datos }) => escalon === 2 && datos.grupos === datos.tabla
+    && [3, 4, 6].includes(datos.tabla) && NO_SE_CUENTA_AUN.includes(datos.cabe);
+  // Los grupos por los que empieza el problema pequeño de «g grupos» (pequenoDeDirecta).
+  const gruposDelPequeno = (g) => (g >= 6 ? 5 : g === 5 ? 4 : 2);
+  /** «Empieza por 5 estantes de 8 y luego uno más»: el camino de su problema pequeño, entero. */
+  function empiezaPor(e, g, c, enLaObra) {
+    const pocos = gruposDelPequeno(g);
+    const femenino = e.unGrupo.startsWith('una ');
+    const resto = g - pocos;
+    const loQueFalta = resto === 1 ? `${femenino ? 'una' : 'uno'} más` : `${femenino ? 'otras' : 'otros'} ${resto}`;
+    return `Empieza por ${pocos} ${e.grupos} de ${c} y ${enLaObra ? 'suma' : 'luego'} ${loQueFalta}.`;
+  }
 
   // Escalones 1 y 2: «7 bolsas de 5 picos», o «7 × 5» en la ronda.
   function directa(base, e) {
@@ -263,7 +297,8 @@ export function crearGeneradorDeTablas({ destreza, version, tablas, lugares, mas
       errores,
       pista: g < 2 || c < 2 ? 'Piensa en hileras de azulejos.'
         : porLaTabla ? `Es como ${c} ${e.grupos} de ${g}: cuenta de ${g} en ${g}.`
-          : `Cuenta de ${c} en ${c}, ${e.unGrupo} cada vez.`,
+          : empiezaPorUnosPocos(base) ? empiezaPor(e, g, c, enLaObra)
+            : `Cuenta de ${c} en ${c}, ${e.unGrupo} cada vez.`,
       masPequeno: dadaLaVuelta ? pequenoDadoLaVuelta(e, g, c, hayDibujo) : pequenoDeDirecta(e, g, c, hayDibujo),
     };
   }
@@ -364,6 +399,7 @@ export function crearGeneradorDeTablas({ destreza, version, tablas, lugares, mas
     }
     if (g < 2 || c < 2) return 'Casi. Piensa en hileras de azulejos.';
     if (seCuentaPorLaTabla(cuenta)) return `Casi. Es como ${c} ${e.grupos} de ${g}: cuenta de ${g} en ${g}.`;
+    if (empiezaPorUnosPocos(cuenta)) return `Casi. ${empiezaPor(e, g, c, enLaObra)}`;
     return `Casi. Cuenta de ${c} en ${c}, ${e.unGrupo} cada vez.`;
   }
 
@@ -404,6 +440,7 @@ export function crearGeneradorDeTablas({ destreza, version, tablas, lugares, mas
     for (let intento = 0; intento < 500; intento += 1) {
       const otra = generar({
         semilla: semillaDe(semilla, 'gemela', intento), escalon: cuenta.escalon, variante: cuenta.variante, lugar: cuenta.lugar, sinContar: cuenta.sinContar,
+        sinFactores: cuenta.sinFactores ?? null,
       });
       if (esGemela(cuenta, otra)) return otra;
     }
@@ -414,15 +451,20 @@ export function crearGeneradorDeTablas({ destreza, version, tablas, lugares, mas
 }
 
 /**
- * Elige el ejemplo resuelto de «Enséñame uno». «lista» trae dos por escalón: el del mapa de
- * destrezas y otro con otros números; cada uno dice sus dos números en «numeros».
- * Sale el del mapa, salvo que sea la cuenta que el niño tiene delante (los mismos dos números)
- * o dé su misma respuesta: entonces sale el otro. El ejemplo es siempre de OTRA cuenta.
+ * Elige el ejemplo resuelto de «Enséñame uno». «lista» trae dos por escalón (o más): el del mapa
+ * de destrezas y otro con otros números; cada uno dice sus dos números en «numeros».
+ * Sale el primero, salvo que sea la cuenta que el niño tiene delante (los mismos dos números)
+ * o dé su misma respuesta: entonces sale el siguiente. El ejemplo es siempre de OTRA cuenta.
+ * Si la cuenta se pidió sin unos números («sinFactores», un ajuste del piloto), el ejemplo
+ * tampoco los lleva, siempre que quede alguno que no los lleve.
  */
 export function elegirEjemplo(lista, cuenta = null) {
   const pareja = (numeros) => [...numeros].sort((a, b) => a - b).join('×');
   const coincide = (ej) => Boolean(cuenta && cuenta.datos && cuenta.solucion)
     && (pareja(ej.numeros) === pareja([cuenta.datos.grupos, cuenta.datos.cabe]) || Object.values(ej.solucion)[0] === Object.values(cuenta.solucion)[0]);
-  const { numeros, ...elegido } = coincide(lista[0]) ? lista[1] : lista[0];
+  const fuera = cuenta?.sinFactores ?? [];
+  const sinEsos = lista.filter((ej) => !ej.numeros.some((n) => fuera.includes(n)));
+  const donde = sinEsos.length > 0 ? sinEsos : lista;
+  const { numeros, ...elegido } = donde.find((ej) => !coincide(ej)) ?? donde[donde.length - 1];
   return { ...elegido, texto: { situacion: [...elegido.texto.situacion], pregunta: elegido.texto.pregunta }, pasos: [...elegido.pasos], solucion: { ...elegido.solucion } };
 }

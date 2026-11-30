@@ -204,6 +204,7 @@ export const CON_ARTICULO = Object.freeze({
   'pista-pintada': 'la pista',
   'reloj-de-la-fachada': 'el reloj',
   persianas: 'las persianas',
+  aula: 'el Aula nueva', // la llave corta del rato final (decisión 4)
 });
 
 /** El nombre corto de cada personaje, para la cabecera de su bocadillo. */
@@ -263,4 +264,23 @@ export const ROTULOS_DE_DATOS = Object.freeze({
   apartada: 'Esta es la partida apartada, no la de ahora.',
   anterior: 'Descargar la partida anterior',
   sin_dato: '—',
+  sin_llave_corta: 'no le tocó',
+  comprada: 'comprada',
+  sin_comprar: 'sin comprar',
+  inaugurada: 'inaugurada',
+  sin_salto: 'no',
+  con_tarea: 'con una tarea a medias',
+});
+
+/** La puerta del maestro «#saltar» (decisión 6): para el maestro, no para el niño. */
+export const ROTULOS_DE_SALTAR = Object.freeze({
+  titulo: 'Saltar a los tres enunciados',
+  esta_en: 'Ahora está en:',
+  que_pasa: 'Lo hecho hasta aquí se queda guardado. Se salta lo que falta, también el cajón de monedas.',
+  para_hacerlo: 'Para saltar, teclea esta palabra:',
+  palabra: 'SALTAR',
+  tecleado: 'Llevas tecleado:',
+  volver: 'No, volver al juego',
+  sin_partida: 'En este ordenador no hay ninguna partida de hoy.',
+  no_hace_falta: 'No hay nada que saltar: aún no ha empezado, o ya está en los enunciados.',
 });

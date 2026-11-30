@@ -91,9 +91,11 @@ async function arrancar() {
   if (fase === 'terminar') { pantallaDeAviso(raiz, m, ['med.fin.despues']); return; }
   const tocaPasar = (fase === 'rato-final' && m.vista().puede.pasar_de_fase) || fase === 'monedas';
   if (!tocaPasar && fase !== 'enunciados') { pantallaDeAviso(raiz, m, ['med.fin.antes']); return; }
-  // El cajón de monedas va antes, en los ordenadores que haya dicho el maestro.
+  // El cajón de monedas va antes, en los ordenadores que haya dicho el maestro. Si el maestro ha
+  // usado «#saltar» (decisión 6), no: el salto lleva directo a los enunciados.
   const hayMonedas = m.sesion.registro.sucesos.some((s) => s.tipo === 'monedas');
-  if (leerMarcaDeMonedas() === true && !hayMonedas && fase !== 'monedas') { m.irA('monedas.html'); return; }
+  const saltado = m.sesion.registro.sucesos.some((s) => s.tipo === 'salto');
+  if (leerMarcaDeMonedas() === true && !hayMonedas && !saltado && fase !== 'monedas') { m.irA('monedas.html'); return; }
   if (tocaPasar && !m.hacer({ tipo: 'pasar-de-fase' }).ok) { pantallaDeAviso(raiz, m, ['med.fin.antes']); return; }
   montar(m);
 }

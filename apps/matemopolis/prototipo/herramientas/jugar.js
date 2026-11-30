@@ -20,12 +20,16 @@
 //   --capturas=carpeta       dónde dejar las capturas y el archivo descargado (si no, no guarda)
 //   --direccion=…            dónde está el prototipo (por defecto, el servidor local del puerto 4321)
 //   --pensar=segundos        lo que «piensa» cada cuenta, en segundos de juego (por defecto 14)
+//   --escala=N               píxeles por punto en las capturas (2 para las de prototipo/capturas/)
 //   --hasta=pantalla         para al llegar a esa pantalla (por ejemplo, entrada-b)
 //   --sin-descarga           juega en un ordenador con la marca del maestro «no descarga»: «Terminar»
 //                            solo guarda, y los números se leen en la pantalla de datos
 //   --monedas                juega en un ordenador con la marca del maestro «hace el cajón de monedas»:
 //                            antes de los tres enunciados pasa por monedas.html, junta las cuatro
 //                            cantidades (las de arrastrar, siempre con el ratón) y suelta una moneda fuera
+//   --saltar=fase            el maestro usa «#saltar» a mitad de esa fase (parte-b, puertas o
+//                            rato-final): mira su pantalla, que Esc vuelve sin saltar y que
+//                            tecleando SALTAR se pasa directo a los tres enunciados (decisión 6)
 //   --tolerante              no devuelve fallo aunque encuentre pegas
 //
 // El tiempo no es el de verdad: el reloj del navegador lo mueve el guion, así que los 40
@@ -50,7 +54,7 @@ const CLAVE = 'matemopolis-p0-sesion';
 const leerDatos = (nombre) => JSON.parse(fs.readFileSync(path.join(AQUI, '..', '..', 'datos', nombre), 'utf8'));
 
 function opciones() {
-  const o = { camino: 'raton', ancho: 1366, alto: 768, puesto: 7, capturas: null, direccion: 'http://localhost:4321/apps/matemopolis/prototipo/', pensar: 14, hasta: null, tolerante: false, 'sin-descarga': false, monedas: false };
+  const o = { camino: 'raton', ancho: 1366, alto: 768, puesto: 7, capturas: null, direccion: 'http://localhost:4321/apps/matemopolis/prototipo/', pensar: 14, escala: 1, hasta: null, tolerante: false, 'sin-descarga': false, monedas: false, saltar: null };
   for (const trozo of process.argv.slice(2)) {
     const m = /^--([a-z-]+)(?:=(.*))?$/.exec(trozo);
     if (!m) throw new Error(`No entiendo «${trozo}»`);
@@ -59,6 +63,7 @@ function opciones() {
     o[nombre] = typeof o[nombre] === 'number' ? Number(valor) : typeof o[nombre] === 'boolean' ? true : valor;
   }
   if (!['raton', 'teclado'].includes(o.camino)) throw new Error('--camino es raton o teclado');
+  if (o.saltar !== null && !['parte-b', 'puertas', 'rato-final'].includes(o.saltar)) throw new Error('--saltar es parte-b, puertas o rato-final');
   return o;
 }
 
@@ -79,7 +84,7 @@ export async function jugar(o) {
   if (o.capturas) fs.mkdirSync(o.capturas, { recursive: true });
 
   const navegador = await chromium.launch();
-  const contexto = await navegador.newContext({ viewport: { width: o.ancho, height: o.alto }, acceptDownloads: true });
+  const contexto = await navegador.newContext({ viewport: { width: o.ancho, height: o.alto }, deviceScaleFactor: o.escala, acceptDownloads: true });
   const pagina = await contexto.newPage();
   pagina.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') informe.consola.push(`${m.type()}: ${m.text()}`); });
   pagina.on('pageerror', (e) => informe.consola.push(`fallo: ${e.message}`));
@@ -540,7 +545,7 @@ export async function jugar(o) {
   // El mapa
   // ---------------------------------------------------------------------------------------------
 
-  const hechas = { cuentaDeAntes: false, monedasFuera: 0, arrastreDondeSePulsa: false, cancelaAntes: false, quieto: false, tresIntros: false, cintaConIntro: false, inerciaDeCifras: false, vias: {}, lineaDeCompra: false, panelSinLadrillos: false, dialogoTimbre: false, corte: false, corteEnTarea: false, timbreFinal: false, franjaQuieta: false, vacia: false, turnos: 0, letras: false, sinTimbre: false, intro: false, recarga: false };
+  const hechas = { cuentaDeAntes: false, monedasFuera: 0, arrastreDondeSePulsa: false, cancelaAntes: false, quieto: false, tresIntros: false, cintaConIntro: false, inerciaDeCifras: false, vias: {}, lineaDeCompra: false, panelSinLadrillos: false, dialogoTimbre: false, corte: false, corteEnTarea: false, timbreFinal: false, sinTimbreFinal: false, salto: false, franjaQuieta: false, vacia: false, turnos: 0, letras: false, sinTimbre: false, intro: false, recarga: false };
 
   async function comprar(id) {
     await abrirPanel(id);
@@ -806,13 +811,15 @@ export async function jugar(o) {
       if (sigue.vista.fase !== 'parte-b' || !sigue.vista.barra.campana.abierta) pegar('«Seguir jugando» ha cerrado la jornada');
       return;
     }
-    // En el rato final se toca el timbre con el botón, en cuanto se ofrece (los dos últimos minutos).
-    if (v.fase === 'rato-final' && v.puede.timbre && !hechas.timbreFinal) {
-      hechas.timbreFinal = true;
-      await tocarElTimbre();
-      if (conRaton) await pagina.locator('[data-boton="timbre-si"]').click();
-      else { await tabularHasta('timbre-si'); await pasar(0.7); await pagina.keyboard.press('Enter'); }
+    // En el rato final no hay «Tocar el timbre ya» (decisión 5): ni con el aviso de los dos
+    // últimos minutos se ofrece, ni su tecla T pregunta nada. Nadie corta su rato antes de la campana.
+    if (v.fase === 'rato-final' && v.barra.aviso_timbre && !hechas.sinTimbreFinal && !v.panel) {
+      hechas.sinTimbreFinal = true;
+      await pagina.keyboard.press('t');
       await pasar(0.7);
+      if (v.puede.timbre || (await hay('[data-boton="timbre"]'))) pegar('En el rato final se ofrece «Tocar el timbre ya»');
+      else if (await hay('[data-boton="timbre-no"]')) { pegar('En el rato final la tecla T pregunta por el timbre'); await pagina.keyboard.press('Escape'); }
+      else informe.comprobado.push('en el rato final, con el aviso de los dos últimos minutos, no hay botón del timbre y la tecla T no hace nada');
       return;
     }
 
@@ -854,6 +861,8 @@ export async function jugar(o) {
       if (dentro !== orden[i]) pegar(`Al entrar en la puerta «${orden[i]}» no se ve lo de dentro`);
       else if ((await pagina.locator('[data-dentro] button').count()) === 0) pegar(`La puerta «${orden[i]}» está vacía: dentro no hay nada que hacer`);
       await pasar(15);
+      // Con --saltar=puertas, el maestro usa «#saltar» desde dentro de la primera puerta.
+      if (o.saltar === 'puertas' && !hechas.salto) { await probarElSalto(await leer()); return; }
       await pulsar('[data-boton="cambiar-de-puerta"]', 'Escape');
     }
     await pulsar(`[data-puerta="${orden[0]}"]`, '1');
@@ -905,6 +914,7 @@ export async function jugar(o) {
       if (raros.length > 0) pegar(`Los milisegundos de los enunciados no casan con lo que se tardó (medio segundo por palabra): ${raros.map((x) => `${x.palabras} palabras, ${x.ms_primera_pulsacion} ms`).join('; ')}`);
       else if (apuntados.length === tres.length) informe.comprobado.push(`los tres enunciados traen sus milisegundos hasta la primera pulsación (${apuntados.map((x) => `${x.palabras} palabras: ${x.ms_primera_pulsacion} ms`).join('; ')})`);
       if (hechos !== tres.length) pegar(`Tras los enunciados el registro trae ${hechos} y tenían que ser ${tres.length}`);
+      else if (o.saltar) informe.comprobado.push(`«#saltar» desde ${o.saltar} lleva solo a los tres enunciados (enunciados.html), y al acabar vuelve a «Terminar»`);
       else informe.comprobado.push('tras el timbre del rato final el juego lleva solo a los tres enunciados (enunciados.html), y al acabar vuelve a «Terminar»');
     }
   }
@@ -997,8 +1007,11 @@ export async function jugar(o) {
 
   async function manejarTimbre(nombre) {
     await ver(nombre);
-    // Un Intro de inercia no hace nada: el botón tarda tres segundos en encenderse.
-    if (!conRaton) {
+    // Un Intro de inercia no hace nada: el botón tarda tres segundos en encenderse. (Si la lámina
+    // salió sola, con la campana, mientras el guion dejaba pasar unos segundos, el botón puede
+    // estar ya encendido: entonces no hay nada que mirar.)
+    const apagado = (await pagina.locator('[data-boton="seguir"]').getAttribute('aria-disabled').catch(() => null)) === 'true';
+    if (!conRaton && apagado) {
       await pagina.keyboard.press('Enter');
       if ((await leer()).pantalla !== nombre) pegar(`El timbre («${nombre}») ha hecho caso a un Intro antes de tres segundos`);
     }
@@ -1049,11 +1062,70 @@ export async function jugar(o) {
     if (leido.resumen.inauguraciones['parte-a'] < 1) pegar('En la parte A no se ha inaugurado ni la primera tienda');
     if (leido.resumen.parte_a.primer_acierto_seg === null) pegar('En la parte A no ha habido ningún acierto');
     // Las piezas de medida tienen que estar dentro del archivo: sin ellas el piloto no mide las preguntas 4 y 5.
-    if (!leido.resumen.puertas.primera) pegar('El archivo no trae la primera puerta elegida');
+    // (Si el maestro saltó desde la parte B, las puertas no llegan a salir: es lo que pidió.)
+    if (!leido.resumen.puertas.primera && leido.resumen.salto?.desde !== 'parte-b') pegar('El archivo no trae la primera puerta elegida');
+    if (o.saltar && leido.resumen.salto?.desde !== o.saltar) pegar(`El archivo no trae el salto desde «${o.saltar}» (trae ${JSON.stringify(leido.resumen.salto)})`);
     if (leido.resumen.enunciados.del_final.length !== 3) pegar(`El archivo trae ${leido.resumen.enunciados.del_final.length} enunciados del final y tenían que ser 3`);
     if (JSON.stringify(leido.resumen.enunciados.del_final.map((x) => x.palabras).sort()) !== '[20,25,30]') pegar('Los tres enunciados del final no son los de 20, 25 y 30 palabras');
     informe.comprobado.push(`«Terminar» descarga ${nombre} (${leido.sucesos.length} sucesos) y comprobarArchivo no le pone pegas`);
     await pasar(0.7);
+  }
+
+  // ---------------------------------------------------------------------------------------------
+  // La puerta del maestro «#saltar» (decisión 6), con --saltar=fase
+  // ---------------------------------------------------------------------------------------------
+
+  // A mitad de la fase: en la parte B y en el rato final, pasados dos minutos y en el mapa; en las
+  // puertas, dentro de su página y pasados veinte segundos.
+  function tocaSaltar(e) {
+    const s = e.sesion;
+    if (!s || s.fase !== o.saltar) return false;
+    if (o.saltar === 'puertas') return false; // las puertas lo hacen ellas (manejarPuertas), desde dentro de una
+    return e.pantalla === 'mapa' && (s.partida.jornada?.segundos ?? 0) > 120;
+  }
+
+  async function probarElSalto(e) {
+    hechas.salto = true;
+    const desde = e.sesion.fase;
+    const abrir = async () => {
+      await conPaciencia(() => pagina.evaluate(() => { window.location.hash = '#saltar'; }));
+      await esperarPantalla((p) => p === 'saltar', { que: 'la pantalla del maestro con «#saltar»' });
+      await pasar(0.7);
+    };
+    await abrir();
+    await ver(`saltar-desde-${desde}`);
+    if ((await pagina.locator('[data-se-puede]').getAttribute('data-se-puede')) !== 'si') pegar(`«#saltar» desde «${desde}» dice que no hay nada que saltar`);
+    if ((await pagina.locator('[data-fase]').getAttribute('data-fase')) !== desde) pegar('La pantalla de «#saltar» no dice en qué fase está el niño');
+    // Ni otras letras ni media palabra saltan: hay que teclear SALTAR entera.
+    for (const tecla of ['d', 's', 'a', 'x', 'l']) { await pagina.keyboard.press(tecla); await pasar(0.3); }
+    const tras = await leer();
+    if (tras.sesion.fase !== desde || tras.pantalla !== 'saltar') pegar('En la pantalla de «#saltar», unas letras sueltas han saltado o la han cerrado');
+    // Intro (el foco está en «No, volver al juego») y Esc vuelven al juego sin saltar.
+    const sinSaltar = async (tecla) => {
+      await pagina.keyboard.press(tecla);
+      await pasar(0.7);
+      const vuelto = await leer();
+      return vuelto.pantalla !== 'saltar' && !vuelto.sesion.registro.sucesos.some((x) => x.tipo === 'salto') && vuelto.sesion.fase === desde;
+    };
+    const conIntro = await sinSaltar('Enter');
+    if (desde === 'puertas') await esperarPantalla((p) => p === 'puertas', { que: 'las puertas al volver de «#saltar»' }).catch(() => null);
+    await abrir();
+    const conEsc = await sinSaltar('Escape');
+    if (!conIntro || !conEsc) pegar(`En la pantalla de «#saltar», ${conIntro ? 'Esc' : 'Intro'} no vuelve al juego sin saltar`);
+    else informe.comprobado.push('en la pantalla de «#saltar», letras sueltas y media palabra no saltan, e Intro («No, volver al juego») y Esc vuelven al juego sin saltar');
+    // Otra vez, y ahora tecleando la palabra.
+    if (desde === 'puertas') await esperarPantalla((p) => p === 'puertas', { que: 'las puertas al volver de «#saltar»' }).catch(() => null);
+    await abrir();
+    const palabra = await pagina.locator('[data-palabra]').getAttribute('data-palabra');
+    for (const letra of palabra) await pagina.keyboard.press(letra.toLowerCase());
+    await pasar(0.7);
+    const llega = await esperarPantalla((p) => p === 'enunciados', { que: 'los tres enunciados tras teclear la palabra de «#saltar»' }).catch((fallo) => { pegar(fallo.message); return null; });
+    if (!llega) return;
+    const despues = await leer();
+    const saltos = despues.sesion.registro.sucesos.filter((x) => x.tipo === 'salto');
+    if (saltos.length !== 1 || saltos[0].desde !== desde) pegar(`El registro no trae un salto desde «${desde}»: ${JSON.stringify(saltos)}`);
+    else if (!/enunciados\.html/.test(pagina.url())) pegar(`Tras «#saltar» no se está en enunciados.html: ${pagina.url()}`);
+    else informe.comprobado.push(`«#saltar» desde «${desde}», tecleando ${palabra}, lleva directo a los tres enunciados${o.monedas ? ' (sin pasar por el cajón de monedas)' : ''} y deja el salto apuntado (minuto ${String(reg.resumir(despues.sesion.registro).salto?.min).replace('.', ',')} de la fase)`);
   }
 
   // ---------------------------------------------------------------------------------------------
@@ -1068,6 +1140,7 @@ export async function jugar(o) {
       pantallaAnterior = pantallaDeAhora;
       pantallaDeAhora = e.pantalla;
       if (o.hasta && e.pantalla === o.hasta) break;
+      if (o.saltar && !hechas.salto && tocaSaltar(e)) { await probarElSalto(e); continue; }
       // Si nada cambia vuelta tras vuelta, el guion está atascado: mejor decirlo que dar vueltas.
       const ahora = JSON.stringify([e.pantalla, e.sesion?.registro.sucesos.length ?? 0, Math.round(e.sesion?.partida.jornada?.segundos ?? 0), e.sesion?.reloj_fase?.seg ?? 0]);
       parado = ahora === foto ? parado + 1 : 0;

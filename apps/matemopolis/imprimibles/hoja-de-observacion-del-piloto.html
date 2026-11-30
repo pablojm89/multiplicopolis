@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hoja de observación del piloto · Matemópolis</title>
+<style>
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { font-family: Arial, Helvetica, "Liberation Sans", sans-serif; font-size: 9pt; line-height: 1.25; color: #111; }
+.hoja { width: 210mm; height: 297mm; padding: 9mm 14mm 12mm; position: relative; overflow: hidden; page-break-after: always; break-after: page; }
+.hoja:last-of-type { page-break-after: auto; break-after: auto; }
+.cabecera { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 0.6mm solid #111; padding-bottom: 1mm; margin-bottom: 2mm; }
+.cabecera .juego { font-size: 8pt; letter-spacing: 0.04em; text-transform: uppercase; color: #333; }
+.cabecera .para { font-size: 8pt; color: #333; }
+h1 { font-size: 14pt; line-height: 1.15; margin: 0 0 1mm; }
+p { margin: 0 0 1.2mm; }
+.entradilla { font-size: 8.6pt; color: #222; margin-bottom: 1.5mm; }
+.raya { display: inline-block; border-bottom: 0.3mm solid #111; min-width: 18mm; height: 1em; vertical-align: baseline; }
+.pie { position: absolute; left: 14mm; right: 14mm; bottom: 5mm; font-size: 7.5pt; color: #444; display: flex; justify-content: space-between; border-top: 0.2mm solid #999; padding-top: 1mm; }
+@media screen {
+  body { background: #d9d9d9; }
+  .hoja { background: #fff; margin: 6mm auto; box-shadow: 0 0 3mm rgba(0,0,0,0.3); }
+  .aviso-pantalla { max-width: 210mm; margin: 4mm auto 0; padding: 2mm 3mm; background: #fffbe0; border: 0.3mm solid #b9a400; font-size: 10pt; }
+}
+@media print { .aviso-pantalla { display: none; } }
+/* Estilos propios de esta hoja */
+.sesion { font-size: 8.6pt; margin-bottom: 1.5mm; }
+table.obs { border-collapse: collapse; width: 100%; table-layout: fixed; }
+.obs th, .obs td { border: 0.3mm solid #333; padding: 0.5mm 1mm; vertical-align: middle; text-align: left; }
+.obs col.que { width: 66mm; }
+.obs thead th { background: #e6e6e6; font-size: 8.6pt; text-align: center; height: 5mm; }
+.obs thead th:first-child { text-align: left; }
+.obs td.q { font-size: 8pt; line-height: 1.15; }
+.obs tr.mira td { height: 11mm; }
+.obs tr.dato td { height: 5.4mm; }
+.obs.datos col.que { width: 56mm; }
+.obs.datos tr.dato td { height: 9.2mm; }
+.obs tr.antes td { height: 5mm; }
+.obs td.c { text-align: center; font-size: 8pt; }
+.obs tr.bloque td { background: #e6e6e6; font-size: 8pt; font-weight: bold; height: 4.2mm; padding-top: 0.3mm; padding-bottom: 0.3mm; }
+.obs tr.bloque span.hora { float: right; font-weight: normal; }
+.obs tr.seccion td { background: #111; color: #fff; font-size: 8.4pt; font-weight: bold; height: 4.6mm; }
+.obs tr.seccion span.peq { font-weight: normal; }
+.obs td.gris { background: #efefef; }
+.obs .n { display: inline-block; width: 3.2mm; color: #555; font-weight: bold; }
+.obs .s { color: #333; font-weight: normal; font-size: 7.6pt; }
+.final { display: grid; grid-template-columns: 1fr 1fr; gap: 1mm 4mm; margin-top: 1.8mm; font-size: 8.4pt; }
+.final p { margin: 0; line-height: 1.35; }
+.final .ancha { grid-column: 1 / 3; }
+</style>
+</head>
+<body>
+<p class="aviso-pantalla">Hoja para imprimir en A4, en vertical y a tamaño real (sin «ajustar a la página»). Este aviso no se imprime.</p>
+<section class="hoja">
+<div class="cuerpo">
+<div class="cabecera"><span class="juego">Matemópolis · prototipo de cajas grises (entrega 0)</span><span class="para">Hoja para el maestro · una por sesión</span></div>
+
+<h1>Hoja de observación del piloto: diez puestos, una hora</h1>
+<p class="entradilla">Apunta <b>solo lo que el juego no ve</b> (segundos, aciertos, monedas caídas, teclado o ratón y ratos quietos los cuenta él). Una raya en la casilla del puesto cada vez que lo ves, <b>en la fase que ese puesto tiene en su pantalla</b>, aunque la clase vaya por otra. En cada bloque, la hora de la sala al entrar el primer puesto y al salir el último. Ningún nombre: solo el número de puesto. Lo que se copia de la pantalla de datos va en la hoja 2.</p>
+<p class="sesion">Fecha: <span class="raya" style="min-width:24mm"></span> &nbsp; Versión del juego: <span class="raya" style="min-width:14mm"></span> &nbsp; Alumnos presentes: <span class="raya" style="min-width:10mm"></span> &nbsp; Curso: <span class="raya" style="min-width:10mm"></span> &nbsp; ¿Descarga el archivo? Sí / No</p>
+
+<table class="obs">
+<colgroup><col class="que"><col><col><col><col><col><col><col><col><col><col></colgroup>
+<thead>
+<tr><th>Puesto</th><th>P1</th><th>P2</th><th>P3</th><th>P4</th><th>P5</th><th>P6</th><th>P7</th><th>P8</th><th>P9</th><th>P10</th></tr>
+</thead>
+<tbody>
+<tr class="antes"><td class="q">Rato final (los impares, con cuentas)</td><td class="c">con</td><td class="c gris">sin</td><td class="c">con</td><td class="c gris">sin</td><td class="c">con</td><td class="c gris">sin</td><td class="c">con</td><td class="c gris">sin</td><td class="c">con</td><td class="c gris">sin</td></tr>
+<tr class="antes"><td class="q">Hace el cajón de monedas: marca M</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="antes"><td class="q">Ratón suelto (R) o panel táctil (P): una letra</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+
+<tr class="seccion"><td colspan="11">Lo que miro yo <span class="peq">· una raya cada vez</span></td></tr>
+<tr class="bloque"><td colspan="11">En cualquier fase <span style="font-weight:normal">· estas dos filas valen en todas</span></td></tr>
+<tr class="mira"><td class="q">Le ayudo con el manejo, no con las cuentas</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="mira"><td class="q">Falla, se corta o lo llevo con <b>#saltar</b>: la hora</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="bloque"><td colspan="11">Parte A · «El primer día» · guía el juego <span class="hora">de ___ : ___ a ___ : ___</span></td></tr>
+<tr class="mira"><td class="q">Enseña algo suyo al de al lado</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="bloque"><td colspan="11">Parte B · «Tres semanas después» · sin consigna <span class="hora">de ___ : ___ a ___ : ___</span></td></tr>
+<tr class="mira"><td class="q">Pregunta «¿qué hago ahora?»</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="mira"><td class="q">Mira la pantalla del vecino para saber qué hacer</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="mira"><td class="q">Usa el papel para una cuenta</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="mira"><td class="q">Protesta por una cuenta o suspira</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="mira"><td class="q">Dice algo de la obra en voz alta («¡ya casi!»)</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="bloque"><td colspan="11">Las tres puertas <span class="hora">de ___ : ___ a ___ : ___</span></td></tr>
+<tr class="mira"><td class="q">Elige lo mismo que el de al lado, tras mirarle</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="bloque"><td colspan="11">Rato final · «El último rato» · <span style="font-weight:normal">sin cuentas hay esperas (no son raya); con cuentas dura un turno más</span> <span class="hora">de ___ : ___ a ___ : ___</span></td></tr>
+<tr class="mira"><td class="q">Mira a otro lado, se levanta o pregunta si acabó</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="mira"><td class="q">Pide que le vuelvan las cuentas, o quitarlas</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="bloque"><td colspan="11">Cajón de monedas · solo los M <span class="hora">de ___ : ___ a ___ : ___</span></td></tr>
+<tr class="mira"><td class="q">Se enfada o lo deja: C con clic, A con arrastre</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="bloque"><td colspan="11">Los tres enunciados <span class="hora">de ___ : ___ a ___ : ___</span></td></tr>
+<tr class="mira"><td class="q">Mueve los labios, sigue con el dedo o pide lectura</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+</tbody>
+</table>
+
+<div class="final">
+<p class="ancha">¿He dicho yo algo en la parte B que empujara a hacer cuentas? Sí / No. ¿Qué? <span class="raya" style="min-width:30mm"></span> &nbsp; Puestos tachados: <span class="raya" style="min-width:16mm"></span></p>
+<p class="ancha">«¿Por qué ha terminado antes tu Huerto?» (a dos, al acabar la parte B), tal cual: <span class="raya" style="min-width:34mm"></span> / <span class="raya" style="min-width:34mm"></span></p>
+<p class="ancha">A mano alzada: sin cuentas lo preferiría <span class="raya" style="min-width:6mm"></span> de <span class="raya" style="min-width:6mm"></span> · sin timbre habría seguido <span class="raya" style="min-width:6mm"></span> de <span class="raya" style="min-width:6mm"></span> · los «sin» prefieren: con <span class="raya" style="min-width:6mm"></span>, sin <span class="raya" style="min-width:6mm"></span></p>
+</div>
+</div>
+<div class="pie"><span>Hoja de observación del piloto (entrega 0) · sin nombres: solo el número de puesto · se queda en papel</span><span>Hoja 1 de 2</span></div>
+</section>
+
+<section class="hoja">
+<div class="cuerpo">
+<div class="cabecera"><span class="juego">Matemópolis · prototipo de cajas grises (entrega 0)</span><span class="para">Hoja para el maestro · una por sesión</span></div>
+
+<h1>De la pantalla de datos (#datos), si no hay archivo</h1>
+<p class="entradilla">Solo si falta el archivo de algún puesto (sin visto bueno de la dirección, o si la descarga falla). Con los archivos, todo esto lo saca <b>herramientas/analizar-piloto.js</b>. Copiarlo de diez puestos lleva <b>unos 25 minutos</b>: hazlo después de la clase, con la pantalla de datos de cada ordenador. Un número por casilla. A la izquierda, el bloque de la pantalla (R es «El registro») y el rótulo tal cual sale. Si sale «—», raya.</p>
+<p class="sesion">Llave corta: — si no hubo rato final, N «no le tocó», C comprada, I inaugurada.</p>
+
+<table class="obs datos">
+<colgroup><col class="que"><col><col><col><col><col><col><col><col><col><col></colgroup>
+<thead>
+<tr><th>Puesto</th><th>P1</th><th>P2</th><th>P3</th><th>P4</th><th>P5</th><th>P6</th><th>P7</th><th>P8</th><th>P9</th><th>P10</th></tr>
+</thead>
+<tbody>
+<tr class="dato"><td class="q"><span class="n">1</span>«Respuestas»</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="dato"><td class="q"><span class="n">1</span>«A la primera»</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="dato"><td class="q"><span class="n">1</span>«Segundos por cliente, con todo»</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="dato"><td class="q"><span class="n">2</span>«huerto (parte-b)»: el minuto de compra</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="dato"><td class="q"><span class="n">2</span>«huerto (parte-b)»: el minuto de la cinta</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="dato"><td class="q"><span class="n">2</span>«huerto (parte-b)»: tareas después</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="dato"><td class="q"><span class="n">2</span>«Min de obra por min de tarea (parte B)»</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="dato"><td class="q"><span class="n">3</span>«Turnos y rondas por su cuenta (fila 3)»</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="dato"><td class="q"><span class="n">3</span>«Con teclado · con ratón»: el primero</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="dato"><td class="q"><span class="n">3</span>«Con teclado · con ratón»: el segundo</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="dato"><td class="q"><span class="n">3</span>«Minutos jugados de la parte B»</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="dato"><td class="q"><span class="n">4</span>«Primera puerta»: D, Á u O</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="dato"><td class="q"><span class="n">5</span>Enunciados: el más lento, en s</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="dato"><td class="q"><span class="n">6</span>«Compras en B con dos o más posibles»</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="dato"><td class="q"><span class="n">6</span>«Minutos jugados del rato final»</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="dato"><td class="q"><span class="n">6</span>«Acciones por minuto»</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="dato"><td class="q"><span class="n">6</span>«De eso, con algo ofrecido 20 s o más»</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="dato"><td class="q"><span class="n">6</span>«Llave corta del rato final»: —, N, C o I</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="dato"><td class="q"><span class="n">7</span>«Con clic»: s por cantidad</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="dato"><td class="q"><span class="n">7</span>«Con arrastre»: s por cantidad</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="dato"><td class="q"><span class="n">A</span>«Primer acierto»</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="dato"><td class="q"><span class="n">A</span>«Primera inauguración»</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="dato"><td class="q"><span class="n">R</span>«Salto a los enunciados (#saltar)»: fase y min</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+</tbody>
+</table>
+</div>
+<div class="pie"><span>Hoja de observación del piloto (entrega 0) · sin nombres: solo el número de puesto · se queda en papel</span><span>Hoja 2 de 2</span></div>
+</section>
+</body>
+</html>

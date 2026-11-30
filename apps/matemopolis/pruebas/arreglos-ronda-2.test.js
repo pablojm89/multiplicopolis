@@ -348,19 +348,22 @@ describe('6. Las tablas: «darle la vuelta» solo cuando ayuda', () => {
           const cuenta = g.generar({ semilla, escalon: 2, lugar });
           const { grupos, cabe } = cuenta.datos;
           const girada = /^Es lo mismo que/.test(cuenta.masPequeno.texto);
-          // Sin girar el problema pequeño, la pista solo cuenta por la tabla («Es como…») con las
-          // del 3, el 4 y el 6 cuando lo que cabe es 7, 8 o 9 (ronda 3): nunca manda contar de 7
-          // en 7, de 8 en 8 o de 9 en 9, que son tablas de 4.º, ni se resuelve sumándolos.
-          // (Con la tabla del 2 sí: «2 bandejas de 8» es 8 y 8, doblar, que ya es fácil.)
+          // Sin girar el problema pequeño, la pista nunca manda contar de 7 en 7, de 8 en 8 o de 9
+          // en 9, que son tablas de 4.º (ronda 3). (Con la tabla del 2 sí: «2 bandejas de 8» es 8
+          // y 8, doblar, que ya es fácil.) Con las del 3, el 4 y el 6 haciendo de grupos y 7, 8 o 9
+          // en cada uno, la pista va por el camino de su problema pequeño (decisión 8 de Pablo):
+          // «Empieza por 5 estantes de 8 y luego uno más» (en la ronda, «y suma una más»).
           if (cuenta.datos.tabla !== 2) assert.doesNotMatch(cuenta.pista, /Cuenta de [789] en/, `${cuenta.id}: «${cuenta.pista}»`);
           const porSuTabla = [3, 4, 6].includes(cuenta.datos.tabla) && grupos === cuenta.datos.tabla && [7, 8, 9].includes(cabe);
           if (!girada) {
             if (porSuTabla) {
-              assert.match(cuenta.pista, new RegExp(`^Es como ${cabe} \\p{L}+ de ${grupos}: cuenta de ${grupos} en ${grupos}\\.$`, 'u'), cuenta.id);
-              assert.ok(cuenta.comprobacion.startsWith(`${grupos} + ${grupos}`), `${cuenta.id}: la comprobación suma de ${cabe} en ${cabe}: «${cuenta.comprobacion}»`);
-              assert.match(g.reconocerError(cuenta, cuenta.errores.find((x) => x.codigo === 'el-de-al-lado').respuesta).pista, new RegExp(`cuenta de ${grupos} en ${grupos}`), cuenta.id);
+              const pocos = grupos === 6 ? 5 : 2;
+              assert.match(cuenta.pista, new RegExp(`^Empieza por ${pocos} \\p{L}+ de ${cabe} y (luego|suma) `, 'u'), cuenta.id);
+              assert.match(cuenta.masPequeno.texto, new RegExp(pocos === 5 ? `^Empieza por 5 \\p{L}+ de ${cabe}\\.` : `tiene ${cabe} .* en dos `, 'u'), cuenta.id);
+              assert.equal(cuenta.comprobacion, `${Array(grupos).fill(cabe).join(' + ')} = ${grupos * cabe}`, cuenta.id);
+              assert.equal(g.reconocerError(cuenta, cuenta.errores.find((x) => x.codigo === 'el-de-al-lado').respuesta).pista, `Casi. ${cuenta.pista}`, cuenta.id);
               porLaTabla += 1;
-            } else assert.doesNotMatch(cuenta.pista, /^Es como/, cuenta.id);
+            } else assert.doesNotMatch(cuenta.pista, /^(Es como|Empieza por)/, cuenta.id);
             continue;
           }
           giradas += 1;

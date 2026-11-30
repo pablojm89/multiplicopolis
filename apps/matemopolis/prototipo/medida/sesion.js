@@ -183,6 +183,11 @@ export async function abrirSesion(nombreDePagina) {
     window.location.assign(direccion);
   };
   m.volverAlJuego = () => m.irA('./');
+  // La puerta del maestro «#saltar» (decisión 6) está en el juego (prototipo/#saltar). Si el maestro
+  // la escribe al final de la dirección de una pieza de medida (las puertas, el cajón de monedas),
+  // se le lleva allí como un cambio de página más, sin contarlo como corte.
+  const irASaltar = () => { if (window.location.hash === '#saltar' && !saliendo) m.irA('./#saltar'); };
+  window.addEventListener('hashchange', irASaltar);
 
   // --- Retomar: si la página anterior dejó la pestaña como oculta, o si esto viene de un corte ---
   // La página anterior apunta «la pestaña se oculta» al irse: si eso acaba de pasar, se sigue
@@ -193,6 +198,7 @@ export async function abrirSesion(nombreDePagina) {
   else if (m.sesion.oculta) aplicar({ tipo: 'pestana', oculta: false });
   m.ui.cambio_de_pagina = false;
   guardar();
+  if (window.location.hash === '#saltar') { irASaltar(); return new Promise(() => {}); } // la página se va: no sigue
 
   // --- Quieto: más de veinte segundos sin tocar nada, a trozos (como en el juego) ---
   const apuntarLoQuieto = (alTocar) => {

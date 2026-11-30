@@ -490,7 +490,9 @@ describe('1. El hilo de la jornada, acción por acción', () => {
       assert.equal(m.no({ tipo: 'comprar', obra: 'huerto' }).motivo, 'en-obras');
       assert.equal(m.no({ tipo: 'comprar', obra: 'panaderia' }).motivo, 'hecha');
       assert.equal(m.no({ tipo: 'comprar', obra: 'pista-pintada' }).motivo, 'cerrada');
-      assert.equal(m.no({ tipo: 'comprar', obra: 'aula' }).motivo, 'no-existe');
+      // El Aula es la llave corta del rato final (decisión 4): existe, pero sin llave hasta entonces.
+      assert.equal(m.no({ tipo: 'comprar', obra: 'aula' }).motivo, 'cerrada');
+      assert.equal(m.no({ tipo: 'comprar', obra: 'horno-nuevo' }).motivo, 'no-existe');
       assert.equal(m.no({ tipo: 'comprar' }).motivo, 'no-existe');
       assert.equal(JSON.stringify(m.sesion.partida), antes);
       const pobre = mesa().guion(); // sin recoger la caja: 230 ladrillos
@@ -1253,19 +1255,20 @@ describe('1. El hilo de la jornada, acción por acción', () => {
       m.pasar(S.primera_caja_seg - 1);
       assert.deepEqual(m.vista().puede.cajas_de_tienda, []);
       m.pasar(1);
-      // La caja de un turno medio la calcula la economía: 50 × (4 + 0,5) / 5 = 45.
+      // La caja de un turno medio la calcula la economía: 50 × (4 + 0,5) / 5 = 45. Desde la
+      // decisión 4 cada caja es la de UN cliente de ese turno: 10 el primero (a la primera).
       // Llegan DE UNA EN UNA, de la tienda a la que le toca: la primera, de la Panadería.
       // El Huerto está terminado pero sin inaugurar: no entra en la rueda hasta que se le corte la cinta.
       const esperada = eco.cajaDelTurno(m.sesion.partida, HILO.datos, { lugar: 'panaderia', resultados: S.turno_medio }).ladrillos;
       assert.equal(esperada, 45);
-      assert.deepEqual(m.vista().puede.cajas_de_tienda, [{ lugar: 'panaderia', ladrillos: 45 }]);
+      assert.deepEqual(m.vista().puede.cajas_de_tienda, [{ lugar: 'panaderia', ladrillos: esperada / 4.5 }]);
       m.si({ tipo: 'inaugurar', obra: 'huerto' });
       const antes = m.sesion.partida.ladrillos;
       m.no({ tipo: 'recoger-caja-de-tienda', lugar: 'papeleria' }, 'sin-caja');
       m.si({ tipo: 'recoger-caja-de-tienda', lugar: 'panaderia' });
-      assert.equal(m.sesion.partida.ladrillos, antes + 45);
+      assert.equal(m.sesion.partida.ladrillos, antes + 10);
       m.no({ tipo: 'recoger-caja-de-tienda', lugar: 'panaderia' }, 'sin-caja');
-      assert.deepEqual(m.sucesos('recoge').pop(), { ...m.sucesos('recoge').pop(), que: 'caja-de-tienda', lugar: 'panaderia', ladrillos: 45 });
+      assert.deepEqual(m.sucesos('recoge').pop(), { ...m.sucesos('recoge').pop(), que: 'caja-de-tienda', lugar: 'panaderia', ladrillos: 10 });
       m.pasar(S.caja_cada_seg - 1);
       assert.deepEqual(m.vista().puede.cajas_de_tienda.map((c) => c.lugar), []);
       m.pasar(1);

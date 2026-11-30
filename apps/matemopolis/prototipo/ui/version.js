@@ -1,4 +1,4 @@
 // Matemópolis · el número de versión que enseña la portada.
 // ESTE ARCHIVO NO SE TOCA A MANO: lo escribe herramientas/lista-de-archivos.js.
 
-export const VERSION_DEL_JUEGO = 'p0.17-ff6082';
+export const VERSION_DEL_JUEGO = 'p0.25-6877b8';
