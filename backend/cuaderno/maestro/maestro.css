@@ -107,6 +107,16 @@ textarea { width: 100%; resize: vertical; }
   font-weight: 700; color: #fff; background: hsl(var(--tono, 205) 45% 42%);
 }
 .ficha { border-top: 1px solid var(--raya); margin-top: 12px; padding-top: 12px; }
+/* Las iniciales del alumno (solo las ve el maestro), junto a su usuario. */
+.iniciales {
+  display: inline-block; margin-left: 5px; padding: 0 6px; border-radius: 6px; background: #eef1f5; border: 1px solid var(--raya);
+  font-weight: 700; font-size: .85rem; letter-spacing: .03em; color: var(--tinta); white-space: nowrap; vertical-align: 1px;
+}
+.usuario[aria-pressed="true"] .iniciales { background: #fff; }
+.caja-de-iniciales { margin: 4px 0 10px; }
+.caja-de-iniciales .banda { flex-basis: 100%; margin: 0; }
+textarea[data-iniciales="lineas"] { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .95rem; min-height: 150px; }
+ul[data-iniciales="malas"] { margin: 4px 0 0; padding-left: 20px; }
 .clave-nueva { background: var(--bien-claro); border: 2px solid var(--bien); border-radius: 10px; padding: 12px 16px; margin: 10px 0; }
 .clave-nueva .clave { font-size: 2.2rem; font-weight: 700; letter-spacing: .04em; display: block; margin: 4px 0; user-select: all; }
 
@@ -141,7 +151,7 @@ ol.pasos li { margin-bottom: 7px; }
 .tarjeta .dato span { display: inline-block; width: 25mm; color: #444; font-size: 9.5pt; }
 .tarjeta .dato b { font-family: ui-monospace, Menlo, Consolas, "Courier New", monospace; font-size: 15pt; letter-spacing: .02em; }
 .tarjeta .mano { margin: 3mm 0 1.5mm; font-size: 9.5pt; color: #444; display: flex; gap: 2mm; align-items: flex-end; }
-.tarjeta .mano i { flex: 1; border-bottom: 1px solid #777; height: 6mm; }
+.tarjeta .mano i { flex: 1; border-bottom: 1px solid #777; height: 6mm; font-style: normal; font-weight: 700; font-size: 11pt; color: #000; padding-left: 2mm; }
 .tarjeta .pie { font-size: 8pt; color: #444; margin: 0; }
 .sin-linea .tarjeta .mano { visibility: hidden; }
 /* Las filas van apretadas para que una clase de 30 (con sus tarjetas de reserva y la pantalla) quepa en una hoja. */
@@ -150,6 +160,7 @@ ol.pasos li { margin-bottom: 7px; }
 .copia-del-maestro th, .copia-del-maestro td { border: 1px solid #777; padding: .9mm 3mm; font-size: 10pt; line-height: 1.15; color: #000; }
 .copia-del-maestro td.tecla { font-family: ui-monospace, Menlo, Consolas, "Courier New", monospace; font-size: 10.5pt; }
 .copia-del-maestro td.a-mano { min-width: 55mm; }
+.copia-del-maestro td.h-iniciales { font-weight: 700; white-space: nowrap; }
 .copia-del-maestro p { margin: 2mm 0; font-size: 9.5pt; }
 .indice-por-usuario h4 { margin: 3mm 0 1mm; font-size: 9.5pt; }
 .indice-por-usuario ol { list-style: none; margin: 0; padding: 0; columns: 4; column-gap: 6mm; font-size: 8.5pt; line-height: 1.25; color: #000; }

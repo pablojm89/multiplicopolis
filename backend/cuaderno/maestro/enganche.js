@@ -11,7 +11,7 @@
 // Las únicas órdenes del núcleo que la página puede pedir. «preparar» y «llenarDePrueba» se quedan en el menú
 // «Cuaderno»: se hacen una vez y con calma.
 var ORDENES_DE_LA_PAGINA_ = ["nuevaClase", "anadirAlumnos", "regenerarTarjetas", "nuevaClave", "desbloquear", "desbloquearClase",
-  "enlacesDeClase", "cerrarCurso", "cerrarSesiones", "copiaDeAlumno", "borrarAlumno", "quitarClase", "cambiarFin", "ponerTrimestres", "actualizarResumen"];
+  "enlacesDeClase", "cerrarCurso", "cerrarSesiones", "copiaDeAlumno", "borrarAlumno", "quitarClase", "cambiarFin", "ponerTrimestres", "actualizarResumen", "ponerIniciales"];
 
 /* ── Abrir la página ──────────────────────────────────────────── */
 function abrirPaginaDelMaestro() {
@@ -51,8 +51,8 @@ function columnasDeLaPestana_(almacen, nombre, columnas) {
   return matriz;
 }
 
-// Lo que la página enseña: el estado del libro, sus clases con sus usuarios y quién ha jugado. Sin nombres (en el
-// libro no los hay) y sin la huella de ninguna contraseña.
+// Lo que la página enseña: el estado del libro, sus clases con sus usuarios (y las iniciales que haya puesto el
+// maestro) y quién ha jugado. Sin nombres (en el libro no los hay) y sin la huella de ninguna contraseña.
 function maestroLeer() {
   return contestarALaPagina_(function () {
     var entorno = entorno_(), estado = Cuaderno.estadoDelLibro(entorno), hoy = Cuaderno.diaDe(Date.now());

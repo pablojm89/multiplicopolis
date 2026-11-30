@@ -653,6 +653,112 @@ for (const tipo of Object.keys(MONTAJES_DE_PAGINA)) {
       } finally { await contexto.close(); await montaje.cerrar(); }
     });
 
+    test("iniciales: a un alumno en su ficha y a toda la clase de golpe; se ven en cada sitio y la puerta no las da", async () => {
+      const { pagina, montaje, errores, cerrar } = await abrir(tipo, { clase: 4 });
+      try {
+        const [a, b, c, d] = montaje.clase.tarjetas;
+        const inicialesEnElLibro = () => Object.fromEntries(montaje.tabla("Alumnos").map(f => [f.usuario, f.iniciales]));
+        // En la ficha de un alumno.
+        await pagina.click(`.usuario[data-usuario="${a.usuario}"]`);
+        await pagina.fill("#iniciales-ficha", "Ana-2");
+        await pagina.click("#guardar-iniciales");
+        assert.match(await pagina.textContent("#pega-de-iniciales"), /no son unas iniciales/);
+        assert.equal(inicialesEnElLibro()[a.usuario], "");
+        await pagina.fill("#iniciales-ficha", "a.g.m.");
+        await pagina.click("#guardar-iniciales");
+        await pagina.waitForSelector("#dicho");
+        assert.match(await pagina.textContent("#dicho"), /guardadas/);
+        assert.equal(inicialesEnElLibro()[a.usuario], "A.G.M.");
+        assert.equal(await pagina.textContent(`.usuario[data-usuario="${a.usuario}"] .iniciales`), "A.G.M.");
+        assert.equal(await pagina.textContent("#iniciales-de-la-ficha"), "A.G.M.");
+
+        // A toda la clase de golpe: la caja se abre con una línea por alumno, se ve qué cambia y se confirma.
+        await pagina.click("#pestana-clases");
+        await pagina.click('[data-accion="iniciales"]');
+        const caja = `[data-panel="iniciales"] textarea`;
+        const inicial = (await pagina.inputValue(caja)).split("\n");
+        assert.deepEqual(inicial, [a, b, c, d].map(t => t.usuario).sort().map(u => u === a.usuario ? u + " A.G.M." : u));
+        await pagina.fill(caja, [b.usuario + " l.f.", "N.R.\t" + c.usuario, "gato-99 X.Y.", "esto no se entiende", a.usuario + " A.G.M."].join("\n"));
+        await pagina.click('[data-accion="ver-iniciales"]');
+        await pagina.waitForSelector('[data-iniciales="vista"]');
+        const filas = await pagina.$$eval('[data-iniciales="vista"] tbody tr', fs => fs.map(f => [...f.children].map(td => td.textContent)));
+        assert.deepEqual(filas.sort(), [[b.usuario, "—", "L.F."], [c.usuario, "—", "N.R."]].sort());
+        assert.equal((await pagina.$$('[data-iniciales="malas"] li')).length, 2);
+        assert.match(await pagina.textContent('[data-iniciales="malas"]'), /gato-99 no es de esta clase[\s\S]*No encuentro ningún usuario/);
+        assert.equal(inicialesEnElLibro()[b.usuario], "", "sin confirmar no se guarda nada");
+        await captura(pagina, tipo, "15-poner-iniciales");
+        await pagina.click('[data-accion="guardar-iniciales"]');
+        await pagina.waitForSelector("#aviso");
+        assert.match(await pagina.textContent("#aviso"), /2 alumnos con iniciales nuevas/);
+        assert.deepEqual(inicialesEnElLibro(), { [a.usuario]: "A.G.M.", [b.usuario]: "L.F.", [c.usuario]: "N.R.", [d.usuario]: "", [montaje.clase.pantalla.usuario]: "" });
+
+        // Buscar por iniciales.
+        await pagina.click("#pestana-alumnos");
+        await pagina.fill("#buscar", "lf");
+        assert.deepEqual(await pagina.$$eval("#usuarios .usuario", us => us.map(u => u.dataset.usuario)), [b.usuario]);
+        await pagina.fill("#buscar", "");
+
+        // En «Quién ha jugado», al lado del usuario.
+        assert.equal((await jugar(montaje, montaje.clase.aula, b)).ok, true);
+        await pagina.click("#actualizar");
+        await pagina.click("#pestana-jugado");
+        await pagina.waitForSelector("#tabla-de-juego");
+        assert.equal(await pagina.textContent(`#tabla-de-juego tr[data-usuario="${b.usuario}"] .iniciales`), "L.F.");
+        assert.equal(await pagina.textContent(`#tabla-de-juego tr[data-usuario="${a.usuario}"] .iniciales`), "A.G.M.");
+        await captura(pagina, tipo, "16-iniciales-en-quien-ha-jugado");
+
+        // Tarjetas nuevas para toda la clase: las iniciales van en la línea «Es de:» y en la hoja del maestro.
+        await pagina.click("#pestana-clases");
+        await pagina.click('[data-accion="regenerar"]');
+        await pagina.click("#confirmar-regenerar");
+        await pagina.waitForSelector("#vista-de-tarjetas");
+        const enTarjetas = await pagina.$$eval("#tarjetas .tarjeta", ts => ts.map(t => [t.querySelector(".t-usuario").textContent, (t.querySelector(".t-iniciales") || {}).textContent || ""]));
+        assert.deepEqual(Object.fromEntries(enTarjetas), { [a.usuario]: "A.G.M.", [b.usuario]: "L.F.", [c.usuario]: "N.R.", [d.usuario]: "", [montaje.clase.pantalla.usuario]: "" });
+        const columnas = await pagina.$$eval("#copia-del-maestro thead th", ths => ths.map(t => t.textContent));
+        assert.deepEqual(columnas, ["Usuario", "Iniciales", "Contraseña", "N.º de lista o nombre (a mano)"]);
+        const hoja = await pagina.$$eval("#copia-del-maestro tbody tr", fs => fs.map(f => [...f.children].map(td => td.textContent)));
+        assert.deepEqual(hoja.find(f => f[0] === c.usuario).slice(0, 2), [c.usuario, "N.R."]);
+        await pagina.click("#cerrar-tarjetas");
+        await pagina.click("#confirmar-cerrar-tarjetas");
+
+        // Quitarlas desde la ficha.
+        await pagina.click("#pestana-alumnos");
+        await pagina.click(`.usuario[data-usuario="${c.usuario}"]`);
+        await pagina.click("#quitar-iniciales");
+        await pagina.waitForSelector("#dicho");
+        assert.equal(inicialesEnElLibro()[c.usuario], "");
+        assert.equal(await pagina.locator(`.usuario[data-usuario="${c.usuario}"] .iniciales`).count(), 0);
+
+        // La puerta no las da a nadie.
+        const lista = await montaje.pedir({ v: 3, accion: "lista", aula: montaje.clase.aula, credencial: montaje.credencial() });
+        assert.ok(lista.ok && !JSON.stringify(lista).includes("A.G.M."));
+        assert.deepEqual(errores, []);
+      } finally { await cerrar(); }
+    });
+
+    test("iniciales en un móvil: la ficha, la caja de la clase y «Quién ha jugado» caben en 390 px", async () => {
+      const { pagina, montaje, errores, cerrar } = await abrir(tipo, { clase: 25, pantalla: { width: 390, height: 780 } });
+      try {
+        const t = montaje.clase.tarjetas;
+        montaje.maestro("ponerIniciales", { aula: montaje.clase.aula, lista: t.slice(0, 25).map((x, i) => ({ usuario: x.usuario, iniciales: ["A.B.C.D.", "Ñ.Ü.", "M. P. R."][i % 3] })) });
+        await pagina.click("#actualizar");
+        await pagina.waitForSelector(".usuario .iniciales");
+        const sobra = () => pagina.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        await pagina.click(`.usuario[data-usuario="${t[0].usuario}"]`);
+        assert.ok(await sobra() <= 1, "la ficha con sus iniciales se sale");
+        await captura(pagina, tipo, "17-iniciales-en-un-movil");
+        await pagina.click("#pestana-clases");
+        await pagina.click('[data-accion="iniciales"]');
+        await pagina.fill(`[data-panel="iniciales"] textarea`, t[1].usuario + " Z.Z.\nalgo que no se entiende y es bastante largo para ver si se sale de la pantalla");
+        await pagina.click('[data-accion="ver-iniciales"]');
+        await pagina.waitForSelector('[data-iniciales="vista"]');
+        assert.ok(await sobra() <= 1, "la caja de las iniciales se sale");
+        await pagina.click("#pestana-jugado");
+        assert.ok(await sobra() <= 1, "«Quién ha jugado» se sale");
+        assert.deepEqual(errores, []);
+      } finally { await cerrar(); }
+    });
+
     test("en un móvil la página no se sale de la pantalla", async () => {
       const { pagina, errores, cerrar } = await abrir(tipo, { clase: 25, pantalla: { width: 390, height: 780 } });
       try {

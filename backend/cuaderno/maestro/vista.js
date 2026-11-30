@@ -1,6 +1,7 @@
 // Cuentas y textos de la página del maestro que no tocan la pantalla ni el libro. Las usan la página (en el
 // navegador) y el enganche con la hoja (en Apps Script), y se prueban solas con «node --test».
-// Aquí no entra nunca un nombre de alumno: todo va por usuario inventado («lince-27»).
+// Aquí no entra nunca un nombre de alumno: todo va por usuario inventado («lince-27»). Lo único que acompaña al
+// usuario son las iniciales que el maestro haya escrito («A.G.M.», decisión de Pablo del 30-11-2026), que solo ve él.
 
 // Lo que hay en una celda, como texto sin espacios alrededor.
 export function celda(v) { return v === null || v === undefined ? "" : String(v).trim(); }
@@ -17,6 +18,96 @@ export function nombreDeUsuario(usuario) {
   if (!s) return "";
   const corte = s.indexOf("-"), animal = corte < 0 ? s : s.slice(0, corte), leido = ANIMALES_CON_TILDE[animal] || animal;
   return (leido.charAt(0).toUpperCase() + leido.slice(1) + (corte < 0 ? "" : s.slice(corte))).replace(/-/g, " ");
+}
+
+/* ── Las iniciales ──────────────────────────────────────────────
+   Las escribe el maestro, junto a cada usuario, para controlar más rápido. Solo las ve él: en el libro y en esta
+   página. Los juegos y la puerta no las reciben nunca. */
+const LETRAS = "A-Za-zÁÉÍÓÚÜÑáéíóúüñ";
+// La misma regla que el programa de la hoja (núcleo, inicialesLimpias); una prueba comprueba que coinciden.
+// «» si no hay nada (borrar), null si no valen, y si valen, en mayúsculas y con los espacios juntados.
+export function inicialesLimpias(v) {
+  if (v === undefined || v === null) return "";
+  if (typeof v !== "string") return null;
+  const s = v.normalize("NFC").replace(/\s+/g, " ").trim();
+  if (!s) return "";
+  if (s.length > 12 || !new RegExp("^[" + LETRAS + ". ]+$").test(s) || !new RegExp("[" + LETRAS + "]").test(s)) return null;
+  const mayusculas = s.toUpperCase();
+  return /^[A-ZÁÉÍÓÚÜÑ. ]+$/.test(mayusculas) ? mayusculas : null;
+}
+// Sin tildes ni mayúsculas, para comparar lo que se busca.
+function plano(s) { return celda(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
+
+// ¿Casa un usuario con lo que se busca? Por el usuario («lin», «lince 27», «búho») o por sus iniciales («agm» o «A.G.M.»).
+export function casaConLaBusqueda(u, buscado) {
+  const b = plano(buscado);
+  if (!b) return true;
+  if (celda(u && u.usuario).indexOf(b.replace(/\s+/g, "-")) >= 0) return true;
+  const sinPuntos = function (s) { return plano(s).replace(/[.\s]/g, ""); };
+  const bi = sinPuntos(b);
+  return !!bi && sinPuntos(u && u.iniciales).indexOf(bi) >= 0;
+}
+
+// El texto con que se abre la caja de «Poner iniciales» de una clase: una línea por alumno, con las que ya tenga.
+// Sin la pantalla ni los de baja.
+export function lineasDeIniciales(usuarios) {
+  return (usuarios || []).filter(function (u) { return u.estado !== "pantalla" && u.estado !== "baja"; })
+    .map(function (u) { return u.usuario; }).sort()
+    .map(function (usuario) {
+      const u = usuarios.filter(function (x) { return x.usuario === usuario; })[0];
+      return usuario + (celda(u.iniciales) ? " " + celda(u.iniciales) : "");
+    }).join("\n");
+}
+
+// Lee lo que el maestro pega en «Poner iniciales»: una línea por alumno, con su usuario y sus iniciales en el orden
+// que sea («ardilla-87 A.G.M.», «A.G.M.	ardilla-87», «Ardilla 87: A.G.M.»). Lo que tenga cifras (un número de
+// tarjeta, el código de la clase) no cuenta como iniciales. Una línea con el usuario solo, sin nada más, le quita
+// las iniciales. «usuarios» son los de la clase (con las iniciales que ya tienen).
+// Devuelve { cambios: [{ usuario, antes, ahora, linea }], iguales, malas: [{ linea, texto, motivo, usuario }] }.
+export function leerLineasDeIniciales(texto, usuarios) {
+  const deLaClase = {};
+  (usuarios || []).forEach(function (u) { deLaClase[u.usuario] = u; });
+  const cambios = [], malas = [], pedidas = {}, dudosos = {};
+  let iguales = 0;
+  const pareceUsuario = /^[a-z]{3,10}-[a-z0-9]{1,9}$/;
+  String(texto || "").split(/\r?\n/).forEach(function (cruda, i) {
+    const linea = cruda.replace(/\s+/g, " ").trim(), n = i + 1;
+    if (!linea) return;
+    const mala = function (motivo, quien) { malas.push({ linea: n, texto: linea.slice(0, 80), motivo: motivo, usuario: quien || "" }); };
+    let trozos = linea.replace(/->|→|[\t;,:=|]/g, " ").split(" ").filter(Boolean);
+    let usuario = "";
+    const comoUsuario = trozos.map(function (t) { return plano(t); });
+    const sitios = [];
+    comoUsuario.forEach(function (t, k) { if (pareceUsuario.test(t)) sitios.push(k); });
+    if (sitios.length > 1) return mala("Hay dos usuarios en la misma línea.");
+    if (sitios.length === 1) { usuario = comoUsuario[sitios[0]]; trozos.splice(sitios[0], 1); }
+    else {
+      // «Ardilla 87», como se lee en esta página.
+      for (let k = 0; k + 1 < trozos.length && !usuario; k++) {
+        const posible = plano(trozos[k]) + "-" + plano(trozos[k + 1]);
+        if (/^\d+$/.test(trozos[k + 1]) && pareceUsuario.test(posible)) { usuario = posible; trozos.splice(k, 2); }
+      }
+    }
+    if (!usuario) return mala("No encuentro ningún usuario (como ardilla-87).");
+    const u = deLaClase[usuario];
+    if (!u) return mala(usuario + " no es de esta clase.");
+    const sobran = trozos.filter(function (t) { return /[0-9]/.test(t); });
+    const resto = trozos.filter(function (t) { return !/[0-9]/.test(t); }).join(" ");
+    if (!resto && sobran.length) return mala("No veo las iniciales de " + usuario + ".");
+    const ahora = inicialesLimpias(resto);
+    if (ahora === null) return mala("Las iniciales de " + usuario + " no valen: solo letras, puntos y espacios, hasta 12.");
+    if (u.estado === "pantalla" && ahora) return mala(usuario + " es el usuario de la pantalla: no lleva iniciales.");
+    if (usuario in pedidas) {
+      if (pedidas[usuario] !== ahora) { mala(usuario + " sale dos veces, con iniciales distintas. Déjalo una sola vez.", usuario); dudosos[usuario] = true; }
+      return;
+    }
+    pedidas[usuario] = ahora;
+    const antes = celda(u.iniciales);
+    if ((inicialesLimpias(antes) || antes) === ahora) { iguales++; return; }
+    cambios.push({ usuario: usuario, antes: antes, ahora: ahora, linea: n });
+  });
+  // Un usuario que sale dos veces con iniciales distintas no se cambia: no se sabe cuáles valen.
+  return { cambios: cambios.filter(function (c) { return !dudosos[c.usuario]; }), iguales: iguales, malas: malas };
 }
 
 // Una pestaña (primera fila, la cabecera) como lista de objetos por el nombre de cada columna.
@@ -85,7 +176,7 @@ function numeroDe(v) {
 // Las únicas columnas del libro que lee la página del maestro.
 export const COLUMNAS_QUE_SE_LEEN = {
   Clases: ["aula", "curso", "estado", "t1_hasta", "t2_hasta", "de_casa", "creada", "alumnos"],
-  Alumnos: ["usuario", "aula", "estado", "figura", "alta"],
+  Alumnos: ["usuario", "iniciales", "aula", "estado", "figura", "alta"],
   Accesos: ["usuario", "cambiada", "cerrado", "bloqueos"],
   Sesiones: ["fecha", "usuario", "juego", "donde", "minutos", "recibido"],
   Destrezas: ["usuario", "actualizado"],
@@ -153,7 +244,7 @@ export function resumenDelLibro(pestanas, hoy) {
     const u = uso[usuario] || { ultimoDia: "", ultimoDonde: "", dias: {}, dias7: {}, minutos7: 0, juegos: {} };
     const a = accesos[usuario] || { cambiada: "", cerrado: "", bloqueadoHasta: "" };
     (porAula[aula] || (porAula[aula] = [])).push({
-      usuario: usuario, estado: celda(f.estado).toLowerCase() || "activo", figura: numeroDe(f.figura), alta: celda(f.alta).slice(0, 10),
+      usuario: usuario, iniciales: celda(f.iniciales), estado: celda(f.estado).toLowerCase() || "activo", figura: numeroDe(f.figura), alta: celda(f.alta).slice(0, 10),
       cambiada: a.cambiada, cerrado: a.cerrado, bloqueadoHasta: a.bloqueadoHasta, guardadoHoy: guardadoHoy[usuario] || "",
       ultimoDia: u.ultimoDia, ultimoDonde: u.ultimoDonde, diasEnTotal: Object.keys(u.dias).length,
       dias7: Object.keys(u.dias7).length, minutos7: Math.round(u.minutos7), juegos: Object.keys(u.juegos).sort(),

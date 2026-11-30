@@ -10,7 +10,7 @@
 // el programa no escribe nunca en una columna que no sea suya, y una pestaña cuyas cabeceras no se reconocen
 // no se toca: se contesta el error «columnas».
 
-import { PESTANAS, LIMITES, DURACION } from "./constantes.js";
+import { PESTANAS, LIMITES, DURACION, COLUMNAS_QUE_SE_PUEDEN_PERDER } from "./constantes.js";
 import { fallo, texto, numero, diaDe } from "./utiles.js";
 
 // Lo que acompaña a una petición mientras se atiende.
@@ -48,8 +48,9 @@ export function abrirTabla(ctx, nombre) {
   const faltan = def.programa.filter(function (c) { return !t.col[c]; });
   if (faltan.length) {
     const conocidas = esquemaConocido(ctx)[nombre] || [];
-    const perdidas = faltan.filter(function (c) { return conocidas.indexOf(c) >= 0; });
     // Una columna que el programa ya había creado y ahora no está: alguien le ha cambiado el nombre o la ha borrado.
+    // Salvo las que no hacen falta para atender a los juegos (las iniciales): esas se vuelven a poner, vacías.
+    const perdidas = faltan.filter(function (c) { return conocidas.indexOf(c) >= 0 && COLUMNAS_QUE_SE_PUEDEN_PERDER.indexOf(c) < 0; });
     if (perdidas.length || faltan.length === def.programa.length) throw fallo("columnas", { pestana: nombre });
     if (ctx.cerrojo) {
       faltan.forEach(function (c) {
@@ -144,6 +145,13 @@ export function ponerCampos(ctx, t, indice, campos) {
   tramosDeColumnas(t, Object.keys(campos)).forEach(function (tramo) {
     ctx.e.almacen.escribir(t.nombre, indice + 1, t.col[tramo[0]], [tramo.map(function (c) { return celda(campos[c]); })]);
   });
+}
+
+// Escribe una sola columna en varias filas seguidas, de una vez: «valores» va a las filas de datos desde «desde».
+export function ponerColumna(ctx, t, campo, desde, valores) {
+  exigirTurno(ctx);
+  if (!t.col[campo] || !valores.length) return;
+  ctx.e.almacen.escribir(t.nombre, desde + 1, t.col[campo], valores.map(function (v) { return [celda(v)]; }));
 }
 
 // Añade filas al final. Devuelve el número de la primera fila de datos nueva.

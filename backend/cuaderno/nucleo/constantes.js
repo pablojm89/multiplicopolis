@@ -75,7 +75,8 @@ export const COLA_DE_AULA = 8;
 // Pestañas: columnas del programa, columnas del maestro (a su derecha) y cuáles del programa son números.
 export const PESTANAS = {
   Clases: { programa: ["aula", "curso", "estado", "t1_hasta", "t2_hasta", "de_casa", "propuestas", "creada", "alumnos"], maestro: [] },
-  Alumnos: { programa: ["usuario", "aula", "curso", "estado", "figura", "alta"], maestro: ["desbloquear"] },
+  // «iniciales» (decisión de Pablo del 30-11-2026): solo para el maestro. Ninguna acción de la puerta la lee ni la devuelve.
+  Alumnos: { programa: ["usuario", "iniciales", "aula", "curso", "estado", "figura", "alta"], maestro: ["desbloquear"] },
   Accesos: { programa: ["usuario", "huella", "cambiada", "cerrado", "bloqueos"], maestro: [], gris: true },
   Notas: {
     programa: ["fecha", "aula", "usuario", "curso", "juego", "area", "codigo", "criterio", "nota", "calificacion", "aciertos",
@@ -98,17 +99,25 @@ export const PESTANAS = {
   },
   Partidas: { programa: ["aula", "usuario", "juego", "hueco", "avance", "actualizado", "guardado", "datos"], maestro: [], gris: true },
   Resumen: {
-    programa: ["aula", "usuario", "curso", "area", "codigo", "criterio", "trimestre", "juego", "n_notas", "media", "del_juego",
+    programa: ["aula", "usuario", "iniciales", "curso", "area", "codigo", "criterio", "trimestre", "juego", "n_notas", "media", "del_juego",
       "nota", "calificacion", "origen", "actualizado"],
     maestro: ["nota_maestro", "copiada"],
   },
   Avisos: { programa: ["fecha", "tipo", "aula", "usuario", "juego", "veces", "detalle"], maestro: [] },
 };
 
+// Columnas del programa que se pueden perder sin que la puerta deje de funcionar. Si el maestro borra una (por ejemplo,
+// la columna «iniciales» entera), no es el error «columnas»: el programa la vuelve a poner, vacía, en su sitio.
+export const COLUMNAS_QUE_SE_PUEDEN_PERDER = ["iniciales"];
+
+// Las iniciales de un alumno, que escribe el maestro: solo letras (también Á É Í Ó Ú Ü Ñ), puntos y espacios, hasta
+// doce caracteres. Se guardan en mayúsculas. Son un dato personal: nunca salen por la puerta.
+export const INICIALES = { largo: 12, forma: /^[A-ZÁÉÍÓÚÜÑ. ]+$/ };
+
 // La pestaña que el programa rehace entera en cada «Actualizar resumen»: una fila por alumno y trimestre y una
 // columna por criterio. La columna «lista» NO existe por defecto (el número de lista no entra en el buzón: diseño,
 // apartado 9.2). Solo si el maestro la añade él mismo a la pestaña, el programa la conserva y ordena por ella.
-export const PARA_SENECA = { nombre: "Para Séneca", fijas: ["grupo", "aula", "trimestre", "usuario"], delMaestro: "lista" };
+export const PARA_SENECA = { nombre: "Para Séneca", fijas: ["grupo", "aula", "trimestre", "usuario", "iniciales"], delMaestro: "lista" };
 
 export const MENSAJES = {
   formato: "El envío no se entiende.",

@@ -92,7 +92,8 @@ const COLA_DE_AULA = 8;
 // Pestañas: columnas del programa, columnas del maestro (a su derecha) y cuáles del programa son números.
 const PESTANAS = {
   Clases: { programa: ["aula", "curso", "estado", "t1_hasta", "t2_hasta", "de_casa", "propuestas", "creada", "alumnos"], maestro: [] },
-  Alumnos: { programa: ["usuario", "aula", "curso", "estado", "figura", "alta"], maestro: ["desbloquear"] },
+  // «iniciales» (decisión de Pablo del 30-11-2026): solo para el maestro. Ninguna acción de la puerta la lee ni la devuelve.
+  Alumnos: { programa: ["usuario", "iniciales", "aula", "curso", "estado", "figura", "alta"], maestro: ["desbloquear"] },
   Accesos: { programa: ["usuario", "huella", "cambiada", "cerrado", "bloqueos"], maestro: [], gris: true },
   Notas: {
     programa: ["fecha", "aula", "usuario", "curso", "juego", "area", "codigo", "criterio", "nota", "calificacion", "aciertos",
@@ -115,17 +116,25 @@ const PESTANAS = {
   },
   Partidas: { programa: ["aula", "usuario", "juego", "hueco", "avance", "actualizado", "guardado", "datos"], maestro: [], gris: true },
   Resumen: {
-    programa: ["aula", "usuario", "curso", "area", "codigo", "criterio", "trimestre", "juego", "n_notas", "media", "del_juego",
+    programa: ["aula", "usuario", "iniciales", "curso", "area", "codigo", "criterio", "trimestre", "juego", "n_notas", "media", "del_juego",
       "nota", "calificacion", "origen", "actualizado"],
     maestro: ["nota_maestro", "copiada"],
   },
   Avisos: { programa: ["fecha", "tipo", "aula", "usuario", "juego", "veces", "detalle"], maestro: [] },
 };
 
+// Columnas del programa que se pueden perder sin que la puerta deje de funcionar. Si el maestro borra una (por ejemplo,
+// la columna «iniciales» entera), no es el error «columnas»: el programa la vuelve a poner, vacía, en su sitio.
+const COLUMNAS_QUE_SE_PUEDEN_PERDER = ["iniciales"];
+
+// Las iniciales de un alumno, que escribe el maestro: solo letras (también Á É Í Ó Ú Ü Ñ), puntos y espacios, hasta
+// doce caracteres. Se guardan en mayúsculas. Son un dato personal: nunca salen por la puerta.
+const INICIALES = { largo: 12, forma: /^[A-ZÁÉÍÓÚÜÑ. ]+$/ };
+
 // La pestaña que el programa rehace entera en cada «Actualizar resumen»: una fila por alumno y trimestre y una
 // columna por criterio. La columna «lista» NO existe por defecto (el número de lista no entra en el buzón: diseño,
 // apartado 9.2). Solo si el maestro la añade él mismo a la pestaña, el programa la conserva y ordena por ella.
-const PARA_SENECA = { nombre: "Para Séneca", fijas: ["grupo", "aula", "trimestre", "usuario"], delMaestro: "lista" };
+const PARA_SENECA = { nombre: "Para Séneca", fijas: ["grupo", "aula", "trimestre", "usuario", "iniciales"], delMaestro: "lista" };
 
 const MENSAJES = {
   formato: "El envío no se entiende.",
@@ -457,6 +466,20 @@ function textoCorto(v, max) {
   return s;
 }
 
+// Las iniciales que escribe el maestro («a.g.m.», « A. G. M. »), limpias: en mayúsculas, sin espacios alrededor y
+// con los espacios de dentro juntados. «» si no hay nada (borrar). null si no valen: solo letras (también con tilde,
+// diéresis o eñe), puntos y espacios, con alguna letra y hasta doce caracteres. La página del maestro lleva la misma
+// regla (maestro/vista.js); una prueba comprueba que coinciden.
+function inicialesLimpias(v) {
+  if (v === undefined || v === null) return "";
+  if (typeof v !== "string") return null;
+  const s = v.normalize("NFC").replace(/\s+/g, " ").trim();
+  if (!s) return "";
+  if (s.length > INICIALES.largo || !/^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ. ]+$/.test(s) || !/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/.test(s)) return null;
+  const mayusculas = s.toUpperCase();
+  return INICIALES.forma.test(mayusculas) ? mayusculas : null;
+}
+
 /* ── Fechas ─────────────────────────────────────────────────────
    El programa trabaja con instantes (milisegundos) y escribe en la hoja el día y la hora de la España
    peninsular, que es lo que lee el maestro. El cambio de hora se calcula con la regla europea (último
@@ -638,8 +661,9 @@ function abrirTabla(ctx, nombre) {
   const faltan = def.programa.filter(function (c) { return !t.col[c]; });
   if (faltan.length) {
     const conocidas = esquemaConocido(ctx)[nombre] || [];
-    const perdidas = faltan.filter(function (c) { return conocidas.indexOf(c) >= 0; });
     // Una columna que el programa ya había creado y ahora no está: alguien le ha cambiado el nombre o la ha borrado.
+    // Salvo las que no hacen falta para atender a los juegos (las iniciales): esas se vuelven a poner, vacías.
+    const perdidas = faltan.filter(function (c) { return conocidas.indexOf(c) >= 0 && COLUMNAS_QUE_SE_PUEDEN_PERDER.indexOf(c) < 0; });
     if (perdidas.length || faltan.length === def.programa.length) throw fallo("columnas", { pestana: nombre });
     if (ctx.cerrojo) {
       faltan.forEach(function (c) {
@@ -734,6 +758,13 @@ function ponerCampos(ctx, t, indice, campos) {
   tramosDeColumnas(t, Object.keys(campos)).forEach(function (tramo) {
     ctx.e.almacen.escribir(t.nombre, indice + 1, t.col[tramo[0]], [tramo.map(function (c) { return celda(campos[c]); })]);
   });
+}
+
+// Escribe una sola columna en varias filas seguidas, de una vez: «valores» va a las filas de datos desde «desde».
+function ponerColumna(ctx, t, campo, desde, valores) {
+  exigirTurno(ctx);
+  if (!t.col[campo] || !valores.length) return;
+  ctx.e.almacen.escribir(t.nombre, desde + 1, t.col[campo], valores.map(function (v) { return [celda(v)]; }));
 }
 
 // Añade filas al final. Devuelve el número de la primera fila de datos nueva.
@@ -2203,6 +2234,63 @@ function regenerarTarjetas(entorno, datos) {
   });
 }
 
+/* ── Las iniciales ──────────────────────────────────────────────
+   Decisión de Pablo del 30-11-2026: junto a cada usuario inventado, las iniciales del alumno («A.G.M.»), para que el
+   maestro controle más rápido. Van en la columna «iniciales» de «Alumnos» y las copia el resumen a «Resumen» y a
+   «Para Séneca». SOLO PARA EL MAESTRO: ninguna acción de la puerta las lee ni las devuelve, ni entran en «Avisos».
+   Lo que pasa con ellas en cada orden:
+     - «Tarjetas nuevas para toda la clase» y «Dar una contraseña nueva»: se quedan (el alumno es el mismo).
+     - «Borrar a este alumno»: se van con su fila de «Alumnos», de «Resumen» y de «Para Séneca».
+     - «Quitar esta clase»: si se borra entera, se van con sus usuarios; si se archiva, se quedan, como sus notas.
+     - «Cerrar el curso»: se quedan hasta que se borra el libro entero (siete pasos), como todo lo demás.
+     - «Copia de lo de este alumno»: van en la copia. Es lo que se da a una familia que pide ver los datos de su hijo,
+       y las iniciales son un dato suyo que está en el libro: esconderlas sería no darle todo (documento 04).
+   «lista» es [{ usuario, iniciales }], uno o muchos, todos de la clase «aula». Unas iniciales vacías las borran.
+   O se ponen todas o ninguna. Los mensajes de error no repiten nunca las iniciales tecleadas. */
+function ponerIniciales(entorno, datos) {
+  const ctx = nuevoContexto(entorno), d = datos || {}, aula = String(d.aula || "");
+  const lista = Array.isArray(d.lista) ? d.lista : [];
+  if (!lista.length) throw new Error("No hay ningún usuario con sus iniciales.");
+  if (lista.length > 60) throw new Error("De una vez se pueden poner las iniciales de 60 usuarios como mucho.");
+  const pedidas = {}, orden = [];
+  lista.forEach(function (x, i) {
+    const usuario = texto(x && x.usuario);
+    if (!FORMA_USUARIO.test(usuario)) throw new Error("La línea " + (i + 1) + " no trae un usuario que se entienda (como ardilla-87).");
+    const iniciales = inicialesLimpias(x.iniciales);
+    if (iniciales === null) throw new Error("Las iniciales de " + usuario + " no valen: solo letras, puntos y espacios, hasta 12 caracteres (por ejemplo, A.G.M.).");
+    if (usuario in pedidas && pedidas[usuario] !== iniciales) throw new Error(usuario + " sale dos veces, con iniciales distintas. Déjalo una sola vez.");
+    if (!(usuario in pedidas)) orden.push(usuario);
+    pedidas[usuario] = iniciales;
+  });
+  return conTurno(ctx, function () {
+    claseDelLibro(ctx, aula);
+    // En un libro de antes, abrir «Alumnos» con el turno cogido le pone la columna «iniciales» al lado de «usuario».
+    const alumnos = abrirTabla(ctx, "Alumnos"), c = columnasDe(ctx, alumnos, ["usuario", "aula", "estado", "iniciales"]), sitio = {};
+    c.usuario.forEach(function (u, i) { if (texto(c.aula[i]) === aula && !(texto(u) in sitio)) sitio[texto(u)] = i; });
+    const fuera = orden.filter(function (u) { return !(u in sitio); });
+    if (fuera.length) throw new Error((fuera.length === 1 ? "Este usuario no es" : "Estos usuarios no son") + " de la clase " + aula.split("-")[0] + " (" + aula + "): " + fuera.join(", ") + ". No he cambiado nada.");
+    const pantalla = orden.filter(function (u) { return pedidas[u] !== "" && texto(c.estado[sitio[u]]).toLowerCase() === "pantalla"; });
+    if (pantalla.length) throw new Error(pantalla[0] + " es el usuario de la pantalla de la clase: no lleva iniciales. No he cambiado nada.");
+    const cambian = orden.filter(function (u) { return texto(c.iniciales[sitio[u]]) !== pedidas[u]; });
+    // Las filas de una clase suelen estar seguidas: se escriben de una vez las que lo están.
+    const filas = cambian.map(function (u) { return sitio[u]; }).sort(function (a, b) { return a - b; }), valor = {};
+    cambian.forEach(function (u) { valor[sitio[u]] = pedidas[u]; });
+    let k = 0;
+    while (k < filas.length) {
+      let fin = k;
+      while (fin + 1 < filas.length && filas[fin + 1] === filas[fin] + 1) fin++;
+      ponerColumna(ctx, alumnos, "iniciales", filas[k] + 1, filas.slice(k, fin + 1).map(function (i) { return valor[i]; }));
+      k = fin + 1;
+    }
+    return {
+      aula: aula, cambiadas: cambian.length, iguales: orden.length - cambian.length,
+      puestas: cambian.filter(function (u) { return pedidas[u] !== ""; }).length,
+      borradas: cambian.filter(function (u) { return pedidas[u] === ""; }).length,
+      usuarios: cambian.slice().sort(),
+    };
+  });
+}
+
 /* ── Desbloquear ──────────────────────────────────────────────── */
 function desbloquearA(ctx, quienes) {
   const accesos = abrirTabla(ctx, "Accesos"), alumnos = abrirTabla(ctx, "Alumnos");
@@ -2479,6 +2567,15 @@ function actualizarResumen(entorno) {
       if (tipo === "propuesta") grupos[k].delJuego = notaEntera(valor); else grupos[k].decimas.push(Math.round(valor * 10));
     });
 
+    // Las iniciales de cada usuario, de «Alumnos» (solo las que tienen la forma de unas iniciales).
+    const alumnosDelLibro = abrirTabla(ctx, "Alumnos"), ci = columnasDe(ctx, alumnosDelLibro, ["usuario", "iniciales"]), iniciales = {};
+    let inicialesRaras = 0;
+    ci.usuario.forEach(function (u, i) {
+      const limpias = inicialesLimpias(texto(ci.iniciales[i]));
+      if (limpias === null) inicialesRaras++;
+      if (texto(u)) iniciales[texto(u)] = limpias || "";
+    });
+
     const resumen = abrirTabla(ctx, "Resumen"), filasResumen = filasDe(ctx, resumen, todas(resumen)), sitio = {};
     filasResumen.forEach(function (f) { sitio[[texto(f.usuario), texto(f.codigo), texto(f.trimestre), texto(f.juego)].join("|")] = f; });
     const calculados = ["n_notas", "media", "del_juego", "nota", "calificacion", "origen"];
@@ -2513,7 +2610,7 @@ function actualizarResumen(entorno) {
       };
       const f = sitio[k];
       if (!f) {
-        nuevas.push(Object.assign({ aula: g.aula, usuario: g.usuario, curso: g.curso, area: g.area, codigo: g.codigo, criterio: g.criterio, trimestre: g.trimestre, juego: g.juego, actualizado: ctx.hoy }, campos));
+        nuevas.push(Object.assign({ aula: g.aula, usuario: g.usuario, iniciales: iniciales[g.usuario] || "", curso: g.curso, area: g.area, codigo: g.codigo, criterio: g.criterio, trimestre: g.trimestre, juego: g.juego, actualizado: ctx.hoy }, campos));
         return;
       }
       f._visto = true;
@@ -2533,9 +2630,16 @@ function actualizarResumen(entorno) {
       ponerCampos(ctx, resumen, f._fila, { n_notas: "", media: "", del_juego: "", nota: "", calificacion: "", origen: "", actualizado: ctx.hoy });
       cambiadas++;
     });
+    // Las iniciales de las filas que ya estaban, al día con «Alumnos» (no cuentan como fila cambiada: no son notas).
+    if (resumen.col.iniciales) {
+      filasResumen.forEach(function (f) {
+        const ahora = iniciales[texto(f.usuario)] || "";
+        if (texto(f.usuario) && texto(f.iniciales) !== ahora) ponerCampos(ctx, resumen, f._fila, { iniciales: ahora });
+      });
+    }
     anadirFilas(ctx, resumen, nuevas);
 
-    const filasParaSeneca = rehacerParaSeneca(ctx, clases, orden.map(function (k) { return grupos[k]; }));
+    const filasParaSeneca = rehacerParaSeneca(ctx, clases, orden.map(function (k) { return grupos[k]; }), iniciales);
     const limpiados = limpiarAccesos(ctx);
 
     // Lo que conviene mirar, en «Avisos» (se fija la cuenta: repetir el resumen no la hace crecer).
@@ -2576,7 +2680,7 @@ function actualizarResumen(entorno) {
     const r = {
       filas: orden.length, nuevas: nuevas.length, cambiadas: cambiadas, sinFechas: Object.keys(sinFechas), fechas: sinFechas, sinCriterio: sinCriterio,
       separadas: Object.keys(separadas).length, solas: Object.keys(solas).length, copiadas: nCopiadas, atrasadas: Object.keys(atrasadas).length,
-      paraSeneca: filasParaSeneca, limpiados: limpiados,
+      paraSeneca: filasParaSeneca, limpiados: limpiados, inicialesRaras: inicialesRaras,
     };
     r.mensaje = mensajeDelResumen(r);
     return r;
@@ -2591,6 +2695,7 @@ function mensajeDelResumen(r) {
   const revisar = r.separadas + r.solas;
   if (revisar) partes.push("Hay " + revisar + (revisar === 1 ? " aviso" : " avisos") + " en la pestaña Avisos sobre notas que propone un juego y que no se dan por buenas (se separan mucho de la media, o no hay nada jugado que las respalde). En «Resumen» su «origen» dice «revisar» y su «nota» está vacía: decide tú en «nota_maestro».");
   if (r.atrasadas) partes.push("Han llegado notas con fecha de varios días antes de su llegada (" + r.atrasadas + (r.atrasadas === 1 ? " aviso" : " avisos") + " en la pestaña Avisos). Es normal si un ordenador tardó en subirlas.");
+  if (r.inicialesRaras) partes.push((r.inicialesRaras === 1 ? "Un alumno tiene" : r.inicialesRaras + " alumnos tienen") + " en la columna «iniciales» de «Alumnos» algo que no son unas iniciales (solo letras, puntos y espacios, hasta 12). En «Resumen» y «Para Séneca» salen vacías. Corrígelas en la página del maestro.");
   if (r.sinCriterio) partes.push(r.sinCriterio + " notas de la pestaña Notas no entran en el resumen porque no tienen criterio (columna «codigo» vacía). Se quedan guardadas en «Notas».");
   if (r.sinFechas.length) {
     partes.push("No he podido calcular estas clases: " + r.sinFechas.map(function (aula) {
@@ -2607,10 +2712,10 @@ function mensajeDelResumen(r) {
    Si alguna fila del Resumen de esa casilla está en «revisar» y sin «nota_maestro», la casilla dice «revisar».
 
    El programa la rehace entera cada vez. Las filas van por orden alfabético de usuario, igual que el índice de la
-   hoja del maestro en papel. El número de lista NO está aquí (no entra en el buzón: diseño, apartado 9.2). Solo si
+   hoja del maestro en papel. Detrás del usuario van sus iniciales, si el maestro las ha puesto en «Alumnos». El número de lista NO está aquí (no entra en el buzón: diseño, apartado 9.2). Solo si
    el maestro decide añadir él una columna titulada «lista» a esta pestaña, el programa la respeta: la pone la
    primera, conserva lo que escriba por clase y usuario, y ordena las filas por ella. */
-function rehacerParaSeneca(ctx, clases, grupos) {
+function rehacerParaSeneca(ctx, clases, grupos, iniciales) {
   const almacen = ctx.e.almacen, nombre = PARA_SENECA.nombre;
   // Si el maestro ha añadido la columna «lista», lo que tenga escrito en ella.
   const listas = {};
@@ -2666,7 +2771,7 @@ function rehacerParaSeneca(ctx, clases, grupos) {
       : a.orden !== b.orden ? (a.orden < b.orden ? -1 : 1) : a.usuario < b.usuario ? -1 : a.usuario > b.usuario ? 1 : 0;
   });
   const cabecera = fijas.concat(columnas);
-  const matriz = [cabecera].concat(filas.map(function (f) { return (conLista ? [f.lista] : []).concat([f.aula.split("-")[0], f.aula, f.trimestre, f.usuario], f.celdas); }));
+  const matriz = [cabecera].concat(filas.map(function (f) { return (conLista ? [f.lista] : []).concat([f.aula.split("-")[0], f.aula, f.trimestre, f.usuario, (iniciales || {})[f.usuario] || ""], f.celdas); }));
   if (!almacen.existe(nombre)) almacen.crear(nombre, cabecera, {});
   // Se escribe encima de todo lo que había: lo que sobre de antes (filas o columnas) queda en blanco.
   const alto = Math.max(matriz.length, antes.filas), ancho = Math.max(cabecera.length, antes.columnas);
@@ -2813,6 +2918,7 @@ function saludar(entorno) {
     CAMPOS_PROHIBIDOS: CAMPOS_PROHIBIDOS,
     CLASES_DE_NOTA: CLASES_DE_NOTA,
     COLA_DE_AULA: COLA_DE_AULA,
+    COLUMNAS_QUE_SE_PUEDEN_PERDER: COLUMNAS_QUE_SE_PUEDEN_PERDER,
     CRITERIOS_EN_BRUTO: CRITERIOS_EN_BRUTO,
     DIFERENCIA_DE_PROPUESTA: DIFERENCIA_DE_PROPUESTA,
     DURACION: DURACION,
@@ -2826,6 +2932,7 @@ function saludar(entorno) {
     FORMA_USUARIO: FORMA_USUARIO,
     HUECOS: HUECOS,
     HUECO_EN_ESPERA: HUECO_EN_ESPERA,
+    INICIALES: INICIALES,
     INVISIBLES: INVISIBLES,
     JUEGOS: JUEGOS,
     JUEGOS_CON_PROPUESTA: JUEGOS_CON_PROPUESTA,
@@ -2908,6 +3015,7 @@ function saludar(entorno) {
     horaDe: horaDe,
     huellaDe: huellaDe,
     huellaNueva: huellaNueva,
+    inicialesLimpias: inicialesLimpias,
     instanteDeHoja: instanteDeHoja,
     isoDe: isoDe,
     leerFinDeCurso: leerFinDeCurso,
@@ -2928,6 +3036,8 @@ function saludar(entorno) {
     partidaParaViajar: partidaParaViajar,
     ponerCampos: ponerCampos,
     ponerCola: ponerCola,
+    ponerColumna: ponerColumna,
+    ponerIniciales: ponerIniciales,
     ponerRitmo: ponerRitmo,
     ponerTrimestres: ponerTrimestres,
     preparar: preparar,

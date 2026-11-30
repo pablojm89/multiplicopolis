@@ -2,7 +2,7 @@
 // hora de España, la escala de notas y el azar. Nada de aquí toca la hoja.
 
 import { CRITERIOS_EN_BRUTO } from "./criterios.js";
-import { MENSAJES } from "./constantes.js";
+import { MENSAJES, INICIALES } from "./constantes.js";
 
 // Un error del protocolo: lleva el código que verá el juego (apartado 4.7 del diseño).
 export function fallo(codigo, extra) {
@@ -56,6 +56,20 @@ export function textoCorto(v, max) {
   const s = v.trim();
   if (s.length > max || /[\u0000-\u001f\u007f\u2028\u2029]/.test(s) || INVISIBLES.test(s) || EMPIEZA_COMO_FORMULA.test(s)) return null;
   return s;
+}
+
+// Las iniciales que escribe el maestro («a.g.m.», « A. G. M. »), limpias: en mayúsculas, sin espacios alrededor y
+// con los espacios de dentro juntados. «» si no hay nada (borrar). null si no valen: solo letras (también con tilde,
+// diéresis o eñe), puntos y espacios, con alguna letra y hasta doce caracteres. La página del maestro lleva la misma
+// regla (maestro/vista.js); una prueba comprueba que coinciden.
+export function inicialesLimpias(v) {
+  if (v === undefined || v === null) return "";
+  if (typeof v !== "string") return null;
+  const s = v.normalize("NFC").replace(/\s+/g, " ").trim();
+  if (!s) return "";
+  if (s.length > INICIALES.largo || !/^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ. ]+$/.test(s) || !/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/.test(s)) return null;
+  const mayusculas = s.toUpperCase();
+  return INICIALES.forma.test(mayusculas) ? mayusculas : null;
 }
 
 /* ── Fechas ─────────────────────────────────────────────────────

@@ -22,7 +22,7 @@ Cada sesión trabaja en **una sola cosa**:
 | `apps/la-lupa/` | Agencia La Lupa: detectives de Lengua (5.º y 6.º) | Tareas de ese juego |
 | `apps/README.md` | Cómo crear un juego nuevo + plantilla de `CLAUDE.md` | Al crear un juego |
 | `shared/` | Código común entre juegos: `sonido.js` (música, ambientes y efectos con Web Audio) | Solo si la tarea es extraer/usar código común |
-| `backend/` | Backend Apps Script + Google Sheets (protocolo documentado). `backend/cuaderno/`: el **cuaderno común** de usuarios y notas (empieza por su `PLAN.md`; diseño en `docs/cuaderno-comun/`) | Tareas de sincronización/datos |
+| `backend/` | Backend Apps Script + Google Sheets (protocolo documentado). `backend/cuaderno/`: el **cuaderno común** de usuarios y notas (empieza por su `PLAN.md`; diseño en `docs/cuaderno-comun/`; guías de sesión para montarlo o pasar notas a Notion: `backend/cuaderno/guias-de-sesion/`) | Tareas de sincronización/datos |
 | `docs/` | Investigaciones y decisiones (Séneca, RGPD, ideas…) | Tareas de investigación |
 | `index.html` | Redirige a Multiplicópolis (mantiene la URL antigua de Pages) | Casi nunca |
 | `AGENTS.md` | Instrucciones para otros agentes (ChatGPT/Codex): hoy, el encargo de ilustraciones | Casi nunca |

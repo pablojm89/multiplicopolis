@@ -9,14 +9,14 @@ const guardar = (m, ...args) => { m.avanzar(21000); return m.guardar(...args); }
 const sinExtras = r => ({ filas: r.filas, nuevas: r.nuevas, cambiadas: r.cambiadas, sinFechas: r.sinFechas });
 const CABECERAS = {
   Clases: ["aula", "curso", "estado", "t1_hasta", "t2_hasta", "de_casa", "propuestas", "creada", "alumnos"],
-  Alumnos: ["usuario", "aula", "curso", "estado", "figura", "alta", "desbloquear"],
+  Alumnos: ["usuario", "iniciales", "aula", "curso", "estado", "figura", "alta", "desbloquear"],
   Accesos: ["usuario", "huella", "cambiada", "cerrado", "bloqueos"],
   Notas: ["fecha", "aula", "usuario", "curso", "juego", "area", "codigo", "criterio", "nota", "calificacion", "aciertos", "intentos", "tipo", "titulo", "donde", "en_pareja", "sello", "cambios", "id", "recibido", "cuenta", "nota_maestro"],
   Destrezas: ["aula", "usuario", "curso", "juego", "area", "destreza", "nombre", "nivel", "estado", "aciertos", "intentos", "dias", "ultimo_dia", "actualizado", "sumados", "nivel_maestro"],
   Sesiones: ["fecha", "aula", "usuario", "curso", "juego", "donde", "minutos", "actividades", "respuestas", "aciertos", "en_pareja", "id", "recibido"],
   Evidencias: ["fecha", "aula", "usuario", "curso", "juego", "lugar", "actividad", "evento", "datos", "id", "recibido"],
   Partidas: ["aula", "usuario", "juego", "hueco", "avance", "actualizado", "guardado", "datos"],
-  Resumen: ["aula", "usuario", "curso", "area", "codigo", "criterio", "trimestre", "juego", "n_notas", "media", "del_juego", "nota", "calificacion", "origen", "actualizado", "nota_maestro", "copiada"],
+  Resumen: ["aula", "usuario", "iniciales", "curso", "area", "codigo", "criterio", "trimestre", "juego", "n_notas", "media", "del_juego", "nota", "calificacion", "origen", "actualizado", "nota_maestro", "copiada"],
   Avisos: ["fecha", "tipo", "aula", "usuario", "juego", "veces", "detalle"],
 };
 
@@ -267,7 +267,7 @@ for (const tipo of MONTAJES) {
     const r = m.maestro("actualizarResumen", undefined);
     assert.deepEqual(sinExtras(r), { filas: 4, nuevas: 4, cambiadas: 0, sinFechas: [] });
     const resumen = m.filas("Resumen");
-    const comun = { aula: m.clase.aula, curso: "5", area: "LCL", juego: "lalupa", del_juego: "", origen: "media", actualizado: "2027-01-12", nota_maestro: "", copiada: "" };
+    const comun = { aula: m.clase.aula, iniciales: "", curso: "5", area: "LCL", juego: "lalupa", del_juego: "", origen: "media", actualizado: "2027-01-12", nota_maestro: "", copiada: "" };
     assert.deepEqual(resumen, [
       { ...comun, usuario: a.usuario, codigo: "LCL.5.5.1", criterio: "5.1.a", trimestre: 2, n_notas: 4, media: 7.9, nota: 8, calificacion: "NT" },
       { ...comun, usuario: a.usuario, codigo: "LCL.5.9.1", criterio: "9.1.a", trimestre: 2, n_notas: 1, media: 6, nota: 6, calificacion: "BI" },
@@ -352,13 +352,13 @@ for (const tipo of MONTAJES) {
     assert.match(aviso.detalle, /no tiene ninguna nota ni sesión de ese juego en el aula\. No se da por buena/);
     // En «Para Séneca» su casilla dice «revisar», no un número.
     const paraSeneca = m.matriz("Para Séneca");
-    assert.deepEqual(paraSeneca[0], ["grupo", "aula", "trimestre", "usuario", "MAT.3.1.1"]);
-    assert.equal(paraSeneca.find(f => f[3] === tramposo.usuario)[4], "revisar");
-    assert.equal(paraSeneca.find(f => f[3] === honrado.usuario)[4], 7);
+    assert.deepEqual(paraSeneca[0], ["grupo", "aula", "trimestre", "usuario", "iniciales", "MAT.3.1.1"]);
+    assert.equal(paraSeneca.find(f => f[3] === tramposo.usuario)[5], "revisar");
+    assert.equal(paraSeneca.find(f => f[3] === honrado.usuario)[5], 7);
     // El maestro decide: escribe su nota en «nota_maestro» del Resumen, y esa es la que va a «Para Séneca».
     m.teclear("Resumen", m.tabla("Resumen").findIndex(f => f.usuario === tramposo.usuario) + 1, "nota_maestro", 4);
     m.maestro("actualizarResumen", undefined);
-    assert.equal(m.matriz("Para Séneca").find(f => f[3] === tramposo.usuario)[4], 4);
+    assert.equal(m.matriz("Para Séneca").find(f => f[3] === tramposo.usuario)[5], 4);
   });
 
   prueba("Resumen: si cambia una nota que ya estaba pasada a Séneca, se avisa; y también de las notas que llegan con fecha atrasada", () => {
@@ -410,7 +410,7 @@ for (const tipo of MONTAJES) {
     const orden = m.clase.tarjetas.map(t => t.usuario).sort();
     let ps = m.matriz("Para Séneca");
     // Sin número de lista: en el buzón no entra (diseño, apartado 9.2).
-    assert.deepEqual(ps[0], ["grupo", "aula", "trimestre", "usuario", "LCL.5.2.1", "LCL.5.5.1"]);
+    assert.deepEqual(ps[0], ["grupo", "aula", "trimestre", "usuario", "iniciales", "LCL.5.2.1", "LCL.5.5.1"]);
     assert.deepEqual(ps.slice(1).map(f => [f[2], f[3]]), [...orden.map(u => [1, u]), ...orden.map(u => [2, u])], "por trimestre y por orden alfabético de usuario, como la hoja del maestro");
     const casilla = (usuario, trimestre, codigo) => ps.find(f => f[ps[0].indexOf("usuario")] === usuario && f[ps[0].indexOf("trimestre")] === trimestre)[ps[0].indexOf(codigo)];
     assert.equal(casilla(a.usuario, 2, "LCL.5.5.1"), 6, "(9 + 6 + 3) / 3 = 6: la media de todas las notas, sean del juego que sean");
@@ -438,7 +438,7 @@ for (const tipo of MONTAJES) {
     m.teclear("Notas", m.tabla("Notas").findIndex(f => f.id === "r-0003") + 1, "cuenta", "no");
     m.maestro("actualizarResumen", undefined);
     ps = m.matriz("Para Séneca").filter(f => f.some(v => v !== ""));
-    assert.deepEqual(ps[0].filter(v => v !== ""), ["lista", "grupo", "aula", "trimestre", "usuario", "LCL.5.5.1"]);
+    assert.deepEqual(ps[0].filter(v => v !== ""), ["lista", "grupo", "aula", "trimestre", "usuario", "iniciales", "LCL.5.5.1"]);
     assert.equal(ps.length, 5);
     if (tipo === "gs") assert.deepEqual(m.doble.hoja("Para Séneca").formulas(), []);
   });

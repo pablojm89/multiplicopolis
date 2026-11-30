@@ -1,17 +1,17 @@
 // LA PÁGINA DEL MAESTRO DEL CUADERNO
 //
-// Una página estática, sin dependencias. Hace seis cosas: dar de alta una clase y sacar sus tarjetas, poner las
-// fechas de los trimestres y actualizar el resumen de notas, dar una contraseña nueva, desbloquear, ver quién ha
-// jugado y cerrar el curso (con los pasos para borrarlo).
+// Una página estática, sin dependencias. Hace siete cosas: dar de alta una clase y sacar sus tarjetas, poner las
+// fechas de los trimestres y actualizar el resumen de notas, dar una contraseña nueva, desbloquear, poner las
+// iniciales de cada alumno, ver quién ha jugado y cerrar el curso (con los pasos para borrarlo).
 //
 // No tiene contraseña de maestro: se abre DENTRO del libro de Google, y quien abre el libro ya ha entrado con su
 // cuenta (diseño, apartado 3.4: «no hay papel de maestro en la puerta pública»). Para probarla sin Google se
 // abre con «?pruebas=http://127.0.0.1:8787» contra el servidor de pruebas (ver conexion.js).
 //
-// En esta página no se escribe nunca el nombre de un alumno. Todo lo que llega del libro se pinta como texto,
-// nunca como código de página.
+// En esta página no se escribe nunca el nombre de un alumno: como mucho, sus iniciales («A.G.M.», decisión de Pablo
+// del 30-11-2026), que solo ve el maestro. Todo lo que llega del libro se pinta como texto, nunca como código de página.
 
-import { nombreDeUsuario, haceCuanto, diaLeido, nombreDeJuego, pegaDeClaseNueva, avisosDeClaseNueva, titulosDeTarjetas, textoParaLaLlave, esPuertaDeAlumnos, finalDeLaPuerta, PASOS_PARA_BORRAR_EL_CURSO } from "./vista.js";
+import { nombreDeUsuario, haceCuanto, diaLeido, nombreDeJuego, pegaDeClaseNueva, avisosDeClaseNueva, titulosDeTarjetas, textoParaLaLlave, esPuertaDeAlumnos, finalDeLaPuerta, PASOS_PARA_BORRAR_EL_CURSO, inicialesLimpias, casaConLaBusqueda, lineasDeIniciales, leerLineasDeIniciales } from "./vista.js";
 import { elegirConexion } from "./conexion.js";
 
 /* ── Piezas pequeñas para pintar ──────────────────────────────── */
@@ -179,6 +179,10 @@ function figura(u) {
   const inicial = u.estado === "pantalla" ? "▭" : u.usuario.charAt(0).toUpperCase();
   return h("span", { class: "figura", "aria-hidden": "true", estilo: "--tono:" + ((Number(u.figura) || 0) * 47) % 360 }, inicial);
 }
+// Las iniciales que haya puesto el maestro, junto al usuario. Nada si no tiene.
+function inicialesDe(u, extra) {
+  return u && u.iniciales ? h("span", Object.assign({ class: "iniciales", title: "Iniciales (solo las ves tú)" }, extra || {}), u.iniciales) : null;
+}
 function etiquetasDe(u) {
   const out = [];
   if (u.estado === "pantalla") out.push(h("span", { class: "etiqueta" }, "pantalla"));
@@ -192,15 +196,14 @@ function pestanaAlumnos() {
   if (!clase) return sinClases();
   const lista = h("div", { class: "usuarios", id: "usuarios" });
   function pintarLista() {
-    const busca = E.buscar.trim().toLowerCase().replace(/\s+/g, "-");
     lista.textContent = "";
-    clase.usuarios.filter(function (u) { return !busca || u.usuario.indexOf(busca) >= 0; }).forEach(function (u) {
+    clase.usuarios.filter(function (u) { return casaConLaBusqueda(u, E.buscar); }).forEach(function (u) {
       lista.appendChild(h("button", { type: "button", class: "usuario", "data-usuario": u.usuario, "aria-pressed": u.usuario === E.usuario ? "true" : "false",
         onclick: function () { E.usuario = u.usuario; E.ficha = null; decir("", ""); pintar(); } }, [
-        figura(u), h("span", { class: "quien" }, [nombreDeUsuario(u.usuario), h("small", {}, etiquetasDe(u))]),
+        figura(u), h("span", { class: "quien" }, [nombreDeUsuario(u.usuario), inicialesDe(u), h("small", {}, etiquetasDe(u))]),
       ]));
     });
-    if (!lista.firstChild) lista.appendChild(h("p", { class: "suave" }, "Ningún usuario de esta clase empieza así."));
+    if (!lista.firstChild) lista.appendChild(h("p", { class: "suave" }, "Ningún usuario de esta clase empieza así, ni tiene esas iniciales."));
   }
   pintarLista();
   const elegido = clase.usuarios.filter(function (u) { return u.usuario === E.usuario; })[0];
@@ -208,19 +211,19 @@ function pestanaAlumnos() {
     h("h2", {}, ["Clase " + clase.grupo, h("small", {}, cuantosAlumnos(clase) + " · código " + clase.aula)]),
     elegirClase(),
     h("div", { class: "no-imprimir" }, [
-      h("label", { for: "buscar" }, "Toca un usuario, o búscalo"),
-      h("input", { type: "search", id: "buscar", value: E.buscar, placeholder: "por ejemplo, lin", autocomplete: "off",
+      h("label", { for: "buscar" }, "Toca un usuario, o búscalo (por usuario o por iniciales)"),
+      h("input", { type: "search", id: "buscar", value: E.buscar, placeholder: "por ejemplo, lin o agm", autocomplete: "off",
         oninput: function (ev) { E.buscar = ev.target.value; pintarLista(); } }),
     ]),
     lista,
-    elegido ? fichaDe(elegido) : h("p", { class: "ayuda" }, "Aquí no hay nombres: quién es cada usuario lo dice tu llave (la hoja del maestro que imprimiste con las tarjetas, o una hoja de cálculo tuya)."),
+    elegido ? fichaDe(elegido, clase) : h("p", { class: "ayuda" }, "Aquí no hay nombres. Las iniciales que pongas (en la ficha de cada alumno, o de golpe en «Clases y tarjetas» → «Poner iniciales») solo las ves tú, en el libro y en esta página: los juegos no las reciben nunca. Tu llave en papel sigue valiendo como copia."),
   ]);
 }
 // «25 alumnos y 2 tarjetas de reserva sin repartir»: las de reserva no se cuentan como alumnos.
 function cuantosAlumnos(c) {
   return plural(c.alumnos, "alumno", "alumnos") + (c.reservaSinRepartir ? " y " + plural(c.reservaSinRepartir, "tarjeta de reserva sin estrenar", "tarjetas de reserva sin estrenar") : "");
 }
-function fichaDe(u) {
+function fichaDe(u, clase) {
   const f = E.ficha, quien = nombreDeUsuario(u.usuario);
   const datos = [
     u.cambiada ? "Contraseña del " + diaLeido(u.cambiada) : "",
@@ -266,8 +269,9 @@ function fichaDe(u) {
     panel = banda("bien", f.texto, { id: "dicho" });
   }
   return h("div", { class: "ficha", id: "ficha" }, [
-    h("h3", {}, [quien + " ", h("small", { class: "tecla" }, u.usuario), " ", etiquetasDe(u)]),
+    h("h3", {}, [quien + " ", h("small", { class: "tecla" }, u.usuario), " ", inicialesDe(u, { id: "iniciales-de-la-ficha" }), " ", etiquetasDe(u)]),
     h("p", { class: "suave" }, datos),
+    u.estado === "pantalla" ? null : cajaDeInicialesDe(u, clase),
     h("div", { class: "botones no-imprimir" }, [
       boton("Dar una contraseña nueva", function () { E.ficha = { tipo: "confirmar-clave" }; pintar(); }, "principal", { id: "nueva-clave", disabled: E.ocupada }),
       boton("Desbloquear", function () {
@@ -281,6 +285,30 @@ function fichaDe(u) {
       boton("Borrar a este alumno", function () { E.ficha = { tipo: "confirmar-borrar" }; pintar(); }, "peligro", { id: "borrar-alumno", disabled: E.ocupada }),
     ]),
     panel,
+  ]);
+}
+// Escribir o quitar las iniciales de un alumno, desde su ficha.
+function cajaDeInicialesDe(u, clase) {
+  if (!E.inicialesDeFicha || E.inicialesDeFicha.usuario !== u.usuario) E.inicialesDeFicha = { usuario: u.usuario, texto: u.iniciales || "" };
+  const escrito = E.inicialesDeFicha;
+  const pega = h("p", { class: "banda mal", role: "alert", hidden: true, id: "pega-de-iniciales" });
+  function guardar(valor) {
+    const limpias = inicialesLimpias(valor);
+    pega.hidden = limpias !== null;
+    pega.textContent = limpias === null ? "Eso no son unas iniciales: solo letras, puntos y espacios, hasta 12 (por ejemplo, A.G.M.)." : "";
+    if (limpias === null) return;
+    ordenar("ponerIniciales", { aula: clase.aula, lista: [{ usuario: u.usuario, iniciales: limpias }] }, function () {
+      E.inicialesDeFicha = null;
+      E.ficha = { tipo: "dicho", texto: limpias ? "Iniciales de " + u.usuario + " guardadas." : "Iniciales de " + u.usuario + " quitadas." };
+    });
+  }
+  return h("div", { class: "campos no-imprimir caja-de-iniciales" }, [
+    h("div", {}, [h("label", { for: "iniciales-ficha" }, "Iniciales (solo las ves tú)"),
+      h("input", { type: "text", id: "iniciales-ficha", size: 12, maxlength: 12, value: escrito.texto, placeholder: "A.G.M.", autocomplete: "off", autocapitalize: "characters", spellcheck: "false",
+        oninput: function (ev) { escrito.texto = ev.target.value; } })]),
+    boton("Guardar las iniciales", function () { guardar(escrito.texto); }, "", { id: "guardar-iniciales", disabled: E.ocupada }),
+    u.iniciales ? boton("Quitarlas", function () { guardar(""); }, "pequeno", { id: "quitar-iniciales", disabled: E.ocupada }) : null,
+    pega,
   ]);
 }
 function avisoDeBorrado() {
@@ -351,6 +379,7 @@ function cajaDeClase(c) {
   let panel = null;
   if (p && p.tipo === "enlaces") panel = panelDeEnlaces(c, p);
   if (p && p.tipo === "anadir") panel = panelDeAnadir(c, p);
+  if (p && p.tipo === "iniciales") panel = panelDeIniciales(c, p);
   if (p && p.tipo === "regenerar") {
     panel = banda("ojo", [
       h("p", { id: "pregunta-regenerar" }, "Voy a dar contraseñas nuevas a toda la clase " + c.grupo + ". Los usuarios no cambian: cada niño sigue siendo el mismo usuario, con otra contraseña. Las tarjetas anteriores dejarán de valer y todos tendrán que volver a entrar. Las tarjetas nuevas NO llevan número: se reparten por USUARIO, mirando tu llave. ¿Sigo?"),
@@ -396,6 +425,7 @@ function cajaDeClase(c) {
     h("div", { class: "botones no-imprimir" }, [
       boton("Enlaces de esta clase", abrir("enlaces", { puerta: E.puerta, juego: E.juegoDeEnlaces, resultado: null }), "", { "data-accion": "enlaces" }),
       boton("Añadir alumnos", abrir("anadir", { cuantos: 1 }), "", { "data-accion": "anadir" }),
+      boton("Poner iniciales", abrir("iniciales", { texto: lineasDeIniciales(c.usuarios), vista: null }), "", { "data-accion": "iniciales" }),
       boton("Tarjetas nuevas para toda la clase", abrir("regenerar"), "", { "data-accion": "regenerar" }),
       boton("Desbloquear toda la clase", function () {
         ordenar("desbloquearClase", { aula: c.aula }, function (n) { decir("bien", "Desbloqueados los " + n + " usuarios de la clase " + c.grupo + "."); });
@@ -403,6 +433,51 @@ function cajaDeClase(c) {
       boton("Quitar esta clase", abrir("quitar"), "peligro", { "data-accion": "quitar" }),
     ]),
     panel,
+  ]);
+}
+// «Poner iniciales» a toda una clase de una vez: una línea por alumno, con su usuario y sus iniciales. Primero se ve
+// qué va a cambiar (y qué líneas no se entienden) y después se confirma.
+function panelDeIniciales(c, p) {
+  const v = p.vista;
+  const caja = h("textarea", { id: "lineas-de-iniciales-" + c.aula, "data-iniciales": "lineas", rows: 8, spellcheck: "false", autocomplete: "off", value: p.texto,
+    oninput: function (ev) { p.texto = ev.target.value; if (p.vista) { p.vista = null; pintar(); } } });
+  let vista = null;
+  if (v) {
+    vista = h("div", { "data-iniciales": "vista" }, [
+      v.cambios.length ? h("div", { class: "tabla-ancha" }, h("table", { class: "tabla-de-iniciales" }, [
+        h("thead", {}, h("tr", {}, [h("th", {}, "Usuario"), h("th", {}, "Antes"), h("th", {}, "Ahora")])),
+        h("tbody", {}, v.cambios.map(function (x) {
+          return h("tr", { "data-usuario": x.usuario }, [h("td", { class: "tecla" }, x.usuario), h("td", { class: "suave" }, x.antes || "—"),
+            h("td", {}, x.ahora ? h("span", { class: "iniciales" }, x.ahora) : h("span", { class: "etiqueta mal" }, "se quitan"))]);
+        })),
+      ])) : h("p", { "data-iniciales": "nada" }, "No cambia nada."),
+      v.iguales ? h("p", { class: "suave" }, plural(v.iguales, "alumno se queda", "alumnos se quedan") + " igual.") : null,
+      v.malas.length ? banda("ojo", [
+        h("p", {}, plural(v.malas.length, "línea no se entiende y no se guarda:", "líneas no se entienden y no se guardan:")),
+        h("ul", { "data-iniciales": "malas" }, v.malas.map(function (m) { return h("li", {}, "Línea " + m.linea + " («" + m.texto + "»): " + m.motivo); })),
+      ]) : null,
+      v.cambios.length ? h("div", { class: "botones" }, [
+        boton("Sí, guardar " + plural(v.cambios.length, "cambio", "cambios"), function () {
+          const cambios = v.cambios;
+          ordenar("ponerIniciales", { aula: c.aula, lista: cambios.map(function (x) { return { usuario: x.usuario, iniciales: x.ahora }; }) }, function (r) {
+            E.panelDeClase = null;
+            decir("bien", "Clase " + c.grupo + ": " + [r.puestas ? plural(r.puestas, "alumno con iniciales nuevas", "alumnos con iniciales nuevas") : "", r.borradas ? plural(r.borradas, "alumno sin iniciales", "alumnos sin iniciales") : ""].filter(Boolean).join(" y ") + ". Las verás en «Alumnos y contraseñas», en «Quién ha jugado» y, al actualizar el resumen, en «Resumen» y «Para Séneca».");
+          });
+        }, "principal", { "data-accion": "guardar-iniciales", disabled: E.ocupada }),
+        boton("Seguir cambiando", function () { p.vista = null; pintar(); }),
+      ]) : null,
+    ]);
+  }
+  return h("div", { class: "ficha no-imprimir", "data-panel": "iniciales" }, [
+    h("label", { for: "lineas-de-iniciales-" + c.aula }, "Una línea por alumno: el usuario y sus iniciales"),
+    caja,
+    h("p", { class: "ayuda" }, "Escribe las iniciales detrás de cada usuario (por ejemplo, «ardilla-87 A.G.M.»), o borra todo y pega tus líneas desde tu llave. Una línea con el usuario solo le quita las iniciales. Solo letras, puntos y espacios, hasta 12. Solo las ves tú: los juegos no las reciben nunca."),
+    v ? null : h("div", { class: "botones" }, [
+      boton("Ver qué cambia", function () { p.vista = leerLineasDeIniciales(p.texto, c.usuarios); pintar(); }, "principal", { "data-accion": "ver-iniciales" }),
+      boton("Cancelar", function () { E.panelDeClase = null; pintar(); }),
+    ]),
+    vista,
+    v ? h("div", { class: "botones" }, [boton("Cancelar", function () { E.panelDeClase = null; pintar(); })]) : null,
   ]);
 }
 function panelDeAnadir(c, p) {
@@ -504,7 +579,7 @@ function formularioDeClaseNueva(primera) {
     ]),
     pega,
     pregunta,
-    h("p", { class: "ayuda" }, "Sin nombres de alumnos ni del colegio: el nombre de cada niño lo escribes tú a mano en el papel, no aquí. El grupo tiene que ser un grupo-clase entero, nunca un grupo de apoyo o de refuerzo. Para probar, llama al grupo PRUEBA. Con alumnado real, solo con el permiso de la dirección y la nota a las familias ya hechos."),
+    h("p", { class: "ayuda" }, "Sin nombres de alumnos ni del colegio: el nombre de cada niño lo escribes tú a mano en el papel, no aquí. Si quieres, después le pones a cada usuario sus iniciales con «Poner iniciales» (solo las ves tú). El grupo tiene que ser un grupo-clase entero, nunca un grupo de apoyo o de refuerzo. Para probar, llama al grupo PRUEBA. Con alumnado real, solo con el permiso de la dirección y la nota a las familias ya hechos."),
   ]);
 }
 
@@ -514,7 +589,12 @@ function vistaDeTarjetas() {
   const dicho = h("p", { class: "suave", role: "status", id: "dicho-llave" });
   const conClave = h("input", { type: "checkbox", id: "con-clave" });
   const como = titulosDeTarjetas(t);
-  const todas = t.tarjetas.map(function (x, i) { return { titulo: como.titulos[i], usuario: x.usuario, clave: x.clave }; });
+  // Las iniciales que ya tengan (con «Tarjetas nuevas para toda la clase» los usuarios son los de antes): van en la
+  // línea «Es de:» de la tarjeta y en la hoja del maestro.
+  const deLaClase = {};
+  ((E.libro.clases || []).filter(function (c) { return c.aula === t.aula; })[0] || { usuarios: [] }).usuarios.forEach(function (u) { deLaClase[u.usuario] = u.iniciales || ""; });
+  const todas = t.tarjetas.map(function (x, i) { return { titulo: como.titulos[i], usuario: x.usuario, clave: x.clave, iniciales: deLaClase[x.usuario] || "" }; });
+  const conIniciales = todas.some(function (x) { return x.iniciales; });
   // Para leer «Quién ha jugado» con la hoja de papel en la mano: los mismos usuarios, por orden alfabético, con su número de tarjeta.
   const porUsuario = como.numeradas ? t.tarjetas.slice().sort(function (a, b) { return a.usuario < b.usuario ? -1 : 1; }) : [];
   if (t.pantalla) todas.push({ titulo: "Pantalla de la clase", usuario: t.pantalla.usuario, clave: t.pantalla.clave, pantalla: true });
@@ -525,22 +605,22 @@ function vistaDeTarjetas() {
         h("div", { class: "arriba" }, [h("span", {}, x.titulo), h("span", {}, "Clase " + grupo)]),
         h("p", { class: "dato" }, [h("span", {}, "Usuario"), h("b", { class: "t-usuario" }, x.usuario)]),
         h("p", { class: "dato" }, [h("span", {}, "Contraseña"), h("b", { class: "t-clave" }, x.clave)]),
-        h("div", { class: "mano" }, [x.pantalla ? "Para la pizarra digital" : "Es de:", x.pantalla ? null : h("i", {})]),
+        h("div", { class: "mano" }, [x.pantalla ? "Para la pizarra digital" : "Es de:", x.pantalla ? null : h("i", { class: "t-iniciales" }, x.iniciales)]),
         h("p", { class: "pie" }, [x.pantalla ? "Solo sirve para lo que se juega en la pizarra." : "No se la enseñes a nadie. Si la pierdes, díselo a tu maestro.", h("span", { class: "t-puerta" })]),
       ]);
     })),
     h("div", { class: "copia-del-maestro", id: "copia-del-maestro" }, [
       h("h3", {}, "Hoja del maestro · clase " + grupo + " (código " + t.aula + ")" + (t.anadidos ? " · alumnos añadidos" : "") + " · " + diaLeido(E.libro.hoy) + " de " + String(E.libro.hoy).slice(0, 4)),
       h("table", {}, [
-        h("thead", {}, h("tr", {}, [como.numeradas ? h("th", {}, "Tarjeta") : null, h("th", {}, "Usuario"), h("th", {}, "Contraseña"), h("th", {}, "N.º de lista o nombre (a mano)")])),
+        h("thead", {}, h("tr", {}, [como.numeradas ? h("th", {}, "Tarjeta") : null, h("th", {}, "Usuario"), conIniciales ? h("th", {}, "Iniciales") : null, h("th", {}, "Contraseña"), h("th", {}, "N.º de lista o nombre (a mano)")])),
         h("tbody", {}, todas.map(function (x) {
-          return h("tr", {}, [como.numeradas ? h("td", {}, x.titulo) : null, h("td", { class: "tecla" }, x.usuario), h("td", { class: "tecla" }, x.clave), h("td", { class: "a-mano" }, x.pantalla ? "pizarra digital" : "")]);
+          return h("tr", {}, [como.numeradas ? h("td", {}, x.titulo) : null, h("td", { class: "tecla" }, x.usuario), conIniciales ? h("td", { class: "h-iniciales" }, x.iniciales) : null, h("td", { class: "tecla" }, x.clave), h("td", { class: "a-mano" }, x.pantalla ? "pizarra digital" : "")]);
         })),
       ]),
       h("p", { id: "pie-de-la-hoja" }, como.pie),
       porUsuario.length ? h("div", { class: "indice-por-usuario", id: "indice-por-usuario" }, [
         h("h4", {}, "Los mismos usuarios, por orden alfabético (para buscar a quien veas en la página)"),
-        h("ol", {}, porUsuario.map(function (x) { return h("li", {}, [h("span", { class: "tecla" }, x.usuario), " → tarjeta " + x.tarjeta]); })),
+        h("ol", {}, porUsuario.map(function (x) { return h("li", {}, [h("span", { class: "tecla" }, x.usuario), deLaClase[x.usuario] ? " " + deLaClase[x.usuario] : "", " → tarjeta " + x.tarjeta]); })),
       ]) : null,
     ]),
   ]);
@@ -610,6 +690,9 @@ function pestanaJugado() {
     return a.usuario < b.usuario ? -1 : 1;
   });
   const avisos = E.libro.avisos.filter(function (a) { return !a.aula || a.aula === clase.aula; }).slice(0, 8);
+  // Las iniciales las pone la página junto al usuario de cada aviso: en la pestaña «Avisos» del libro no están.
+  const porUsuario = {};
+  clase.usuarios.forEach(function (u) { porUsuario[u.usuario] = u; });
   return h("div", {}, [
     h("div", { class: "caja" }, [
       h("h2", {}, ["Quién ha jugado · clase " + clase.grupo, h("small", {}, "hoy es " + diaLeido(hoy))]),
@@ -624,7 +707,7 @@ function pestanaJugado() {
         h("thead", {}, h("tr", {}, [h("th", {}, "Usuario"), h("th", {}, "Última vez"), h("th", {}, "Dónde"), h("th", {}, "Último guardado de hoy"), h("th", { class: "num" }, "Días (7 días)"), h("th", { class: "num" }, "Minutos en el aula (7 días)"), h("th", {}, "Juegos (30 días)")])),
         h("tbody", {}, alumnos.map(function (u) {
           return h("tr", { class: u.ultimoDia ? "" : "sin-jugar", "data-usuario": u.usuario }, [
-            h("td", {}, [nombreDeUsuario(u.usuario), " ", etiquetasDe(u)]),
+            h("td", {}, [nombreDeUsuario(u.usuario), " ", inicialesDe(u), " ", etiquetasDe(u)]),
             h("td", { class: "ultima" }, haceCuanto(u.ultimoDia, hoy)),
             h("td", {}, u.ultimoDia ? (u.ultimoDonde === "aula" ? "en el aula" : "en casa") : ""),
             h("td", { class: "guardado-hoy" }, u.guardadoHoy ? "a las " + u.guardadoHoy : ""),
@@ -635,14 +718,14 @@ function pestanaJugado() {
         })),
       ])),
       h("p", { class: "ayuda", id: "ayuda-del-timbre" }, "Al final de la clase, pulsa «Actualizar» y mira la columna «Último guardado de hoy»: es la hora a la que llegó al libro lo último de cada uno desde el aula. Quien haya jugado y tenga una hora de hace varios minutos, o ninguna, puede tener algo sin subir: que no cierre hasta que su pantalla diga «Guardado ✔» o «Todo guardado ✔ Ya puedes cerrar»."),
-      h("p", { class: "ayuda" }, "Sale de la pestaña «Sesiones» del libro. De lo que se juega en casa solo se guarda el día: ni minutos ni hora. Quién es cada usuario lo dice tu llave. Las notas están en las pestañas «Notas», «Resumen» y «Para Séneca» del libro."),
+      h("p", { class: "ayuda" }, "Sale de la pestaña «Sesiones» del libro. De lo que se juega en casa solo se guarda el día: ni minutos ni hora. Quién es cada usuario lo dicen sus iniciales, si las has puesto, o tu llave. Las notas están en las pestañas «Notas», «Resumen» y «Para Séneca» del libro."),
     ]),
     h("div", { class: "caja" }, [
       h("h2", {}, "Avisos recientes del programa"),
       avisos.length ? h("div", { class: "tabla-ancha" }, h("table", { id: "avisos" }, [
         h("thead", {}, h("tr", {}, [h("th", {}, "Día"), h("th", {}, "Usuario"), h("th", {}, "Qué ha pasado"), h("th", { class: "num" }, "Veces")])),
         h("tbody", {}, avisos.map(function (a) {
-          return h("tr", {}, [h("td", {}, diaLeido(a.fecha)), h("td", {}, nombreDeUsuario(a.usuario)), h("td", {}, a.detalle + (a.juego ? " (" + nombreDeJuego(a.juego) + ")" : "")), h("td", { class: "num" }, a.veces)]);
+          return h("tr", {}, [h("td", {}, diaLeido(a.fecha)), h("td", {}, [nombreDeUsuario(a.usuario), " ", inicialesDe(porUsuario[a.usuario])]), h("td", {}, a.detalle + (a.juego ? " (" + nombreDeJuego(a.juego) + ")" : "")), h("td", { class: "num" }, a.veces)]);
         })),
       ])) : h("p", { class: "suave" }, "No hay avisos de esta clase. Aquí salen los bloqueos por contraseñas falladas y lo que el programa no ha querido guardar."),
     ]),

@@ -221,3 +221,22 @@ test("las funciones de la página no añaden nada a la puerta pública", () => {
     assert.equal(m.pedir({ v: 3, accion, orden: "nuevaClave", datos: { usuario: m.clase.tarjetas[0].usuario } }).error, "formato", accion);
   }
 });
+
+test("orden: poner iniciales desde la página, y la página las lee junto al usuario (la puerta no)", () => {
+  const m = libroConClase();
+  const [a, b] = m.clase.tarjetas.map(t => t.usuario);
+  const r = m.gs.llamar("maestroOrden", "ponerIniciales", { aula: m.clase.aula, lista: [{ usuario: a, iniciales: "e.f." }, { usuario: b, iniciales: "G H" }] });
+  assert.equal(r.ok, true);
+  assert.equal(r.resultado.puestas, 2);
+  const usuarios = m.gs.llamar("maestroLeer").resultado.clases[0].usuarios;
+  assert.equal(usuarios.find(u => u.usuario === a).iniciales, "E.F.");
+  assert.equal(usuarios.find(u => u.usuario === b).iniciales, "G H");
+  // Un error se dice con una frase, sin repetir lo tecleado.
+  const mal = m.gs.llamar("maestroOrden", "ponerIniciales", { aula: m.clase.aula, lista: [{ usuario: a, iniciales: "Ana-Inventada" }] });
+  assert.equal(mal.ok, false);
+  assert.match(mal.mensaje, /no valen/);
+  assert.ok(!/Ana/.test(mal.mensaje));
+  // La puerta no las da.
+  assert.ok(!JSON.stringify(m.pedir({ v: 3, accion: "lista", aula: m.clase.aula, credencial: m.credencial() })).includes("E.F."));
+  assert.ok(!JSON.stringify(m.entrar(1)).includes("E.F."));
+});

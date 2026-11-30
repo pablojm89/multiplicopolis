@@ -1,0 +1,10 @@
+# Guías de sesión
+
+Guías para **una sesión de Claude** que Pablo abre en su ordenador (aplicación de escritorio, con los conectores de Google Drive y de Notion) para hacer, con él al lado, un trabajo de Google o de Notion. No sustituyen a la guía humana, [`../GUIA-DE-MONTAJE.md`](../GUIA-DE-MONTAJE.md): la siguen y dicen cómo conducirla.
+
+| Guía | Para qué | Cuándo |
+|---|---|---|
+| [`MONTAR-EL-CUADERNO.md`](MONTAR-EL-CUADERNO.md) | Montar el cuaderno en Google paso a paso: comprobar la cuenta, crear el libro, pegar los dos programas, «Preparar», publicar la puerta, la prueba de quince minutos, las clases, las tarjetas, las iniciales y los enlaces | Cuando Pablo diga «vamos a montar el cuaderno» |
+| [`PASAR-NOTAS-A-NOTION.md`](PASAR-NOTAS-A-NOTION.md) | Pasar notas del libro al Notion privado de Pablo, con las iniciales | Cuando Pablo lo pida |
+
+Reglas comunes: ningún secreto, dirección, enlace, contraseña, usuario real ni inicial en el repositorio; confirmar con Pablo antes de cambiar su Drive o su Notion; parar ante cualquier error de permisos.

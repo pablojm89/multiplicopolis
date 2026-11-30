@@ -2,7 +2,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { nombreDeUsuario, tablaDe, soloColumnas, diasEntre, diaLeido, haceCuanto, resumenDelLibro, pegaDeClaseNueva, textoParaLaLlave,
-  esPuertaDeAlumnos, finalDeLaPuerta, COLUMNAS_QUE_SE_LEEN, PASOS_PARA_BORRAR_EL_CURSO, ANIMALES_CON_TILDE, bloqueadoHasta, avisosDeClaseNueva, titulosDeTarjetas, estadoDeFechas } from "../vista.js";
+  esPuertaDeAlumnos, finalDeLaPuerta, COLUMNAS_QUE_SE_LEEN, PASOS_PARA_BORRAR_EL_CURSO, ANIMALES_CON_TILDE, bloqueadoHasta, avisosDeClaseNueva, titulosDeTarjetas, estadoDeFechas,
+  inicialesLimpias, casaConLaBusqueda, lineasDeIniciales, leerLineasDeIniciales } from "../vista.js";
+import { inicialesLimpias as inicialesDelPrograma } from "../../nucleo/utiles.js";
 import { nombreDeUsuario as nombreEnElJuego } from "../../cliente/cuaderno.js";
 import { ANIMALES } from "../../nucleo/palabras.js";
 import { direccionDePruebas, elegirConexion, conexionDePruebas, conexionDeLaHoja } from "../conexion.js";
@@ -136,7 +138,7 @@ test("el resumen del libro: clases, usuarios y quién ha jugado", () => {
   const [quinto, tercero] = r.clases;
   assert.deepEqual(quinto.usuarios.map(u => u.usuario), ["lince-27", "nutria-52", "pantalla-5b", "zorro-61"]);   // por orden alfabético, no el de la hoja
   const lince = quinto.usuarios[0], nutria = quinto.usuarios[1];
-  assert.deepEqual({ ...lince }, { usuario: "lince-27", estado: "activo", figura: 4, alta: "2026-12-01", cambiada: "2026-12-01", cerrado: "",
+  assert.deepEqual({ ...lince }, { usuario: "lince-27", iniciales: "", estado: "activo", figura: 4, alta: "2026-12-01", cambiada: "2026-12-01", cerrado: "",
     bloqueadoHasta: "09:47 (desde el aula)", guardadoHoy: "10:52",
     ultimoDia: "2027-01-12", ultimoDonde: "aula", diasEnTotal: 3, dias7: 2, minutos7: 44, juegos: ["lalupa", "verbopolis"] });
   // «Último guardado de hoy»: la hora más tardía a la que llegó algo suyo desde el aula. Lo de casa llega sin hora y no cuenta.
@@ -293,4 +295,68 @@ test("la conexión de pruebas dice con una frase que el servidor no está", asyn
   await assert.rejects(c.leer(), /No hay conexión con el servidor de pruebas/);
   const c2 = conexionDePruebas("http://127.0.0.1:9", async () => ({ ok: true, json: async () => ({ ok: false, mensaje: "Una clase tiene entre 1 y 40 alumnos." }) }));
   await assert.rejects(c2.orden("nuevaClase", {}), /entre 1 y 40/);
+});
+
+/* ── Las iniciales (decisión de Pablo del 30-11-2026). Todas inventadas. ── */
+test("las iniciales: la página y el programa de la hoja aceptan y limpian exactamente lo mismo", () => {
+  const casos = ["A.G.M.", " a.g.m. ", "ñ ü", "Á.É.Í.Ó.Ú.", "A  B\tC", "AB", "A", "", "   ", null, undefined, 7, "A.G.2", "=A", "A-B", "...", ". .",
+    "ABCDEFGHIJKL", "ABCDEFGHIJKLM", "Ana García", "ß", "Ç", "A\u0301.B.", "Ö", "Ana\nMaría"];
+  for (const c of casos) assert.equal(inicialesLimpias(c), inicialesDelPrograma(c), JSON.stringify(c));
+  assert.equal(inicialesLimpias(" a.g.m. "), "A.G.M.");
+  assert.equal(inicialesLimpias("A\u0301.B."), "Á.B.", "una tilde escrita aparte se junta");
+  assert.equal(inicialesLimpias("ABCDEFGHIJKLM"), null, "trece son demasiadas");
+  assert.equal(inicialesLimpias("ß"), null, "una letra que en mayúsculas serían dos no se cuela");
+  assert.equal(inicialesLimpias(""), "");
+});
+
+test("las iniciales: se leen de «Alumnos» y van junto a cada usuario", () => {
+  assert.ok(COLUMNAS_QUE_SE_LEEN.Alumnos.includes("iniciales"));
+  const r = resumenDelLibro({
+    Clases: [["aula", "curso", "estado"], ["5B-k7m2", "5", "abierta"]],
+    Alumnos: [["usuario", "iniciales", "aula", "estado"], ["lince-27", "A.G.M.", "5B-k7m2", "activo"], ["nutria-52", "", "5B-k7m2", "activo"]],
+  }, "2027-01-12");
+  assert.deepEqual(r.clases[0].usuarios.map(u => [u.usuario, u.iniciales]), [["lince-27", "A.G.M."], ["nutria-52", ""]]);
+});
+
+test("las iniciales: buscar un alumno por su usuario o por sus iniciales", () => {
+  const u = { usuario: "buho-52", iniciales: "Ñ.A.G." };
+  for (const b of ["", "bu", "búho", "Búho 52", "buho-52", "ñag", "Ñ.A", "nag", "a.g"]) assert.equal(casaConLaBusqueda(u, b), true, b);
+  for (const b of ["lin", "zzz", "52 buho", "x.y"]) assert.equal(casaConLaBusqueda(u, b), false, b);
+  assert.equal(casaConLaBusqueda({ usuario: "lince-27", iniciales: "" }, "."), false, "un punto solo no casa con todo");
+});
+
+test("las iniciales: la caja de una clase se abre con una línea por alumno, sin la pantalla ni los de baja", () => {
+  const usuarios = [{ usuario: "zorro-61", iniciales: "" }, { usuario: "lince-27", iniciales: "A.G.M." }, { usuario: "pantalla-5b", estado: "pantalla" }, { usuario: "oso-11", estado: "baja" }];
+  assert.equal(lineasDeIniciales(usuarios), "lince-27 A.G.M.\nzorro-61");
+});
+
+test("las iniciales: lo que se pega en «Poner iniciales» se entiende de varias formas y dice lo que no entiende", () => {
+  const clase = [{ usuario: "ardilla-87", iniciales: "" }, { usuario: "lince-27", iniciales: "B.C." }, { usuario: "buho-52", iniciales: "" },
+    { usuario: "zorro-61", iniciales: "D.E." }, { usuario: "nutria-14", iniciales: "" }, { usuario: "pantalla-5b", iniciales: "", estado: "pantalla" }];
+  const texto = [
+    "ardilla-87 a.g.m.",          // usuario e iniciales
+    "B.C.\tlince-27",             // al revés y con tabulador: igual que antes
+    "Búho 52: Ñ. Ü.",             // como se lee en la página
+    "zorro-61",                   // solo el usuario: se le quitan
+    "3\tnutria-14\t5B-k7m2abcd",  // de la llave, sin iniciales: no se toca
+    "gato-99 X.Y.",               // no es de la clase
+    "hola",                       // no se entiende
+    "pantalla-5b P",              // la pantalla no lleva
+    "nutria-14 Ana García López", // demasiado largas
+    "",
+  ].join("\n");
+  const r = leerLineasDeIniciales(texto, clase);
+  assert.deepEqual(r.cambios.map(c => [c.usuario, c.antes, c.ahora]), [["ardilla-87", "", "A.G.M."], ["buho-52", "", "Ñ. Ü."], ["zorro-61", "D.E.", ""]]);
+  assert.equal(r.iguales, 1);
+  assert.deepEqual(r.malas.map(x => x.linea), [5, 6, 7, 8, 9]);
+  assert.match(r.malas[0].motivo, /No veo las iniciales de nutria-14/);
+  assert.match(r.malas[1].motivo, /gato-99 no es de esta clase/);
+  assert.match(r.malas[2].motivo, /No encuentro ningún usuario/);
+  assert.match(r.malas[3].motivo, /pantalla/);
+  assert.match(r.malas[4].motivo, /no valen/);
+  // Un usuario dos veces con iniciales distintas no se cambia; dos veces iguales, sí.
+  const dos = leerLineasDeIniciales("ardilla-87 A\nardilla-87 B\nbuho-52 C\nbuho-52 c", clase);
+  assert.deepEqual(dos.cambios.map(c => c.usuario), ["buho-52"]);
+  assert.match(dos.malas[0].motivo, /sale dos veces/);
+  assert.equal(leerLineasDeIniciales("ardilla-87 lince-27 X", clase).malas[0].motivo, "Hay dos usuarios en la misma línea.");
 });
