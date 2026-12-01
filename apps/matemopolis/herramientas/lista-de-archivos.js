@@ -29,6 +29,7 @@
 //      cada programa, lo que una página pone en «src» y «href», los «url()» de una hoja de
 //      estilos y cualquier ruta escrita entera entre comillas que lleve a un archivo que existe
 //      (así entran los datos: '../../datos/economia.json').
+// Lo que no entra aunque esté ahí: lo de «aparte» (el modo con dibujos, que el piloto no usa).
 // Una ruta montada a trozos no se puede seguir: la prueba avisa si alguien la escribe.
 
 import fs from 'node:fs';
@@ -49,6 +50,10 @@ export const PROTOTIPO = Object.freeze({
   // Carpetas que no son del juego: herramientas de Node, pruebas y las capturas de pantalla
   // que se guardan al revisar el prototipo (cuatro megas que ningún ordenador tiene que bajarse).
   fuera: Object.freeze(['herramientas', 'pruebas', 'capturas']),
+  // Archivos del juego que la copia sin internet NO lleva: los del modo con dibujos
+  // (prototipo/?dibujos), que el piloto no usa. Sin red y con «?dibujos», ui/con-dibujos.js no
+  // los encuentra y el juego sigue sin dibujos. Así la descarga del piloto no crece.
+  aparte: Object.freeze(['prototipo/ui/dibujos.js', 'prototipo/ui/dibujos.css']),
 });
 
 // Lo que un navegador puede pedir. Lo demás (apuntes, copias de trabajo) no entra en la lista.
@@ -164,7 +169,8 @@ function recorrer(raiz, carpeta, fuera) {
 export function listar(raiz = RAIZ, config = PROTOTIPO) {
   const existe = (ruta) => ruta === config.version || (fs.existsSync(path.join(raiz, ruta)) && fs.statSync(path.join(raiz, ruta)).isFile());
   const vistos = new Set();
-  const cola = [...recorrer(raiz, config.carpeta, config.fuera), config.version];
+  const aparte = new Set(config.aparte ?? []);
+  const cola = [...recorrer(raiz, config.carpeta, config.fuera).filter((ruta) => !aparte.has(ruta)), config.version];
   const pegas = [];
   while (cola.length > 0) {
     const archivo = cola.pop();
@@ -194,7 +200,7 @@ export function listar(raiz = RAIZ, config = PROTOTIPO) {
         if (obligada) pegas.push(`${archivo} carga «${ruta}», que es una herramienta y no va al navegador`);
         continue;
       }
-      if (!esDelNavegador(destino)) continue;
+      if (!esDelNavegador(destino) || aparte.has(destino)) continue;
       if (!vistos.has(destino)) cola.push(destino);
     }
   }

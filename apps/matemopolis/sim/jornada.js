@@ -345,8 +345,9 @@ export function crearHilo({ economia, prototipo, textos, regla, generadores = GE
    * Sesión nueva, en la portada. No pide alias ni nombre: solo el número de puesto.
    *   puesto, semilla (un entero: de ella salen todas las cuentas), fecha 'AAAA-MM-DD', ahoraMs
    *   ventana { ancho, alto } y navegador { familia, version }, si se saben
+   *   dibujos: true si se juega con los dibujos (prototipo/?dibujos): queda en la cabecera
    */
-  function nueva({ puesto, semilla, fecha, ahoraMs, ventana, navegador, sesion_id = null }) {
+  function nueva({ puesto, semilla, fecha, ahoraMs, ventana, navegador, sesion_id = null, dibujos = false }) {
     const { desde, hasta } = P.sesion.puestos;
     if (!Number.isInteger(puesto) || puesto < desde || puesto > hasta) throw new Error(`El puesto es un número del ${desde} al ${hasta} y ha llegado «${puesto}»`);
     if (!Number.isInteger(semilla)) throw new Error(`La sesión pide una semilla entera y ha llegado «${semilla}»`);
@@ -360,6 +361,8 @@ export function crearHilo({ economia, prototipo, textos, regla, generadores = GE
     // Seis letras o cifras al azar, que pone la pantalla: separan dos sesiones del mismo puesto.
     // No dicen nada de nadie, y las cuentas siguen saliendo de la semilla.
     if (sesion_id) cabecera.sesion = sesion_id;
+    // Una sesión con los dibujos es para ver cómo queda, no un niño del piloto: lo dice la cabecera.
+    if (dibujos === true) cabecera.dibujos = true;
     return {
       hilo: VERSION_DEL_HILO,
       puesto,

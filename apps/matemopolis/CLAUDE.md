@@ -25,6 +25,8 @@ tras un corte, final), `pantalla-datos.js` (la puerta del maestro: `#datos`), `p
 (la otra puerta del maestro: `#saltar`), `guardado.js`, `pestana-unica.js`, `que-hacer.js`
 (¿ofrece el juego algo que hacer ahora?), `textos.js`.
 
+**Con dibujos:** `prototipo/?dibujos` juega el mismo prototipo vestido con el arte aprobado de `arte/` (`ui/con-dibujos.js` decide y conserva `?dibujos` entre páginas; `ui/dibujos.js` y `ui/dibujos.css`, solo con él). Marca `dibujos: true` en la cabecera, también si se sigue con `?dibujos` una partida empezada sin ellos, y no se desmarca (analizar-piloto.js aparta esas sesiones y `#datos` lo dice). Ni el arte ni `ui/dibujos.js`/`.css` entran en `sw.js` (`aparte` en `lista-de-archivos.js`): sin red se juega sin dibujos o con sus huecos. Se prueba con `jugar.js --dibujos` (y `--sin-arte`) en un árbol con `arte/*.webp`.
+
 ## Lo que hay que saber antes de tocar el hilo o las pantallas
 
 - **El reloj de cada fase arranca con el «Seguir» de su lámina** (acción `empezar-fase`): la

@@ -225,6 +225,8 @@ export function medidasDe(leido, nombre = '') {
     sesion: cabecera.sesion ?? null,
     fecha: cabecera.fecha,
     version_juego: cabecera.version_juego,
+    // Jugada con los dibujos (prototipo/?dibujos): una prueba de cómo se ve, no un niño del piloto.
+    dibujos: cabecera.dibujos === true,
     sucesos: sucesos.length,
     fases,
     termino: fases.includes('terminar'),
@@ -620,10 +622,14 @@ export function analizar(archivos, { fecha = null } = {}) {
   // Intros sobre «Descargar») es un solo niño: se usa el archivo más largo, sin ruido.
   const porSesion = new Map();
   const fantasmas = [];
+  const conDibujos = []; // las jugadas con «?dibujos»: se apartan
   for (const a of archivos) {
     if (a.error) { avisos.push(`${a.nombre}: ${a.error}. No entra en la tabla.`); continue; }
     const m = medidasDe(a.leido, a.nombre);
     if (!m.sirve) { avisos.push(`${a.nombre}: no es un archivo del piloto (${m.pegas.slice(0, 2).join('; ')}). No entra en la tabla.`); continue; }
+    // Una sesión jugada con los dibujos (su cabecera lo dice) es de quien probaba cómo se ve el
+    // juego: el piloto se juega sin dibujos. No entra en la tabla, y se dice arriba.
+    if (m.dibujos) { conDibujos.push(m); continue; }
     if (a.otro_nombre) avisos.push(`${a.nombre}: no se llama como los archivos del piloto (matemopolis-piloto-P…), pero lo es. Entra en la tabla.`);
     if (m.pegas.length) avisos.push(`${a.nombre}: ${m.pegas.length} pegas al repasarlo (la primera: ${m.pegas[0]}). Entra en la tabla; conviene mirarlo.`);
     for (const aviso of m.avisos) avisos.push(`${a.nombre}: ${aviso}.`);
@@ -670,11 +676,14 @@ export function analizar(archivos, { fecha = null } = {}) {
     todos.push(...sesiones);
   }
   const puestos = todos.sort((a, b) => a.puesto - b.puesto || nombreDe(a).localeCompare(nombreDe(b)));
+  if (conDibujos.length) {
+    urgentes.push(`**SESIONES CON DIBUJOS.** No entran en la tabla, porque se jugaron con los dibujos (prototipo/?dibujos), que no son los del piloto: ${conDibujos.map((m) => `${m.nombre} (puesto ${m.puesto}, ${m.fecha})`).join('; ')}.`);
+  }
   if (fantasmas.length) {
     avisos.push(`No entran en la tabla, porque no pasaron de la parte A: ${fantasmas.map((m) => `${m.nombre} (puesto ${m.puesto}, ${m.sucesos} sucesos)`).join('; ')}. `
       + 'Puede ser alguien que entró con un número y se volvió a empezar, o un ordenador que falló pronto (si es así, ese puesto se tacha en la hoja).');
   }
-  if (puestos.length === 0) return { puestos, n: 0, filas: [], otras: [], avisos: [...avisos, 'No hay ningún archivo del piloto que leer.'], mal: [] };
+  if (puestos.length === 0) return { puestos, n: 0, filas: [], otras: [], avisos: [...urgentes, ...avisos, 'No hay ningún archivo del piloto que leer.'], mal: [] };
 
   avisos.unshift(...urgentes);
   if (puestos.length !== 10) avisos.push(`Hay ${puestos.length} sesiones, no diez (${nombres(puestos)}): las rayas escritas «de 10» se han pasado a proporción.`);

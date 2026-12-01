@@ -236,6 +236,8 @@ export const ROTULOS_DE_DATOS = Object.freeze({
   titulo_sin_sesion: 'Este ordenador · todavía no hay ninguna partida',
   sin_sesion: 'Aquí solo se deciden las dos marcas de este ordenador. Los números salen cuando hay una partida.',
   volver_sin_sesion: 'Volver a la entrada',
+  // Solo sale si la partida se jugó con los dibujos (prototipo/?dibujos): no es de un niño del piloto.
+  con_dibujos: 'Jugada con dibujos (?dibujos): no es del piloto. Bórrala antes de que juegue un niño.',
   guardado_si: 'El registro está guardado en este navegador.',
   guardado_no: 'Este navegador NO deja guardar: copia estos números a mano.',
   descargar: 'Descargar el archivo',

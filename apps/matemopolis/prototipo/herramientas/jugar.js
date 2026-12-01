@@ -30,6 +30,11 @@
 //   --saltar=fase            el maestro usa «#saltar» a mitad de esa fase (parte-b, puertas o
 //                            rato-final): mira su pantalla, que Esc vuelve sin saltar y que
 //                            tecleando SALTAR se pasa directo a los tres enunciados (decisión 6)
+//   --dibujos                juega con los dibujos (prototipo/?dibujos): mira que la dirección los
+//                            conserve en cada página, que se vean y que el archivo lo diga en su cabecera
+//   --sin-arte               con --dibujos, sin que llegue ninguna imagen de arte/ (un portátil sin red,
+//                            o el juego publicado sin arte/): mira que salgan los huecos «dibujo en
+//                            camino» y que ninguna imagen se pida una y otra vez
 //   --tolerante              no devuelve fallo aunque encuentre pegas
 //
 // El tiempo no es el de verdad: el reloj del navegador lo mueve el guion, así que los 40
@@ -54,7 +59,7 @@ const CLAVE = 'matemopolis-p0-sesion';
 const leerDatos = (nombre) => JSON.parse(fs.readFileSync(path.join(AQUI, '..', '..', 'datos', nombre), 'utf8'));
 
 function opciones() {
-  const o = { camino: 'raton', ancho: 1366, alto: 768, puesto: 7, capturas: null, direccion: 'http://localhost:4321/apps/matemopolis/prototipo/', pensar: 14, escala: 1, hasta: null, tolerante: false, 'sin-descarga': false, monedas: false, saltar: null };
+  const o = { camino: 'raton', ancho: 1366, alto: 768, puesto: 7, capturas: null, direccion: 'http://localhost:4321/apps/matemopolis/prototipo/', pensar: 14, escala: 1, hasta: null, tolerante: false, 'sin-descarga': false, monedas: false, saltar: null, dibujos: false, 'sin-arte': false };
   for (const trozo of process.argv.slice(2)) {
     const m = /^--([a-z-]+)(?:=(.*))?$/.exec(trozo);
     if (!m) throw new Error(`No entiendo «${trozo}»`);
@@ -64,6 +69,12 @@ function opciones() {
   }
   if (!['raton', 'teclado'].includes(o.camino)) throw new Error('--camino es raton o teclado');
   if (o.saltar !== null && !['parte-b', 'puertas', 'rato-final'].includes(o.saltar)) throw new Error('--saltar es parte-b, puertas o rato-final');
+  if (o['sin-arte']) o.dibujos = true;
+  if (o.dibujos) {
+    const direccion = new URL(o.direccion);
+    direccion.searchParams.set('dibujos', '');
+    o.direccion = direccion.href.replace(/dibujos=(?=$|#|&)/, 'dibujos');
+  }
   return o;
 }
 
@@ -86,7 +97,18 @@ export async function jugar(o) {
   const navegador = await chromium.launch();
   const contexto = await navegador.newContext({ viewport: { width: o.ancho, height: o.alto }, deviceScaleFactor: o.escala, acceptDownloads: true });
   const pagina = await contexto.newPage();
-  pagina.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') informe.consola.push(`${m.type()}: ${m.text()}`); });
+  // Con --sin-arte, lo de arte/ no llega (como sin red): esos fallos son los que se buscan, no
+  // cuentan como avisos de la consola. Se cuentan las veces que se pide.
+  const delArte = (url) => /\/arte\/[^/]+\.(webp|png)(?:$|\?)/.test(url ?? '');
+  const pedidosDelArte = { n: 0 };
+  if (o['sin-arte']) {
+    await pagina.route((url) => delArte(url.href), (ruta) => ruta.abort());
+    pagina.on('request', (pedido) => { if (delArte(pedido.url())) pedidosDelArte.n += 1; });
+  }
+  pagina.on('console', (m) => {
+    if (o['sin-arte'] && m.type() === 'error' && delArte(m.location()?.url)) return;
+    if (m.type() === 'error' || m.type() === 'warning') informe.consola.push(`${m.type()}: ${m.text()}`);
+  });
   pagina.on('pageerror', (e) => informe.consola.push(`fallo: ${e.message}`));
   const inicio = new Date('2026-11-30T09:00:00');
   await pagina.clock.install({ time: inicio });
@@ -166,6 +188,7 @@ export async function jugar(o) {
 
   // Con el teclado: lleva el foco con las flechas hasta una caja del mapa.
   async function irALaCaja(id) {
+    const vistas = new Map(); // las cajas por las que ya ha pasado el foco: si repite, cambia de eje
     for (let intento = 0; intento < 24; intento += 1) {
       const d = await pagina.evaluate((caja) => {
         const centro = (el) => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
@@ -179,7 +202,12 @@ export async function jugar(o) {
       if (d.en) {
         const dx = d.a[0] - d.de[0];
         const dy = d.a[1] - d.de[1];
-        flecha = Math.abs(dy) > 20 && (intento % 2 === 0 || Math.abs(dx) < 20) ? (dy > 0 ? 'ArrowDown' : 'ArrowUp') : (dx > 0 ? 'ArrowRight' : 'ArrowLeft');
+        // Como lo haría un niño: por el eje en que más falta; si vuelve a una caja por la que ya
+        // pasó (las flechas le llevan en círculo), prueba por el otro eje.
+        const veces = (vistas.get(d.en) ?? 0) + 1;
+        vistas.set(d.en, veces);
+        const vertical = Math.abs(dx) < 20 || (Math.abs(dy) > 20 && (Math.abs(dy) >= Math.abs(dx)) === (veces % 2 === 1));
+        flecha = vertical ? (dy > 0 ? 'ArrowDown' : 'ArrowUp') : (dx > 0 ? 'ArrowRight' : 'ArrowLeft');
       }
       await pagina.keyboard.press(flecha);
     }
@@ -268,8 +296,80 @@ export async function jugar(o) {
     for (const [que, px] of menores) informe.menores_de_64.set(que, Math.min(px, informe.menores_de_64.get(que) ?? 999));
   }
 
+  // Con --dibujos: la dirección conserva «?dibujos», los dibujos están puestos y ninguna imagen
+  // sale rota. Antes de una captura se espera (con el reloj de verdad) a que lleguen las imágenes.
+  async function mirarLosDibujos(nombre) {
+    let d = null;
+    for (let i = 0; i < 40; i += 1) {
+      d = await conPaciencia(() => pagina.evaluate(async () => {
+        const imagenes = [...document.querySelectorAll('#pantalla img.dib-img')];
+        // Que estén pintadas, no solo bajadas (con el reloj del navegador parado, si no, la
+        // captura sale sin ellas), y que la «ola de color» haya acabado.
+        await Promise.all(imagenes.filter((i) => i.complete && i.naturalWidth > 0).map((i) => i.decode().catch(() => null)));
+        return {
+          animando: document.getAnimations().filter((a) => a.playState === 'running').length,
+          url: window.location.href,
+          puestos: document.documentElement.classList.contains('con-dibujos'),
+          cargando: imagenes.filter((i) => !i.complete).length,
+          rotas: imagenes.filter((i) => i.complete && i.naturalWidth === 0).map((i) => i.getAttribute('data-dibujo')),
+        };
+      }));
+      if (d.cargando === 0 && (d.animando === 0 || i >= 36)) break;
+      await new Promise((seguir) => setTimeout(seguir, 50));
+    }
+    if (!/[?&]dibujos(?:[=&#]|$)/.test(d.url)) pegar(`[${nombre}] la dirección ha perdido «?dibujos»: ${d.url}`);
+    if (!d.puestos) pegar(`[${nombre}] con «?dibujos» no se ven los dibujos`);
+    if (d.rotas.length) pegar(`[${nombre}] imágenes rotas: ${[...new Set(d.rotas)].join(', ')}`);
+    // Lo que el modo con dibujos pone encima: ninguna letra por debajo de 1 rem (07: 16 px a
+    // 1366 × 768; en las calles de las láminas, que solo se miran, 0,9 rem) y, en el mapa, ningún
+    // bocadillo encima de una placa (07, apartado 4.2) ni de otro bocadillo.
+    const vista = await conPaciencia(() => pagina.evaluate(() => {
+      const raiz = document.getElementById('pantalla');
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+      const visible = (el) => { const r = el.getBoundingClientRect(); return r.width > 2 && r.height > 2 && getComputedStyle(el).visibility !== 'hidden'; };
+      const pequenas = [];
+      for (const el of raiz.querySelectorAll('.dib-en-camino, .dib-marca, .dib-placa-adorno, .dib-placa-adorno *, .dib-placa, .dib-placa *, .dib-arreglos .solar *, .mapa-zona .sobre *, .mapa-zona .dichos *')) {
+        if (!visible(el) || ![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
+        const px = parseFloat(getComputedStyle(el).fontSize);
+        const minimo = el.closest('.dib-marco') ? 0.9 * rem : rem;
+        if (px < minimo - 0.1) pequenas.push(`«${el.textContent.trim().slice(0, 30)}» a ${px.toFixed(1)} px`);
+      }
+      const solapes = [];
+      const zona = raiz.querySelector('.mapa-zona:not(.eligiendo)');
+      if (zona) {
+        const corta = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+        const nombre = (el) => (el.querySelector('.nombre, .dib-nombre')?.textContent ?? el.textContent).trim().slice(0, 24);
+        const sobres = [...zona.querySelectorAll('.hueco-solar > .sobre')].filter(visible);
+        const placas = [...zona.querySelectorAll('.dib-placa, .dib-placa-adorno, .dib-placa-cole')].filter(visible);
+        sobres.forEach((b, i) => {
+          const rb = b.getBoundingClientRect();
+          for (const p of placas) if (corta(rb, p.getBoundingClientRect())) solapes.push(`el bocadillo de ${b.getAttribute('data-bocadillo')} tapa la placa «${nombre(p)}»`);
+          for (const otro of sobres.slice(i + 1)) if (corta(rb, otro.getBoundingClientRect())) solapes.push(`el bocadillo de ${b.getAttribute('data-bocadillo')} tapa el de ${otro.getAttribute('data-bocadillo')}`);
+        });
+      }
+      return { pequenas, solapes };
+    }));
+    for (const p of vista.pequenas.slice(0, 3)) pegar(`[${nombre}] letra pequeña sobre el dibujo: ${p}`);
+    for (const p of vista.solapes) pegar(`[${nombre}] ${p}`);
+    if (o['sin-arte']) {
+      // Sin arte: ni una imagen a la vista (solo huecos) y nada se pide una y otra vez.
+      const antes = pedidosDelArte.n;
+      await new Promise((seguir) => setTimeout(seguir, 400));
+      const nuevos = pedidosDelArte.n - antes;
+      if (nuevos > 2) pegar(`[${nombre}] sin arte, se piden imágenes sin parar (${nuevos} en 0,4 s)`);
+      const huecos = await pagina.evaluate(() => ({
+        imagenes: document.querySelectorAll('#pantalla img.dib-img').length,
+        huecos: document.querySelectorAll('#pantalla .dib-hueco, #pantalla .dib-cara.sin-dibujo').length,
+      }));
+      if (huecos.imagenes > 0) pegar(`[${nombre}] sin arte, quedan ${huecos.imagenes} imágenes en la pantalla`);
+      informe.huecos_sin_arte = (informe.huecos_sin_arte ?? 0) + huecos.huecos;
+    }
+    await new Promise((seguir) => setTimeout(seguir, 120));
+  }
+
   async function ver(nombre) {
     await repasar(nombre);
+    if (o.dibujos) await mirarLosDibujos(nombre);
     if (vistas.has(nombre)) return;
     vistas.add(nombre);
     informe.pantallas.push(nombre);
@@ -1067,6 +1167,9 @@ export async function jugar(o) {
     if (o.saltar && leido.resumen.salto?.desde !== o.saltar) pegar(`El archivo no trae el salto desde «${o.saltar}» (trae ${JSON.stringify(leido.resumen.salto)})`);
     if (leido.resumen.enunciados.del_final.length !== 3) pegar(`El archivo trae ${leido.resumen.enunciados.del_final.length} enunciados del final y tenían que ser 3`);
     if (JSON.stringify(leido.resumen.enunciados.del_final.map((x) => x.palabras).sort()) !== '[20,25,30]') pegar('Los tres enunciados del final no son los de 20, 25 y 30 palabras');
+    // Con los dibujos la cabecera lo dice (analizar-piloto.js aparta esas sesiones); sin ellos, ni lo nombra.
+    if (o.dibujos && leido.cabecera.dibujos !== true) pegar('Jugando con los dibujos, la cabecera del archivo no lo dice («dibujos»)');
+    if (!o.dibujos && 'dibujos' in leido.cabecera) pegar('Sin los dibujos, la cabecera del archivo lleva el campo «dibujos»');
     informe.comprobado.push(`«Terminar» descarga ${nombre} (${leido.sucesos.length} sucesos) y comprobarArchivo no le pone pegas`);
     await pasar(0.7);
   }

@@ -116,7 +116,9 @@ export function pantallaDeDatos(raiz, ctx) {
         : crear('h1', 'titulo', `${R.titulo} · ${ctx.texto('ui.entrada.puesto', { n: r.puesto })} · ${r.fecha} · ${ctx.texto('ui.portada.version', { n: r.version_juego })}`),
       sinSesion
         ? crear('p', 'texto', R.sin_sesion)
-        : con(crear('p', 'texto', ctx.guardadoBien ? R.guardado_si : R.guardado_no, esLaApartada ? ` ${R.apartada}` : ctx.anterior ? ` ${R.hay_aparte}` : ''), { 'data-guardado': ctx.guardadoBien ? 'si' : 'no' })));
+        : con(crear('p', 'texto', ctx.guardadoBien ? R.guardado_si : R.guardado_no, esLaApartada ? ` ${R.apartada}` : ctx.anterior ? ` ${R.hay_aparte}` : ''), { 'data-guardado': ctx.guardadoBien ? 'si' : 'no' }),
+      // Una partida jugada con los dibujos lo dice (la hoja 2 de observación copia esta pantalla).
+      registro?.cabecera?.dibujos === true ? con(crear('p', 'texto negrita', R.con_dibujos), { 'data-dibujos': 'si' }) : null));
   const botones = crear('div', 'fila datos-botones');
   cabecera.append(botones);
 

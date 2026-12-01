@@ -1,0 +1,640 @@
+/* Matemópolis · prototipo · el modo con dibujos («?dibujos»; lo carga ui/dibujos.js)
+   ------------------------------------------------------------------
+   Solo se aplica con la clase «con-dibujos» en <html>: sin «?dibujos» esta hoja ni se carga.
+   Viste las mismas pantallas del prototipo; no quita ni añade nada que se pulse.
+   Las medidas siguen en rem (1 rem = 16 px a 1366 × 768 y 12 px a 1024 × 600). Ninguna letra
+   baja de 1 rem (07: 16 px a 1366 × 768), salvo las placas de las láminas, que solo se miran.
+   Colores de la paleta común del arte (datos/arte.json, «_estilo»). Ninguna imagen se nombra
+   aquí: las rutas del arte las pone dibujos.js (así no entran en la copia sin internet). */
+
+.con-dibujos {
+  --cal: #f6f1e7;
+  --albero: #e3a93c;
+  --anil: #2f4b8f;
+  --hoja: #356b3b;
+  --teja: #d05f45;
+  --piedra: #cfcac0;
+  --gris-1: #fbf8f2;
+  --gris-2: #efe7d8;
+  --gris-3: #d9cfbf;
+  --gris-5: #5b5247;
+  --acento: #2f4b8f;
+  /* El gris de lo que no está abierto: el de la guía de estilo (apartado 9), comprobado con el
+     arte: «una maqueta gris limpia, no sucia». El mismo para todos los estados. */
+  --dib-gris: grayscale(1) brightness(1.05) contrast(0.9);
+}
+.con-dibujos body { background: #b9ab8f; }
+/* El fondo de las pantallas: papel liso (la lámina va donde se mira de verdad). */
+.con-dibujos .pantalla { background: var(--cal); }
+.con-dibujos .pantalla-mapa,
+.con-dibujos .pantalla-tarea { background: var(--gris-2); }
+
+/* ---------- Lo que aún no está dibujado: un hueco digno con su etiqueta ---------- */
+
+/* Papel crema liso, con un borde fino a puntos y un lápiz: no se confunde con lo dormido, que
+   en el prototipo va a rayas. */
+.dib-hueco {
+  display: grid;
+  place-items: center;
+  background: #fbf6ea;
+  border: 0.14rem dotted rgba(47, 75, 143, 0.55);
+  border-radius: 0.7rem;
+  min-width: 0;
+  min-height: 0;
+}
+.dib-en-camino {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 1rem;
+  font-weight: 700;
+  font-style: normal;
+  line-height: 1.2;
+  color: var(--anil);
+  background: rgba(255, 255, 255, 0.95);
+  border: 0.08rem solid rgba(47, 75, 143, 0.35);
+  border-radius: 0.3rem;
+  padding: 0.05rem 0.45rem;
+  white-space: nowrap;
+}
+/* El lápiz, dibujado por código: cuerpo de albero, punta de madera y mina de tinta. */
+.dib-en-camino::before,
+.dib-lapiz {
+  content: "";
+  flex: none;
+  display: inline-block;
+  width: 1.1rem;
+  height: 0.32rem;
+  border-radius: 0.06rem;
+  background: linear-gradient(90deg, #e7a6a0 0 16%, #8d8a86 16% 24%, var(--albero) 24% 72%, #f0d2a0 72% 90%, var(--tinta, #222) 90%);
+  transform: rotate(-35deg);
+}
+/* Dentro de un hueco del prototipo (.ilus > span va en cursiva y con fondo): siempre igual. */
+.con-dibujos .ilus > .dib-en-camino { font-style: normal; font-size: 1rem; padding: 0.05rem 0.45rem; background: rgba(255, 255, 255, 0.95); }
+.dib-img { display: block; -webkit-user-drag: none; user-select: none; }
+
+/* ---------- La cara de quien habla, en su bocadillo ---------- */
+
+.con-dibujos .bocadillo.dib-con-cara { padding-left: 3.7rem; min-height: 3.7rem; }
+.dib-cara {
+  position: absolute;
+  left: 0.45rem;
+  top: 0.4rem;
+  width: 2.8rem;
+  height: 2.8rem;
+  border-radius: 50%;
+  border: 0.12rem solid var(--tinta);
+  background-color: var(--cal);
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+/* Sin dibujo (la seño de apoyo, o una imagen que no llega): el círculo con un lápiz dentro y,
+   debajo del nombre, «dibujo en camino». */
+.dib-cara.sin-dibujo { background: #fbf6ea; border-style: dotted; border-color: rgba(47, 75, 143, 0.7); display: grid; place-items: center; }
+.dib-cara.sin-dibujo::before {
+  content: "";
+  width: 1.1rem;
+  height: 0.32rem;
+  border-radius: 0.06rem;
+  background: linear-gradient(90deg, #e7a6a0 0 16%, #8d8a86 16% 24%, var(--albero) 24% 72%, #f0d2a0 72% 90%, var(--tinta, #222) 90%);
+  transform: rotate(-35deg);
+}
+.con-dibujos .bocadillo > .dib-de-la-cara { display: inline-flex; margin: 0.1rem 0 0.15rem; font-size: 1rem; }
+.con-dibujos .bocadillo > .dib-de-la-cara::before { display: none; }
+.con-dibujos .mapa-zona .hueco-solar > .sobre > .dib-de-la-cara { display: none; }
+.con-dibujos .t-bocadillo .bocadillo.dib-con-cara { padding-left: 4rem; }
+.con-dibujos .t-bocadillo .dib-cara { width: 3rem; height: 3rem; }
+
+/* ---------- La calle: la lámina y los edificios en sus solares ---------- */
+
+.dib-calle { position: relative; width: 100%; height: 100%; overflow: hidden; pointer-events: none; }
+.dib-calle > .dib-lamina { position: absolute; inset: 0; width: 100%; height: 100%; }
+.dib-calle > .dib-hueco.dib-lamina { background-color: var(--albero); }
+.dib-edificio { position: absolute; pointer-events: none; }
+.dib-edificio > .dib-img,
+.dib-edificio > .dib-hueco { position: absolute; inset: 0; width: 100%; height: 100%; }
+.dib-edificio > .dib-img { object-fit: contain; }
+.dib-edificio > .dib-hueco { inset: 30% 8% 6%; width: auto; height: auto; }
+.dib-hueco > .dib-en-camino { white-space: normal; text-align: center; max-width: 100%; }
+.dib-edificio > .dib-hueco.dib-color { display: none; }
+.dib-edificio > .dib-hueco.dib-gris { filter: none; }
+/* La capa de color tapa a la gris; al abrirse el lugar sale de la puerta, en un círculo que
+   crece (guía de estilo, apartado 9: 0,9 s). La puerta la pone dibujos.js en --px y --py. */
+.dib-edificio > .dib-color { clip-path: circle(0% at var(--px, 50%) var(--py, 70%)); transition: clip-path 0.9s ease-in-out; }
+.dib-edificio[data-estado="abierto"] > .dib-color { clip-path: circle(105% at var(--px, 50%) var(--py, 70%)); }
+.dib-edificio > .dib-gris { filter: var(--dib-gris); }
+/* La Conserjería antes de «Luz»: en gris como las demás, pero con su ventana encendida (la
+   única luz del barrio). Al pulsar «Luz», se enciende entera. */
+.dib-edificio[data-estado="con-luz"]::after {
+  content: "";
+  position: absolute;
+  left: 13%;
+  top: 41%;
+  width: 32%;
+  height: 32%;
+  background: radial-gradient(closest-side, rgba(255, 214, 110, 1) 0 38%, rgba(255, 190, 60, 0.75) 60%, rgba(255, 190, 60, 0) 100%);
+  mix-blend-mode: screen;
+}
+/* En obras: en gris y con un andamio dibujado por código, sobre la fachada, hasta que llegue el suyo. */
+.dib-edificio[data-estado="en-obras"]::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  left: 20%;
+  right: 20%;
+  top: 40%;
+  bottom: 24%;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 22%, rgba(150, 104, 58, 0.85) 22% 25%),
+    repeating-linear-gradient(0deg, transparent 0 21%, rgba(150, 104, 58, 0.75) 21% 24%);
+  border: 0.14rem solid rgba(150, 104, 58, 0.9);
+  border-radius: 0.2rem;
+}
+/* Terminada, espera la cinta: todavía en gris, con la cinta puesta. */
+.dib-edificio[data-estado="por-inaugurar"]::after {
+  content: "";
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  top: 63%;
+  height: 6%;
+  background: var(--teja);
+  border-top: 0.12rem solid #9e3f2f;
+  border-bottom: 0.12rem solid #9e3f2f;
+  box-shadow: 0 0.15rem 0 rgba(0, 0, 0, 0.2);
+}
+/* Lo que aún no tiene dibujo encima de un solar: el puesto provisional (solo las tiendas y el
+   Huerto) y el andamio. Una etiqueta corta sobre la base, por encima del andamio. */
+.dib-marca { display: none; }
+.dib-edificio[data-estado="con-llave"][data-puesto] > .dib-marca,
+.dib-edificio[data-estado="en-obras"] > .dib-marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: 3%;
+  transform: translateX(-50%);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--anil);
+  background: rgba(255, 255, 255, 0.95);
+  border: 0.08rem solid rgba(47, 75, 143, 0.35);
+  border-radius: 0.3rem;
+  padding: 0 0.35rem;
+}
+/* Las placas de los lugares que el mapa no tiene, y las de las calles de las láminas: un cartel,
+   no un botón (sin borde fuerte ni sombra). Van sobre el tejado, como las del prototipo. */
+.dib-placa-adorno {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% - 1rem);
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: max-content;
+  max-width: 100%;
+  padding: 0.05rem 0.45rem;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+  color: var(--gris-5);
+  background: rgba(246, 241, 231, 0.9);
+  border-radius: 0.3rem;
+}
+.dib-placa-adorno > .dib-palabra { font-size: 1rem; letter-spacing: 0.03em; white-space: nowrap; }
+.dib-placa-adorno > .dib-hechos { font-weight: 400; color: var(--tinta); }
+.dib-placa-adorno > .dib-hechos:empty { display: none; }
+.dib-edificio[data-con-boton] > .dib-placa-adorno { display: none; }
+
+/* ---------- El mapa (disposición «Mapa» de la sección 07) ---------- */
+
+/* La zona del mapa es la lámina: 3:2, a lo ancho de su hueco. Todo va dentro, en % de ella. Es
+   un contenedor: el Aula nueva, que es un arreglo, se coloca en su solar con cqw y cqh. */
+.con-dibujos .mapa-zona {
+  display: block;
+  position: relative;
+  container-type: size;
+  aspect-ratio: 3 / 2;
+  align-self: start;
+  margin: 0.7rem;
+  padding: 0;
+  gap: 0;
+  border-radius: 0.5rem;
+  overflow: hidden;
+  background: var(--albero);
+  box-shadow: 0 0 0 0.12rem var(--gris-5);
+}
+.con-dibujos .mapa-zona > .dib-calle { position: absolute; inset: 0; z-index: 0; }
+.con-dibujos .mapa-zona .fila-de-solares { display: contents; }
+.con-dibujos .mapa-zona .hueco-solar { position: absolute; display: block; z-index: 2; min-height: 0; }
+.con-dibujos .mapa-zona .hueco-solar.cole { display: contents; }
+
+/* Cada lugar se pulsa sobre su dibujo. El botón es la mitad de abajo del recuadro (la fachada y
+   la base), del ancho del solar: así el bocadillo, que va sobre el tejado, nunca tapa el centro
+   de lo que se pulsa, y la placa no pasa al solar de al lado. */
+.con-dibujos .mapa-zona .hueco-solar > .solar.solar,
+.con-dibujos .mapa-zona .arreglos > .solar.dib-en-su-solar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  bottom: 2%;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 1rem;
+  display: block;
+}
+.con-dibujos .mapa-zona .hueco-solar > .solar.solar:hover > .dib-placa,
+.con-dibujos .mapa-zona .arreglos > .solar.dib-en-su-solar:hover > .dib-placa { box-shadow: 0 0 0 0.2rem var(--albero), 0 0.15rem 0 rgba(0, 0, 0, 0.25); }
+.con-dibujos .mapa-zona .hueco-solar > .solar.elegida,
+.con-dibujos .mapa-zona .arreglos > .solar.dib-en-su-solar.elegida { outline: 0.3rem solid var(--acento); outline-offset: 0.1rem; }
+/* El Aula nueva (un arreglo del prototipo): su botón, sobre su solar. Su caja de referencia es la
+   fila de arreglos (left 1 %, top 44,6 % de la lámina, borde de 0,1 rem); --x, --y, --an y --al
+   son su recuadro en % de la lámina. */
+.con-dibujos .mapa-zona .arreglos > .solar.dib-en-su-solar {
+  right: auto;
+  bottom: auto;
+  left: calc((var(--x) - 1) * 1cqw - 0.1rem);
+  top: calc((var(--y) + var(--al) * 0.5 - 44.6) * 1cqh - 0.1rem);
+  width: calc(var(--an) * 1cqw);
+  height: calc(var(--al) * 0.48 * 1cqh);
+}
+
+/* La placa: el nombre, la palabra del estado y como mucho un dato. Va encima del tejado. */
+.con-dibujos .mapa-zona .solar > .dib-placa {
+  position: absolute;
+  left: 50%;
+  /* Su borde de abajo cae a 1 rem del borde de arriba del dibujo: el botón mide el 48 % del
+     recuadro y empieza en su mitad (50 % del recuadro = 104 % del botón). */
+  bottom: calc(204% - 1rem);
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+  padding: 0.2rem 0.4rem;
+  background: rgba(255, 255, 255, 0.95);
+  border: 0.12rem solid var(--tinta);
+  border-radius: 0.5rem;
+  box-shadow: 0 0.15rem 0 rgba(0, 0, 0, 0.25);
+}
+.con-dibujos .mapa-zona .solar.abierto > .dib-placa { border-top: 0.35rem solid var(--acento); }
+/* La tecla del lugar, colgada debajo de la esquina de la placa (dentro taparía su texto; cuando
+   hay bocadillo, la tecla va en él). */
+.con-dibujos .mapa-zona .solar > kbd { position: absolute; right: 0.15rem; bottom: calc(204% - 2.7rem); z-index: 5; }
+.con-dibujos .mapa-zona .dib-placa .nombre,
+.con-dibujos .mapa-zona .hueco-solar.lugar .dib-placa .nombre,
+.con-dibujos .mapa-zona .hueco-solar.conserjeria .dib-placa .nombre {
+  order: 0;
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.1;
+  background: none;
+  padding: 0;
+}
+.con-dibujos .mapa-zona .dib-placa .dato { font-size: 1rem; background: none; padding: 0; }
+.con-dibujos .mapa-zona .dib-placa .datos { gap: 0.1rem; }
+.con-dibujos .mapa-zona .dib-placa .chip { white-space: nowrap; font-size: 1rem; padding: 0 0.35rem; }
+.con-dibujos .mapa-zona .dib-placa .barra-obra { height: 0.7rem; min-width: 5rem; }
+/* El apodo («El de las bandejas») ya lo cuenta el dibujo; quién despacha en el puesto lo dice su
+   bocadillo y su panel. «Te faltan…» (y «Tu primera tienda») lo dice el panel al pulsar: en la
+   placa no cabe sin subirse a la fila de arreglos. */
+.con-dibujos .mapa-zona .dib-placa > .dato:not(.negrita),
+.con-dibujos .mapa-zona .dib-placa .datos > .dato:not(.negrita) { display: none; }
+.con-dibujos .mapa-zona .dib-placa .farol { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 0.25rem; margin: 0; }
+.con-dibujos .mapa-zona .dib-placa .farol > .dato:not(.negrita) { display: none; }
+.con-dibujos .mapa-zona .dib-placa .ico.chispa { width: 0.7rem; height: 0.7rem; margin: 0 0.15rem; }
+
+/* La figurita, sobre el lugar pulsado: a la izquierda de la fachada, lejos de la puerta y de la
+   etiqueta de la base. */
+.dib-yo {
+  position: absolute;
+  left: 0.2rem;
+  top: 8%;
+  width: 2.6rem;
+  height: 2.6rem;
+  z-index: 3;
+  border-radius: 50%;
+  border: 0.18rem solid var(--acento);
+  background-color: var(--cal);
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+/* El bocadillo de quien ofrece algo: una pestaña pegada bajo la placa, del ancho del solar, sobre
+   el tejado (07, apartado 4.2: nunca tapa la placa, y la fachada y la puerta quedan a la vista).
+   Quien habla lo dice su cara (y su nombre, que queda para los lectores de pantalla). */
+.con-dibujos .mapa-zona .hueco-solar > .sobre,
+.con-dibujos .mapa-zona .hueco-solar.conserjeria > .sobre {
+  left: 0;
+  right: 0;
+  width: auto;
+  top: 1.15rem;
+  z-index: 4;
+  min-height: 4rem;
+  padding: 0.3rem 0.35rem 0.3rem 2.75rem;
+  display: flex;
+  align-items: center;
+  font-size: 1rem;
+  line-height: 1.15;
+  border-radius: 0.6rem;
+}
+/* El nombre lo dice la cara: queda escrito, sin tamaño, para los lectores de pantalla. */
+.con-dibujos .mapa-zona .hueco-solar > .sobre > .quien {
+  position: absolute;
+  font-size: 0;
+  line-height: 0;
+  padding: 0;
+  color: transparent;
+}
+/* La cara arriba y la tecla debajo, en la columna de la izquierda: el texto queda libre. */
+.con-dibujos .mapa-zona .hueco-solar > .sobre .dib-cara { width: 2.1rem; height: 2.1rem; left: 0.3rem; top: 0.25rem; }
+.con-dibujos .mapa-zona .hueco-solar > .sobre > kbd { top: auto; right: auto; left: 0.45rem; bottom: 0.2rem; z-index: 1; }
+.con-dibujos .mapa-zona .hueco-solar > .sobre.dib-con-cara > kbd { bottom: 0.15rem; }
+.con-dibujos .mapa-zona .hueco-solar > .sobre[data-principal] { padding-left: 0.6rem; padding-top: 2.1rem; flex-direction: column; align-items: flex-start; }
+.con-dibujos .mapa-zona .hueco-solar > .sobre[data-principal] .dib-cara { width: 1.8rem; height: 1.8rem; top: 0.2rem; }
+.con-dibujos .mapa-zona .hueco-solar > .sobre[data-principal] > kbd { left: auto; right: 0.3rem; top: 0.3rem; bottom: auto; }
+/* «Pulsa aquí», que señala el primer bocadillo: a su lado, hacia el albero libre, con la flecha
+   hacia él (la Panadería, la Conserjería y el Huerto, a la izquierda; la Papelería, a la derecha). */
+.con-dibujos .mapa-zona .hueco-solar > .mano {
+  left: auto;
+  right: 100%;
+  top: 1.9rem;
+  margin-right: 0.7rem;
+  z-index: 5;
+  padding: 0.2rem 0.5rem;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.con-dibujos .mapa-zona .hueco-solar > .mano::before {
+  left: 100%;
+  right: auto;
+  top: 50%;
+  bottom: auto;
+  transform: translateY(-50%);
+  border-bottom-color: transparent;
+  border-left-color: var(--acento);
+}
+.con-dibujos .mapa-zona [data-dib-solar="papeleria"] > .mano { right: auto; left: 100%; margin-right: 0; margin-left: 0.7rem; }
+.con-dibujos .mapa-zona [data-dib-solar="papeleria"] > .mano::before { left: auto; right: 100%; border-left-color: transparent; border-right-color: var(--acento); }
+
+/* La placa del cole y sus arreglos (los arreglos aún no tienen dibujo: van en una fila aparte). */
+.con-dibujos .mapa-zona .dib-placa-cole {
+  position: absolute;
+  z-index: 3;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.1rem 0.5rem;
+  padding: 0.2rem 0.6rem;
+  background: rgba(255, 255, 255, 0.95);
+  border: 0.12rem solid var(--tinta);
+  border-radius: 0.5rem;
+  box-shadow: 0 0.15rem 0 rgba(0, 0, 0, 0.25);
+}
+.con-dibujos .mapa-zona .dib-placa-cole .nombre { font-size: 1.05rem; text-align: center; }
+.con-dibujos .mapa-zona .dib-placa-cole .chip { font-size: 1rem; }
+/* Los arreglos, en una fila a lo largo de la calle. */
+.con-dibujos .mapa-zona .arreglos.dib-arreglos,
+.con-dibujos .mapa-zona .arreglos.dib-arreglos.con-nueve {
+  position: absolute;
+  z-index: 3;
+  left: 1%;
+  right: 1%;
+  top: 44.6%;
+  grid-template-columns: none;
+  grid-template-rows: none;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 0.3rem;
+  padding: 0.3rem;
+  background: rgba(246, 241, 231, 0.88);
+  border: 0.1rem solid var(--gris-5);
+  border-radius: 0.6rem;
+}
+.con-dibujos .mapa-zona .arreglos.dib-arreglos::before {
+  content: "Arreglos del cole";
+  position: absolute;
+  left: 0.6rem;
+  bottom: 100%;
+  padding: 0 0.5rem;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--gris-5);
+  background: rgba(246, 241, 231, 0.95);
+  border-radius: 0.3rem 0.3rem 0 0;
+}
+.con-dibujos .mapa-zona .dib-arreglos .solar.arreglo:not(.dib-en-su-solar) { padding: 0.2rem; gap: 0.1rem; min-height: 4rem; justify-content: flex-start; }
+.con-dibujos .mapa-zona .dib-arreglos .solar.arreglo:not(.dib-en-su-solar) .nombre { font-size: 1rem; line-height: 1.1; }
+.con-dibujos .mapa-zona .dib-arreglos .solar.arreglo:not(.dib-en-su-solar) .chip { font-size: 1rem; white-space: nowrap; padding: 0 0.25rem; letter-spacing: 0; }
+.con-dibujos .mapa-zona .dib-arreglos .solar.arreglo:not(.dib-en-su-solar) .dato { font-size: 1rem; line-height: 1.1; }
+.con-dibujos .mapa-zona .dib-arreglos .solar.arreglo .datos > .dato:not(.negrita) { display: none; }
+.con-dibujos .mapa-zona .dib-arreglos .solar.arreglo .barra-obra { height: 0.6rem; }
+
+/* Lo que se dice en la calle: arriba, sobre la tapia, donde no hay lugares que tapar. */
+.con-dibujos .mapa-zona > .calle {
+  position: absolute;
+  z-index: 3;
+  left: 1%;
+  width: 62%;
+  top: 1.4%;
+  display: block;
+  min-height: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+.con-dibujos .mapa-zona > .calle > .rotulo { display: none; }
+.con-dibujos .mapa-zona .dichos { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.4rem; align-items: start; }
+.con-dibujos .mapa-zona .dichos .bocadillo { padding-top: 0.3rem; padding-bottom: 0.3rem; font-size: 1rem; box-shadow: 0 0.15rem 0 rgba(0, 0, 0, 0.25); }
+
+/* «Elige tu personaje» y «¿Cómo se llama el cole?»: la hoja encima de la calle, que se vela
+   (lo de debajo no se puede tocar mientras se elige). */
+.con-dibujos .mapa-zona.eligiendo > .elegir-hoja { position: absolute; z-index: 3; left: 3%; right: 3%; top: 5%; }
+.con-dibujos .mapa-zona.eligiendo > .dib-calle::after { content: ""; position: absolute; inset: 0; z-index: 5; background: rgba(246, 241, 231, 0.6); }
+.con-dibujos .elegir-figuritas .boton { min-height: 17rem; gap: 0.3rem; padding: 0.4rem; justify-content: flex-end; }
+.con-dibujos .elegir-figuritas .boton > .dib-delegado { height: 12rem; width: 100%; object-fit: contain; object-position: bottom; }
+.con-dibujos .elegir-figuritas .boton > .dib-hueco.dib-delegado { height: 12rem; width: 100%; }
+
+/* La figurita en la barra de arriba: su cara (el número, que parecería un aviso, se esconde). */
+.con-dibujos .barra .ilus.fig.dib-fig {
+  position: relative;
+  border-radius: 50%;
+  border: 0.15rem solid var(--acento);
+  background-color: var(--cal);
+  background-repeat: no-repeat;
+}
+.con-dibujos .barra .ilus.fig.dib-fig > span { display: none; }
+
+/* ---------- La tarea: quien atiende, grande, en «Quién pide», encima de su bocadillo ---------- */
+
+.con-dibujos .t-quien .ilus.mostrador.dib-con-tendero {
+  position: relative;
+  overflow: hidden;
+  background: #fbf6ea;
+  border: 0.14rem dotted rgba(47, 75, 143, 0.55);
+}
+/* Reme (la ronda, el Huerto, la gestión) no tiene mostrador: papel liso, sin hueco. */
+.con-dibujos .t-quien .ilus.mostrador.dib-sin-mostrador { background: var(--gris-1); border: 0.1rem solid var(--gris-3); }
+.con-dibujos .t-quien .ilus.mostrador > span:first-child {
+  position: absolute;
+  left: 0.5rem;
+  top: 0.5rem;
+  z-index: 2;
+  font-size: var(--t-texto);
+  font-style: normal;
+  font-weight: 700;
+}
+.con-dibujos .t-quien .ilus.mostrador > .dib-figura.en-tarea {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  height: 94%;
+  width: 100%;
+  object-fit: contain;
+  object-position: bottom center;
+  z-index: 1;
+  pointer-events: none;
+}
+.con-dibujos .t-quien .ilus.mostrador > .dib-hueco.dib-figura.en-tarea { width: 60%; height: 70%; }
+.con-dibujos .t-quien .ilus.mostrador > .dib-del-mostrador { position: absolute; right: 0.4rem; bottom: 0.4rem; z-index: 2; }
+
+/* ---------- Las láminas ---------- */
+
+/* La figura grande de quien habla, debajo de lo que dice. */
+.con-dibujos .lamina.escena > .lado > .dib-figura.en-lamina {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  object-fit: contain;
+  object-position: left bottom;
+  pointer-events: none;
+}
+.con-dibujos .lamina.escena > .lado > .dib-hueco.dib-figura.en-lamina { max-width: 16rem; }
+
+/* La inauguración, el premio: el edificio grande, sobre el papel (guía, apartado 4: «en la
+   inauguración se ve mucho más grande»), en gris con su cinta; al cortarla, la ola de color. */
+.con-dibujos .escena .lado.fin:has(> .fachada.dib-fachada) { align-self: stretch; }
+.con-dibujos .fachada.dib-fachada {
+  width: min(46rem, 100%);
+  flex: 1 1 0;
+  min-height: 0;
+  max-height: 42rem;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  gap: 0.3rem;
+}
+.con-dibujos .fachada.dib-fachada .nombre { background: none; }
+.con-dibujos .fachada .ilus.dib-con-edificio { position: relative; flex: 1 1 0; min-height: 10rem; background: none; border: 0; }
+.con-dibujos .fachada .ilus.dib-con-edificio > span:not(.dib-en-camino) { display: none; }
+.con-dibujos .fachada .ilus.dib-con-edificio > .dib-img,
+.con-dibujos .fachada .ilus.dib-con-edificio > .dib-hueco { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }
+.con-dibujos .fachada .ilus.dib-con-edificio > .dib-hueco.dib-color { display: none; }
+.con-dibujos .fachada .ilus.dib-con-edificio > .dib-gris { filter: var(--dib-gris); }
+.con-dibujos .fachada .ilus.dib-con-edificio > .dib-del-arreglo { position: absolute; left: 0.4rem; top: 0.4rem; z-index: 2; }
+.con-dibujos .pantalla-inauguracion .ilus.dib-con-edificio > .dib-color { display: none; }
+.con-dibujos .pantalla-inaugurada .ilus.dib-con-edificio > .dib-color { animation: dib-ola 0.9s ease-in-out both; }
+@keyframes dib-ola {
+  from { clip-path: circle(0% at var(--px, 50%) var(--py, 70%)); }
+  to { clip-path: circle(105% at var(--px, 50%) var(--py, 70%)); }
+}
+/* La cinta cruza la puerta. Sin letras: ya lo dicen la placa y el botón (se quedan para los
+   lectores de pantalla). */
+.con-dibujos .fachada .cinta {
+  top: 70%;
+  height: 2.4rem;
+  font-size: 0;
+  letter-spacing: 0;
+  background: var(--teja);
+  color: var(--blanco);
+  border-color: #9e3f2f;
+  cursor: pointer;
+  box-shadow: 0 0.2rem 0 rgba(0, 0, 0, 0.2);
+  z-index: 3;
+}
+
+/* El timbre y el final: la calle, quieta, con lo que se ha abierto. */
+.con-dibujos .ilus.dib-con-calle,
+.con-dibujos .barrio-dormido.dib-con-calle {
+  container-type: size;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  display: grid;
+  place-items: center;
+  background: none;
+  border: 0;
+}
+.con-dibujos .ilus.dib-con-calle > span { display: none; }
+.dib-marco {
+  position: relative;
+  width: min(100cqw, 150cqh);
+  aspect-ratio: 3 / 2;
+  border-radius: 0.6rem;
+  overflow: hidden;
+  box-shadow: 0 0 0 0.12rem var(--gris-5);
+}
+/* En las láminas la calle es más pequeña que en el mapa y sus placas solo se miran. */
+.dib-marco .dib-placa-adorno,
+.dib-marco .dib-placa-adorno > .dib-palabra,
+.dib-marco .dib-marca { font-size: 0.9rem; }
+.dib-marco .dib-edificio[data-solar="colegio"] > .dib-placa-adorno { max-width: 140%; width: max-content; }
+
+/* La portada: el barrio dormido (su lámina y la portada, en camino) y el dire con las llaves.
+   Todo en gris menos la ventana de la Conserjería, la única con luz. */
+.con-dibujos .barrio-dormido.dib-con-calle > .solar { display: none; }
+.con-dibujos .barrio-dormido .dib-calle > .dib-lamina { filter: grayscale(0.85) brightness(0.92); }
+.dib-aviso-portada { position: absolute; left: 0.6rem; top: 0.6rem; z-index: 2; }
+.con-dibujos .lamina.portada { grid-template-columns: minmax(0, 1fr) 13rem 26rem; gap: 0.8rem; }
+.con-dibujos .lamina.portada > .barrio-dormido { grid-column: 1; grid-row: 1; }
+.con-dibujos .lamina.portada > .dib-figura.en-portada {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: end;
+  width: 100%;
+  height: 30rem;
+  object-fit: contain;
+  object-position: center bottom;
+  pointer-events: none;
+}
+.con-dibujos .lamina.portada > .cartel-portada { grid-column: 3; grid-row: 1; }
+
+/* Las tres puertas: un personaje pequeño, siempre el mismo, abajo en cada una. */
+.con-dibujos .boton.puerta { position: relative; }
+.con-dibujos .boton.puerta > .dib-figura.en-puerta {
+  position: absolute;
+  left: 50%;
+  bottom: 0.6rem;
+  transform: translateX(-50%);
+  height: 38%;
+  width: 80%;
+  object-fit: contain;
+  object-position: center bottom;
+  pointer-events: none;
+}
+.con-dibujos .boton.puerta > .dib-hueco.dib-figura.en-puerta { width: 40%; }
+
+/* La entrada: el icono del juego. */
+.con-dibujos .lamina.entrada > .dib-icono {
+  position: absolute;
+  left: 1.2rem;
+  top: 1.2rem;
+  width: 6.5rem;
+  height: 6.5rem;
+  border-radius: 1.2rem;
+  box-shadow: 0 0 0 0.12rem var(--gris-5);
+}

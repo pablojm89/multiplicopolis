@@ -166,3 +166,9 @@ Qué cambia (interpretación de Claude):
 - Ese día se hizo también una página de vista general de todo el aula de juegos: https://claude.ai/artifact/VXw7Ce6fre3n26sCQ1A16L
 
 - **Publicada la p0.25 en `Matem-polis` (30-11)** y jugada entera en la dirección pública con `jugar.js`: puesto 6 con ratón y puesto 5 solo con teclado, cero pegas y consola limpia. Se confirma lo de la llave corta: el puesto 6 (sin cuentas) llega con 30 ladrillos, ve «Aula nueva · Te faltan 10 ladrillos» y no inaugura nada en el rato final; el puesto 5 (con cuentas) inaugura dos obras.
+
+## 1 de diciembre de 2026
+
+**Pablo quiere ver el juego con los dibujos.** El juego con dibujos (entrega 1a) es para después del piloto, así que se viste el mismo prototipo con lo aprobado, aparte: `prototipo/?dibujos`. Sin `?dibujos` el piloto no cambia (pruebas, `jugar.js` y registro iguales). Con dibujos: el mapa sobre la lámina de la calle con cada lugar en su solar y su estado por filtros (dormido, con llave, en obras, abierto con la ola de color), caras de los personajes en los bocadillos según el momento, el tendero en «Quién pide», la inauguración con el dire y la cinta, la hoja de delegados y el icono. Lo que aún no está dibujado sale como hueco «dibujo en camino». El arte no entra en la descarga sin internet del piloto. Las sesiones con dibujos llevan `dibujos: true` en la cabecera, `analizar-piloto.js` las aparte y `#datos` lo avisa. Cinco agentes (construye; verifican jugando, dirección de arte y piloto intacto; arregla los 25 hallazgos). Queda para Pablo: los bocadillos del mapa aún tapan el tejado de edificios pequeños, y con dibujos las placas no enseñan «Te faltan N ladrillos».
+
+**Arte: se piden las 7 del lote 1 y se lanza el lote 2 (issue n.º 3),** por decisión de Pablo, sin esperar al piloto.

@@ -279,12 +279,15 @@ const CABECERA = {
   tope_sin_tocar_seg: { vale: (v) => esEntero(v) && v >= 1, dice: 'los segundos de tope por cuenta sin tocar nada', opcional: true },
   // Seis letras o cifras al azar, sin nada personal: separan dos sesiones que dicen el mismo puesto.
   sesion: { vale: (v) => typeof v === 'string' && SESION.test(v), dice: 'seis letras minúsculas o cifras al azar', opcional: true },
+  // La sesión se jugó con los dibujos (prototipo/?dibujos): es una prueba de cómo se ve, no un
+  // niño del piloto. Solo se pone cuando es así; sin dibujos la cabecera no lleva el campo.
+  dibujos: { vale: (v) => v === true, dice: 'true (o no ponerlo)', opcional: true },
 };
 
 /**
  * Registro nuevo. «cabecera» lleva { puesto, fecha, version_juego } y, si se saben,
  * { ventana: { ancho, alto }, navegador: { familia, version }, minutos_de_la_jornada,
- * variante_rato_final, tope_sin_tocar_seg, sesion }. Nada más: un campo de más (un alias, un nombre)
+ * variante_rato_final, tope_sin_tocar_seg, sesion, dibujos }. Nada más: un campo de más (un alias, un nombre)
  * se rechaza. «ahoraMs» es la hora de fuera en la que empieza la sesión.
  */
 export function crearRegistro(cabecera, ahoraMs) {
@@ -317,6 +320,7 @@ export function crearRegistro(cabecera, ahoraMs) {
       llave_corta: cabecera.llave_corta ?? null,
       tope_sin_tocar_seg: cabecera.tope_sin_tocar_seg ?? 90,
       cortes: 0, // veces que la sesión se cortó y se retomó
+      ...(cabecera.dibujos === true ? { dibujos: true } : {}),
     },
     // El primer suceso es la entrada en la primera fase: así el archivo se entiende solo.
     sucesos: [{ t: 0, tipo: 'fase', fase: 'entrada', a: 'entrada' }],

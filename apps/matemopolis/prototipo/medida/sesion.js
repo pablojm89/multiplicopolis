@@ -21,6 +21,8 @@ import * as guardado from '../ui/guardado.js';
 import { rellenar, crear, boton, esPulsable } from '../ui/piezas.js';
 import { hayOtraPestana } from '../ui/pestana-unica.js';
 import { TEXTOS_DE_MEDIDA } from './textos.js';
+// «?dibujos» en la dirección: los dibujos también aquí, y se conservan al volver al juego.
+import { conLosDibujos, cargarLosDibujos, marcarLaSesion } from '../ui/con-dibujos.js';
 
 /** La clave con la que el maestro deja dicho que este ordenador hace el cajón de monedas. */
 export const CLAVE_DE_MONEDAS = guardado.MARCA_DE_MONEDAS;
@@ -98,14 +100,14 @@ export function ponerMarcaDeMonedas(siONo) {
  */
 export async function abrirSesion(nombreDePagina) {
   const reloj = relojDeVerdad();
-  const [economia, prototipo, textos] = await Promise.all([pedir('economia.json'), pedir('prototipo.json'), pedir('textos-calle-1.json')]);
+  const [economia, prototipo, textos] = await Promise.all([pedir('economia.json'), pedir('prototipo.json'), pedir('textos-calle-1.json'), cargarLosDibujos(document.getElementById('pantalla'))]);
   const hilo = crearHilo({ economia, prototipo, textos, regla: crearReglaFija(prototipo.escalones), conRed: true });
 
   const texto = (clave, valores) => {
     const t = textosPropios[clave] ?? hilo.texto(clave);
     return t ? rellenar(t.texto, valores) : clave;
   };
-  const base = { hay: false, prototipo, hilo, texto, ahoraMs: () => reloj.ahoraMs(), volverAlJuego: () => window.location.assign('./') };
+  const base = { hay: false, prototipo, hilo, texto, ahoraMs: () => reloj.ahoraMs(), volverAlJuego: () => window.location.assign(conLosDibujos('./')) };
 
   // Con el juego (o esta misma página) abierto en otra pestaña, esta avisa y no toca la sesión.
   if (await hayOtraPestana()) return { ...base, otraPestana: true };
@@ -113,6 +115,7 @@ export async function abrirSesion(nombreDePagina) {
   const guardada = guardado.leer();
   if (!guardada || guardada.sesion.registro.cabecera.fecha !== reloj.hoy()) return base;
 
+  marcarLaSesion(guardada.sesion); // jugarla con «?dibujos» la aparta del piloto (ui/con-dibujos.js)
   const m = { ...base, hay: true, sesion: guardada.sesion, ui: guardada.ui ?? {}, guardadoBien: true };
   let tics = 0;
   let saliendo = false;
@@ -171,7 +174,8 @@ export async function abrirSesion(nombreDePagina) {
   m.teclas = (funcion) => { alTeclear = funcion; };
   m.enInercia = () => reloj.ahoraMs() - cambioMs < INERCIA_MS;
   m.cambio = () => { cambioMs = reloj.ahoraMs(); };
-  m.irA = (direccion) => {
+  m.irA = (destino) => {
+    const direccion = conLosDibujos(destino); // con «?dibujos», la otra página también los lleva
     // Se deja apuntado, con su hora, que esta página se va: la siguiente sabe así que viene de
     // un cambio de página (y no de un corte) y sigue contando desde aquí.
     if (!saliendo && !m.sesion.oculta) {

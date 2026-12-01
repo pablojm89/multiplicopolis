@@ -31,6 +31,9 @@ import { prepararLaCopia } from './copia.js';
 import { hayOtraPestana } from './pestana-unica.js';
 import { hayAlgoQueHacer } from './que-hacer.js';
 import { crearMedidorDeLoQuieto } from './quieto.js';
+// «?dibujos» en la dirección: el mismo prototipo con los dibujos encima (ui/con-dibujos.js).
+// Sin «?dibujos» no se carga nada más y nada cambia.
+import { CON_DIBUJOS, conLosDibujos, cargarLosDibujos, marcarLaSesion } from './con-dibujos.js';
 
 const SEGUNDO = 1000;
 // Recargar la página en el acto tarda menos que CORTE_MS: no es un corte. Pasar de una página
@@ -81,6 +84,7 @@ const app = {
   porRetomar: null, // la partida de hoy que se cortó: espera a que alguien diga «Seguir»
   saliendo: false, // la página se va a una pieza de medida: ya no se toca nada
   borrado: false, // se acaba de borrar del todo: la entrada lo dice
+  dibujos: null, // con «?dibujos», los dibujos (ui/dibujos.js); si no, null
 };
 
 // ---------------------------------------------------------------------------------------------
@@ -369,9 +373,11 @@ function pintar(avisos = []) {
     app.pantalla = PANTALLAS[clave](raiz, contexto);
     app.pantalla.actualizar?.(app.vista, avisos, true);
     app.pantalla.foco?.();
+    app.dibujos?.pintado();
     return;
   }
   app.pantalla.actualizar?.(app.vista, avisos, false);
+  app.dibujos?.pintado();
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -403,6 +409,7 @@ function empezarSesion(puesto) {
     ahoraMs: reloj.ahoraMs(),
     ventana: { ancho: Math.round(window.innerWidth), alto: Math.round(window.innerHeight) },
     navegador: navegadorDeAhora(),
+    dibujos: CON_DIBUJOS, // con «?dibujos» la cabecera lo dice: no es un niño del piloto
   });
   app.ui = uiNueva();
   app.quieto.empezar(reloj.ahoraMs());
@@ -413,6 +420,7 @@ function empezarSesion(puesto) {
 // Un corte de verdad (el navegador se cerró, el ordenador se reinició): el hueco no cuenta y
 // la tarea que hubiera a medias sigue donde estaba, con la misma cuenta delante.
 function retomarSesion(guardada) {
+  marcarLaSesion(guardada.sesion); // seguirla con «?dibujos» la aparta del piloto (ui/con-dibujos.js)
   app.sesion = app.hilo.retomar(guardada.sesion, reloj.ahoraMs());
   app.ui = { ...uiNueva(), ...(guardada.ui ?? {}), puerta: null, cambio_de_pagina: false }; // la puerta abierta se cierra, como en el registro
   app.quieto.empezar(reloj.ahoraMs());
@@ -435,6 +443,7 @@ function vieneDeOtraPagina(guardada) {
 }
 
 function seguirTrasCambiarDePagina(guardada) {
+  marcarLaSesion(guardada.sesion); // seguirla con «?dibujos» la aparta del piloto (ui/con-dibujos.js)
   app.sesion = guardada.sesion;
   app.ui = { ...uiNueva(), ...(guardada.ui ?? {}), cambio_de_pagina: false };
   app.quieto.empezar(reloj.ahoraMs());
@@ -443,8 +452,9 @@ function seguirTrasCambiarDePagina(guardada) {
 }
 
 /** Guarda y cambia a otra página del prototipo (una pieza de medida). */
-function irA(direccion) {
+function irA(destino) {
   if (app.saliendo) return;
+  const direccion = conLosDibujos(destino); // con «?dibujos», la otra página también los lleva
   // Se deja apuntado, con su hora, que esta página se va: la siguiente sabe así que viene de un
   // cambio de página y no de un corte (medida/sesion.js hace lo mismo al volver).
   try {
@@ -733,6 +743,7 @@ async function arrancar() {
     return;
   }
   app.anterior = guardado.leer(guardado.CLAVE_ANTERIOR);
+  app.dibujos = await cargarLosDibujos(raiz, contexto);
   const guardada = guardado.leer();
   if (guardada) {
     const terminada = guardada.sesion.fase === 'terminar' && guardada.ui?.terminado === true;
